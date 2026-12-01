@@ -24,7 +24,7 @@ You are helping me set up my iPhone app "Flag That" in Apple's developer website
 | --- | --- |
 | Subtitle | `Learn every flag in the world` |
 | Category (primary) | Games |
-| Subcategories | Trivia, Educational |
+| Subcategories | Trivia, Family |
 | Category (secondary) | Education |
 | Content Rights | "No, it does not contain, show, or access third-party content" |
 
