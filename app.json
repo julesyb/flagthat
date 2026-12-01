@@ -16,7 +16,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.flagsareus.app",
       "buildNumber": "1",
-      "associatedDomains": ["applinks:flagthat.app"],
+      "associatedDomains": [
+        "applinks:flagthat.app"
+      ],
       "minimumOSVersion": "16.0",
       "infoPlist": {
         "CFBundleDisplayName": "Flag That",
@@ -27,7 +29,9 @@
         "NSPrivacyAccessedAPITypes": [
           {
             "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
-            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
           }
         ]
       }
@@ -40,20 +44,47 @@
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "flagthat.app", "pathPrefix": "/c/" }],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "data": [
+            {
+              "scheme": "https",
+              "host": "flagthat.app",
+              "pathPrefix": "/c/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         },
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "flagthat.app", "pathPrefix": "/r/" }],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "data": [
+            {
+              "scheme": "https",
+              "host": "flagthat.app",
+              "pathPrefix": "/r/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         },
         {
           "action": "VIEW",
           "autoVerify": true,
-          "data": [{ "scheme": "https", "host": "flagthat.app", "pathPrefix": "/d/" }],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "data": [
+            {
+              "scheme": "https",
+              "host": "flagthat.app",
+              "pathPrefix": "/d/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ],
       "versionCode": 1,
@@ -64,7 +95,9 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "permissions": [],
-      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -80,12 +113,19 @@
         {
           "sounds": []
         }
+      ],
+      [
+        "./plugins/withPodsDeploymentTarget",
+        {
+          "target": "16.0"
+        }
       ]
     ],
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "8b6f1cbd-9cd3-442d-8650-1229bd3626d6"
       }
-    }
+    },
+    "owner": "jube"
   }
 }
