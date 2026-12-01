@@ -1956,7 +1956,7 @@ export const factTextDe: Record<string, FactText> = {
     q: 'Welches Land hat die meisten wilden Elefanten?',
     fact: 'Botswana hat etwa 130.000 Elefanten, rund ein Drittel aller Elefanten Afrikas.',
   },
-  aloe_socotra: {
+  three_deserts: {
     q: 'Wofür sind die Atacama, die Gobi und die Kalahari Beispiele?',
     a: ['Wüsten', 'Regenwälder', 'Feuchtgebiete', 'Tundren'],
     fact: 'Alle drei sind Wüsten: die Atacama in Chile, die Gobi in der Mongolei und China und die Kalahari im südlichen Afrika.',

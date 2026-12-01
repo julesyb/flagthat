@@ -1906,7 +1906,7 @@ export const factTextEs: Record<string, FactText> = {
   baobab: {
     q: 'Madagascar es famosa por sus avenidas de ¿qué árbol?',
     a: ['Baobab', 'Secuoya', 'Roble', 'Cedro'],
-    fact: 'Madagascar tiene seis de las ocho especies de baobab. Sus troncos gruesos almacenan agua para la estación seca.',
+    fact: 'Seis de las nueve especies de baobab crecen en Madagascar. Sus troncos gruesos almacenan agua para la estación seca.',
   },
   redwoods: {
     q: 'Los árboles más altos del mundo, las secuoyas rojas, ¿en qué país crecen?',
@@ -2034,7 +2034,7 @@ export const factTextEs: Record<string, FactText> = {
   forbidden_city: {
     q: '¿En qué ciudad está la Ciudad Prohibida?',
     a: ['Pekín', 'Shanghái', 'Tokio', 'Seúl'],
-    fact: 'La Ciudad Prohibida de Pekín fue el hogar de los emperadores chinos durante unos 500 años. Tiene unas 9000 habitaciones.',
+    fact: 'La Ciudad Prohibida de Pekín fue el hogar de los emperadores chinos durante unos 500 años. Tiene más de 8000 habitaciones.',
   },
   scotland_capital: {
     q: '¿Cuál es la capital de Escocia?',

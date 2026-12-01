@@ -1782,7 +1782,7 @@ export const factTextFr: Record<string, FactText> = {
   },
   largest_in_asia: {
     q: 'Quel est le plus grand pays situé entièrement en Asie ?',
-    fact: 'La Chine couvre environ 9,6 millions de kilomètres carrés. La Russie est plus grande, mais une grande partie de sa population vit en Europe.',
+    fact: 'La Chine couvre environ 9,6 millions de kilomètres carrés. La Russie est plus grande, mais une partie de son territoire se trouve en Europe.',
   },
   longest_river_europe: {
     q: "Quel est le plus long fleuve d'Europe ?",
@@ -1906,7 +1906,7 @@ export const factTextFr: Record<string, FactText> = {
   baobab: {
     q: 'Madagascar est célèbre pour ses allées de quel arbre ?',
     a: ['Le baobab', 'Le séquoia', 'Le chêne', 'Le cèdre'],
-    fact: "Madagascar compte six des huit espèces de baobab. Leurs troncs épais stockent l'eau pour la saison sèche.",
+    fact: "Six des neuf espèces de baobab poussent à Madagascar. Leurs troncs épais stockent l'eau pour la saison sèche.",
   },
   redwoods: {
     q: "Les plus grands arbres du monde, les séquoias à feuilles d'if, poussent dans quel pays ?",
@@ -1955,7 +1955,7 @@ export const factTextFr: Record<string, FactText> = {
     q: "Quel pays compte le plus d'éléphants sauvages ?",
     fact: "Le Botswana compte environ 130 000 éléphants, à peu près un tiers de tous les éléphants d'Afrique.",
   },
-  aloe_socotra: {
+  three_deserts: {
     q: "L'Atacama, le Gobi et le Kalahari sont tous des exemples de quoi ?",
     a: ['Un désert', 'Une forêt tropicale', 'Une zone humide', 'Une toundra'],
     fact: "Ce sont trois déserts : l'Atacama au Chili, le Gobi en Mongolie et en Chine, et le Kalahari en Afrique australe.",
@@ -2034,7 +2034,7 @@ export const factTextFr: Record<string, FactText> = {
   forbidden_city: {
     q: 'La Cité interdite se trouve dans quelle ville ?',
     a: ['Pékin', 'Shanghai', 'Tokyo', 'Séoul'],
-    fact: 'La Cité interdite, à Pékin, a été la demeure des empereurs chinois pendant environ 500 ans. Elle compte près de 9 000 pièces.',
+    fact: 'La Cité interdite, à Pékin, a été la demeure des empereurs chinois pendant environ 500 ans. Elle compte plus de 8 000 pièces.',
   },
   scotland_capital: {
     q: "Quelle est la capitale de l'Écosse ?",
@@ -2136,7 +2136,7 @@ export const factTextFr: Record<string, FactText> = {
   un_headquarters: {
     q: 'Le siège des Nations unies se trouve dans quelle ville ?',
     a: ['New York', 'Genève', 'Paris', 'Bruxelles'],
-    fact: 'Le siège des Nations unies, à New York, se trouve sur un terrain considéré comme territoire international.',
+    fact: 'Le siège des Nations unies, à New York, a ouvert en 1952. Son terrain a un statut spécial : la police locale ne peut pas y entrer sans autorisation.',
   },
   gold_coast: {
     q: "Quel pays s'appelait autrefois la Côte-de-l'Or ?",
@@ -2367,7 +2367,7 @@ export const factTextFr: Record<string, FactText> = {
   },
   portuguese_africa: {
     q: 'Dans lequel de ces pays africains le portugais est-il la langue officielle ?',
-    fact: 'Le portugais est officiel dans cinq pays africains : Angola, Mozambique, Guinée-Bissau, Cap-Vert et Sao Tomé-et-Principe.',
+    fact: "Le portugais est officiel en Angola, au Mozambique, en Guinée-Bissau, au Cap-Vert et à Sao Tomé-et-Principe, ainsi qu'en Guinée équatoriale depuis 2010.",
   },
   french_americas: {
     q: 'Dans lequel de ces pays le français est-il une langue officielle ?',
