@@ -36,7 +36,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 
 ### Component Patterns
 - **Press feedback**: every tappable uses `PressableScale` (native-driver spring + light haptic, respects Reduce Motion). Answer buttons pass `haptic={false}` because the answer fires its own correct/wrong haptic.
-- **Home**: Play block first (one tap starts a 10-flag game; "Change" opens Modes), then Daily Challenge, then Learn (practise misses, browse, GeoFacts), then Challenge. All other modes live in the Modes tab.
+- **Home**: opens on a real flag from the player's weakest region (`src/utils/atlas.ts`). Answering it starts a 10-flag round with that answer as question 1 (Game `opening` param). Then "Your atlas" (percent mastered, a bar per region), Daily Challenge, Learn (practise misses, browse, GeoFacts), Challenge. All other modes live in the Modes tab.
 - **Icons**: `IconTile` around every mode/section icon.
 - **Streak**: `StreakPill` - accent dot, number, "day streak".
 - **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`.
@@ -96,6 +96,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/components/AnswerMark.tsx` - check/cross + "Correct"/"Your pick" label on revealed answers
 - `src/components/ProgressSegments.tsx` - per-question progress segments
 - `src/hooks/useReduceMotion.ts` - Reduce Motion state for animations
+- `src/utils/atlas.ts` - per-region mastery and the weakest region (unit tested)
 - `src/utils/color.ts` - contrast maths used to derive the palette from `brand.json`
 - `brand.json` + `scripts/generate-brand-assets.js` (`npm run brand`) - brand colour and generated icons
 - `src/components/LearnCard.tsx` - after a miss: picked flag next to the answer, waits for "Got it"

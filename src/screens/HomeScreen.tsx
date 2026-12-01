@@ -10,10 +10,13 @@ import { ThemeColors } from '../utils/theme';
 import { getTotalFlagCount, getCategoryCount } from '../data';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
 import { getStats, getSettings, getMissedFlagIds, getBaselineData, isDailyCompleteToday, BaselineData, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
-import { getDailyConfig, getDailyVariant } from '../utils/gameEngine';
+import { getDailyConfig, getDailyVariant, generateQuestions } from '../utils/gameEngine';
+import { computeAtlas, weakestRegion, Atlas } from '../utils/atlas';
+import { translateName } from '../data/countryNames';
+import FlagImage from '../components/FlagImage';
 import { RootStackParamList } from '../types/navigation';
-import { GameMode, UserStats, CategoryId, BASELINE_REGIONS } from '../types';
-import { PlayIcon, ChevronRightIcon, CheckIcon, LinkIcon, CalendarIcon, GlobeIcon, CrosshairIcon, FlagIcon } from '../components/Icons';
+import { GameMode, UserStats, CategoryId, GameQuestion, BASELINE_REGIONS } from '../types';
+import { ChevronRightIcon, CheckIcon, LinkIcon, CalendarIcon, GlobeIcon, CrosshairIcon, FlagIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import IconTile from '../components/IconTile';
 import BottomNav from '../components/BottomNav';
@@ -55,6 +58,9 @@ export default function HomeScreen({ navigation }: Props) {
   const [mode, setMode] = useState<GameMode>('medium');
   const questionCount = HOME_QUESTION_COUNT;
   const [stats, setStats] = useState<UserStats | null>(null);
+  const [atlas, setAtlas] = useState<Atlas | null>(null);
+  // The flag Home opens on: from the weakest region, regenerated on every visit
+  const [opening, setOpening] = useState<{ question: GameQuestion; shownAt: number; category: CategoryId } | null>(null);
   const [weakFlagCount, setWeakFlagCount] = useState(0);
   const [dailyDone, setDailyDone] = useState(false);
   const dailyVariant = useMemo(() => getDailyVariant(), []);
@@ -102,6 +108,11 @@ export default function HomeScreen({ navigation }: Props) {
       Promise.all([getStats(), getFlagStats(), getBadgeData(), getDayStreakInfo(), getPersistedLevel()]).then(
         ([s, fs, bd, dsi, pl]) => {
           setStats(s);
+          const a = computeAtlas(fs);
+          setAtlas(a);
+          const category: CategoryId = weakestRegion(a) ?? 'all';
+          const q = generateQuestions({ mode: 'medium', category, questionCount: 1, displayMode: 'flag' })[0];
+          setOpening(q ? { question: q, shownAt: Date.now(), category } : null);
           setDayStreak(dsi.current);
           const lp = computeLevelProgress({ stats: s, flagStats: fs, badgeData: bd, dayStreakInfo: dsi }, pl);
           persistLevel(lp.currentLevel);
@@ -110,18 +121,36 @@ export default function HomeScreen({ navigation }: Props) {
     }, []),
   );
 
+  const roundCategory: CategoryId = opening?.category ?? 'all';
+  const roundConfig = {
+    mode, category: roundCategory, questionCount, displayMode: 'flag' as const,
+    ...(mode === 'hard' && { autocomplete }),
+  };
+
   const play = () => {
     hapticTap();
+    navigation.navigate('Game', { config: roundConfig });
+  };
+
+  // Answering the Home flag starts the round with that answer as question 1
+  const pickOpening = (answer: string) => {
+    if (!opening) return;
     navigation.navigate('Game', {
-      config: { mode, category: 'all', questionCount, displayMode: 'flag', ...(mode === 'hard' && { autocomplete }) },
+      config: roundConfig,
+      opening: { question: opening.question, answer, shownAt: opening.shownAt },
     });
   };
 
   // Web: Enter starts a round, same as Play
   useKeyShortcuts((key) => {
-    if (key !== 'Enter') return false;
-    play();
-    return true;
+    if (key === 'Enter') { play(); return true; }
+    // 1-4 answer the Home flag, the same keys as in a round
+    const n = Number(key);
+    if (opening && n >= 1 && n <= opening.question.options.length) {
+      pickOpening(opening.question.options[n - 1]);
+      return true;
+    }
+    return false;
   });
 
   const onboardingComplete = baseline ? baseline.completedAt !== null : true;
@@ -213,10 +242,9 @@ export default function HomeScreen({ navigation }: Props) {
     browseItem,
     ...modes.filter((m) => m.key === 'geofacts'),
   ];
-  const playSummary = t('home.playSummary', {
-    count: questionCount,
-    difficulty: t(`common.${mode}`),
-  });
+  const roundSummary = roundCategory === 'all'
+    ? t('home.playSummary', { count: questionCount, difficulty: t(`common.${mode}`) })
+    : t('home.roundSummary', { count: questionCount, difficulty: t(`common.${mode}`), region: t(`categories.${roundCategory}`) });
 
   const ModeRow = ({ m }: { m: ModeItem }) => (
     <PressableScale
@@ -257,22 +285,31 @@ export default function HomeScreen({ navigation }: Props) {
           />
         </View>
 
-        {/* ── PLAY: one tap starts a game with the usual settings ── */}
-        <View style={styles.playWrap}>
-          <PressableScale
-            style={styles.playBlock}
-            onPress={play}
-            scaleTo={0.98}
-            accessibilityRole="button"
-            accessibilityLabel={`${t('home.play')}, ${playSummary}`}
-          >
-            <Text style={styles.playEyebrow}>{t('home.quickPlay')}</Text>
-            <View style={styles.playRow}>
-              <Text style={styles.playWord}>{t('home.play')}</Text>
-              <PlayIcon size={20} color={colors.accentInk} />
+        {/* ── THE FLAG IS THE DOOR: answer it and the round carries on ── */}
+        {opening && (
+          <View style={styles.sectionWrap}>
+            <Text style={styles.openingLbl}>{t('home.nameToStart')}</Text>
+            <View style={styles.openingFrame}>
+              <FlagImage countryCode={opening.question.flag.id} size="hero" style={styles.openingFlag} hideLabel />
             </View>
-            <View style={styles.playRow}>
-              <Text style={styles.playSummary} numberOfLines={1}>{playSummary}</Text>
+            <View style={styles.optsGrid}>
+              {opening.question.options.map((opt) => (
+                <PressableScale
+                  key={opt}
+                  haptic={false}
+                  style={styles.optBtn}
+                  onPress={() => pickOpening(opt)}
+                  accessibilityRole="button"
+                  accessibilityLabel={translateName(opt)}
+                >
+                  <Text style={styles.optText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                    {translateName(opt)}
+                  </Text>
+                </PressableScale>
+              ))}
+            </View>
+            <View style={styles.roundRow}>
+              <Text style={styles.roundSummary} numberOfLines={1}>{roundSummary}</Text>
               <PressableScale
                 onPress={() => navigation.navigate('GameSetup')}
                 hitSlop={12}
@@ -280,11 +317,43 @@ export default function HomeScreen({ navigation }: Props) {
                 accessibilityLabel={t('home.change')}
                 accessibilityHint={t('common.seeAllModes')}
               >
-                <Text style={styles.playChange}>{t('home.change')}</Text>
+                <Text style={styles.roundChange}>{t('home.change')}</Text>
               </PressableScale>
             </View>
-          </PressableScale>
-        </View>
+          </View>
+        )}
+
+        {/* ── YOUR ATLAS: how much of the world you know ── */}
+        {atlas && (
+          <View style={styles.sectionWrap}>
+            <PressableScale
+              style={styles.atlasCard}
+              onPress={() => navigation.navigate('Stats')}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}% ${t('home.atlasMastered')}`}
+              accessibilityHint={t('a11y.opensStats')}
+            >
+              <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
+              <View style={styles.atlasTop}>
+                <Text style={styles.atlasPct}>{atlas.overall}%</Text>
+                <Text style={styles.atlasCaption}>
+                  {atlas.started ? t('home.atlasMastered') : t('home.atlasEmpty')}
+                </Text>
+              </View>
+              <View style={styles.atlasRegions}>
+                {atlas.regions.map((r) => (
+                  <View key={r.id} style={styles.atlasRegion}>
+                    <View style={styles.atlasTrack}>
+                      <View style={[styles.atlasFill, { width: `${r.pct}%` }]} />
+                    </View>
+                    <Text style={styles.atlasRegionName} numberOfLines={1}>{t(`categories.${r.id}`)}</Text>
+                    <Text style={styles.atlasRegionPct}>{r.pct}%</Text>
+                  </View>
+                ))}
+              </View>
+            </PressableScale>
+          </View>
+        )}
 
         {/* ── DAILY ── */}
         <View style={styles.sectionWrap}>
@@ -519,47 +588,120 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.successText,
   },
 
-  // ── Play
-  playWrap: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
-  },
-  // The screen's one accent block: one tap starts a game
-  playBlock: {
-    backgroundColor: colors.accentBlock,
-    borderWidth: 1,
-    borderColor: colors.accentBlockBorder,
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    gap: spacing.xxs,
-  },
-  playEyebrow: {
+  // ── Opening flag
+  openingLbl: {
     ...typography.captionBold,
-    color: colors.accentInk,
+    color: colors.textSecondary,
+    marginBottom: spacing.sm,
   },
-  playRow: {
+  openingFrame: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: borderRadius.lg,
+    padding: spacing.sm + spacing.xs,
+    alignItems: 'center',
+  },
+  openingFlag: {
+    width: '100%',
+  },
+  optsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  optBtn: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    minHeight: 48,
+    paddingHorizontal: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
+    borderRadius: borderRadius.md,
+  },
+  optText: {
+    ...typography.bodyBold,
+    color: colors.text,
+  },
+  roundRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md,
+    marginTop: spacing.sm + spacing.xs,
   },
-  playWord: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.title,
-    lineHeight: fontSize.title * 1.05,
-    color: colors.accentInk,
-  },
-  playSummary: {
+  roundSummary: {
     ...typography.caption,
-    color: colors.accentInk,
+    color: colors.textSecondary,
     flexShrink: 1,
   },
-  playChange: {
+  roundChange: {
     ...typography.captionBold,
-    color: colors.accentInk,
+    color: colors.text,
     textDecorationLine: 'underline',
+  },
+  // ── Atlas
+  atlasCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  atlasLbl: {
+    ...typography.captionBold,
+    color: colors.textSecondary,
+  },
+  atlasTop: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+  },
+  atlasPct: {
+    fontFamily: fontFamily.display,
+    fontSize: fontSize.display,
+    lineHeight: Math.round(fontSize.display * 1.05),
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  atlasCaption: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flexShrink: 1,
+  },
+  atlasRegions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  atlasRegion: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xxs,
+  },
+  atlasTrack: {
+    alignSelf: 'stretch',
+    height: 6,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.track,
+    overflow: 'hidden',
+  },
+  atlasFill: {
+    height: '100%',
+    backgroundColor: colors.accentMark,
+  },
+  atlasRegionName: {
+    ...typography.micro,
+    color: colors.textSecondary,
+  },
+  atlasRegionPct: {
+    ...typography.microBold,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
   },
 
   // ── Game modes
