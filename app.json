@@ -20,7 +20,6 @@
       ],
       "minimumOSVersion": "16.4",
       "infoPlist": {
-        "CFBundleDisplayName": "Flag That",
         "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
@@ -129,8 +128,7 @@
         }
       ],
       "expo-font",
-      "expo-image",
-      "expo-status-bar"
+      "expo-image"
     ],
     "extra": {
       "eas": {

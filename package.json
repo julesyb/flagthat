@@ -26,7 +26,6 @@
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
     "expo-notifications": "~58.1.10",
-    "expo-status-bar": "~58.0.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -42,5 +41,21 @@
     "ts-jest": "^29.4.6",
     "typescript": "~5.9.2"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false
+  },
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": [
+          "@vercel/analytics"
+        ]
+      }
+    }
+  }
 }
