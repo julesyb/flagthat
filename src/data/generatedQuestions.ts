@@ -128,6 +128,21 @@ function nearby(id: string, exclude: Set<string>, n: number, filter: (f: FlagIte
   return [...same, ...others];
 }
 
+/**
+ * The right place and three wrong ones, in the current language. Compared
+ * after translation, since two places can share a local name (Kingston and
+ * Kingstown are both 金斯敦 in Chinese).
+ */
+function distinctPlaces(right: string, candidates: string[]): string[] {
+  const options = [placeName(right)];
+  for (const c of candidates) {
+    if (options.length === 4) break;
+    const local = placeName(c);
+    if (!options.includes(local)) options.push(local);
+  }
+  return options;
+}
+
 const countryQuestion = (prompt: string, ids: string[], extra: Partial<BuiltQuestion> = {}): BuiltQuestion => ({
   prompt,
   options: ids.map(name),
@@ -153,14 +168,9 @@ function capitals(): QuestionRecipe[] {
       build: () => {
         // Wrong answers: capitals of nearby countries, so the region gives nothing away.
         const near = nearby(f.id, NO_CAPITAL, 3, (x) => Boolean(countryCapitals[x.id])).map((id) => countryCapitals[id]);
-        const options = [capital, ...near.filter((c) => c !== capital)];
-        while (options.length < 4) {
-          const extra = allCapitals[Math.floor(Math.random() * allCapitals.length)];
-          if (!options.includes(extra)) options.push(extra);
-        }
         return {
           prompt: t('geofacts.qCapital', { country: name(f.id) }),
-          options: options.map(placeName),
+          options: distinctPlaces(capital, [...near, ...shuffle(allCapitals)]),
           flagId: f.id,
         };
       },
@@ -253,14 +263,9 @@ function cities(): QuestionRecipe[] {
       build: () => {
         const region = byId.get(country)?.region;
         const pool = cityEntries.filter((e) => e.country !== country && usableCity(e.city) && byId.get(e.country)?.region === region);
-        const wrong: string[] = [];
-        for (const e of shuffle(pool)) {
-          if (wrong.length === 3) break;
-          if (!wrong.includes(e.city)) wrong.push(e.city);
-        }
         return {
           prompt: t('geofacts.qCountryCity', { country: name(country) }),
-          options: [pick(own, 1)[0], ...wrong].map(placeName),
+          options: distinctPlaces(pick(own, 1)[0], shuffle(pool).map((e) => e.city)),
           flagId: country,
         };
       },

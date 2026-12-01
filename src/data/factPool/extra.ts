@@ -40,7 +40,7 @@ export const extraFacts: Record<FactCategory, FactSeed[]> = {
       fact: 'The United States flag has 50 stars. Brazil comes next with 27.' },
     { id: 'belgium_stripes', level: 'easy', flag: 'be', c: ['be', 'de', 'ug', 'ao'],
       q: 'Black, yellow and red in vertical stripes. Which flag?',
-      fact: "Belgium's flag uses the same colours as Germany's, in vertical stripes instead of horizontal ones." },
+      fact: "Belgium's flag is black, yellow and red in vertical stripes. Germany's is black, red and gold across." },
     { id: 'poland_white_red', level: 'easy', flag: 'pl', c: ['pl', 'id', 'mc', 'at'],
       q: 'Which flag is white on top and red below?',
       fact: "Poland's flag is white over red. Indonesia and Monaco are the same two colours the other way up." },

@@ -5,7 +5,7 @@ export const historyFacts: FactSeed[] = [
   // ─── Easy ───
   { id: 'statue_of_liberty', level: 'easy', c: ['fr', 'gb', 'es', 'it'],
     q: 'Which country gave the Statue of Liberty to the United States?',
-    fact: 'France gave the Statue of Liberty to the United States in 1886. It crossed the Atlantic in 350 pieces.' },
+    fact: 'The Statue of Liberty was a gift from France. It crossed the Atlantic in 350 pieces and was unveiled in New York in 1886.' },
   { id: 'constantinople', level: 'easy', a: ['Istanbul', 'Athens', 'Cairo', 'Baghdad'],
     q: 'Which city used to be called Constantinople?',
     fact: 'Constantinople was the capital of the Byzantine and Ottoman empires. It has officially been called Istanbul since 1930.' },

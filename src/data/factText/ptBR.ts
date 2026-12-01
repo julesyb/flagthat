@@ -1177,7 +1177,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   nepal_time: {
     q: 'Qual país acerta os relógios 5 horas e 45 minutos à frente de Greenwich?',
-    fact: 'O Nepal é um dos poucos lugares com um fuso de 45 minutos quebrados. Fica 15 minutos à frente da Índia.',
+    fact: 'O Nepal é um dos poucos lugares com um fuso de 45 minutos. Fica 15 minutos à frente da Índia.',
   },
   samoa_date_line: {
     q: 'Qual país pulou o dia 30 de dezembro de 2011 ao mudar de lado na Linha Internacional de Data?',
@@ -1198,5 +1198,406 @@ export const factTextPtBR: Record<string, FactText> = {
   pink_lake: {
     q: 'O Lago Retba, um lago que fica cor-de-rosa, fica em qual país?',
     fact: 'O Lago Retba, no Senegal, fica cor-de-rosa na estação seca. A cor vem de algas que gostam de sal.',
+  },
+
+  // ─── history ───
+  statue_of_liberty: {
+    q: 'Qual país deu a Estátua da Liberdade aos Estados Unidos?',
+    fact: 'A França deu a Estátua da Liberdade aos Estados Unidos em 1886. Ela cruzou o Atlântico em 350 peças.',
+  },
+  constantinople: {
+    q: 'Qual cidade já se chamou Constantinopla?',
+    a: ['Istambul', 'Atenas', 'Cairo', 'Bagdá'],
+    fact: 'Constantinopla foi a capital dos impérios Bizantino e Otomano. Desde 1930, seu nome oficial é Istambul.',
+  },
+  persia: {
+    q: 'Qual país já se chamou Pérsia?',
+    fact: 'Em 1935, a Pérsia pediu ao mundo que a chamasse de Irã. Era assim que o seu próprio povo sempre a chamou.',
+  },
+  pompeii: {
+    q: 'Qual cidade romana foi soterrada pelo Vesúvio no ano 79?',
+    a: ['Pompeia', 'Atenas', 'Cartago', 'Troia'],
+    fact: 'As cinzas do Vesúvio soterraram Pompeia em um único dia. A cidade ficou escondida por quase 1.700 anos.',
+  },
+  machu_picchu_builders: {
+    q: 'Qual povo construiu Machu Picchu?',
+    a: ['Os incas', 'Os astecas', 'Os maias', 'Os romanos'],
+    fact: 'Os incas construíram Machu Picchu por volta de 1450 e a abandonaram cerca de um século depois. Os espanhóis nunca a encontraram.',
+  },
+  named_after_columbus: {
+    q: 'Qual país tem o nome de Cristóvão Colombo?',
+    fact: 'A Colômbia tem o nome de Colombo, que nunca pisou lá.',
+  },
+  burma: {
+    q: 'Qual país já se chamou Birmânia?',
+    fact: 'A Birmânia passou a se chamar Mianmar em 1989. Os dois nomes vêm da mesma palavra do idioma birmanês.',
+  },
+  first_olympics: {
+    q: 'Qual país sediou os primeiros Jogos Olímpicos modernos, em 1896?',
+    fact: 'Os primeiros Jogos Olímpicos modernos foram em Atenas, em 1896, com 14 países participantes.',
+  },
+  rising_sun: {
+    q: 'Qual país é chamado de Terra do Sol Nascente?',
+    fact: 'O nome japonês do Japão, Nihon, significa "origem do sol".',
+  },
+  great_wall_purpose: {
+    q: 'Por que a Grande Muralha da China foi construída?',
+    a: ['Para barrar invasores do norte', 'Para conter enchentes', 'Para marcar uma rota comercial', 'Para segurar o deserto'],
+    fact: 'A Grande Muralha foi construída ao longo de cerca de 2.000 anos para proteger contra ataques vindos do norte. Ela não pode ser vista da Lua.',
+  },
+  named_after_silver: {
+    q: 'Qual país tem o nome inspirado na prata?',
+    fact: 'Argentina vem de "argentum", a palavra latina para prata. Os primeiros exploradores achavam que a região era cheia dela.',
+  },
+  named_after_bolivar: {
+    q: 'Qual país tem o nome do líder da independência Simón Bolívar?',
+    fact: 'A Bolívia adotou o nome de Simón Bolívar em 1825. Ele ajudou a libertar seis países do domínio espanhol.',
+  },
+  ceylon: {
+    q: 'Qual país já se chamou Ceilão?',
+    fact: 'O Ceilão virou Sri Lanka em 1972. O nome antigo sobrevive no chá do Ceilão.',
+  },
+  siam: {
+    q: 'Qual país já se chamou Sião?',
+    fact: 'O Sião mudou o nome para Tailândia em 1939. O nome significa "terra dos livres".',
+  },
+  never_colonised_thailand: {
+    q: 'Qual país do Sudeste Asiático nunca foi colonizado por uma potência europeia?',
+    fact: 'A Tailândia continuou independente enquanto a Grã-Bretanha e a França tomavam as terras dos dois lados dela.',
+  },
+  alaska_sale: {
+    q: 'Qual país vendeu o Alasca aos Estados Unidos?',
+    fact: 'A Rússia vendeu o Alasca em 1867 por 7,2 milhões de dólares, cerca de dois centavos por acre.',
+  },
+  berlin_wall: {
+    q: 'Em que ano o Muro de Berlim caiu?',
+    a: ['1989', '1979', '1985', '1991'],
+    fact: 'O Muro de Berlim dividiu a cidade por 28 anos. Ele foi aberto em 9 de novembro de 1989.',
+  },
+  czechoslovakia: {
+    q: 'Em 1993, a Tchecoslováquia se dividiu na República Tcheca e em qual outro país?',
+    fact: 'A Tchecoslováquia se dividiu pacificamente em República Tcheca e Eslováquia em 1º de janeiro de 1993.',
+  },
+  new_amsterdam: {
+    q: 'Nova York já se chamou Nova Amsterdã. Qual país a fundou?',
+    fact: 'Os holandeses fundaram Nova Amsterdã na década de 1620. Os ingleses a tomaram em 1664 e a rebatizaram de Nova York.',
+  },
+  saigon: {
+    q: 'Qual cidade já se chamou Saigon?',
+    a: ['Cidade de Ho Chi Minh', 'Hanói', 'Bangkok', 'Phnom Penh'],
+    fact: 'Saigon foi rebatizada de Cidade de Ho Chi Minh em 1976. Muita gente lá ainda a chama de Saigon.',
+  },
+  vikings_america: {
+    q: 'Quais europeus chegaram à América do Norte cerca de 500 anos antes de Colombo?',
+    a: ['Os vikings', 'Os romanos', 'Os portugueses', 'Os gregos'],
+    fact: 'Os vikings construíram um povoado na Terra Nova, no Canadá, por volta do ano 1000.',
+  },
+  paper_money: {
+    q: 'Qual país foi o primeiro a usar papel-moeda?',
+    fact: 'O papel-moeda foi usado pela primeira vez na China há mais de 1.000 anos. A Europa o adotou cerca de 600 anos depois.',
+  },
+  coffee_origin: {
+    q: 'O café foi descoberto em qual país?',
+    fact: 'O café vem da Etiópia. Diz a lenda que um pastor percebeu que suas cabras não dormiam depois de comer os frutos.',
+  },
+  costa_rica_no_army: {
+    q: 'Qual país aboliu seu exército em 1948?',
+    fact: 'A Costa Rica não tem exército desde 1948. O dinheiro vai para escolas e saúde.',
+  },
+  australia_name: {
+    q: 'O nome Austrália vem de uma palavra latina que significa o quê?',
+    a: ['Do sul', 'Dourada', 'Ilha', 'Distante'],
+    fact: 'Mapas antigos mostravam uma terra desconhecida do sul, a "Terra Australis", muito antes de qualquer europeu ver a Austrália.',
+  },
+  montenegro_meaning: {
+    q: 'O nome de qual país se refere a uma montanha negra?',
+    fact: 'Montenegro quer dizer monte negro. O nome vem das florestas escuras do Monte Lovćen.',
+  },
+  costa_rica_meaning: {
+    q: 'O nome de qual país se refere a uma costa rica?',
+    fact: 'O nome Costa Rica, em espanhol, fala de uma costa rica. Os exploradores esperavam encontrar ouro ali e encontraram muito pouco.',
+  },
+  sierra_leone_meaning: {
+    q: 'O nome de qual país se refere a montanhas de leões?',
+    fact: 'Um explorador português chamou as montanhas de Serra Lyoa, montanhas dos leões, em 1462. O nome pode vir de trovões que pareciam rugidos.',
+  },
+  singapore_meaning: {
+    q: 'O nome de qual país significa Cidade do Leão?',
+    fact: 'Singapura significa Cidade do Leão em sânscrito. Nunca houve leões lá. O animal da lenda provavelmente era um tigre.',
+  },
+  bangladesh_split: {
+    q: 'Bangladesh se tornou independente em 1971. De qual país fazia parte antes?',
+    fact: 'Bangladesh era o Paquistão Oriental até 1971. Ficava separado do resto do Paquistão por 1.600 quilômetros de território indiano.',
+  },
+  never_colonised_africa: {
+    q: 'Além da Libéria, qual país africano nunca foi colonizado por uma potência europeia?',
+    fact: 'A Etiópia derrotou uma invasão italiana em 1896 e continuou independente, exceto por cinco anos de ocupação italiana a partir de 1936.',
+  },
+  zaire: {
+    q: 'Qual país se chamou Zaire de 1971 a 1997?',
+    fact: 'A RD do Congo se chamou Zaire por 26 anos. Zaire era um nome antigo do Rio Congo.',
+  },
+  rhodesia: {
+    q: 'Qual país se chamou Rodésia até 1980?',
+    fact: 'A Rodésia virou Zimbábue em 1980. O novo nome vem do Grande Zimbábue, uma cidade de pedra em ruínas.',
+  },
+  swaziland: {
+    q: 'Qual país deixou de se chamar Suazilândia em 2018?',
+    fact: 'O rei rebatizou a Suazilândia como Essuatíni em 2018, em parte porque as pessoas viviam confundindo o país com a Suíça.',
+  },
+  edo: {
+    q: 'Qual cidade se chamava Edo até 1868?',
+    a: ['Tóquio', 'Quioto', 'Osaka', 'Nara'],
+    fact: 'Edo passou a se chamar Tóquio, que quer dizer "capital do leste", quando o imperador se mudou de Quioto para lá em 1868.',
+  },
+  not_yugoslavia: {
+    q: 'Qual destes países nunca fez parte da Iugoslávia?',
+    fact: 'A Iugoslávia se dividiu em sete países. A Albânia nunca foi um deles.',
+  },
+  soviet_republics: {
+    q: 'Em quantos países a União Soviética se dividiu?',
+    a: ['15', '9', '12', '21'],
+    fact: 'A União Soviética acabou em 1991, e suas 15 repúblicas viraram países independentes. A Rússia é de longe o maior deles.',
+  },
+  panama_split: {
+    q: 'O Panamá se separou de qual país em 1903?',
+    fact: 'O Panamá se separou da Colômbia em 1903 com a ajuda dos Estados Unidos, que queriam construir o canal.',
+  },
+  eritrea_split: {
+    q: 'A Eritreia se tornou independente de qual país em 1993?',
+    fact: 'A Eritreia deixou a Etiópia em 1993, depois de uma guerra de 30 anos. Desde então, a Etiópia não tem litoral.',
+  },
+  singapore_expelled: {
+    q: 'Qual país se tornou independente em 1965 ao ser expulso da Malásia?',
+    fact: 'Singapura é o único país dos tempos modernos que se tornou independente contra a própria vontade.',
+  },
+  women_vote: {
+    q: 'Qual país foi o primeiro a dar às mulheres o direito de votar, em 1893?',
+    fact: 'A Nova Zelândia deu a todas as mulheres o direito de votar em 1893, o primeiro país autônomo a fazer isso.',
+  },
+  tenochtitlan: {
+    q: 'A Cidade do México foi construída sobre qual cidade asteca?',
+    a: ['Tenochtitlán', 'Cusco', 'Chichén Itzá', 'Tikal'],
+    fact: 'Tenochtitlán ficava numa ilha em um lago. O lago foi drenado, e a Cidade do México ainda afunda aos poucos no seu leito macio.',
+  },
+  oldest_parliament: {
+    q: 'Qual país tem o parlamento mais antigo do mundo ainda em funcionamento?',
+    fact: 'O parlamento da Islândia, o Althing, se reuniu pela primeira vez no ano 930, ao ar livre, numa planície.',
+  },
+  tulips: {
+    q: 'As tulipas chegaram aos Países Baixos vindas de qual país?',
+    fact: 'As tulipas chegaram aos Países Baixos no século XVI, vindas do Império Otomano, hoje Turquia. Em menos de um século, um único bulbo podia custar tanto quanto uma casa.',
+  },
+  oldest_monarchy: {
+    q: 'Qual país tem a monarquia contínua mais antiga do mundo?',
+    fact: 'A família imperial do Japão reina há mais de 1.500 anos e, segundo a tradição, desde 660 a.C.',
+  },
+  named_after_philip: {
+    q: 'Qual país tem o nome de um rei da Espanha?',
+    fact: 'As Filipinas têm o nome do rei Filipe II da Espanha, que reinava quando as ilhas foram colonizadas no século XVI.',
+  },
+  little_venice: {
+    q: 'O nome de qual país significa Pequena Veneza?',
+    fact: 'Exploradores viram casas sobre palafitas no Lago Maracaibo e chamaram a terra de Venezuela, a Pequena Veneza.',
+  },
+  canada_name: {
+    q: 'O nome Canadá vem de uma palavra iroquesa que significa o quê?',
+    a: ['Aldeia', 'Terra fria', 'Rio grande', 'Bordo'],
+    fact: 'A palavra "kanata" significa aldeia. O explorador Jacques Cartier a usou como nome do país inteiro.',
+  },
+  great_wall_length: {
+    q: 'Qual é o comprimento da Grande Muralha da China, somando todos os trechos?',
+    a: ['Cerca de 21.000 km', 'Cerca de 2.000 km', 'Cerca de 6.000 km', 'Cerca de 50.000 km'],
+    fact: 'Todos os trechos da Grande Muralha somam cerca de 21.000 quilômetros, mais da metade da volta da Terra.',
+  },
+  named_after_woman: {
+    q: 'Qual é o único país com o nome de uma mulher que existiu de verdade?',
+    fact: 'Santa Lúcia tem o nome de Santa Luzia de Siracusa, que viveu há cerca de 1.700 anos.',
+  },
+  upper_volta: {
+    q: 'Qual país se chamou Alto Volta até 1984?',
+    fact: 'O Alto Volta virou Burkina Faso em 1984. O nome significa "terra das pessoas honestas".',
+  },
+  pakistan_acronym: {
+    q: 'O nome de qual país foi criado em 1933 a partir dos nomes de suas regiões?',
+    fact: 'O nome Pakistan junta letras de Punjab, Afghania, Kashmir, Sindh e Baluchistan. Ele também significa "terra dos puros".',
+  },
+  shortest_war: {
+    q: 'A guerra mais curta da história durou cerca de 38 minutos. Qual país lutou contra Zanzibar?',
+    fact: 'A guerra entre o Reino Unido e Zanzibar começou e terminou na manhã de 27 de agosto de 1896.',
+  },
+  oldest_university: {
+    q: 'A universidade mais antiga ainda em funcionamento foi fundada em 859 em qual país?',
+    fact: 'A Universidade de al-Qarawiyyin, em Fez, no Marrocos, foi fundada em 859 por uma mulher, Fatima al-Fihri.',
+  },
+  named_after_prawns: {
+    q: 'Qual país tem o nome inspirado em camarões?',
+    fact: 'Marinheiros portugueses encontraram um rio cheio de camarões e o chamaram de Rio dos Camarões. Daí veio o nome do país.',
+  },
+  christiania: {
+    q: 'Qual capital se chamava Christiania até 1925?',
+    a: ['Oslo', 'Copenhague', 'Estocolmo', 'Helsinque'],
+    fact: 'Oslo foi rebatizada de Christiania em 1624, em homenagem a um rei dinamarquês. Ela retomou o nome antigo em 1925.',
+  },
+  norway_independence: {
+    q: 'Em 1905, a Noruega encerrou sua união com qual país?',
+    fact: 'A Noruega ficou unida à Dinamarca por cerca de 400 anos e depois à Suécia, até 1905.',
+  },
+
+  // ─── culture ───
+  brazil_language: {
+    q: 'Qual é a principal língua do Brasil?',
+    a: ['Português', 'Espanhol', 'Brasileiro', 'Francês'],
+    fact: 'O Brasil é o único país das Américas que fala português e tem mais falantes de português do que qualquer outro país.',
+  },
+  lego: {
+    q: 'O LEGO vem de qual país?',
+    fact: 'A LEGO foi fundada na Dinamarca em 1932. O nome vem do dinamarquês "leg godt", brinque bem.',
+  },
+  reggae: {
+    q: 'O reggae vem de qual país?',
+    fact: 'O reggae surgiu na Jamaica no fim dos anos 1960. Bob Marley o levou para o mundo todo.',
+  },
+  tango: {
+    q: 'O tango vem de qual país?',
+    fact: 'O tango nasceu na década de 1880 nos bairros portuários de Buenos Aires, na Argentina, e de Montevidéu, no Uruguai.',
+  },
+  haka: {
+    q: 'O haka é uma dança tradicional de qual país?',
+    fact: 'O haka é uma dança cerimonial do povo maori. A seleção de rúgbi da Nova Zelândia faz um antes de cada partida.',
+  },
+  yen: {
+    q: 'Qual país usa o iene?',
+    fact: 'O iene é a moeda do Japão desde 1871. A palavra significa "redondo".',
+  },
+  sushi: {
+    q: 'O sushi vem de qual país?',
+    fact: 'O sushi começou como uma forma de conservar peixe em arroz fermentado. O estilo fresco que conhecemos hoje surgiu em Tóquio na década de 1820.',
+  },
+  most_coffee: {
+    q: 'Qual país produz mais café?',
+    fact: 'O Brasil produz mais café do que qualquer outro país há mais de 150 anos, cerca de um terço da oferta mundial.',
+  },
+  most_native_speakers: {
+    q: 'Qual idioma tem mais falantes nativos?',
+    a: ['Mandarim', 'Inglês', 'Espanhol', 'Híndi'],
+    fact: 'O mandarim tem mais de 900 milhões de falantes nativos. O inglês tem mais falantes quando se contam os que o falam como segunda língua.',
+  },
+  oktoberfest: {
+    q: 'A Oktoberfest acontece em qual cidade?',
+    a: ['Munique', 'Berlim', 'Viena', 'Hamburgo'],
+    fact: 'A Oktoberfest acontece em Munique, na Alemanha. Apesar do nome, que lembra outubro, a maior parte da festa é em setembro.',
+  },
+  pizza: {
+    q: 'A pizza moderna vem de qual cidade italiana?',
+    a: ['Nápoles', 'Roma', 'Veneza', 'Milão'],
+    fact: 'A pizza como a conhecemos hoje vem de Nápoles. A Margherita, nas cores da bandeira italiana, tem o nome de uma rainha.',
+  },
+  city_of_light: {
+    q: 'Qual cidade é chamada de Cidade Luz?',
+    a: ['Paris', 'Las Vegas', 'Tóquio', 'Viena'],
+    fact: 'Paris foi uma das primeiras cidades da Europa a iluminar as ruas e um centro do saber na época do Iluminismo.',
+  },
+  hawaiian_pizza: {
+    q: 'A pizza havaiana foi inventada em qual país?',
+    fact: 'A pizza havaiana foi inventada em 1962 em Ontário, no Canadá, por Sam Panopoulos, que nasceu na Grécia.',
+  },
+  sauna_word: {
+    q: 'A palavra sauna vem de qual idioma?',
+    a: ['Finlandês', 'Sueco', 'Russo', 'Alemão'],
+    fact: 'A Finlândia tem cerca de 3 milhões de saunas para 5,6 milhões de habitantes.',
+  },
+  most_official_language: {
+    q: 'Qual idioma é língua oficial no maior número de países?',
+    a: ['Inglês', 'Francês', 'Espanhol', 'Árabe'],
+    fact: 'O inglês é língua oficial em mais de 55 países. O francês vem em segundo.',
+  },
+  switzerland_languages: {
+    q: 'Quantas línguas nacionais tem a Suíça?',
+    a: ['Quatro', 'Uma', 'Duas', 'Três'],
+    fact: 'A Suíça tem quatro línguas nacionais: alemão, francês, italiano e romanche.',
+  },
+  most_spanish_speakers: {
+    q: 'Qual país tem mais falantes de espanhol?',
+    fact: 'O México tem cerca de 130 milhões de falantes de espanhol, mais que o dobro da Espanha.',
+  },
+  no_euro: {
+    q: 'Qual destes países não usa o euro?',
+    fact: 'A Suécia faz parte da União Europeia, mas manteve sua própria moeda, a coroa.',
+  },
+  land_of_smiles: {
+    q: 'Qual país é chamado de Terra dos Sorrisos?',
+    fact: 'A Tailândia se apresenta aos visitantes como a Terra dos Sorrisos há décadas.',
+  },
+  buenos_aires_meaning: {
+    q: 'O nome de qual capital se refere a bons ares?',
+    a: ['Buenos Aires', 'Bogotá', 'Lima', 'Santiago'],
+    fact: 'Em espanhol, Buenos Aires quer dizer "bons ares" ou "ventos favoráveis". Os marinheiros deram o nome em homenagem à sua padroeira.',
+  },
+  croissant: {
+    q: 'O croissant foi inspirado num doce de qual país?',
+    fact: 'O croissant foi inspirado no kipferl, um pão doce em forma de meia-lua da Áustria. Ele chegou a Paris na década de 1830.',
+  },
+  chess_origin: {
+    q: 'O xadrez foi inventado em qual país?',
+    fact: 'O xadrez surgiu na Índia há cerca de 1.500 anos, como um jogo chamado chaturanga. Ele se espalhou para o oeste pela Pérsia.',
+  },
+  windmills: {
+    q: 'Qual país é famoso pelos moinhos de vento, tulipas e tamancos de madeira?',
+    fact: 'Os Países Baixos já tiveram cerca de 10.000 moinhos de vento. Muitos foram construídos para bombear água de terras abaixo do nível do mar.',
+  },
+  aztec_chocolate: {
+    q: 'Os astecas tomavam chocolate como uma bebida amarga. Eles viviam onde hoje fica qual país?',
+    fact: 'Os astecas tomavam chocolate frio, amargo e temperado com pimenta. O açúcar foi acrescentado depois, na Europa.',
+  },
+  panama_hat: {
+    q: 'Os chapéus-panamá são feitos em qual país?',
+    fact: 'Os chapéus-panamá sempre foram tecidos no Equador. Eles ganharam esse nome porque eram despachados pelo Panamá.',
+  },
+  dollar_ecuador: {
+    q: 'Qual país da América do Sul usa o dólar americano como moeda?',
+    fact: 'O Equador abandonou sua própria moeda, o sucre, e adotou o dólar em 2000.',
+  },
+  spain_anthem: {
+    q: 'O hino nacional de qual país não tem letra?',
+    fact: 'O hino da Espanha, a Marcha Real, não tem letra oficial. Nos jogos, a torcida acompanha cantarolando.',
+  },
+  village_named_hell: {
+    q: 'Um vilarejo chamado Hell, "inferno" em inglês, congela todo inverno. Em qual país ele fica?',
+    fact: 'Hell é um vilarejo da Noruega com estação de trem. No inverno, a temperatura pode cair a menos 20 graus Celsius.',
+  },
+  ethiopian_calendar: {
+    q: 'Qual país usa um calendário com 13 meses?',
+    fact: 'O calendário da Etiópia tem 12 meses de 30 dias e um 13º mês curto. Ele está de sete a oito anos atrás do calendário ocidental.',
+  },
+  most_bicycles: {
+    q: 'Qual país tem mais bicicletas do que pessoas?',
+    fact: 'Os Países Baixos têm cerca de 23 milhões de bicicletas para 18 milhões de habitantes.',
+  },
+  greek_anthem: {
+    q: 'O hino nacional de qual país tem 158 estrofes?',
+    fact: 'O hino da Grécia, o Hino à Liberdade, é um poema de 158 estrofes. Normalmente, só as duas primeiras são cantadas.',
+  },
+  bhutan_tv: {
+    q: 'Qual país não permitia televisão até 1999?',
+    fact: 'O Butão foi o último país do mundo a adotar a televisão, em 1999. A internet chegou no mesmo ano.',
+  },
+  city_named_batman: {
+    q: 'Uma cidade chamada Batman fica em qual país?',
+    fact: 'Batman é uma cidade de cerca de 450.000 habitantes no sudeste da Turquia. O nome vem do Rio Batman.',
+  },
+  addis_ababa_meaning: {
+    q: 'O nome de qual capital significa Flor Nova?',
+    a: ['Adis Abeba', 'Nairóbi', 'Kampala', 'Acra'],
+    fact: 'Adis Abeba, a capital da Etiópia, significa "flor nova" em amárico. A cidade foi fundada em 1886.',
+  },
+  kuala_lumpur_meaning: {
+    q: 'O nome de qual capital significa Confluência Lamacenta?',
+    a: ['Kuala Lumpur', 'Jacarta', 'Manila', 'Hanói'],
+    fact: 'Kuala Lumpur, a capital da Malásia, começou como um acampamento de mineração de estanho onde dois rios lamacentos se encontram.',
+  },
+  land_of_rabbits: {
+    q: 'O nome de qual país pode vir de uma expressão antiga que significa Terra dos Coelhos?',
+    fact: 'Uma teoria diz que marinheiros fenícios deram nome à Espanha por causa dos muitos coelhos que viram no seu litoral.',
   },
 };

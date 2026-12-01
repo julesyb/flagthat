@@ -42,7 +42,7 @@ export const natureFacts: FactSeed[] = [
 
   // ─── Medium ───
   { id: 'sheep_nz', level: 'medium', c: ['nz', 'au', 'ie', 'ar'],
-    q: 'Which country has about five sheep for every person?',
+    q: 'Which country has more than four sheep for every person?',
     fact: 'New Zealand has about 5 million people and more than 23 million sheep. In the 1980s the ratio was 22 to one.' },
   { id: 'no_snakes', level: 'medium', c: ['nz', 'au', 'in', 'br'],
     q: 'Which of these countries has no land snakes?',

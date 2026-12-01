@@ -35,7 +35,7 @@ export const flagFacts: FactSeed[] = [
     fact: "France's tricolour dates from the French Revolution. The Netherlands, Russia and Luxembourg use the same colours in horizontal stripes." },
   { id: 'germany_colours', level: 'easy', flag: 'de', c: ['de', 'be', 'at', 'lt'],
     q: 'Which flag has black, red and gold horizontal stripes?',
-    fact: "Germany's flag is black, red and gold. Belgium uses the same three colours in vertical stripes." },
+    fact: "Germany's flag is black, red and gold. Belgium uses black, yellow and red in vertical stripes." },
   { id: 'israel_star', level: 'easy', flag: 'il', c: ['il', 'gr', 'ar', 'fi'],
     q: 'Which flag has a blue six-pointed star?',
     fact: "Israel's flag shows the Star of David between two blue stripes. It was adopted in 1948." },
