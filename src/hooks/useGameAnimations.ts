@@ -1,5 +1,6 @@
 import { useRef, useCallback } from 'react';
 import { Animated } from 'react-native';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 export function useGameAnimations() {
   const fadeAnim = useRef(new Animated.Value(1)).current;
@@ -11,7 +12,7 @@ export function useGameAnimations() {
       toValue: 1,
       friction: 3,
       tension: 150,
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start();
   }, [streakScale]);
 
@@ -20,13 +21,13 @@ export function useGameAnimations() {
     Animated.timing(fadeAnim, {
       toValue: 0,
       duration: 120,
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
     }).start(() => {
       onMidpoint?.();
       Animated.timing(fadeAnim, {
         toValue: 1,
         duration: 150,
-        useNativeDriver: true,
+        useNativeDriver: NATIVE_DRIVER,
       }).start();
     });
   }, [fadeAnim]);

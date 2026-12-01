@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ScrollView, ActivityIndicator } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import AnswerMark from '../components/AnswerMark';
 import ProgressSegments from '../components/ProgressSegments';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ThemeColors, spacing, typography, fontFamily, fontSize, buildNav, buildButtons, borderRadius, layout } from '../utils/theme';
+import { ThemeColors, spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
 import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer } from '../utils/gameEngine';
@@ -514,7 +514,6 @@ export default function GameScreen({ route, navigation }: Props) {
 
 const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);
-  const n = buildNav(colors);
   return StyleSheet.create({
   container: {
     flex: 1,
@@ -553,19 +552,6 @@ const createStyles = (colors: ThemeColors) => {
     opacity: 0.25,
     borderRadius: borderRadius.none,
   },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  quitButton: {
-    ...n.backButton,
-  },
-  quitText: {
-    ...n.backText,
-  },
   centerInfo: {
     alignItems: 'center',
   },
@@ -582,9 +568,6 @@ const createStyles = (colors: ThemeColors) => {
   score: {
     ...typography.caption,
     color: colors.textSecondary,
-  },
-  quitSpacer: {
-    width: 60,
   },
   livesText: {
     ...typography.bodyBold,

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import PressableScale from './PressableScale';
 import { fontFamily, fontSize, spacing, borderRadius, typography, ThemeColors } from '../utils/theme';
@@ -9,6 +9,7 @@ import { getFactForDate, getFactContent } from '../data/facts';
 import { getDailyFactState, saveDailyFactAnswer } from '../utils/storage';
 import { GlobeIcon, CheckIcon } from './Icons';
 import FlagImage from './FlagImage';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 /**
  * Fact of the Day — an inline trivia card on the home screen.
@@ -41,7 +42,7 @@ export default function FactOfDay() {
     const timer = setTimeout(() => {
       Animated.stagger(
         80,
-        optAnims.map((a) => Animated.spring(a, { toValue: 1, useNativeDriver: true, tension: 120, friction: 10 })),
+        optAnims.map((a) => Animated.spring(a, { toValue: 1, useNativeDriver: NATIVE_DRIVER, tension: 120, friction: 10 })),
       ).start();
     }, 300);
     return () => {

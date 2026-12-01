@@ -6,7 +6,7 @@ import { t } from './i18n';
 
 export type BadgeTier = 'bronze' | 'silver' | 'gold' | 'platinum';
 
-export type BadgeIcon = 'flag' | 'globe' | 'check' | 'play' | 'lightning' | 'flame' | 'calendar' | 'clock' | 'crosshair' | 'link' | 'eye' | 'compass' | 'heart';
+export type BadgeIcon = 'flag' | 'globe' | 'check' | 'play' | 'lightning' | 'calendar' | 'clock' | 'crosshair' | 'link' | 'compass';
 
 export interface Badge {
   id: string;

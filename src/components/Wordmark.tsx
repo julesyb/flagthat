@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
 import { fontFamily, spacing, borderRadius, ThemeColors } from '../utils/theme';

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import { prefersReducedMotion } from '../hooks/useReduceMotion';
 import PressableScale from './PressableScale';
@@ -15,6 +15,7 @@ import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { useSwipe } from '../hooks/useSwipe';
 import { useLayout } from '../utils/useLayout';
 import { isContinueKey } from '../utils/shortcuts';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 interface Props {
   /** What the player answered: a country name (English) or free text in hard mode. */
@@ -43,7 +44,7 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
 
   useEffect(() => {
     if (prefersReducedMotion()) slide.setValue(1);
-    else Animated.spring(slide, { toValue: 1, useNativeDriver: true, tension: 90, friction: 12 }).start();
+    else Animated.spring(slide, { toValue: 1, useNativeDriver: NATIVE_DRIVER, tension: 90, friction: 12 }).start();
   }, [slide]);
 
   const handleDone = () => {
@@ -67,7 +68,7 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
       return true;
     },
     onEnd: (used) => {
-      if (!used) Animated.spring(drag, { toValue: 0, useNativeDriver: true, tension: 120, friction: 12 }).start();
+      if (!used) Animated.spring(drag, { toValue: 0, useNativeDriver: NATIVE_DRIVER, tension: 120, friction: 12 }).start();
     },
   });
 

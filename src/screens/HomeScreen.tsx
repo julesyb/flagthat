@@ -15,7 +15,7 @@ import { computeAtlas, weakestRegion, Atlas } from '../utils/atlas';
 import { translateName } from '../data/countryNames';
 import FlagImage from '../components/FlagImage';
 import { RootStackParamList } from '../types/navigation';
-import { GameMode, UserStats, CategoryId, GameQuestion, BASELINE_REGIONS } from '../types';
+import { GameMode, CategoryId, GameQuestion, BASELINE_REGIONS } from '../types';
 import { ChevronRightIcon, CheckIcon, LinkIcon, CalendarIcon, GlobeIcon, CrosshairIcon, FlagIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import IconTile from '../components/IconTile';
@@ -57,7 +57,6 @@ export default function HomeScreen({ navigation }: Props) {
   const totalFlags = getTotalFlagCount();
   const [mode, setMode] = useState<GameMode>('medium');
   const questionCount = HOME_QUESTION_COUNT;
-  const [stats, setStats] = useState<UserStats | null>(null);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   // The flag Home opens on: from the weakest region, regenerated on every visit
   const [opening, setOpening] = useState<{ question: GameQuestion; shownAt: number; category: CategoryId } | null>(null);
@@ -94,7 +93,6 @@ export default function HomeScreen({ navigation }: Props) {
 
   useFocusEffect(
     useCallback(() => {
-      getStats().then(setStats).catch(() => {});
       getMissedFlagIds().then((ids) => setWeakFlagCount(ids.length)).catch(() => {});
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
       getBaselineData().then(setBaseline).catch(() => {});
@@ -107,7 +105,6 @@ export default function HomeScreen({ navigation }: Props) {
       }).catch(() => {});
       Promise.all([getStats(), getFlagStats(), getBadgeData(), getDayStreakInfo(), getPersistedLevel()]).then(
         ([s, fs, bd, dsi, pl]) => {
-          setStats(s);
           const a = computeAtlas(fs);
           setAtlas(a);
           const category: CategoryId = weakestRegion(a) ?? 'all';

@@ -1,7 +1,6 @@
 import { UserStats, GameMode, CategoryId } from '../types';
 import { FlagStats, BadgeData, DayStreakInfo } from './storage';
-import { UNLOCK_THRESHOLD } from './config';
-import { getTotalFlagCount, getCategoryCount } from '../data';
+import { getTotalFlagCount } from '../data';
 import { t } from './i18n';
 
 // ─── Level requirement types ──────────────────────────────────

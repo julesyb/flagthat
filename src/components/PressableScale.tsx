@@ -2,6 +2,7 @@ import React, { useRef, useCallback } from 'react';
 import { Animated, Pressable, PressableProps, StyleProp, ViewStyle, GestureResponderEvent } from 'react-native';
 import { hapticTap } from '../utils/feedback';
 import { useReduceMotion } from '../hooks/useReduceMotion';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -36,7 +37,7 @@ export default function PressableScale({
   const to = useCallback((v: number) => {
     Animated.spring(scale, {
       toValue: v,
-      useNativeDriver: true,
+      useNativeDriver: NATIVE_DRIVER,
       speed: 40,
       bounciness: v === 1 ? 6 : 0,
     }).start();

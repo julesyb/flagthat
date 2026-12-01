@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { useColorScheme } from 'react-native';
 import { darkColors, lightColors, ThemeColors, ThemeMode } from '../utils/theme';
-import { getSettings, saveSettings, AppSettings } from '../utils/storage';
+import { getSettings, saveSettings } from '../utils/storage';
 
 interface ThemeContextValue {
   colors: ThemeColors;

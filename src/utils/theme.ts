@@ -32,7 +32,6 @@ const brand = {
   accent: ACCENT,                 // accent blocks and the app icon tile
   accentInk: inkOn(ACCENT),       // text and marks on accent blocks
   white: '#FFFFFF',
-  black: '#000000',
 };
 
 // ---- Theme palettes. Every text pair below is checked to WCAG AA. ----
@@ -124,12 +123,10 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     errorBg: p.noTint,
     overlay: p.scrim,
     white: brand.white,
-    black: brand.black,
 
     // ---- Role aliases kept so every screen maps onto the new system ----
     ink: p.text1,
     primaryLight: p.surface,
-    red: p.no,
     rule: p.line,
     ruleDark: p.line,
     border: p.line,

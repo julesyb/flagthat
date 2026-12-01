@@ -7,7 +7,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
-import { UserStats, CategoryId, BaselineRegionId, BASELINE_REGIONS } from '../types';
+import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
 import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getBadgeData, getMissedFlagIds, BadgeData, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry } from '../utils/storage';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
@@ -27,6 +27,7 @@ import PageHeader from '../components/PageHeader';
 import { BadgeDetailModal, ChallengeDetailModal, ChallengeDisplayRow } from '../components/StatsModals';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 const EMPTY_FLAG_STATS: FlagStats = {};
 const toPct = (e: { correct: number; total: number } | undefined) =>
@@ -142,8 +143,8 @@ export default function StatsScreen() {
           restFade.setValue(0);
 
           Animated.parallel([
-            Animated.timing(heroFade, { toValue: 1, duration: 300, useNativeDriver: true }),
-            Animated.spring(heroSlide, { toValue: 0, friction: 8, tension: 80, useNativeDriver: true }),
+            Animated.timing(heroFade, { toValue: 1, duration: 300, useNativeDriver: NATIVE_DRIVER }),
+            Animated.spring(heroSlide, { toValue: 0, friction: 8, tension: 80, useNativeDriver: NATIVE_DRIVER }),
           ]).start();
 
           Animated.timing(countAnim, {
@@ -153,17 +154,17 @@ export default function StatsScreen() {
 
           const progressDelay = 500;
           Animated.timing(progressFade, {
-            toValue: 1, duration: 300, delay: progressDelay, useNativeDriver: true,
+            toValue: 1, duration: 300, delay: progressDelay, useNativeDriver: NATIVE_DRIVER,
           }).start();
           Animated.timing(progressBarAnim, {
             toValue: pct, duration: 800, delay: progressDelay + 100,
             easing: Easing.out(Easing.cubic), useNativeDriver: false,
           }).start();
           Animated.timing(regionFade, {
-            toValue: 1, duration: 300, delay: progressDelay + 300, useNativeDriver: true,
+            toValue: 1, duration: 300, delay: progressDelay + 300, useNativeDriver: NATIVE_DRIVER,
           }).start();
           Animated.timing(restFade, {
-            toValue: 1, duration: 400, delay: progressDelay + 500, useNativeDriver: true,
+            toValue: 1, duration: 400, delay: progressDelay + 500, useNativeDriver: NATIVE_DRIVER,
           }).start();
         } else {
           heroFade.setValue(1);

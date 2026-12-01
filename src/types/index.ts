@@ -74,20 +74,6 @@ export interface UserStats {
   categoryStats: Partial<Record<CategoryId, { correct: number; total: number }>>;
 }
 
-export const GAME_MODES: Record<GameMode, { label: string; description: string; icon: string; hidden?: boolean }> = {
-  easy: { label: 'Easy', description: '2 multiple choice options', icon: '2' },
-  medium: { label: 'Medium', description: '4 multiple choice options', icon: '4' },
-  hard: { label: 'Hard', description: 'Free-form, type the answer', icon: 'Aa' },
-  flagpuzzle: { label: 'Flag Puzzle', description: 'Flag reveals over time', icon: '??' },
-  timeattack: { label: 'Timed Quiz', description: 'Race the clock', icon: '00' },
-  neighbors: { label: 'Neighbors', description: 'Find all bordering countries', icon: 'NB' },
-  impostor: { label: 'Flag Impostor', description: 'Spot the fake flag', icon: 'FI' },
-  capitalconnection: { label: 'Capital Connection', description: 'Match flags to capitals', icon: 'CC' },
-  daily: { label: 'Daily', description: 'Same 10 flags for everyone', icon: 'D' },
-  practice: { label: 'Practice', description: 'Review your weak flags', icon: 'PR' },
-  baseline: { label: 'Baseline', description: 'Region baseline test', icon: 'BL', hidden: true },
-};
-
 export const CATEGORIES: CategoryInfo[] = [
   // Region-based
   { id: 'africa', label: 'Africa', description: '54 countries', type: 'region', icon: 'AF' },
@@ -104,7 +90,3 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'short_names', label: 'Short Names', description: '5 letters or less', type: 'theme', icon: 'SN' },
 ];
 
-export const CATEGORY_TYPE_LABELS: Record<CategoryType, string> = {
-  region: 'By Region',
-  theme: 'By Theme',
-};

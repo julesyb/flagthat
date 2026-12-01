@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ScrollView, ActivityIndicator, useWindowDimensions } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, typography, fontFamily, buildButtons, borderRadius, buildNav, ThemeColors, fontSize } from '../utils/theme';
+import { spacing, typography, fontFamily, buildButtons, borderRadius, ThemeColors, fontSize } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
 import { generateQuestions, checkAnswer } from '../utils/gameEngine';
@@ -454,7 +454,6 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
 
 const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);
-  const n = buildNav(colors);
   return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   loadingContainer: {
@@ -480,19 +479,6 @@ const createStyles = (colors: ThemeColors) => {
   },
   timerFill: {
     height: '100%',
-  },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
-  quitButton: {
-    ...n.backButton,
-  },
-  quitText: {
-    ...n.backText,
   },
   centerInfo: {
     alignItems: 'center',

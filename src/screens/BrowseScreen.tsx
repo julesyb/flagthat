@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, useWindowDimensions } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,8 +9,6 @@ import {
   spacing,
   typography,
   borderRadius,
-  fontFamily,
-  fontSize,
 } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { FlagItem } from '../types';
@@ -40,7 +38,7 @@ const REGION_KEYS: Record<string, string> = {
 const PRACTICE_MORE = 'Practice More';
 const NUM_COLUMNS = 3;
 
-export default function BrowseScreen({ route, navigation }: Props) {
+export default function BrowseScreen({ route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();

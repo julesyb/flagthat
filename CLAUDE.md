@@ -45,7 +45,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - **Bottom nav**: accent marker above the active tab.
 
 ### Motion
-- Native driver for everything that can use it. 150-250ms, ease-out; springs for press feedback.
+- Native driver for everything that can use it: pass `useNativeDriver: NATIVE_DRIVER` from `src/utils/motion.ts` (native on iOS/Android, JS on web, so the web console stays quiet). 150-250ms, ease-out; springs for press feedback.
 - Tabs cross-fade, games push, results fade in (`App.tsx`); all motion off with Reduce Motion (`useReduceMotion`).
 - One thing moves at a time. A wrong answer is the red row, the error haptic, then the Learn sheet. No shaking.
 
@@ -66,7 +66,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/feedback.ts` — sound and haptics with runtime toggles
 - `src/utils/i18n.ts` — translation system, `t(key)` with interpolation
 - `src/utils/useLayout.ts` — responsive breakpoints hook
-- `src/utils/notifications.ts` — daily reminder scheduling
+- `src/utils/notifications.ts` — daily reminder scheduling (`notifications.web.ts` is the no-op web twin)
 - `src/utils/challengeCode.ts` — URL-safe challenge encoding/decoding
 - `src/utils/config.ts` — app domain, game constants, challenge limits
 - `src/utils/levels.ts` — 10-level progression system with requirement types and evaluation
@@ -109,7 +109,9 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - BottomNav on all non-game screens (Home, Stats, Settings, Browse, Results, GameSetup)
 - All screens use SafeAreaView with `colors.background`
 - Game screens have Exit button + no bottom nav
-- TypeScript strict mode, no `any` types
+- TypeScript strict mode, no `any` types. `noUnusedLocals` and `noUnusedParameters` are on, so dead imports, variables and parameters fail the typecheck (prefix a parameter with `_` only when a signature requires it)
+- Platform-only code uses a `.web.ts` twin (e.g. `notifications.web.ts`) rather than loading a native module on web
+- Zero warnings: `npx tsc --noEmit`, `npx jest`, `npm ci` and the web build's browser console must all be clean
 
 ### Styling
 - Spacing, padding, margins and gaps use `spacing` tokens (4px grid). No hand-typed numbers.
