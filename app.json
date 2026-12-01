@@ -7,18 +7,13 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F5EFE6"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.flagsareus.app",
       "associatedDomains": [
         "applinks:flagthat.app"
       ],
-      "minimumOSVersion": "16.4",
+      "deploymentTarget": "16.4",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
@@ -36,8 +31,6 @@
     },
     "android": {
       "package": "com.flagsareus.app",
-      "minSdkVersion": 24,
-      "targetSdkVersion": 35,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -128,7 +121,16 @@
         }
       ],
       "expo-font",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F5EFE6"
+        }
+      ]
     ],
     "extra": {
       "eas": {
