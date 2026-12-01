@@ -28,7 +28,7 @@ export function useNavTabs() {
       hapticTap();
       const route = TAB_ROUTES[tab];
       // pop: go back to the tab if it is already open, so the stack never piles up
-      navigation.dispatch(CommonActions.navigate({ name: route, pop: true }));
+      navigation.dispatch(CommonActions.navigate(route, undefined, { pop: true }));
     },
     [navigation],
   );
