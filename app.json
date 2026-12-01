@@ -15,7 +15,6 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.flagsareus.app",
-      "buildNumber": "1",
       "associatedDomains": [
         "applinks:flagthat.app"
       ],
@@ -87,7 +86,6 @@
           ]
         }
       ],
-      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#F5EFE6",
         "foregroundImage": "./assets/android-icon-foreground.png",
