@@ -1769,7 +1769,7 @@ export const factTextEs: Record<string, FactText> = {
   },
   most_people_africa: {
     q: '¿Qué país de África tiene más habitantes?',
-    fact: 'Nigeria tiene más de 220 millones de habitantes, cerca de una de cada seis personas de África.',
+    fact: 'Nigeria tiene más de 220 millones de habitantes, cerca de una de cada siete personas de África.',
   },
   driest_continent: {
     q: '¿Cuál es el continente más seco?',
@@ -2057,7 +2057,7 @@ export const factTextEs: Record<string, FactText> = {
   the_hague: {
     q: 'Ámsterdam es la capital de Países Bajos, pero ¿dónde tiene su sede el gobierno?',
     a: ['La Haya', 'Róterdam', 'Utrecht', 'Bruselas'],
-    fact: 'El parlamento y el gobierno neerlandeses tienen su sede en La Haya. También los principales tribunales de las Naciones Unidas.',
+    fact: 'El parlamento y el gobierno neerlandeses tienen su sede en La Haya. También la Corte Internacional de Justicia, el principal tribunal de las Naciones Unidas.',
   },
   windy_city: {
     q: '¿Qué ciudad tiene el apodo de la Ciudad de los Vientos?',
@@ -2217,8 +2217,8 @@ export const factTextEs: Record<string, FactText> = {
     fact: 'La paella viene de Valencia, en España. Lleva el nombre de la sartén ancha y plana en la que se cocina.',
   },
   world_cup_most: {
-    q: '¿Qué país ha ganado más veces el Mundial de fútbol masculino?',
-    fact: 'Brasil ha ganado el Mundial cinco veces. Alemania e Italia lo han ganado cuatro veces cada una.',
+    q: '¿Qué país ganó cinco veces el Mundial de fútbol masculino entre 1958 y 2002?',
+    fact: 'Brasil ganó el Mundial en 1958, 1962, 1970, 1994 y 2002.',
   },
   sumo: {
     q: 'El sumo es el deporte nacional de ¿qué país?',

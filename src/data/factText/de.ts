@@ -1770,7 +1770,7 @@ export const factTextDe: Record<string, FactText> = {
   },
   most_people_africa: {
     q: 'Welches Land in Afrika hat die meisten Einwohner?',
-    fact: 'Nigeria hat mehr als 220 Millionen Einwohner, etwa jeder sechste Mensch in Afrika.',
+    fact: 'Nigeria hat mehr als 220 Millionen Einwohner, etwa jeder siebte Mensch in Afrika.',
   },
   driest_continent: {
     q: 'Welcher ist der trockenste Kontinent?',
@@ -1783,7 +1783,7 @@ export const factTextDe: Record<string, FactText> = {
   },
   largest_in_asia: {
     q: 'Welches ist das größte Land, das ganz in Asien liegt?',
-    fact: 'China umfasst etwa 9,6 Millionen Quadratkilometer. Russland ist größer, aber ein Großteil seiner Bevölkerung lebt in Europa.',
+    fact: 'China umfasst etwa 9,6 Millionen Quadratkilometer. Russland ist größer, liegt aber zum Teil in Europa.',
   },
   longest_river_europe: {
     q: 'Welches ist der längste Fluss Europas?',
@@ -1907,7 +1907,7 @@ export const factTextDe: Record<string, FactText> = {
   baobab: {
     q: 'Für Alleen welches Baumes ist Madagaskar berühmt?',
     a: ['Baobab', 'Mammutbaum', 'Eiche', 'Zeder'],
-    fact: 'Madagaskar hat sechs der acht Baobab-Arten. Ihre dicken Stämme speichern Wasser für die Trockenzeit.',
+    fact: 'Sechs der neun Baobab-Arten wachsen auf Madagaskar. Ihre dicken Stämme speichern Wasser für die Trockenzeit.',
   },
   redwoods: {
     q: 'In welchem Land wachsen die höchsten Bäume der Welt, die Küstenmammutbäume?',
@@ -2035,7 +2035,7 @@ export const factTextDe: Record<string, FactText> = {
   forbidden_city: {
     q: 'In welcher Stadt liegt die Verbotene Stadt?',
     a: ['Peking', 'Shanghai', 'Tokio', 'Seoul'],
-    fact: 'Die Verbotene Stadt in Peking war etwa 500 Jahre lang die Heimat der chinesischen Kaiser. Sie hat rund 9.000 Räume.',
+    fact: 'Die Verbotene Stadt in Peking war etwa 500 Jahre lang die Heimat der chinesischen Kaiser. Sie hat mehr als 8.000 Räume.',
   },
   scotland_capital: {
     q: 'Was ist die Hauptstadt Schottlands?',
@@ -2058,7 +2058,7 @@ export const factTextDe: Record<string, FactText> = {
   the_hague: {
     q: 'Amsterdam ist die Hauptstadt der Niederlande, aber wo sitzt die Regierung?',
     a: ['Den Haag', 'Rotterdam', 'Utrecht', 'Brüssel'],
-    fact: 'Das niederländische Parlament und die Regierung sitzen in Den Haag. Ebenso die wichtigsten Gerichte der Vereinten Nationen.',
+    fact: 'Das niederländische Parlament und die Regierung sitzen in Den Haag. Ebenso der Internationale Gerichtshof, das wichtigste Gericht der Vereinten Nationen.',
   },
   windy_city: {
     q: 'Welche Stadt trägt den Spitznamen Windy City?',
@@ -2137,7 +2137,7 @@ export const factTextDe: Record<string, FactText> = {
   un_headquarters: {
     q: 'In welcher Stadt ist der Hauptsitz der Vereinten Nationen?',
     a: ['New York', 'Genf', 'Paris', 'Brüssel'],
-    fact: 'Der Hauptsitz der Vereinten Nationen in New York steht auf Land, das als internationales Gebiet gilt.',
+    fact: 'Der Hauptsitz der Vereinten Nationen in New York wurde 1952 eröffnet. Sein Gelände hat einen Sonderstatus: Die örtliche Polizei darf es nur mit Erlaubnis betreten.',
   },
   gold_coast: {
     q: 'Welches Land hieß früher Goldküste?',
@@ -2218,8 +2218,8 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'Paella stammt aus Valencia in Spanien. Benannt ist sie nach der breiten, flachen Pfanne, in der sie gekocht wird.',
   },
   world_cup_most: {
-    q: 'Welches Land hat die Fußball-Weltmeisterschaft der Männer am häufigsten gewonnen?',
-    fact: 'Brasilien hat die Weltmeisterschaft fünfmal gewonnen. Deutschland und Italien haben sie je viermal gewonnen.',
+    q: 'Welches Land gewann die Fußball-Weltmeisterschaft der Männer zwischen 1958 und 2002 fünfmal?',
+    fact: 'Brasilien gewann die Weltmeisterschaft 1958, 1962, 1970, 1994 und 2002.',
   },
   sumo: {
     q: 'Sumo ist der Nationalsport welches Landes?',
@@ -2368,7 +2368,7 @@ export const factTextDe: Record<string, FactText> = {
   },
   portuguese_africa: {
     q: 'In welchem dieser afrikanischen Länder ist Portugiesisch Amtssprache?',
-    fact: 'Portugiesisch ist in fünf afrikanischen Ländern Amtssprache: Angola, Mosambik, Guinea-Bissau, Kap Verde sowie São Tomé und Príncipe.',
+    fact: 'Portugiesisch ist Amtssprache in Angola, Mosambik, Guinea-Bissau, Kap Verde sowie São Tomé und Príncipe und seit 2010 auch in Äquatorialguinea.',
   },
   french_americas: {
     q: 'In welchem dieser Länder ist Französisch Amtssprache?',

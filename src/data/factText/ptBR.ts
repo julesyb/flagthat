@@ -1847,4 +1847,546 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'A cidade mais alta do mundo, a cerca de 5.100 metros, fica em qual país?',
     fact: 'La Rinconada, no Peru, é uma cidade de mineração de ouro no alto dos Andes. Dezenas de milhares de pessoas vivem lá.',
   },
+
+  // ─── nature ───
+  bald_eagle: {
+    q: 'A águia-careca é a ave nacional de qual país?',
+    fact: 'A águia-careca é símbolo dos Estados Unidos desde 1782. Ela não é careca: sua cabeça é coberta de penas brancas.',
+  },
+  koala: {
+    q: 'Os coalas só vivem na natureza em um país. Qual?',
+    fact: 'Os coalas vivem no leste da Austrália e comem quase só folhas de eucalipto. Eles dormem até 20 horas por dia.',
+  },
+  platypus: {
+    q: 'O ornitorrinco, um mamífero que põe ovos, vive em qual país?',
+    fact: 'O ornitorrinco só vive no leste da Austrália. Quando o primeiro chegou à Grã-Bretanha, os cientistas acharam que era falso.',
+  },
+  maple_syrup: {
+    q: 'Qual país produz a maior parte do xarope de bordo do mundo?',
+    fact: 'O Canadá produz cerca de três quartos do xarope de bordo do mundo, a maior parte em Quebec.',
+  },
+  hanami: {
+    q: 'O hanami, piquenique sob as cerejeiras em flor, é um costume de primavera de qual país?',
+    fact: 'No Japão, a previsão da florada das cerejeiras é acompanhada de perto toda primavera, enquanto as flores avançam para o norte pelas ilhas.',
+  },
+  northern_lights: {
+    q: 'Em qual destes países dá para ver a aurora boreal?',
+    fact: 'A aurora boreal brilha quando partículas vindas do sol atingem a alta atmosfera. Ela é mais vista perto do Círculo Polar Ártico.',
+  },
+  mount_fuji: {
+    q: 'O Monte Fuji fica em qual país?',
+    fact: 'O Monte Fuji é um vulcão ativo de 3.776 metros de altura. Sua última erupção foi em 1707.',
+  },
+  uluru: {
+    q: 'Uluru, uma rocha vermelha gigante no deserto, fica em qual país?',
+    fact: 'Uluru se ergue 348 metros acima da planície, no centro da Austrália. Ele é sagrado para o povo anangu.',
+  },
+  grand_canyon: {
+    q: 'O Grand Canyon fica em qual país?',
+    fact: 'O Grand Canyon, no Arizona, foi escavado pelo Rio Colorado. Em alguns pontos, ele tem 1,8 quilômetro de profundidade.',
+  },
+  great_lakes: {
+    q: 'Quantos Grandes Lagos existem na América do Norte?',
+    a: ['Cinco', 'Três', 'Quatro', 'Sete'],
+    fact: 'Os cinco Grandes Lagos são o Superior, o Michigan, o Huron, o Erie e o Ontário. Juntos, eles guardam cerca de um quinto da água doce de superfície do mundo.',
+  },
+  thames: {
+    q: 'O Rio Tâmisa passa por qual cidade?',
+    a: ['Londres', 'Paris', 'Dublin', 'Amsterdã'],
+    fact: 'O Tâmisa corre cerca de 350 quilômetros pelo sul da Inglaterra e atravessa o centro de Londres.',
+  },
+  seine: {
+    q: 'Qual rio passa por Paris?',
+    a: ['Sena', 'Reno', 'Loire', 'Tâmisa'],
+    fact: 'O Sena atravessa Paris a caminho do Canal da Mancha. Trinta e sete pontes o cruzam na cidade.',
+  },
+  rafflesia: {
+    q: 'A maior flor individual do mundo, a rafflesia, cresce em qual destes países?',
+    fact: 'A rafflesia pode ter um metro de diâmetro e cheira a carne podre, o que atrai as moscas que espalham seu pólen.',
+  },
+  baobab: {
+    q: 'Madagáscar é famosa pelas avenidas de qual árvore?',
+    a: ['Baobá', 'Sequoia', 'Carvalho', 'Cedro'],
+    fact: 'Madagáscar tem seis das oito espécies de baobá. Seus troncos grossos armazenam água para a estação seca.',
+  },
+  redwoods: {
+    q: 'As árvores mais altas do mundo, as sequoias-costeiras, crescem em qual país?',
+    fact: 'A árvore mais alta conhecida é uma sequoia-costeira na Califórnia, com cerca de 116 metros. Sua localização exata é mantida em segredo.',
+  },
+  dodo: {
+    q: 'O dodô vivia em uma única ilha. De qual país ela faz parte hoje?',
+    fact: 'O dodô vivia em Maurício. Ele desapareceu no fim do século XVII, menos de um século depois da chegada dos marinheiros.',
+  },
+  tornadoes: {
+    q: 'Qual país tem mais tornados?',
+    fact: 'Os Estados Unidos têm cerca de 1.200 tornados por ano, mais do que qualquer outro país.',
+  },
+  typhoons: {
+    q: 'Furacões e tufões são o mesmo tipo de tempestade. Onde eles se chamam tufões?',
+    a: ['No noroeste do Pacífico', 'No Atlântico', 'No Oceano Índico', 'No Mediterrâneo'],
+    fact: 'A mesma tempestade é um furacão no Atlântico, um tufão no noroeste do Pacífico e um ciclone no Oceano Índico.',
+  },
+  etna: {
+    q: 'O Monte Etna, um dos vulcões mais ativos do mundo, fica em qual país?',
+    fact: 'O Monte Etna, na ilha da Sicília, entra em erupção com frequência. Agricultores cultivam uvas no seu solo vulcânico fértil.',
+  },
+  table_mountain: {
+    q: 'A Montanha da Mesa, com seu topo plano, fica acima de qual cidade?',
+    a: ['Cidade do Cabo', 'Rio de Janeiro', 'Sydney', 'Lisboa'],
+    fact: 'A Montanha da Mesa se ergue acima da Cidade do Cabo, na África do Sul. Quando as nuvens escorrem pelo topo, os moradores dizem que é a toalha de mesa.',
+  },
+  ganges: {
+    q: 'O Ganges, um rio sagrado do hinduísmo, corre principalmente por qual país?',
+    fact: 'O Ganges corre cerca de 2.500 quilômetros pelo norte da Índia e entra em Bangladesh, onde encontra o mar.',
+  },
+  yellowstone: {
+    q: 'O primeiro parque nacional do mundo, Yellowstone, fica em qual país?',
+    fact: 'Yellowstone virou parque nacional em 1872. Ele tem cerca de metade de todos os gêiseres da Terra.',
+  },
+  ireland_snakes: {
+    q: 'Qual destes países não tem cobras nativas?',
+    fact: 'A lenda diz que São Patrício expulsou as cobras da Irlanda. Na verdade, nenhuma chegou lá depois da última Era Glacial.',
+  },
+  lake_michigan: {
+    q: 'Qual dos Grandes Lagos fica inteiramente nos Estados Unidos?',
+    a: ['Lago Michigan', 'Lago Superior', 'Lago Erie', 'Lago Ontário'],
+    fact: 'O Lago Michigan é o único dos Grandes Lagos totalmente dentro dos Estados Unidos. Os outros quatro são divididos com o Canadá.',
+  },
+  botswana_elephants: {
+    q: 'Qual país tem mais elefantes selvagens?',
+    fact: 'Botsuana tem cerca de 130.000 elefantes, aproximadamente um terço de todos os elefantes da África.',
+  },
+  aloe_socotra: {
+    q: 'O Atacama, o Gobi e o Kalahari são exemplos de quê?',
+    a: ['Um deserto', 'Uma floresta tropical', 'Um pântano', 'Uma tundra'],
+    fact: 'Os três são desertos: o Atacama no Chile, o Gobi na Mongólia e na China, e o Kalahari no sul da África.',
+  },
+
+  // ─── geography ───
+  hawaii: {
+    q: 'O Havaí faz parte de qual país?',
+    fact: 'O Havaí se tornou o 50º estado dos Estados Unidos em 1959. É o único estado formado só por ilhas.',
+  },
+  tasmania: {
+    q: 'A Tasmânia é um estado insular de qual país?',
+    fact: 'A Tasmânia fica cerca de 240 quilômetros ao sul da parte continental da Austrália. Lá vive o diabo-da-tasmânia.',
+  },
+  sicily: {
+    q: 'A ilha da Sicília pertence a qual país?',
+    fact: 'A Sicília é a maior ilha do Mediterrâneo. Ela fica logo depois da ponta da bota italiana.',
+  },
+  nz_main_islands: {
+    q: 'Como se chamam as duas ilhas principais da Nova Zelândia?',
+    a: ['Ilha Norte e Ilha Sul', 'Ilha Leste e Ilha Oeste', 'Ilha de Cima e Ilha de Baixo', 'Ilha Grande e Ilha Pequena'],
+    fact: 'As duas ilhas principais da Nova Zelândia se chamam simplesmente Ilha Norte e Ilha Sul.',
+  },
+  seven_continents: {
+    q: 'Quantos continentes existem na contagem mais comum?',
+    a: ['Sete', 'Cinco', 'Seis', 'Oito'],
+    fact: 'A contagem mais comum é de sete continentes. Alguns países ensinam seis ou cinco, juntando alguns deles.',
+  },
+  five_oceans: {
+    q: 'Quantos oceanos existem?',
+    a: ['Cinco', 'Três', 'Quatro', 'Sete'],
+    fact: 'Existem cinco oceanos: Pacífico, Atlântico, Índico, Austral e Ártico.',
+  },
+  equator_crosses: {
+    q: 'Qual destes continentes o equador atravessa?',
+    a: ['África', 'Europa', 'América do Norte', 'Austrália'],
+    fact: 'O equador atravessa a América do Sul, a África e as ilhas da Ásia. Ele não toca a Europa, a América do Norte nem a Austrália.',
+  },
+  big_apple: {
+    q: 'Qual cidade tem o apelido de Big Apple, a Grande Maçã?',
+    a: ['Nova York', 'Chicago', 'Los Angeles', 'Boston'],
+    fact: 'Nova York é chamada de Big Apple desde os anos 1920. O nome se espalhou a partir de jornalistas de corridas de cavalos.',
+  },
+  big_ben: {
+    q: 'O Big Ben fica em qual cidade?',
+    a: ['Londres', 'Paris', 'Berlim', 'Dublin'],
+    fact: 'Big Ben é o nome do grande sino. A torre que o abriga é a Torre Elizabeth, em Londres.',
+  },
+  colosseum: {
+    q: 'O Coliseu fica em qual cidade?',
+    a: ['Roma', 'Atenas', 'Istambul', 'Nápoles'],
+    fact: 'O Coliseu de Roma foi inaugurado no ano 80 e cabia cerca de 50.000 pessoas.',
+  },
+  acropolis: {
+    q: 'A Acrópole fica em qual país?',
+    fact: 'A Acrópole fica num morro rochoso acima de Atenas. O Partenon, no alto, foi concluído em 432 a.C.',
+  },
+  stonehenge: {
+    q: 'Stonehenge fica em qual país?',
+    fact: 'Stonehenge, na Inglaterra, foi construído há cerca de 5.000 anos. Algumas de suas pedras vieram do País de Gales, a cerca de 250 quilômetros.',
+  },
+  sydney_opera: {
+    q: 'A Ópera de Sydney fica em qual país?',
+    fact: 'A Ópera de Sydney foi inaugurada em 1973. Ela foi projetada por um arquiteto dinamarquês, Jørn Utzon.',
+  },
+  golden_gate: {
+    q: 'A ponte Golden Gate fica em qual cidade?',
+    a: ['São Francisco', 'Nova York', 'Los Angeles', 'Seattle'],
+    fact: 'A ponte Golden Gate foi inaugurada em 1937. Sua cor se chama International Orange, laranja internacional.',
+  },
+  kremlin: {
+    q: 'O Kremlin fica em qual cidade?',
+    a: ['Moscou', 'São Petersburgo', 'Kiev', 'Minsk'],
+    fact: 'Kremlin quer dizer fortaleza. O Kremlin de Moscou é o mais conhecido dos muitos kremlins das cidades russas.',
+  },
+  forbidden_city: {
+    q: 'A Cidade Proibida fica em qual cidade?',
+    a: ['Pequim', 'Xangai', 'Tóquio', 'Seul'],
+    fact: 'A Cidade Proibida, em Pequim, foi a casa dos imperadores chineses por cerca de 500 anos. Ela tem cerca de 9.000 cômodos.',
+  },
+  scotland_capital: {
+    q: 'Qual é a capital da Escócia?',
+    a: ['Edimburgo', 'Glasgow', 'Aberdeen', 'Inverness'],
+    fact: 'Edimburgo é a capital da Escócia. Glasgow é sua maior cidade.',
+  },
+  japan_main_islands: {
+    q: 'O Japão é formado principalmente por quantas ilhas principais?',
+    a: ['Quatro', 'Duas', 'Três', 'Seis'],
+    fact: 'As quatro ilhas principais do Japão são Honshu, Hokkaido, Kyushu e Shikoku. Há também cerca de 14.000 ilhas menores.',
+  },
+  corsica: {
+    q: 'A ilha da Córsega pertence a qual país?',
+    fact: 'A Córsega pertence à França. Napoleão Bonaparte nasceu lá em 1769.',
+  },
+  crete: {
+    q: 'A ilha de Creta pertence a qual país?',
+    fact: 'Creta é a maior ilha grega. Os minoicos construíram palácios lá há cerca de 4.000 anos.',
+  },
+  the_hague: {
+    q: 'Amsterdã é a capital dos Países Baixos, mas onde fica o governo?',
+    a: ['Haia', 'Roterdã', 'Utrecht', 'Bruxelas'],
+    fact: 'O parlamento e o governo holandeses ficam em Haia. Os principais tribunais das Nações Unidas também.',
+  },
+  windy_city: {
+    q: 'Qual cidade tem o apelido de Cidade dos Ventos?',
+    a: ['Chicago', 'Seattle', 'Boston', 'Denver'],
+    fact: 'O apelido de Chicago pode vir dos ventos do lago ou dos seus políticos que falavam demais. Ninguém sabe ao certo.',
+  },
+  eiffel_year: {
+    q: 'A Torre Eiffel foi construída para uma exposição mundial em qual ano?',
+    a: ['1889', '1789', '1900', '1925'],
+    fact: 'A Torre Eiffel foi construída para a Exposição Universal de 1889, em Paris. Ela deveria ficar de pé só por 20 anos.',
+  },
+  sagrada_familia: {
+    q: 'A Sagrada Família, uma igreja ainda em obras depois de mais de 140 anos, fica em qual cidade?',
+    a: ['Barcelona', 'Madri', 'Lisboa', 'Sevilha'],
+    fact: 'As obras da Sagrada Família, em Barcelona, começaram em 1882. Seu arquiteto, Antoni Gaudí, dedicou mais de 40 anos a ela.',
+  },
+  angkor_wat: {
+    q: 'Angkor Wat fica em qual país?',
+    fact: 'Angkor Wat, no Camboja, foi construído no século XII. É o maior monumento religioso do mundo.',
+  },
+  sphinx: {
+    q: 'A Grande Esfinge fica ao lado das pirâmides de qual cidade?',
+    a: ['Gizé', 'Luxor', 'Alexandria', 'Assuã'],
+    fact: 'A Grande Esfinge de Gizé tem cerca de 4.500 anos. Ela tem corpo de leão e cabeça de homem.',
+  },
+  neuschwanstein: {
+    q: 'Neuschwanstein, o castelo que inspirou a Disney, fica em qual país?',
+    fact: 'Neuschwanstein foi construído no século XIX para o rei Luís II da Baviera, no sul da Alemanha.',
+  },
+  petronas: {
+    q: 'As Torres Gêmeas Petronas ficam em qual cidade?',
+    a: ['Kuala Lumpur', 'Singapura', 'Bangkok', 'Jacarta'],
+    fact: 'As Torres Petronas, em Kuala Lumpur, foram os prédios mais altos do mundo de 1998 a 2004.',
+  },
+  hagia_sophia: {
+    q: 'A Santa Sofia fica em qual cidade?',
+    a: ['Istambul', 'Atenas', 'Roma', 'Cairo'],
+    fact: 'A Santa Sofia, em Istambul, foi concluída em 537. Ela já foi catedral, mesquita e museu.',
+  },
+  bolivia_two_capitals: {
+    q: 'Sucre é a capital oficial da Bolívia. Qual cidade é a sede do governo?',
+    a: ['La Paz', 'Santa Cruz', 'Cochabamba', 'Potosí'],
+    fact: 'A Bolívia divide a capital: Sucre abriga o tribunal mais alto, e La Paz, o presidente e o parlamento.',
+  },
+  alhambra: {
+    q: 'O palácio de Alhambra fica em qual país?',
+    fact: 'A Alhambra, em Granada, na Espanha, foi construída por governantes muçulmanos nos séculos XIII e XIV.',
+  },
+
+  // ─── history ───
+  first_in_space: {
+    q: 'Qual país mandou a primeira pessoa ao espaço?',
+    a: ['A União Soviética', 'Os Estados Unidos', 'A China', 'A França'],
+    fact: 'Yuri Gagarin, da União Soviética, deu a volta na Terra em 12 de abril de 1961. O voo durou 108 minutos.',
+  },
+  moon_landing: {
+    q: 'Em que ano as pessoas pisaram na Lua pela primeira vez?',
+    a: ['1969', '1959', '1972', '1965'],
+    fact: 'Neil Armstrong e Buzz Aldrin pousaram na Lua em 20 de julho de 1969.',
+  },
+  columbus_year: {
+    q: 'Em que ano Colombo chegou pela primeira vez às Américas?',
+    a: ['1492', '1592', '1392', '1500'],
+    fact: 'Colombo desembarcou nas Bahamas em outubro de 1492. Ele achava que tinha chegado à Ásia.',
+  },
+  us_independence: {
+    q: 'Em que ano os Estados Unidos declararam independência?',
+    a: ['1776', '1789', '1812', '1676'],
+    fact: 'A Declaração de Independência foi adotada em 4 de julho de 1776, data hoje comemorada como o Dia da Independência.',
+  },
+  vikings_home: {
+    q: 'Os vikings vieram de qual parte da Europa?',
+    a: ['A Escandinávia', 'Os Bálcãs', 'A Península Ibérica', 'Os Alpes'],
+    fact: 'Os vikings vieram do que hoje são a Dinamarca, a Noruega e a Suécia. Eles navegaram até o Canadá e Bagdá.',
+  },
+  un_headquarters: {
+    q: 'A sede das Nações Unidas fica em qual cidade?',
+    a: ['Nova York', 'Genebra', 'Paris', 'Bruxelas'],
+    fact: 'A sede das Nações Unidas, em Nova York, fica num terreno considerado território internacional.',
+  },
+  gold_coast: {
+    q: 'Qual país já se chamou Costa do Ouro?',
+    fact: 'A Costa do Ouro virou Gana em 1957, uma das primeiras colônias africanas a conquistar a independência.',
+  },
+  german_reunification: {
+    q: 'Em que ano a Alemanha Oriental e a Ocidental voltaram a se unir?',
+    a: ['1990', '1989', '1991', '1985'],
+    fact: 'A Alemanha se reunificou em 3 de outubro de 1990, menos de um ano depois da abertura do Muro de Berlim.',
+  },
+  titanic_built: {
+    q: 'O Titanic foi construído em qual cidade?',
+    a: ['Belfast', 'Liverpool', 'Southampton', 'Glasgow'],
+    fact: 'O Titanic foi construído em Belfast e partiu de Southampton em abril de 1912.',
+  },
+  great_pyramid_age: {
+    q: 'Quantos anos tem a Grande Pirâmide de Gizé?',
+    a: ['Cerca de 4.500 anos', 'Cerca de 2.000 anos', 'Cerca de 1.000 anos', 'Cerca de 10.000 anos'],
+    fact: 'A Grande Pirâmide foi construída há cerca de 4.500 anos. Ela foi a construção mais alta do mundo por quase 4.000 anos.',
+  },
+  ancient_wonder: {
+    q: 'Qual das Sete Maravilhas do Mundo Antigo ainda está de pé?',
+    a: ['A Grande Pirâmide de Gizé', 'O Colosso de Rodes', 'O Farol de Alexandria', 'Os Jardins Suspensos da Babilônia'],
+    fact: 'A Grande Pirâmide de Gizé é a mais antiga das Sete Maravilhas e a única ainda de pé.',
+  },
+  euro_cash: {
+    q: 'Em que ano as moedas e cédulas de euro entraram em circulação?',
+    a: ['2002', '1999', '1995', '2008'],
+    fact: 'As moedas e cédulas de euro chegaram em 1º de janeiro de 2002. O euro já existia para os bancos desde 1999.',
+  },
+  marco_polo: {
+    q: 'O viajante Marco Polo era de qual cidade?',
+    a: ['Veneza', 'Roma', 'Gênova', 'Florença'],
+    fact: 'Marco Polo saiu de Veneza em 1271 e passou cerca de 17 anos na China.',
+  },
+  india_independence: {
+    q: 'Em que ano a Índia se tornou independente?',
+    a: ['1947', '1857', '1950', '1919'],
+    fact: 'A Índia se tornou independente da Grã-Bretanha em 15 de agosto de 1947.',
+  },
+  holland_name: {
+    q: 'Qual país costuma ser chamado de Holanda, embora a Holanda seja só uma parte dele?',
+    fact: 'A Holanda corresponde a duas das doze províncias dos Países Baixos. O governo pede que se use o nome completo.',
+  },
+  formosa: {
+    q: 'Qual ilha já se chamou Formosa?',
+    a: ['Taiwan', 'Sri Lanka', 'Madagáscar', 'Bornéu'],
+    fact: 'O nome vem do português Ilha Formosa, ilha bonita. Ele foi usado na Europa durante séculos.',
+  },
+  abyssinia: {
+    q: 'Qual país já foi conhecido na Europa como Abissínia?',
+    fact: 'A Etiópia foi chamada de Abissínia na Europa durante séculos. É um dos países mais antigos do mundo.',
+  },
+  first_woman_pm: {
+    q: 'Qual país teve a primeira mulher primeira-ministra do mundo?',
+    fact: 'Sirimavo Bandaranaike se tornou primeira-ministra do Sri Lanka, então Ceilão, em 1960.',
+  },
+  magellan: {
+    q: 'A primeira viagem de volta ao mundo, liderada por Magalhães, navegava a serviço de qual país?',
+    fact: 'Fernão de Magalhães era português, mas navegava a serviço da Espanha. Ele morreu no caminho, e só um dos cinco navios voltou para casa, em 1522.',
+  },
+  dahomey: {
+    q: 'Qual país já se chamou Daomé?',
+    fact: 'Daomé foi um reino da África Ocidental conhecido por seu exército de mulheres guerreiras. O país adotou o nome Benim em 1975.',
+  },
+  rio_capital: {
+    q: 'Qual país europeu foi governado a partir do Rio de Janeiro por 13 anos?',
+    fact: 'A família real portuguesa fugiu para o Brasil em 1808. O Rio de Janeiro foi a capital do império português até 1821.',
+  },
+
+  // ─── culture ───
+  kimchi: {
+    q: 'O kimchi, repolho fermentado e apimentado, vem de qual país?',
+    fact: 'Na Coreia, o kimchi acompanha quase todas as refeições. Muitas famílias têm uma geladeira só para ele.',
+  },
+  paella: {
+    q: 'A paella vem de qual país?',
+    fact: 'A paella vem de Valência, na Espanha. O nome vem da panela larga e rasa em que ela é feita.',
+  },
+  world_cup_most: {
+    q: 'Qual país ganhou a Copa do Mundo de futebol masculino mais vezes?',
+    fact: 'O Brasil ganhou a Copa do Mundo cinco vezes. Alemanha e Itália ganharam quatro vezes cada.',
+  },
+  sumo: {
+    q: 'O sumô é o esporte nacional de qual país?',
+    fact: 'O sumô faz parte da vida japonesa há mais de 1.000 anos. Muitos campeões recentes vieram da Mongólia.',
+  },
+  yoga: {
+    q: 'A ioga surgiu em qual país?',
+    fact: 'A ioga surgiu na Índia há mais de 2.000 anos. A palavra vem do sânscrito para "unir".',
+  },
+  flamenco: {
+    q: 'O flamenco, música e dança, vem de qual país?',
+    fact: 'O flamenco vem da Andaluzia, no sul da Espanha. Ele mistura tradições ciganas, mouras e espanholas.',
+  },
+  samba: {
+    q: 'O samba é a música do carnaval de qual país?',
+    fact: 'As escolas de samba passam o ano inteiro se preparando para o desfile de carnaval do Rio de Janeiro.',
+  },
+  kpop: {
+    q: 'O K-pop vem de qual país?',
+    fact: 'K-pop é a abreviação de pop coreano. Os grupos treinam por anos antes de lançar a primeira música.',
+  },
+  pound_sterling: {
+    q: 'Qual moeda o Reino Unido usa?',
+    a: ['A libra', 'O euro', 'O dólar', 'O franco'],
+    fact: 'A libra esterlina é a moeda mais antiga ainda em uso, com mais de 1.200 anos.',
+  },
+  rupee: {
+    q: 'Qual moeda a Índia usa?',
+    a: ['A rupia', 'O yuan', 'O baht', 'O ringgit'],
+    fact: 'As cédulas indianas mostram o valor em 17 idiomas.',
+  },
+  yuan: {
+    q: 'Qual moeda a China usa?',
+    a: ['O yuan', 'O iene', 'O won', 'A rupia'],
+    fact: 'A moeda da China é o renminbi, que quer dizer dinheiro do povo. Sua unidade principal é o yuan.',
+  },
+  peso_mexico: {
+    q: 'Qual moeda o México usa?',
+    a: ['O peso', 'O real', 'O dólar', 'O sol'],
+    fact: 'O México usa o peso. O símbolo $ era usado para o peso antes do dólar americano.',
+  },
+  konnichiwa: {
+    q: '"Konnichiwa" quer dizer olá em qual idioma?',
+    a: ['Japonês', 'Chinês', 'Coreano', 'Tailandês'],
+    fact: 'Konnichiwa é um cumprimento usado durante o dia em japonês. De manhã, as pessoas dizem ohayō.',
+  },
+  namaste: {
+    q: '"Namaste" é um cumprimento em qual destes idiomas?',
+    a: ['Híndi', 'Tailandês', 'Persa', 'Turco'],
+    fact: 'Namaste é dito com as palmas das mãos unidas. Significa "eu me curvo a você".',
+  },
+  ciao: {
+    q: '"Ciao" quer dizer olá e tchau em qual idioma?',
+    a: ['Italiano', 'Espanhol', 'Português', 'Francês'],
+    fact: 'Ciao vem de uma antiga expressão veneziana que significa "seu servo".',
+  },
+  poutine: {
+    q: 'A poutine, batata frita com pedaços de queijo fresco e molho, vem de qual país?',
+    fact: 'A poutine foi servida pela primeira vez em Quebec, no Canadá, na década de 1950.',
+  },
+  haggis: {
+    q: 'O haggis é o prato nacional de qual nação?',
+    a: ['Escócia', 'Irlanda', 'País de Gales', 'Inglaterra'],
+    fact: 'Na Escócia, o haggis é comido todo 25 de janeiro, na Noite de Burns, depois que um poema é lido para ele.',
+  },
+  pho: {
+    q: 'O pho, uma sopa de macarrão, vem de qual país?',
+    fact: 'O pho surgiu no norte do Vietnã no começo do século XX. Ele é muito comido no café da manhã.',
+  },
+  tea_per_person: {
+    q: 'As pessoas de qual país bebem mais chá por pessoa?',
+    fact: 'Na Turquia, cada pessoa bebe cerca de 3 quilos de chá por ano, servido em copinhos em forma de tulipa.',
+  },
+  coffee_per_person: {
+    q: 'As pessoas de qual país bebem mais café por pessoa?',
+    fact: 'Cada finlandês consome cerca de 12 quilos de café por ano. Lá, os trabalhadores costumam ter pausas para o café garantidas por lei.',
+  },
+  bollywood: {
+    q: 'Os filmes de Bollywood são feitos principalmente em qual cidade?',
+    a: ['Mumbai', 'Délhi', 'Calcutá', 'Chennai'],
+    fact: 'O nome Bollywood mistura Bombaim, o antigo nome de Mumbai, com Hollywood.',
+  },
+  nollywood: {
+    q: 'Nollywood é a indústria de cinema de qual país?',
+    fact: 'Nollywood, na Nigéria, faz mais filmes por ano do que Hollywood, muitas vezes com orçamentos bem pequenos.',
+  },
+  rouble: {
+    q: 'Qual moeda a Rússia usa?',
+    a: ['O rublo', 'O złoty', 'A coroa', 'O lev'],
+    fact: 'O rublo é uma das moedas mais antigas da Europa, usada desde o século XIV.',
+  },
+  swiss_franc: {
+    q: 'Qual moeda a Suíça usa?',
+    a: ['O franco', 'O euro', 'A coroa', 'O marco'],
+    fact: 'A Suíça usa o franco suíço. O país não faz parte da União Europeia e nunca adotou o euro.',
+  },
+  rand: {
+    q: 'Qual moeda a África do Sul usa?',
+    a: ['O rand', 'O xelim', 'O naira', 'O dinar'],
+    fact: 'O rand tem o nome de Witwatersrand, a serra perto de Joanesburgo onde se achou ouro em 1886.',
+  },
+  real_brazil: {
+    q: 'Qual moeda o Brasil usa?',
+    a: ['O real', 'O peso', 'O escudo', 'O sol'],
+    fact: 'O Brasil usa o real desde 1994. As cédulas mostram animais como a onça-pintada e o mico-leão-dourado.',
+  },
+  won: {
+    q: 'Qual moeda a Coreia do Sul usa?',
+    a: ['O won', 'O iene', 'O yuan', 'O baht'],
+    fact: 'Won, iene e yuan vêm da mesma palavra chinesa, que quer dizer redondo.',
+  },
+  baht: {
+    q: 'Qual moeda a Tailândia usa?',
+    a: ['O baht', 'A rupia', 'O dong', 'O peso'],
+    fact: 'O baht era originalmente uma unidade de peso para a prata. Toda cédula tailandesa mostra o rei.',
+  },
+  lira: {
+    q: 'Qual moeda a Turquia usa?',
+    a: ['A lira', 'O dinar', 'O rial', 'O euro'],
+    fact: 'Em 2005, a Turquia cortou seis zeros da sua moeda. Uma lira nova substituiu 1.000.000 de liras antigas.',
+  },
+  shekel: {
+    q: 'Qual moeda Israel usa?',
+    a: ['O shekel', 'O dinar', 'A libra', 'A lira'],
+    fact: 'O shekel era uma unidade de peso na Antiguidade, citada na Bíblia.',
+  },
+  jambo: {
+    q: '"Jambo" quer dizer olá em qual idioma?',
+    a: ['Suaíli', 'Zulu', 'Amárico', 'Iorubá'],
+    fact: 'O suaíli é falado por dezenas de milhões de pessoas na África Oriental, do Quênia e da Tanzânia até Uganda.',
+  },
+  aloha: {
+    q: '"Aloha" quer dizer olá e tchau em qual idioma?',
+    a: ['Havaiano', 'Maori', 'Samoano', 'Taitiano'],
+    fact: 'Aloha também quer dizer amor e bondade. O havaiano tem só 13 letras.',
+  },
+  kia_ora: {
+    q: '"Kia ora" é um cumprimento em qual idioma?',
+    a: ['Maori', 'Havaiano', 'Fijiano', 'Tonganês'],
+    fact: 'Kia ora quer dizer "fique bem" em maori. É usado em toda a Nova Zelândia, tanto em inglês quanto em maori.',
+  },
+  sawasdee: {
+    q: '"Sawasdee" quer dizer olá em qual idioma?',
+    a: ['Tailandês', 'Vietnamita', 'Khmer', 'Malaio'],
+    fact: 'Em tailandês, por educação, os homens acrescentam "khrap" e as mulheres, "kha" no fim de sawasdee.',
+  },
+  portuguese_africa: {
+    q: 'Em qual destes países africanos o português é a língua oficial?',
+    fact: 'O português é oficial em cinco países africanos: Angola, Moçambique, Guiné-Bissau, Cabo Verde e São Tomé e Príncipe.',
+  },
+  french_americas: {
+    q: 'Em qual destes países o francês é língua oficial?',
+    fact: 'O Haiti tem duas línguas oficiais, o francês e o crioulo haitiano. A maioria das pessoas fala crioulo em casa.',
+  },
+  zloty: {
+    q: 'Qual moeda a Polônia usa?',
+    a: ['O złoty', 'O florim', 'A coroa', 'O euro'],
+    fact: 'Złoty quer dizer dourado em polonês. A Polônia faz parte da União Europeia, mas manteve sua própria moeda.',
+  },
+  dong: {
+    q: 'Qual moeda o Vietnã usa?',
+    a: ['O dong', 'O kip', 'O riel', 'O baht'],
+    fact: 'O Vietnã usa o dong. Os preços muitas vezes chegam às centenas de milhares, então um café pode custar 50.000 dong.',
+  },
+  india_languages: {
+    q: 'Quantos idiomas estão listados oficialmente na Constituição da Índia?',
+    a: ['22', '2', '10', '40'],
+    fact: 'A Constituição da Índia lista 22 idiomas. O governo nacional usa o híndi e o inglês.',
+  },
 };
