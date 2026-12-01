@@ -161,6 +161,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    emptyBody: 'Spiel eine Runde, dann erscheinen hier deine Statistiken.',
     accuracy: 'Genauigkeit',
     percentComplete: '{pct}% abgeschlossen',
     badges: 'Abzeichen',

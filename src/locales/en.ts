@@ -167,6 +167,7 @@ const en = {
 
   // ─── Stats Screen ────────────────────────────────────────
   stats: {
+    emptyBody: 'Play a round and your stats will start filling in here.',
     accuracy: 'Accuracy',
     percentComplete: '{pct}% complete',
     level: 'Level {level}',

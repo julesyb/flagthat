@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, useWindowDimensions } from 'react-native';
 import SegBtn from '../components/SegBtn';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -93,6 +93,11 @@ export default function BrowseScreen({ route }: Props) {
     }
     return [...REGIONS];
   }, [missedFlagIds]);
+
+  // Practising cleared every miss: the filter chip goes, so don't stay on it
+  useEffect(() => {
+    if (!filterOptions.includes(selectedFilter)) setSelectedFilter(filterOptions[0]);
+  }, [filterOptions, selectedFilter]);
 
   // Calculate card dimensions based on available width
   const cardGap = spacing.sm;

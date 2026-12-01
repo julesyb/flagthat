@@ -161,6 +161,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    emptyBody: '\u73a9\u4e00\u8f6e\uff0c\u4f60\u7684\u7edf\u8ba1\u5c31\u4f1a\u51fa\u73b0\u5728\u8fd9\u91cc\u3002',
     percentComplete: '\u5df2\u5b8c\u6210{pct}%',
     badges: '\u6210\u5c31',
     badgesEarned: '\u5df2\u83b7\u5f97{earned}/{total}',

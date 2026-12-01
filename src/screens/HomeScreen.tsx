@@ -216,7 +216,8 @@ export default function HomeScreen({ navigation }: Props) {
     return false;
   });
 
-  const onboardingComplete = baseline ? baseline.completedAt !== null : true;
+  // The region test card shows until it's done, unless the player chose to skip it
+  const onboardingComplete = baseline ? baseline.completedAt !== null || !!baseline.skipped : true;
   const onboardingCount = baseline ? BASELINE_REGIONS.filter((r) => baseline.regions[r]).length : 0;
   const nextRegion = baseline ? BASELINE_REGIONS.find((r) => !baseline.regions[r]) ?? BASELINE_REGIONS[0] : BASELINE_REGIONS[0];
 

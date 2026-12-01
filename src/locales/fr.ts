@@ -161,6 +161,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    emptyBody: 'Jouez une partie et vos statistiques appara\u00eetront ici.',
     percentComplete: '{pct}% termin\u00e9',
     badges: 'Badges',
     badgesEarned: '{earned}/{total} obtenus',

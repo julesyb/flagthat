@@ -8,8 +8,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ThemeColors, spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
-import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer, suggestCountries } from '../utils/gameEngine';
-import { getMissedFlagIds, getSettings } from '../utils/storage';
+import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer, suggestCountries, getTodayDateString } from '../utils/gameEngine';
+import { getMissedFlagIds, getSettings, isDailyCompleteToday } from '../utils/storage';
 import { hapticCorrect, hapticWrong, hapticTap, playCorrectSound, playWrongSound } from '../utils/feedback';
 import { t } from '../utils/i18n';
 import { translateName, flagName } from '../data/countryNames';
@@ -77,7 +77,11 @@ export default function GameScreen({ route, navigation }: Props) {
     if (challenge) {
       start(buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || []);
     } else if (config.mode === 'daily') {
-      start(generateDailyQuestions(config.dailyDate));
+      // One go per day, even from a pasted link
+      isDailyCompleteToday().then((done) => {
+        if (done && (!config.dailyDate || config.dailyDate === getTodayDateString())) leave();
+        else start(generateDailyQuestions(config.dailyDate));
+      }).catch(() => start(generateDailyQuestions(config.dailyDate)));
     } else if (config.mode === 'practice') {
       getMissedFlagIds().then((ids) => start(generatePracticeQuestions(ids))).catch(leave);
     } else if (opening && !isTimeAttack) {

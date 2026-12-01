@@ -161,6 +161,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    emptyBody: 'Jogue uma rodada e suas estat\u00edsticas come\u00e7ar\u00e3o a aparecer aqui.',
     percentComplete: '{pct}% completo',
     badges: 'Conquistas',
     badgesEarned: '{earned}/{total} conquistadas',

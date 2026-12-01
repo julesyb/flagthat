@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
-import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography } from '../utils/theme';
+import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
 import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getBadgeData, getMissedFlagIds, BadgeData, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry } from '../utils/storage';
@@ -379,6 +379,19 @@ export default function StatsScreen() {
             <PageHeader title={t('stats.yourStats')} subtitle={t('stats.allTime')} />
             <StreakPill days={dayStreakInfo.current} />
           </View>
+          {stats.totalGamesPlayed === 0 && (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>{t('stats.emptyBody')}</Text>
+              <PressableScale
+                style={styles.emptyButton}
+                onPress={() => navigation.navigate('Home', undefined, { pop: true })}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.play')}
+              >
+                <Text style={styles.emptyButtonText}>{t('common.play')}</Text>
+              </PressableScale>
+            </View>
+          )}
           <View style={styles.heroCard}>
             <View style={styles.heroStatItem}>
               <Text style={[styles.heroStatValue, { color: colors.text }]}>{stats.totalGamesPlayed}</Text>
@@ -745,8 +758,17 @@ export default function StatsScreen() {
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  emptyCard: {
+    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
+    borderRadius: borderRadius.lg, padding: spacing.md, gap: spacing.md, marginBottom: spacing.sm,
+  },
+  emptyText: { ...typography.body, color: colors.textSecondary },
+  emptyButton: { ...btn.primary },
+  emptyButtonText: { ...btn.primaryText },
   scrollView: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { ...typography.body, color: colors.textSecondary },
@@ -1192,4 +1214,4 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...typography.captionStrong,
     color: colors.accent,
   },
-});
+}); };

@@ -24,6 +24,9 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - Icons for modes, sections and actions sit in an `IconTile`: pale amber tile, near-black glyph. `muted` for done or unavailable items.
 - Primary buttons are full amber (`btn.primary`: `button` fill, `onButton` text, `buttonEdge` edge). Everything else is `btn.secondary`.
 - Pale amber (`accentSoft`, `onAccentSoft`, `accentSoftEdge`) is for icon tiles, fact tiles and selected chips, segments and tabs. Both shades are derived from `brand.json`.
+- **One control system.** `buildButtons(colors)` defines every control: `primary`, `secondary`, `disabled`/`disabledText`, `choice`/`choiceOn`/`choiceText`/`choiceTextOn` (small selectable controls) and `card`/`cardOn` (option cards: amber outline when selected). Never hand-build a button, chip or selected state, and never fade a control with opacity: disabled things use `btn.disabled` and stay readable.
+- **`SegBtn` is the one selectable control** (segments and chips, `variant="chip"`, optional `sublabel`, `trailing`, `icon`). Lists of options with a tick (language) are the one exception.
+- **Icons over words** where the icon says it on its own (sun/moon/device, flag/map, infinity for unlimited, numbers instead of "All"). The word stays as the screen-reader label.
 - Green and red mean right and wrong only. Always with a mark and a word (`AnswerMark`: "Correct" / "Your pick"). Text uses `successText`/`errorText`; fills use `successBg`/`errorBg`.
 - No coloured side bars, no per-mode colours, no colour-coded difficulty.
 - No emoji anywhere in the UI. Use SVG icons from `src/components/Icons.tsx`.
@@ -42,6 +45,10 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - **Streak**: `StreakPill` - accent dot, number, "day streak".
 - **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`.
 - **Progress**: `ProgressSegments` - one segment per question (empty, current, right, wrong).
+- **Leaving a game**: every game screen uses `useGameExit` (`src/hooks/useGameExit.ts`) for both finishing (`finish(results)`) and leaving (`exit`). It asks before throwing away answers, scores Daily and friend challenges as they stand, and catches system back. Pass `questionTotal` so Results scores out of the round's real size.
+- **Questions**: `confirmAction` (`src/utils/confirm.ts`) for any yes/no; `shareMessage` (`src/utils/share.ts`) for any share (copies the link where there is no share sheet).
+- **Animated numbers**: `CountUpText` holds its own state so a count-up redraws one line, not the screen.
+- **Typed answers**: `checkAnswer` forgives small slips but never another country's name; `suggestCountries` is the one type-ahead.
 - **Bottom nav**: accent marker above the active tab.
 
 ### Motion
@@ -93,7 +100,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/components/StreakPill.tsx` - day streak pill (accent dot, number, "day streak"), used on Home and Stats
 - `src/components/Wordmark.tsx` - icon mark + flag**that** wordmark
 - `src/components/PressableScale.tsx` - the one pressable: spring + haptic + Reduce Motion
-- `src/components/IconTile.tsx` - brand-colour icon tile with near-black glyph
+- `src/components/IconTile.tsx` - pale amber icon tile with near-black glyph
 - `src/components/AnswerMark.tsx` - check/cross + "Correct"/"Your pick" label on revealed answers
 - `src/components/ProgressSegments.tsx` - per-question progress segments
 - `src/hooks/useReduceMotion.ts` - Reduce Motion state for animations
@@ -112,6 +119,8 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - TypeScript strict mode, no `any` types. `noUnusedLocals` and `noUnusedParameters` are on, so dead imports, variables and parameters fail the typecheck (prefix a parameter with `_` only when a signature requires it)
 - Platform-only code uses a `.web.ts` twin (e.g. `notifications.web.ts`) rather than loading a native module on web
 - Zero warnings: `npx tsc --noEmit`, `npx jest`, `npm ci` and the web build's browser console must all be clean
+- Readability is tested: `src/utils/__tests__/color.test.ts` checks every text colour on every ground it is drawn on. Putting text on a new ground means adding it there.
+- Locale rules are tested (`src/locales/__tests__/locales.test.ts`): every key in every language, placeholders kept, no em dashes, emoji, exclamation marks or all-caps words.
 
 ### Styling
 - Spacing, padding, margins and gaps use `spacing` tokens (4px grid). No hand-typed numbers.
