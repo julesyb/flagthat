@@ -1,4 +1,4 @@
-import { Audio, AVPlaybackSource } from 'expo-av';
+import { createAudioPlayer, setAudioModeAsync, AudioSource } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 
 // Bundled sound assets - loaded once, reused across plays
@@ -52,21 +52,20 @@ export async function hapticHeavy() {
   } catch {}
 }
 
-// Play a bundled sound asset
-async function playSound(source: AVPlaybackSource, volume: number = 0.5) {
+// Play a bundled sound asset. Each play gets its own player, released when it finishes.
+async function playSound(source: AudioSource, volume: number = 0.5) {
   if (!soundsEnabled) return;
 
   try {
-    const { sound } = await Audio.Sound.createAsync(source, {
-      shouldPlay: true,
-      volume,
-    });
-
-    sound.setOnPlaybackStatusUpdate((status) => {
-      if ('didJustFinish' in status && status.didJustFinish) {
-        sound.unloadAsync();
+    const player = createAudioPlayer(source);
+    player.volume = volume;
+    const subscription = player.addListener('playbackStatusUpdate', (status) => {
+      if (status.didJustFinish) {
+        subscription.remove();
+        player.remove();
       }
     });
+    player.play();
   } catch {
     // Sound not available on this device
   }
@@ -95,10 +94,10 @@ export async function playCelebrationSound() {
 // Initialize audio mode
 export async function initAudio() {
   try {
-    await Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false,
-      shouldDuckAndroid: true,
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      interruptionMode: 'duckOthers',
     });
   } catch {
     // Audio not available
