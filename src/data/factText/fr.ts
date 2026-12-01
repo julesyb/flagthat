@@ -47,7 +47,7 @@ export const factTextFr: Record<string, FactText> = {
   },
   germany_colours: {
     q: 'Quel drapeau a des bandes horizontales noire, rouge et or ?',
-    fact: "Le drapeau de l'Allemagne est noir, rouge et or. La Belgique utilise les trois mêmes couleurs en bandes verticales.",
+    fact: "Le drapeau de l'Allemagne est noir, rouge et or. La Belgique utilise le noir, le jaune et le rouge en bandes verticales.",
   },
   israel_star: {
     q: 'Quel drapeau a une étoile bleue à six branches ?',
@@ -109,7 +109,7 @@ export const factTextFr: Record<string, FactText> = {
   purple_rare: {
     q: 'Quelle couleur ne figure sur presque aucun drapeau national ?',
     a: ['Violet', 'Orange', 'Noir', 'Bleu clair'],
-    fact: "La teinture violette coûtait autrefois extrêmement cher. Aujourd'hui, seuls la Dominique (un perroquet) et le Nicaragua (un arc-en-ciel) montrent du violet.",
+    fact: "La teinture violette coûtait autrefois extrêmement cher. Aujourd'hui, très peu de drapeaux en ont : la Dominique a un perroquet violet et le Nicaragua un arc-en-ciel avec une bande violette.",
   },
   lebanon_cedar: {
     q: 'Quel pays a un cèdre sur son drapeau ?',
@@ -181,7 +181,7 @@ export const factTextFr: Record<string, FactText> = {
   eu_stars: {
     q: "Combien d'étoiles y a-t-il sur le drapeau de l'Union européenne ?",
     a: ['12', '15', '27', '50'],
-    fact: "Le drapeau européen a 12 étoiles. Ce nombre n'a jamais correspondu au nombre de pays membres.",
+    fact: "Le drapeau européen a 12 étoiles. Elles représentent l'unité et non les membres, donc leur nombre ne change pas quand des pays adhèrent.",
   },
   red_cross_swiss: {
     q: "L'emblème de la Croix-Rouge est le drapeau de quel pays aux couleurs inversées ?",
@@ -237,7 +237,7 @@ export const factTextFr: Record<string, FactText> = {
     fact: 'Le drapeau du Lesotho montre un mokorotlo, le chapeau de paille conique du peuple basotho.',
   },
   kazakhstan_eagle: {
-    q: 'Quel drapeau montre un aigle doré volant sous un soleil ?',
+    q: 'Quel drapeau montre un aigle volant sous un soleil, sur fond bleu ciel ?',
     fact: 'Le drapeau du Kazakhstan montre un aigle des steppes sous un soleil à 32 rayons, sur fond bleu ciel.',
   },
   turkmenistan_carpet: {
@@ -313,7 +313,7 @@ export const factTextFr: Record<string, FactText> = {
   // ─── records ───
   largest_country: {
     q: 'Quel est le plus grand pays du monde ?',
-    fact: 'La Russie couvre environ 17 millions de kilomètres carrés, presque deux fois la taille du Canada, le deuxième plus grand.',
+    fact: 'La Russie couvre environ 17 millions de kilomètres carrés, environ 1,7 fois la taille du Canada, le deuxième plus grand.',
   },
   smallest_country: {
     q: 'Quel est le plus petit pays du monde ?',
@@ -346,7 +346,7 @@ export const factTextFr: Record<string, FactText> = {
   smallest_continent: {
     q: 'Quel est le plus petit continent ?',
     a: ['Australie', 'Europe', 'Antarctique', 'Amérique du Sud'],
-    fact: "L'Australie est le plus petit continent. C'est aussi le seul continent qui forme un seul pays.",
+    fact: "L'Australie est le plus petit continent. C'est aussi le seul continent occupé presque entièrement par un seul pays.",
   },
   africa_most_countries: {
     q: 'Quel continent compte le plus de pays ?',
@@ -417,7 +417,7 @@ export const factTextFr: Record<string, FactText> = {
     fact: "La frontière entre le Canada et les États-Unis mesure 8 891 kilomètres, frontière avec l'Alaska comprise.",
   },
   highest_capital: {
-    q: 'Quel pays a la capitale la plus haute du monde ?',
+    q: 'Le siège de gouvernement le plus haut du monde se trouve dans quel pays ?',
     fact: "La Paz, siège du gouvernement de la Bolivie, se trouve à environ 3 640 mètres d'altitude. Les visiteurs y sont souvent essoufflés.",
   },
   lowest_land: {
@@ -506,8 +506,8 @@ export const factTextFr: Record<string, FactText> = {
     fact: 'Monaco réunit environ 38 000 habitants sur 2 kilomètres carrés.',
   },
   longest_place_name: {
-    q: 'Un village au nom de 58 lettres, commençant par « Llanfair », se trouve dans quelle partie du Royaume-Uni ?',
-    a: ['Pays de Galles', 'Islande', 'Finlande', 'Irlande'],
+    q: 'Un village au nom de 58 caractères, commençant par « Llanfair », se trouve dans quelle partie du Royaume-Uni ?',
+    a: ['Pays de Galles', 'Écosse', 'Angleterre', 'Irlande du Nord'],
     fact: 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch se trouve au pays de Galles. Le nom a été allongé dans les années 1860 pour attirer les visiteurs.',
   },
   largest_desert: {
@@ -674,7 +674,7 @@ export const factTextFr: Record<string, FactText> = {
     fact: 'La Norvège compte plus de 1 000 fjords, de profonds bras de mer creusés par les glaciers. Le mot fjord est norvégien.',
   },
   sheep_nz: {
-    q: 'Quel pays compte environ cinq moutons par habitant ?',
+    q: 'Quel pays compte plus de quatre moutons par habitant ?',
     fact: "La Nouvelle-Zélande compte environ 5 millions d'habitants et plus de 23 millions de moutons. Dans les années 1980, le rapport était de 22 pour un.",
   },
   no_snakes: {
@@ -825,7 +825,7 @@ export const factTextFr: Record<string, FactText> = {
   },
   door_to_hell: {
     q: "Un cratère de gaz qui brûle depuis les années 1970, appelé la Porte de l'enfer, se trouve dans quel pays ?",
-    fact: "Le cratère de Darvaza, au Turkménistan, mesure environ 70 mètres de large et brûle depuis une cinquantaine d'années.",
+    fact: 'Le cratère de Darvaza, au Turkménistan, mesure environ 70 mètres de large. Il brûle depuis 1971.',
   },
 
   // ─── geography ───
@@ -990,7 +990,7 @@ export const factTextFr: Record<string, FactText> = {
   northernmost_capital: {
     q: "Quelle est la capitale d'État la plus au nord ?",
     a: ['Reykjavik', 'Oslo', 'Helsinki', 'Moscou'],
-    fact: "Reykjavik, la capitale de l'Islande, se trouve juste au sud du cercle polaire arctique.",
+    fact: "Reykjavik, la capitale de l'Islande, se trouve à environ 64 degrés nord. En hiver, les journées y durent environ quatre heures.",
   },
   stan_meaning: {
     q: 'Que signifie la terminaison « -stan » dans des noms comme Kazakhstan ?',
@@ -1203,7 +1203,7 @@ export const factTextFr: Record<string, FactText> = {
   // ─── history ───
   statue_of_liberty: {
     q: 'Quel pays a offert la statue de la Liberté aux États-Unis ?',
-    fact: "La France a offert la statue de la Liberté aux États-Unis en 1886. Elle a traversé l'Atlantique en 350 morceaux.",
+    fact: "La statue de la Liberté est un cadeau de la France. Elle a traversé l'Atlantique en 350 morceaux et a été inaugurée à New York en 1886.",
   },
   constantinople: {
     q: "Quelle ville s'appelait autrefois Constantinople ?",
@@ -1393,8 +1393,8 @@ export const factTextFr: Record<string, FactText> = {
     fact: 'La famille impériale du Japon règne depuis plus de 1 500 ans, et depuis 660 av. J.-C. selon la tradition.',
   },
   named_after_philip: {
-    q: "Quel pays porte le nom d'un roi d'Espagne ?",
-    fact: "Les Philippines portent le nom du roi Philippe II d'Espagne, qui régnait quand les îles ont été colonisées au XVIe siècle.",
+    q: "Quel pays porte le nom d'un prince espagnol devenu roi par la suite ?",
+    fact: "Des explorateurs espagnols ont nommé les îles en 1543 d'après le prince Philippe, devenu le roi Philippe II d'Espagne en 1556.",
   },
   little_venice: {
     q: 'Quel pays a un nom qui signifie Petite Venise ?',
@@ -1411,7 +1411,7 @@ export const factTextFr: Record<string, FactText> = {
     fact: 'Toutes les sections de la Grande Muraille mises bout à bout font environ 21 000 kilomètres, plus de la moitié du tour de la Terre.',
   },
   named_after_woman: {
-    q: "Quel est le seul pays qui porte le nom d'une femme ayant réellement existé ?",
+    q: "Quel pays porte le nom d'une sainte ?",
     fact: 'Sainte-Lucie porte le nom de sainte Lucie de Syracuse, qui a vécu il y a environ 1 700 ans.',
   },
   upper_volta: {
@@ -1599,5 +1599,793 @@ export const factTextFr: Record<string, FactText> = {
   land_of_rabbits: {
     q: "Le nom de quel pays viendrait d'une expression antique signifiant Pays des lapins ?",
     fact: "Selon une théorie, des marins phéniciens auraient nommé l'Espagne d'après les nombreux lapins vus sur ses côtes.",
+  },
+  // ─── second batch ───
+
+  // ─── flags ───
+  wales_dragon: {
+    q: 'Quelle partie du Royaume-Uni a un dragon rouge sur son drapeau ?',
+    a: ['Pays de Galles', 'Écosse', 'Angleterre', 'Irlande du Nord'],
+    fact: "Le dragon rouge représente le pays de Galles depuis plus de 1 000 ans. Le pays de Galles est la seule partie du Royaume-Uni absente de l'Union Jack.",
+  },
+  union_jack_crosses: {
+    q: "L'Union Jack réunit les croix de combien de saints patrons ?",
+    a: ['Trois', 'Deux', 'Quatre', 'Cinq'],
+    fact: "L'Union Jack superpose les croix de saint Georges pour l'Angleterre, de saint André pour l'Écosse et de saint Patrick pour l'Irlande.",
+  },
+  sweden_cross: {
+    q: 'Quel drapeau est une croix jaune sur fond bleu ?',
+    fact: "Le drapeau de la Suède est une croix nordique jaune sur fond bleu. L'Ukraine utilise les deux mêmes couleurs en deux bandes.",
+  },
+  ukraine_stripes: {
+    q: 'Bleu en haut, jaune en bas. Quel drapeau ?',
+    fact: "On décrit souvent le drapeau de l'Ukraine comme un ciel bleu au-dessus de champs de blé dorés.",
+  },
+  turkey_crescent: {
+    q: 'Quel drapeau est un croissant et une étoile blancs sur fond rouge uni ?',
+    fact: 'Le drapeau de la Turquie est un croissant et une étoile blancs sur fond rouge. Celui de la Tunisie lui ressemble, mais les place dans un disque blanc.',
+  },
+  argentina_sun: {
+    q: 'Bleu ciel, blanc, bleu ciel, avec un soleil au milieu. Quel drapeau ?',
+    fact: "Le drapeau de l'Argentine porte un soleil doré à visage, le Soleil de Mai, au milieu de sa bande blanche.",
+  },
+  finland_cross: {
+    q: 'Quel drapeau est une croix bleue sur fond blanc ?',
+    fact: 'Le drapeau de la Finlande est une croix bleue sur fond blanc. On dit souvent que le bleu représente ses lacs et le blanc la neige.',
+  },
+  india_wheel_colours: {
+    q: 'Quel drapeau est safran, blanc et vert avec une roue bleue au milieu ?',
+    fact: "Le drapeau de l'Inde est safran, blanc et vert. Celui du Niger a des couleurs proches, avec un disque orange au lieu d'une roue.",
+  },
+  stars_and_stripes: {
+    q: 'Quel surnom donne-t-on souvent au drapeau des États-Unis ?',
+    a: ['La bannière étoilée', "L'Union Jack", 'Le Tricolore', 'Le Red Ensign'],
+    fact: 'Le drapeau des États-Unis est appelé la bannière étoilée, Stars and Stripes en anglais. Un autre surnom est Old Glory.',
+  },
+  vietnam_star: {
+    q: 'Quel drapeau est une seule étoile jaune sur fond rouge ?',
+    fact: 'Le drapeau du Viêt Nam est une étoile jaune sur fond rouge. Celui du Maroc a une étoile verte sur fond rouge.',
+  },
+  most_stars: {
+    q: "Quel drapeau national a le plus d'étoiles ?",
+    fact: 'Le drapeau des États-Unis a 50 étoiles. Le Brésil suit avec 27.',
+  },
+  belgium_stripes: {
+    q: 'Noir, jaune et rouge en bandes verticales. Quel drapeau ?',
+    fact: "Le drapeau de la Belgique est noir, jaune et rouge en bandes verticales. Celui de l'Allemagne est noir, rouge et or en bandes horizontales.",
+  },
+  poland_white_red: {
+    q: 'Quel drapeau est blanc en haut et rouge en bas ?',
+    fact: "Le drapeau de la Pologne est blanc sur rouge. L'Indonésie et Monaco ont les deux mêmes couleurs dans l'autre sens.",
+  },
+  nepal_moon_sun: {
+    q: 'Quelles deux formes figurent sur le drapeau du Népal ?',
+    a: ['Une lune et un soleil', 'Deux étoiles', 'Une épée et un bouclier', 'Un arbre et une rivière'],
+    fact: "Le drapeau du Népal montre une lune et un soleil, le vœu que le pays dure aussi longtemps qu'eux.",
+  },
+  canada_leaf_points: {
+    q: "Combien de pointes a la feuille d'érable du drapeau du Canada ?",
+    a: ['11', '7', '9', '13'],
+    fact: "La feuille du drapeau du Canada est un dessin simplifié à 11 pointes. Les vraies feuilles d'érable en ont plus.",
+  },
+  australia_stars: {
+    q: "Combien d'étoiles y a-t-il sur le drapeau de l'Australie ?",
+    a: ['Six', 'Quatre', 'Cinq', 'Sept'],
+    fact: "Le drapeau de l'Australie a six étoiles : cinq dans la Croix du Sud et une grande étoile à sept branches sous l'Union Jack.",
+  },
+  cuba_triangle: {
+    q: 'Quel drapeau a des bandes bleues et blanches et une étoile blanche sur un triangle rouge ?',
+    fact: 'Le drapeau de Cuba a été dessiné en 1849. Le drapeau de Porto Rico reprend le même modèle avec les couleurs inversées.',
+  },
+  czech_triangle: {
+    q: 'Quel drapeau a un triangle bleu qui pointe vers des bandes blanche et rouge ?',
+    fact: "La République tchèque a gardé l'ancien drapeau de la Tchécoslovaquie après la séparation des deux pays en 1993.",
+  },
+  austria_stripes: {
+    q: 'Rouge, blanc et rouge en trois bandes horizontales égales. Quel drapeau ?',
+    fact: "Le drapeau de l'Autriche est l'un des plus anciens du monde. Selon la légende, il vient de la tunique blanche d'un duc, trempée de sang sauf sous sa ceinture.",
+  },
+  thailand_stripes: {
+    q: 'Quel drapeau a des bandes rouges, blanches et bleues, avec une large bande bleue au milieu ?',
+    fact: 'Le drapeau de la Thaïlande flotte depuis 1917. Celui du Costa Rica a le même motif, avec le bleu et le rouge inversés.',
+  },
+  guatemala_quetzal: {
+    q: 'Quel drapeau montre un oiseau appelé quetzal ?',
+    fact: "Le quetzal est l'oiseau national du Guatemala. La monnaie du pays s'appelle aussi le quetzal.",
+  },
+  colombia_yellow: {
+    q: 'Bandes jaune, bleue et rouge, le jaune deux fois plus large, sans emblème. Quel drapeau ?',
+    fact: "Le drapeau de la Colombie a une large bande jaune. L'Équateur a les mêmes bandes et y ajoute ses armoiries.",
+  },
+  ghana_star: {
+    q: "Quel drapeau a une étoile noire au milieu d'une bande dorée ?",
+    fact: "L'étoile noire du drapeau du Ghana représente la liberté africaine. L'équipe de football du Ghana est surnommée les Black Stars.",
+  },
+  malaysia_stripes: {
+    q: 'Quel drapeau a 14 bandes rouges et blanches ?',
+    fact: 'Le drapeau de la Malaisie a 14 bandes, pour ses 13 États et le gouvernement fédéral. Celui des États-Unis en a 13.',
+  },
+  kosovo_map: {
+    q: 'Quel drapeau montre une carte dorée du pays sous six étoiles blanches ?',
+    fact: 'Le drapeau du Kosovo montre son propre contour. Les six étoiles représentent ses principaux groupes ethniques.',
+  },
+  bosnia_triangle: {
+    q: "Quel drapeau a un triangle jaune et une ligne d'étoiles blanches sur fond bleu ?",
+    fact: 'Le triangle du drapeau de la Bosnie-Herzégovine suit à peu près la forme du pays.',
+  },
+  dominican_bible: {
+    q: 'Quel drapeau montre une Bible ouverte ?',
+    fact: 'Le drapeau de la République dominicaine est le seul drapeau national avec une Bible dans son dessin.',
+  },
+  honduras_stars: {
+    q: "Quel drapeau a cinq étoiles bleues au milieu d'une bande blanche ?",
+    fact: "Les cinq étoiles du drapeau du Honduras représentent les cinq nations de l'ancienne République fédérale d'Amérique centrale.",
+  },
+  chile_lone_star: {
+    q: 'Quel drapeau a une bande blanche, une bande rouge et une étoile blanche sur un carré bleu ?',
+    fact: "Le drapeau du Chili s'appelle La Estrella Solitaria, l'étoile solitaire.",
+  },
+  somalia_star: {
+    q: 'Quel drapeau est une seule étoile blanche sur fond bleu clair ?',
+    fact: "Les cinq branches de l'étoile du drapeau de la Somalie représentent les cinq régions où vivent des Somalis.",
+  },
+  palau_moon: {
+    q: 'Quel drapeau est un disque jaune sur fond bleu clair ?',
+    fact: 'Le disque jaune du drapeau des Palaos est une pleine lune. Il est un peu décentré, comme le disque rouge du Bangladesh.',
+  },
+  armenia_stripes: {
+    q: 'Bandes horizontales rouge, bleue et orange. Quel drapeau ?',
+    fact: "Le drapeau de l'Arménie est rouge, bleu et orange. On dit souvent que l'orange représente le travail acharné du pays.",
+  },
+  moldova_romania: {
+    q: 'Quel pays a un drapeau qui ressemble à celui de la Roumanie avec des armoiries au milieu ?',
+    fact: "Le drapeau de la Moldavie est bleu, jaune et rouge avec un aigle au milieu. Celui d'Andorre est lui aussi semblable.",
+  },
+  seychelles_rays: {
+    q: 'Quel drapeau a cinq bandes de couleur qui partent en éventail du coin inférieur gauche ?',
+    fact: "Les Seychelles ont adopté leur drapeau en éventail en 1996. Les bandes s'écartent pour montrer un pays qui avance vers l'avenir.",
+  },
+  laos_circle: {
+    q: 'Quel drapeau a un disque blanc sur une bande bleue entre deux bandes rouges ?',
+    fact: 'On voit souvent dans le disque blanc du drapeau du Laos la pleine lune au-dessus du Mékong.',
+  },
+  lithuania_stripes: {
+    q: 'Bandes horizontales jaune, verte et rouge, de haut en bas. Quel drapeau ?',
+    fact: "Le drapeau de la Lituanie est jaune, vert et rouge. La Bolivie utilise les mêmes couleurs dans l'ordre rouge, jaune, vert.",
+  },
+  mauritius_stripes: {
+    q: 'Quel drapeau a quatre bandes horizontales égales : rouge, bleue, jaune et verte ?',
+    fact: "Les quatre bandes de Maurice représentent la lutte pour la liberté, l'océan Indien, la lumière de l'indépendance et les terres agricoles de l'île.",
+  },
+  mongolia_soyombo: {
+    q: 'Quel drapeau montre le soyombo, un symbole du feu, du soleil et de la lune ?',
+    fact: "Le soyombo du drapeau de la Mongolie a été créé en 1686 par un moine bouddhiste. C'est aussi une lettre de l'écriture soyombo.",
+  },
+
+  // ─── records ───
+  largest_south_america: {
+    q: "Quel est le plus grand pays d'Amérique du Sud ?",
+    fact: "Le Brésil couvre presque la moitié de l'Amérique du Sud et a une frontière avec tous les autres pays du continent, sauf le Chili et l'Équateur.",
+  },
+  most_people_africa: {
+    q: "Quel pays d'Afrique compte le plus d'habitants ?",
+    fact: "Le Nigeria compte plus de 220 millions d'habitants, environ un Africain sur six.",
+  },
+  driest_continent: {
+    q: 'Quel est le continent le plus sec ?',
+    a: ['Antarctique', 'Afrique', 'Australie', 'Asie'],
+    fact: "L'Antarctique est le continent le plus sec. L'Australie est le plus sec des continents habités.",
+  },
+  tallest_statue: {
+    q: 'Quel pays possède la plus haute statue du monde ?',
+    fact: "La statue de l'Unité, en Inde, mesure 182 mètres, environ deux fois la hauteur de la statue de la Liberté avec son socle.",
+  },
+  largest_in_asia: {
+    q: 'Quel est le plus grand pays situé entièrement en Asie ?',
+    fact: 'La Chine couvre environ 9,6 millions de kilomètres carrés. La Russie est plus grande, mais une grande partie de sa population vit en Europe.',
+  },
+  longest_river_europe: {
+    q: "Quel est le plus long fleuve d'Europe ?",
+    a: ['La Volga', 'Le Danube', 'Le Rhin', 'La Tamise'],
+    fact: 'La Volga mesure environ 3 500 kilomètres, entièrement en Russie, et se jette dans la mer Caspienne.',
+  },
+  longest_river_asia: {
+    q: "Quel est le plus long fleuve d'Asie ?",
+    a: ['Le Yangtsé', 'Le Mékong', 'Le Gange', "L'Indus"],
+    fact: "Le Yangtsé, en Chine, mesure environ 6 300 kilomètres. C'est le troisième plus long fleuve du monde.",
+  },
+  highest_north_america: {
+    q: "Quelle est la plus haute montagne d'Amérique du Nord ?",
+    a: ['Le Denali', 'Le mont Whitney', 'Le mont Logan', "Le pic d'Orizaba"],
+    fact: 'Le Denali, en Alaska, culmine à 6 190 mètres. Son nom signifie « le haut » en koyukon.',
+  },
+  largest_middle_east: {
+    q: 'Quel est le plus grand pays du Moyen-Orient ?',
+    fact: "L'Arabie saoudite couvre environ 2,15 millions de kilomètres carrés, la majeure partie de la péninsule Arabique.",
+  },
+  longest_river_us: {
+    q: "Quel est le plus long cours d'eau des États-Unis ?",
+    a: ['Le Missouri', 'Le Mississippi', 'Le Colorado', "L'Ohio"],
+    fact: 'Le Missouri est légèrement plus long que le Mississippi. Il le rejoint juste au nord de Saint-Louis.',
+  },
+  highest_europe: {
+    q: "Quelle montagne est généralement considérée comme la plus haute d'Europe ?",
+    a: ["L'Elbrouz", 'Le mont Blanc', 'Le Cervin', "L'Etna"],
+    fact: "L'Elbrouz, dans le Caucase russe, culmine à 5 642 mètres. Le mont Blanc est le plus haut sommet des Alpes.",
+  },
+  smallest_asia: {
+    q: "Quel est le plus petit pays d'Asie ?",
+    fact: 'Les Maldives ont environ 300 kilomètres carrés de terres, réparties sur plus de 1 000 îles coralliennes.',
+  },
+  smallest_americas: {
+    q: 'Quel est le plus petit pays des Amériques ?',
+    fact: 'Saint-Christophe-et-Niévès couvre 261 kilomètres carrés sur deux îles des Caraïbes.',
+  },
+  smallest_oceania: {
+    q: "Quel est le plus petit pays d'Océanie ?",
+    fact: "Nauru couvre 21 kilomètres carrés. C'est le troisième plus petit pays du monde, après la Cité du Vatican et Monaco.",
+  },
+  longest_rail_tunnel: {
+    q: 'Quel pays possède le plus long tunnel ferroviaire du monde ?',
+    fact: 'Le tunnel de base du Saint-Gothard, en Suisse, passe sur 57 kilomètres sous les Alpes. Il a ouvert en 2016.',
+  },
+  largest_central_america: {
+    q: "Quel est le plus grand pays d'Amérique centrale ?",
+    fact: "Le Nicaragua couvre environ 130 000 kilomètres carrés et possède les deux plus grands lacs d'Amérique centrale.",
+  },
+  largest_lake_europe: {
+    q: "Quel est le plus grand lac d'Europe ?",
+    a: ['Le lac Ladoga', 'Le lac Léman', 'Le lac Vänern', 'Le lac Balaton'],
+    fact: 'Le lac Ladoga, près de Saint-Pétersbourg en Russie, couvre environ 17 700 kilomètres carrés.',
+  },
+  largest_pyramid: {
+    q: 'La plus grande pyramide du monde en volume se trouve dans quel pays ?',
+    fact: "La grande pyramide de Cholula, au Mexique, a un volume plus grand que toutes celles d'Égypte. Elle ressemble à une colline surmontée d'une église.",
+  },
+  highest_town: {
+    q: 'La ville la plus haute du monde, à environ 5 100 mètres, se trouve dans quel pays ?',
+    fact: 'La Rinconada, au Pérou, est une ville minière aurifère perchée dans les Andes. Des dizaines de milliers de personnes y vivent.',
+  },
+
+  // ─── nature ───
+  bald_eagle: {
+    q: "Le pygargue à tête blanche est l'oiseau national de quel pays ?",
+    fact: "Le pygargue à tête blanche est un symbole des États-Unis depuis 1782. En anglais, on l'appelle bald eagle, l'aigle chauve, mais sa tête est couverte de plumes blanches.",
+  },
+  koala: {
+    q: "Les koalas ne vivent à l'état sauvage que dans un seul pays. Lequel ?",
+    fact: "Les koalas vivent dans l'est de l'Australie et ne mangent presque que des feuilles d'eucalyptus. Ils dorment jusqu'à 20 heures par jour.",
+  },
+  platypus: {
+    q: "L'ornithorynque, un mammifère qui pond des œufs, vit dans quel pays ?",
+    fact: "L'ornithorynque ne vit que dans l'est de l'Australie. Quand le premier spécimen est arrivé en Grande-Bretagne, les scientifiques l'ont pris pour un faux.",
+  },
+  maple_syrup: {
+    q: "Quel pays produit la plus grande partie du sirop d'érable du monde ?",
+    fact: "Le Canada produit environ trois quarts du sirop d'érable du monde, surtout au Québec.",
+  },
+  hanami: {
+    q: 'Le hanami, le pique-nique sous les cerisiers en fleurs, est une coutume de printemps dans quel pays ?',
+    fact: 'Au Japon, les prévisions de floraison des cerisiers sont suivies de près chaque printemps, à mesure que la floraison remonte les îles vers le nord.',
+  },
+  northern_lights: {
+    q: 'Dans lequel de ces pays peut-on voir des aurores boréales ?',
+    fact: "Les aurores boréales s'allument quand des particules venues du soleil frappent la haute atmosphère. On les voit le mieux près du cercle polaire arctique.",
+  },
+  mount_fuji: {
+    q: 'Le mont Fuji se trouve dans quel pays ?',
+    fact: 'Le mont Fuji est un volcan actif de 3 776 mètres. Sa dernière éruption date de 1707.',
+  },
+  uluru: {
+    q: 'Uluru, un immense rocher rouge dans le désert, se trouve dans quel pays ?',
+    fact: "Uluru s'élève à 348 mètres au-dessus de la plaine, au centre de l'Australie. Il est sacré pour le peuple anangu.",
+  },
+  grand_canyon: {
+    q: 'Le Grand Canyon se trouve dans quel pays ?',
+    fact: 'Le Grand Canyon, en Arizona, a été creusé par le fleuve Colorado. Par endroits, il atteint 1,8 kilomètre de profondeur.',
+  },
+  great_lakes: {
+    q: 'Combien y a-t-il de Grands Lacs en Amérique du Nord ?',
+    a: ['Cinq', 'Trois', 'Quatre', 'Sept'],
+    fact: "Les cinq Grands Lacs sont le Supérieur, le Michigan, le Huron, l'Érié et l'Ontario. Ensemble, ils contiennent environ un cinquième de l'eau douce de surface du monde.",
+  },
+  thames: {
+    q: 'La Tamise traverse quelle ville ?',
+    a: ['Londres', 'Paris', 'Dublin', 'Amsterdam'],
+    fact: "La Tamise parcourt environ 350 kilomètres à travers le sud de l'Angleterre et traverse le centre de Londres.",
+  },
+  seine: {
+    q: 'Quel fleuve traverse Paris ?',
+    a: ['La Seine', 'Le Rhin', 'La Loire', 'La Tamise'],
+    fact: 'La Seine traverse Paris avant de rejoindre la Manche. Trente-sept ponts la franchissent dans la ville.',
+  },
+  rafflesia: {
+    q: 'La plus grande fleur du monde, la rafflésie, pousse dans lequel de ces pays ?',
+    fact: 'La rafflésie peut mesurer un mètre de large et sent la viande pourrie, ce qui attire les mouches qui transportent son pollen.',
+  },
+  baobab: {
+    q: 'Madagascar est célèbre pour ses allées de quel arbre ?',
+    a: ['Le baobab', 'Le séquoia', 'Le chêne', 'Le cèdre'],
+    fact: "Madagascar compte six des huit espèces de baobab. Leurs troncs épais stockent l'eau pour la saison sèche.",
+  },
+  redwoods: {
+    q: "Les plus grands arbres du monde, les séquoias à feuilles d'if, poussent dans quel pays ?",
+    fact: "Le plus grand arbre connu est un séquoia à feuilles d'if de Californie, haut d'environ 116 mètres. Son emplacement exact est tenu secret.",
+  },
+  dodo: {
+    q: "Le dodo ne vivait que sur une seule île. De quel pays fait-elle partie aujourd'hui ?",
+    fact: "Le dodo vivait à Maurice. Il avait disparu à la fin du XVIIe siècle, moins d'un siècle après l'arrivée des marins.",
+  },
+  tornadoes: {
+    q: 'Quel pays connaît le plus de tornades ?',
+    fact: 'Les États-Unis connaissent environ 1 200 tornades par an, plus que tout autre pays.',
+  },
+  typhoons: {
+    q: 'Ouragans et typhons sont le même type de tempête. Où les appelle-t-on typhons ?',
+    a: ['Dans le nord-ouest du Pacifique', "Dans l'Atlantique", "Dans l'océan Indien", 'En Méditerranée'],
+    fact: "La même tempête est un ouragan dans l'Atlantique, un typhon dans le nord-ouest du Pacifique et un cyclone dans l'océan Indien.",
+  },
+  etna: {
+    q: "L'Etna, l'un des volcans les plus actifs du monde, se trouve dans quel pays ?",
+    fact: "L'Etna, sur l'île de Sicile, entre souvent en éruption. Les agriculteurs cultivent la vigne sur son riche sol volcanique.",
+  },
+  table_mountain: {
+    q: 'La montagne de la Table, au sommet plat, domine quelle ville ?',
+    a: ['Le Cap', 'Rio de Janeiro', 'Sydney', 'Lisbonne'],
+    fact: "La montagne de la Table s'élève au-dessus du Cap, en Afrique du Sud. Quand les nuages débordent du sommet, les habitants parlent de la nappe.",
+  },
+  ganges: {
+    q: "Le Gange, fleuve sacré de l'hindouisme, coule surtout dans quel pays ?",
+    fact: "Le Gange coule sur environ 2 500 kilomètres à travers le nord de l'Inde puis au Bangladesh, où il rejoint la mer.",
+  },
+  yellowstone: {
+    q: 'Le premier parc national du monde, Yellowstone, se trouve dans quel pays ?',
+    fact: 'Yellowstone est devenu un parc national en 1872. Il abrite environ la moitié des geysers de la Terre.',
+  },
+  ireland_snakes: {
+    q: "Lequel de ces pays n'a aucun serpent indigène ?",
+    fact: "La légende attribue à saint Patrick l'expulsion des serpents d'Irlande. En réalité, aucun n'y est arrivé après la dernière glaciation.",
+  },
+  lake_michigan: {
+    q: 'Lequel des Grands Lacs se trouve entièrement aux États-Unis ?',
+    a: ['Le lac Michigan', 'Le lac Supérieur', 'Le lac Érié', 'Le lac Ontario'],
+    fact: 'Le lac Michigan est le seul des Grands Lacs entièrement situé aux États-Unis. Les quatre autres sont partagés avec le Canada.',
+  },
+  botswana_elephants: {
+    q: "Quel pays compte le plus d'éléphants sauvages ?",
+    fact: "Le Botswana compte environ 130 000 éléphants, à peu près un tiers de tous les éléphants d'Afrique.",
+  },
+  aloe_socotra: {
+    q: "L'Atacama, le Gobi et le Kalahari sont tous des exemples de quoi ?",
+    a: ['Un désert', 'Une forêt tropicale', 'Une zone humide', 'Une toundra'],
+    fact: "Ce sont trois déserts : l'Atacama au Chili, le Gobi en Mongolie et en Chine, et le Kalahari en Afrique australe.",
+  },
+
+  // ─── geography ───
+  hawaii: {
+    q: 'Hawaï fait partie de quel pays ?',
+    fact: "Hawaï est devenu le 50e État des États-Unis en 1959. C'est le seul État entièrement formé d'îles.",
+  },
+  tasmania: {
+    q: 'La Tasmanie est un État insulaire de quel pays ?',
+    fact: "La Tasmanie se trouve à environ 240 kilomètres au sud de l'Australie continentale. C'est le pays du diable de Tasmanie.",
+  },
+  sicily: {
+    q: "L'île de Sicile appartient à quel pays ?",
+    fact: 'La Sicile est la plus grande île de la Méditerranée. Elle se trouve juste au bout de la botte italienne.',
+  },
+  nz_main_islands: {
+    q: "Comment s'appellent les deux îles principales de la Nouvelle-Zélande ?",
+    a: ["L'île du Nord et l'île du Sud", "L'île de l'Est et l'île de l'Ouest", "L'île du Haut et l'île du Bas", 'La Grande Île et la Petite Île'],
+    fact: "Les deux îles principales de la Nouvelle-Zélande s'appellent tout simplement l'île du Nord et l'île du Sud.",
+  },
+  seven_continents: {
+    q: 'Combien y a-t-il de continents selon le décompte le plus courant ?',
+    a: ['Sept', 'Cinq', 'Six', 'Huit'],
+    fact: "Le décompte le plus courant est de sept continents. Certains pays en enseignent six ou cinq en regroupant certains d'entre eux.",
+  },
+  five_oceans: {
+    q: "Combien y a-t-il d'océans ?",
+    a: ['Cinq', 'Trois', 'Quatre', 'Sept'],
+    fact: 'Il y a cinq océans : Pacifique, Atlantique, Indien, Austral et Arctique.',
+  },
+  equator_crosses: {
+    q: "Lequel de ces continents l'équateur traverse-t-il ?",
+    a: ['Afrique', 'Europe', 'Amérique du Nord', 'Australie'],
+    fact: "L'équateur traverse l'Amérique du Sud, l'Afrique et les îles d'Asie. Il ne touche ni l'Europe, ni l'Amérique du Nord, ni l'Australie.",
+  },
+  big_apple: {
+    q: 'Quelle ville est surnommée la Grosse Pomme ?',
+    a: ['New York', 'Chicago', 'Los Angeles', 'Boston'],
+    fact: "New York est surnommée la Grosse Pomme depuis les années 1920. Le surnom s'est répandu grâce aux journalistes des courses hippiques.",
+  },
+  big_ben: {
+    q: 'Big Ben se trouve dans quelle ville ?',
+    a: ['Londres', 'Paris', 'Berlin', 'Dublin'],
+    fact: "Big Ben est le nom de la grosse cloche. La tour qui l'abrite est la tour Elizabeth, à Londres.",
+  },
+  colosseum: {
+    q: 'Le Colisée se trouve dans quelle ville ?',
+    a: ['Rome', 'Athènes', 'Istanbul', 'Naples'],
+    fact: "Le Colisée de Rome a ouvert en l'an 80 et pouvait accueillir environ 50 000 personnes.",
+  },
+  acropolis: {
+    q: "L'Acropole se trouve dans quel pays ?",
+    fact: "L'Acropole se dresse sur une colline rocheuse au-dessus d'Athènes. Le Parthénon, à son sommet, a été achevé en 432 av. J.-C.",
+  },
+  stonehenge: {
+    q: 'Stonehenge se trouve dans quel pays ?',
+    fact: 'Stonehenge, en Angleterre, a été construit il y a environ 5 000 ans. Certaines de ses pierres viennent du pays de Galles, à environ 250 kilomètres.',
+  },
+  sydney_opera: {
+    q: "L'opéra de Sydney se trouve dans quel pays ?",
+    fact: "L'opéra de Sydney a ouvert en 1973. Il a été conçu par un architecte danois, Jørn Utzon.",
+  },
+  golden_gate: {
+    q: 'Le Golden Gate Bridge se trouve dans quelle ville ?',
+    a: ['San Francisco', 'New York', 'Los Angeles', 'Seattle'],
+    fact: "Le Golden Gate Bridge a ouvert en 1937. Sa couleur s'appelle International Orange.",
+  },
+  kremlin: {
+    q: 'Le Kremlin se trouve dans quelle ville ?',
+    a: ['Moscou', 'Saint-Pétersbourg', 'Kiev', 'Minsk'],
+    fact: 'Kremlin signifie forteresse. Le Kremlin de Moscou est le plus connu des nombreux kremlins des villes russes.',
+  },
+  forbidden_city: {
+    q: 'La Cité interdite se trouve dans quelle ville ?',
+    a: ['Pékin', 'Shanghai', 'Tokyo', 'Séoul'],
+    fact: 'La Cité interdite, à Pékin, a été la demeure des empereurs chinois pendant environ 500 ans. Elle compte près de 9 000 pièces.',
+  },
+  scotland_capital: {
+    q: "Quelle est la capitale de l'Écosse ?",
+    a: ['Édimbourg', 'Glasgow', 'Aberdeen', 'Inverness'],
+    fact: "Édimbourg est la capitale de l'Écosse. Glasgow est sa plus grande ville.",
+  },
+  japan_main_islands: {
+    q: "Le Japon est surtout formé de combien d'îles principales ?",
+    a: ['Quatre', 'Deux', 'Trois', 'Six'],
+    fact: 'Les quatre îles principales du Japon sont Honshu, Hokkaido, Kyushu et Shikoku. Il y a aussi environ 14 000 îles plus petites.',
+  },
+  corsica: {
+    q: "L'île de Corse appartient à quel pays ?",
+    fact: 'La Corse appartient à la France. Napoléon Bonaparte y est né en 1769.',
+  },
+  crete: {
+    q: "L'île de Crète appartient à quel pays ?",
+    fact: 'La Crète est la plus grande île grecque. Les Minoens y ont bâti des palais il y a environ 4 000 ans.',
+  },
+  the_hague: {
+    q: 'Amsterdam est la capitale des Pays-Bas, mais où siège le gouvernement ?',
+    a: ['La Haye', 'Rotterdam', 'Utrecht', 'Bruxelles'],
+    fact: 'Le Parlement et le gouvernement néerlandais siègent à La Haye, tout comme les principales cours des Nations unies.',
+  },
+  windy_city: {
+    q: 'Quelle ville est surnommée Windy City, la ville des vents ?',
+    a: ['Chicago', 'Seattle', 'Boston', 'Denver'],
+    fact: "Le surnom de Chicago viendrait des vents du lac ou de ses politiciens bavards, windy voulant aussi dire verbeux en anglais. Personne n'en est vraiment sûr.",
+  },
+  eiffel_year: {
+    q: 'La tour Eiffel a été construite pour une Exposition universelle en quelle année ?',
+    a: ['1889', '1789', '1900', '1925'],
+    fact: "La tour Eiffel a été construite pour l'Exposition universelle de 1889 à Paris. Elle ne devait rester debout que 20 ans.",
+  },
+  sagrada_familia: {
+    q: 'La Sagrada Família, une église toujours en construction après plus de 140 ans, se trouve dans quelle ville ?',
+    a: ['Barcelone', 'Madrid', 'Lisbonne', 'Séville'],
+    fact: 'Les travaux de la Sagrada Família, à Barcelone, ont commencé en 1882. Son architecte, Antoni Gaudí, y a consacré plus de 40 ans.',
+  },
+  angkor_wat: {
+    q: 'Angkor Vat se trouve dans quel pays ?',
+    fact: "Angkor Vat, au Cambodge, a été construit au XIIe siècle. C'est le plus grand monument religieux du monde.",
+  },
+  sphinx: {
+    q: 'Le grand Sphinx se dresse près des pyramides de quelle ville ?',
+    a: ['Gizeh', 'Louxor', 'Alexandrie', 'Assouan'],
+    fact: "Le grand Sphinx de Gizeh a environ 4 500 ans. Il a un corps de lion et une tête d'homme.",
+  },
+  neuschwanstein: {
+    q: 'Neuschwanstein, le château qui a inspiré Disney, se trouve dans quel pays ?',
+    fact: "Neuschwanstein a été construit au XIXe siècle pour le roi Louis II de Bavière, dans le sud de l'Allemagne.",
+  },
+  petronas: {
+    q: 'Les tours jumelles Petronas se trouvent dans quelle ville ?',
+    a: ['Kuala Lumpur', 'Singapour', 'Bangkok', 'Jakarta'],
+    fact: 'Les tours Petronas, à Kuala Lumpur, ont été les plus hauts bâtiments du monde de 1998 à 2004.',
+  },
+  hagia_sophia: {
+    q: 'Sainte-Sophie se trouve dans quelle ville ?',
+    a: ['Istanbul', 'Athènes', 'Rome', 'Le Caire'],
+    fact: 'Sainte-Sophie, à Istanbul, a été achevée en 537. Elle a été une cathédrale, une mosquée et un musée.',
+  },
+  bolivia_two_capitals: {
+    q: 'Sucre est la capitale officielle de la Bolivie. Quelle ville est le siège du gouvernement ?',
+    a: ['La Paz', 'Santa Cruz', 'Cochabamba', 'Potosí'],
+    fact: 'La Bolivie partage sa capitale : Sucre accueille la plus haute cour de justice, La Paz le président et le Parlement.',
+  },
+  alhambra: {
+    q: "Le palais de l'Alhambra se trouve dans quel pays ?",
+    fact: "L'Alhambra de Grenade, en Espagne, a été bâtie par des souverains musulmans aux XIIIe et XIVe siècles.",
+  },
+
+  // ─── history ───
+  first_in_space: {
+    q: "Quel pays a envoyé le premier humain dans l'espace ?",
+    a: ["L'Union soviétique", 'Les États-Unis', 'La Chine', 'La France'],
+    fact: "Youri Gagarine, de l'Union soviétique, a fait le tour de la Terre le 12 avril 1961. Le vol a duré 108 minutes.",
+  },
+  moon_landing: {
+    q: "En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?",
+    a: ['1969', '1959', '1972', '1965'],
+    fact: 'Neil Armstrong et Buzz Aldrin se sont posés sur la Lune le 20 juillet 1969.',
+  },
+  columbus_year: {
+    q: 'En quelle année Christophe Colomb a-t-il atteint les Amériques pour la première fois ?',
+    a: ['1492', '1592', '1392', '1500'],
+    fact: "Colomb a débarqué aux Bahamas en octobre 1492. Il pensait avoir atteint l'Asie.",
+  },
+  us_independence: {
+    q: 'En quelle année les États-Unis ont-ils déclaré leur indépendance ?',
+    a: ['1776', '1789', '1812', '1676'],
+    fact: "La déclaration d'Indépendance a été adoptée le 4 juillet 1776, date aujourd'hui célébrée comme le jour de l'Indépendance.",
+  },
+  vikings_home: {
+    q: "Les Vikings venaient de quelle partie de l'Europe ?",
+    a: ['La Scandinavie', 'Les Balkans', 'La péninsule Ibérique', 'Les Alpes'],
+    fact: "Les Vikings venaient des actuels Danemark, Norvège et Suède. Ils ont navigué jusqu'au Canada et jusqu'à Bagdad.",
+  },
+  un_headquarters: {
+    q: 'Le siège des Nations unies se trouve dans quelle ville ?',
+    a: ['New York', 'Genève', 'Paris', 'Bruxelles'],
+    fact: 'Le siège des Nations unies, à New York, se trouve sur un terrain considéré comme territoire international.',
+  },
+  gold_coast: {
+    q: "Quel pays s'appelait autrefois la Côte-de-l'Or ?",
+    fact: "La Côte-de-l'Or est devenue le Ghana en 1957, l'une des premières colonies africaines à obtenir son indépendance.",
+  },
+  german_reunification: {
+    q: "En quelle année l'Allemagne de l'Est et l'Allemagne de l'Ouest se sont-elles réunies ?",
+    a: ['1990', '1989', '1991', '1985'],
+    fact: "L'Allemagne s'est réunifiée le 3 octobre 1990, moins d'un an après l'ouverture du mur de Berlin.",
+  },
+  titanic_built: {
+    q: 'Le Titanic a été construit dans quelle ville ?',
+    a: ['Belfast', 'Liverpool', 'Southampton', 'Glasgow'],
+    fact: 'Le Titanic a été construit à Belfast et est parti de Southampton en avril 1912.',
+  },
+  great_pyramid_age: {
+    q: 'Quel âge a la grande pyramide de Gizeh ?',
+    a: ['Environ 4 500 ans', 'Environ 2 000 ans', 'Environ 1 000 ans', 'Environ 10 000 ans'],
+    fact: 'La grande pyramide a été construite il y a environ 4 500 ans. Elle a été le plus haut bâtiment du monde pendant près de 4 000 ans.',
+  },
+  ancient_wonder: {
+    q: 'Laquelle des sept merveilles du monde antique est encore debout ?',
+    a: ['La grande pyramide de Gizeh', 'Le colosse de Rhodes', "Le phare d'Alexandrie", 'Les jardins suspendus de Babylone'],
+    fact: 'La grande pyramide de Gizeh est la plus ancienne des sept merveilles et la seule encore debout.',
+  },
+  euro_cash: {
+    q: 'En quelle année les pièces et billets en euros sont-ils entrés en circulation ?',
+    a: ['2002', '1999', '1995', '2008'],
+    fact: "Les pièces et billets en euros sont arrivés le 1er janvier 2002. L'euro existait pour les banques depuis 1999.",
+  },
+  marco_polo: {
+    q: 'Le voyageur Marco Polo venait de quelle ville ?',
+    a: ['Venise', 'Rome', 'Gênes', 'Florence'],
+    fact: 'Marco Polo a quitté Venise en 1271 et a passé environ 17 ans en Chine.',
+  },
+  india_independence: {
+    q: "En quelle année l'Inde est-elle devenue indépendante ?",
+    a: ['1947', '1857', '1950', '1919'],
+    fact: "L'Inde est devenue indépendante de la Grande-Bretagne le 15 août 1947.",
+  },
+  holland_name: {
+    q: "Quel pays appelle-t-on souvent Hollande, alors que la Hollande n'en est qu'une partie ?",
+    fact: "La Hollande correspond à deux des douze provinces des Pays-Bas. Le gouvernement demande que l'on utilise le nom complet.",
+  },
+  formosa: {
+    q: "Quelle île s'appelait autrefois Formose ?",
+    a: ['Taïwan', 'Sri Lanka', 'Madagascar', 'Bornéo'],
+    fact: 'Formosa signifie « belle île » en portugais. Ce nom a été utilisé en Europe pendant des siècles.',
+  },
+  abyssinia: {
+    q: 'Quel pays était autrefois appelé Abyssinie en Europe ?',
+    fact: "L'Éthiopie a été appelée Abyssinie en Europe pendant des siècles. C'est l'un des plus anciens pays du monde.",
+  },
+  first_woman_pm: {
+    q: 'Quel pays a eu la première femme Premier ministre du monde ?',
+    fact: 'Sirimavo Bandaranaike est devenue Premier ministre du Sri Lanka, alors Ceylan, en 1960.',
+  },
+  magellan: {
+    q: 'Le premier tour du monde, mené par Magellan, naviguait pour quel pays ?',
+    fact: "Fernand de Magellan était portugais mais naviguait pour l'Espagne. Il est mort en route, et un seul des cinq navires est rentré en 1522.",
+  },
+  dahomey: {
+    q: "Quel pays s'appelait autrefois le Dahomey ?",
+    fact: "Le Dahomey était un royaume d'Afrique de l'Ouest connu pour son armée de guerrières. Le pays a pris le nom de Bénin en 1975.",
+  },
+  rio_capital: {
+    q: 'Quel pays européen a été gouverné depuis Rio de Janeiro pendant 13 ans ?',
+    fact: "La famille royale portugaise s'est réfugiée au Brésil en 1808. Rio de Janeiro a été la capitale de l'empire portugais jusqu'en 1821.",
+  },
+
+  // ─── culture ───
+  kimchi: {
+    q: 'Le kimchi, du chou fermenté épicé, vient de quel pays ?',
+    fact: 'En Corée, le kimchi accompagne presque tous les repas. Beaucoup de familles ont un réfrigérateur rien que pour lui.',
+  },
+  paella: {
+    q: 'La paella vient de quel pays ?',
+    fact: 'La paella vient de Valence, en Espagne. Elle tient son nom de la poêle large et plate dans laquelle on la cuit.',
+  },
+  world_cup_most: {
+    q: 'Quel pays a gagné le plus de Coupes du monde de football masculin ?',
+    fact: "Le Brésil a gagné la Coupe du monde cinq fois. L'Allemagne et l'Italie l'ont gagnée quatre fois chacune.",
+  },
+  sumo: {
+    q: 'Le sumo est le sport national de quel pays ?',
+    fact: 'Le sumo fait partie de la vie japonaise depuis plus de 1 000 ans. Beaucoup de champions récents viennent de Mongolie.',
+  },
+  yoga: {
+    q: 'Le yoga est né dans quel pays ?',
+    fact: 'Le yoga est né en Inde il y a plus de 2 000 ans. Le mot vient du sanskrit et signifie « unir ».',
+  },
+  flamenco: {
+    q: 'La musique et la danse flamenco viennent de quel pays ?',
+    fact: "Le flamenco vient d'Andalousie, dans le sud de l'Espagne. Il mêle traditions roms, maures et espagnoles.",
+  },
+  samba: {
+    q: 'La samba est la musique du carnaval de quel pays ?',
+    fact: "Les écoles de samba se préparent toute l'année pour le défilé du carnaval de Rio de Janeiro.",
+  },
+  kpop: {
+    q: 'La K-pop vient de quel pays ?',
+    fact: "K-pop est l'abréviation de Korean pop, la pop coréenne. Ses groupes s'entraînent pendant des années avant de sortir leur première chanson.",
+  },
+  pound_sterling: {
+    q: 'Quelle monnaie le Royaume-Uni utilise-t-il ?',
+    a: ['La livre', "L'euro", 'Le dollar', 'Le franc'],
+    fact: 'La livre sterling est la plus ancienne monnaie encore en usage. Elle remonte à plus de 1 200 ans.',
+  },
+  rupee: {
+    q: "Quelle monnaie l'Inde utilise-t-elle ?",
+    a: ['La roupie', 'Le yuan', 'Le baht', 'Le ringgit'],
+    fact: 'Les billets indiens indiquent leur montant en 17 langues.',
+  },
+  yuan: {
+    q: 'Quelle monnaie la Chine utilise-t-elle ?',
+    a: ['Le yuan', 'Le yen', 'Le won', 'La roupie'],
+    fact: 'La monnaie de la Chine est le renminbi, qui signifie « monnaie du peuple ». Son unité principale est le yuan.',
+  },
+  peso_mexico: {
+    q: 'Quelle monnaie le Mexique utilise-t-il ?',
+    a: ['Le peso', 'Le real', 'Le dollar', 'Le sol'],
+    fact: 'Le Mexique utilise le peso. Le signe $ servait pour le peso avant le dollar américain.',
+  },
+  konnichiwa: {
+    q: '« Konnichiwa » veut dire bonjour dans quelle langue ?',
+    a: ['Japonais', 'Chinois', 'Coréen', 'Thaï'],
+    fact: 'Konnichiwa est une salutation japonaise de la journée. Le matin, on dit ohayō.',
+  },
+  namaste: {
+    q: '« Namaste » est une salutation dans laquelle de ces langues ?',
+    a: ['Hindi', 'Thaï', 'Persan', 'Turc'],
+    fact: "On dit namaste les paumes jointes. Cela signifie « je m'incline devant vous ».",
+  },
+  ciao: {
+    q: '« Ciao » veut dire bonjour et au revoir dans quelle langue ?',
+    a: ['Italien', 'Espagnol', 'Portugais', 'Français'],
+    fact: "Ciao vient d'une ancienne expression vénitienne qui signifie « votre serviteur ».",
+  },
+  poutine: {
+    q: 'La poutine, des frites avec du fromage en grains et de la sauce, vient de quel pays ?',
+    fact: 'La poutine a été servie pour la première fois au Québec, au Canada, dans les années 1950.',
+  },
+  haggis: {
+    q: 'Le haggis est le plat national de quelle nation ?',
+    a: ['Écosse', 'Irlande', 'Pays de Galles', 'Angleterre'],
+    fact: 'En Écosse, on mange le haggis chaque 25 janvier, lors de la Burns Night, après lui avoir lu un poème.',
+  },
+  pho: {
+    q: 'Le pho, une soupe de nouilles, vient de quel pays ?',
+    fact: 'Le pho est né dans le nord du Viêt Nam au début du XXe siècle. On le mange souvent au petit-déjeuner.',
+  },
+  tea_per_person: {
+    q: 'Dans quel pays boit-on le plus de thé par habitant ?',
+    fact: 'En Turquie, chaque habitant boit environ 3 kilogrammes de thé par an, servi dans de petits verres en forme de tulipe.',
+  },
+  coffee_per_person: {
+    q: 'Dans quel pays boit-on le plus de café par habitant ?',
+    fact: 'Les Finlandais boivent environ 12 kilogrammes de café chacun par an. Là-bas, les salariés ont souvent droit à des pauses café par la loi.',
+  },
+  bollywood: {
+    q: 'Les films de Bollywood sont surtout tournés dans quelle ville ?',
+    a: ['Mumbai', 'Delhi', 'Calcutta', 'Chennai'],
+    fact: "Le nom Bollywood mêle Bombay, l'ancien nom de Mumbai, et Hollywood.",
+  },
+  nollywood: {
+    q: "Nollywood est l'industrie du cinéma de quel pays ?",
+    fact: 'Nollywood, au Nigeria, produit plus de films chaque année que Hollywood, souvent avec de très petits budgets.',
+  },
+  rouble: {
+    q: 'Quelle monnaie la Russie utilise-t-elle ?',
+    a: ['Le rouble', 'Le złoty', 'La couronne', 'Le lev'],
+    fact: "Le rouble est l'une des plus anciennes monnaies d'Europe, utilisée depuis le XIVe siècle.",
+  },
+  swiss_franc: {
+    q: 'Quelle monnaie la Suisse utilise-t-elle ?',
+    a: ['Le franc', "L'euro", 'La couronne', 'Le mark'],
+    fact: "La Suisse utilise le franc suisse. Elle ne fait pas partie de l'Union européenne et n'a jamais adopté l'euro.",
+  },
+  rand: {
+    q: "Quelle monnaie l'Afrique du Sud utilise-t-elle ?",
+    a: ['Le rand', 'Le shilling', 'Le naira', 'Le dinar'],
+    fact: "Le rand doit son nom au Witwatersrand, la crête près de Johannesburg où l'on a trouvé de l'or en 1886.",
+  },
+  real_brazil: {
+    q: 'Quelle monnaie le Brésil utilise-t-il ?',
+    a: ['Le real', 'Le peso', "L'escudo", 'Le sol'],
+    fact: 'Le Brésil utilise le real depuis 1994. Ses billets montrent des animaux comme le jaguar et le tamarin lion doré.',
+  },
+  won: {
+    q: 'Quelle monnaie la Corée du Sud utilise-t-elle ?',
+    a: ['Le won', 'Le yen', 'Le yuan', 'Le baht'],
+    fact: 'Won, yen et yuan viennent tous du même mot chinois, qui signifie « rond ».',
+  },
+  baht: {
+    q: 'Quelle monnaie la Thaïlande utilise-t-elle ?',
+    a: ['Le baht', 'La roupie', 'Le dong', 'Le peso'],
+    fact: "Le baht était d'abord une unité de poids pour l'argent. Chaque billet thaïlandais montre le roi.",
+  },
+  lira: {
+    q: 'Quelle monnaie la Turquie utilise-t-elle ?',
+    a: ['La livre', 'Le dinar', 'Le riyal', "L'euro"],
+    fact: "En 2005, la Turquie a retiré six zéros à sa monnaie. Une nouvelle livre a remplacé 1 000 000 d'anciennes.",
+  },
+  shekel: {
+    q: 'Quelle monnaie Israël utilise-t-il ?',
+    a: ['Le shekel', 'Le dinar', 'La livre', 'La lire'],
+    fact: "Le shekel était une unité de poids dans l'Antiquité, citée dans la Bible.",
+  },
+  jambo: {
+    q: '« Jambo » veut dire bonjour dans quelle langue ?',
+    a: ['Swahili', 'Zoulou', 'Amharique', 'Yoruba'],
+    fact: "Le swahili est parlé par des dizaines de millions de personnes en Afrique de l'Est, du Kenya et de la Tanzanie jusqu'à l'Ouganda.",
+  },
+  aloha: {
+    q: '« Aloha » veut dire bonjour et au revoir dans quelle langue ?',
+    a: ['Hawaïen', 'Maori', 'Samoan', 'Tahitien'],
+    fact: "Aloha veut aussi dire amour et bienveillance. L'alphabet hawaïen n'a que 13 lettres.",
+  },
+  kia_ora: {
+    q: '« Kia ora » est une salutation dans quelle langue ?',
+    a: ['Maori', 'Hawaïen', 'Fidjien', 'Tongien'],
+    fact: "Kia ora signifie « porte-toi bien » en maori. On l'emploie dans toute la Nouvelle-Zélande, en anglais comme en maori.",
+  },
+  sawasdee: {
+    q: '« Sawasdee » veut dire bonjour dans quelle langue ?',
+    a: ['Thaï', 'Vietnamien', 'Khmer', 'Malais'],
+    fact: 'En thaï, par politesse, les hommes ajoutent « khrap » et les femmes « kha » à la fin de sawasdee.',
+  },
+  portuguese_africa: {
+    q: 'Dans lequel de ces pays africains le portugais est-il la langue officielle ?',
+    fact: 'Le portugais est officiel dans cinq pays africains : Angola, Mozambique, Guinée-Bissau, Cap-Vert et Sao Tomé-et-Principe.',
+  },
+  french_americas: {
+    q: 'Dans lequel de ces pays le français est-il une langue officielle ?',
+    fact: 'Haïti a deux langues officielles, le français et le créole haïtien. La plupart des habitants parlent créole à la maison.',
+  },
+  zloty: {
+    q: 'Quelle monnaie la Pologne utilise-t-elle ?',
+    a: ['Le złoty', 'Le forint', 'La couronne', "L'euro"],
+    fact: "Złoty signifie doré en polonais. La Pologne fait partie de l'Union européenne mais a gardé sa propre monnaie.",
+  },
+  dong: {
+    q: 'Quelle monnaie le Viêt Nam utilise-t-il ?',
+    a: ['Le dong', 'Le kip', 'Le riel', 'Le baht'],
+    fact: "Le Viêt Nam utilise le dong. Les prix se comptent souvent en centaines de milliers, si bien qu'un café peut coûter 50 000 dongs.",
+  },
+  india_languages: {
+    q: "Combien de langues sont officiellement reconnues par la Constitution de l'Inde ?",
+    a: ['22', '2', '10', '40'],
+    fact: "La Constitution de l'Inde reconnaît 22 langues. Le gouvernement national utilise l'hindi et l'anglais.",
   },
 };

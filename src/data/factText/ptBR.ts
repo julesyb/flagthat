@@ -313,7 +313,7 @@ export const factTextPtBR: Record<string, FactText> = {
   // ─── records ───
   largest_country: {
     q: 'Qual é o maior país do mundo?',
-    fact: 'A Rússia tem cerca de 17 milhões de quilômetros quadrados, quase o dobro do Canadá, o segundo maior.',
+    fact: 'A Rússia tem cerca de 17 milhões de quilômetros quadrados, cerca de 1,7 vez o tamanho do Canadá, o segundo maior.',
   },
   smallest_country: {
     q: 'Qual é o menor país do mundo?',
@@ -674,7 +674,7 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A Noruega tem mais de 1.000 fiordes, braços de mar profundos escavados por geleiras. A palavra fiorde vem do norueguês.',
   },
   sheep_nz: {
-    q: 'Qual país tem cerca de cinco ovelhas para cada pessoa?',
+    q: 'Qual país tem mais de quatro ovelhas para cada pessoa?',
     fact: 'A Nova Zelândia tem cerca de 5 milhões de habitantes e mais de 23 milhões de ovelhas. Nos anos 1980, eram 22 ovelhas por pessoa.',
   },
   no_snakes: {
@@ -1203,7 +1203,7 @@ export const factTextPtBR: Record<string, FactText> = {
   // ─── history ───
   statue_of_liberty: {
     q: 'Qual país deu a Estátua da Liberdade aos Estados Unidos?',
-    fact: 'A França deu a Estátua da Liberdade aos Estados Unidos em 1886. Ela cruzou o Atlântico em 350 peças.',
+    fact: 'A Estátua da Liberdade foi um presente da França. Ela cruzou o Atlântico em 350 peças e foi inaugurada em Nova York em 1886.',
   },
   constantinople: {
     q: 'Qual cidade já se chamou Constantinopla?',
@@ -1599,5 +1599,252 @@ export const factTextPtBR: Record<string, FactText> = {
   land_of_rabbits: {
     q: 'O nome de qual país pode vir de uma expressão antiga que significa Terra dos Coelhos?',
     fact: 'Uma teoria diz que marinheiros fenícios deram nome à Espanha por causa dos muitos coelhos que viram no seu litoral.',
+  },
+
+  // ─── second batch ───
+
+  // ─── flags ───
+  wales_dragon: {
+    q: 'Qual parte do Reino Unido tem um dragão vermelho na bandeira?',
+    a: ['País de Gales', 'Escócia', 'Inglaterra', 'Irlanda do Norte'],
+    fact: 'O dragão vermelho representa o País de Gales há mais de 1.000 anos. Gales é a única parte do Reino Unido que não aparece na Union Jack.',
+  },
+  union_jack_crosses: {
+    q: 'A Union Jack combina as cruzes de quantos santos padroeiros?',
+    a: ['Três', 'Dois', 'Quatro', 'Cinco'],
+    fact: 'A Union Jack sobrepõe as cruzes de São Jorge, da Inglaterra, de Santo André, da Escócia, e de São Patrício, da Irlanda.',
+  },
+  sweden_cross: {
+    q: 'Qual bandeira é uma cruz amarela sobre azul?',
+    fact: 'A bandeira da Suécia é uma cruz nórdica amarela sobre azul. A Ucrânia usa as mesmas duas cores em duas faixas.',
+  },
+  ukraine_stripes: {
+    q: 'Azul em cima, amarelo embaixo. Qual bandeira?',
+    fact: 'A bandeira da Ucrânia costuma ser descrita como um céu azul sobre campos dourados de trigo.',
+  },
+  turkey_crescent: {
+    q: 'Qual bandeira é um crescente e uma estrela brancos sobre vermelho liso?',
+    fact: 'A bandeira da Turquia é um crescente e uma estrela brancos sobre vermelho. A da Tunísia é parecida, mas os coloca dentro de um círculo branco.',
+  },
+  argentina_sun: {
+    q: 'Azul-claro, branco e azul-claro, com um sol no meio. Qual bandeira?',
+    fact: 'A bandeira da Argentina tem um sol dourado com rosto, o Sol de Maio, no meio da faixa branca.',
+  },
+  finland_cross: {
+    q: 'Qual bandeira é uma cruz azul sobre branco?',
+    fact: 'A bandeira da Finlândia é uma cruz azul sobre branco. Costuma-se dizer que o azul representa os lagos e o branco, a neve.',
+  },
+  india_wheel_colours: {
+    q: 'Qual bandeira é açafrão, branca e verde, com uma roda azul no meio?',
+    fact: 'A bandeira da Índia é açafrão, branca e verde. A do Níger usa cores parecidas, com um círculo laranja no lugar da roda.',
+  },
+  stars_and_stripes: {
+    q: 'Qual apelido costuma ser dado à bandeira dos Estados Unidos?',
+    a: ['Estrelas e Listras', 'Union Jack', 'Tricolor', 'Bandeira Vermelha'],
+    fact: 'A bandeira dos Estados Unidos é conhecida como Stars and Stripes, ou Estrelas e Listras. Outro apelido é Old Glory.',
+  },
+  vietnam_star: {
+    q: 'Qual bandeira é uma única estrela amarela sobre vermelho?',
+    fact: 'A bandeira do Vietnã é uma estrela amarela sobre vermelho. A do Marrocos tem uma estrela verde sobre vermelho.',
+  },
+  most_stars: {
+    q: 'Qual bandeira nacional tem mais estrelas?',
+    fact: 'A bandeira dos Estados Unidos tem 50 estrelas. O Brasil vem em seguida, com 27.',
+  },
+  belgium_stripes: {
+    q: 'Preto, amarelo e vermelho em faixas verticais. Qual bandeira?',
+    fact: 'A bandeira da Bélgica é preta, amarela e vermelha, em faixas verticais. A da Alemanha é preta, vermelha e dourada, em faixas horizontais.',
+  },
+  poland_white_red: {
+    q: 'Qual bandeira é branca em cima e vermelha embaixo?',
+    fact: 'A bandeira da Polônia é branco sobre vermelho. Indonésia e Mônaco têm as mesmas duas cores, invertidas.',
+  },
+  nepal_moon_sun: {
+    q: 'Quais são as duas figuras dentro da bandeira do Nepal?',
+    a: ['Uma lua e um sol', 'Duas estrelas', 'Uma espada e um escudo', 'Uma árvore e um rio'],
+    fact: 'A bandeira do Nepal mostra uma lua e um sol, um desejo de que o país dure tanto quanto os dois.',
+  },
+  canada_leaf_points: {
+    q: 'Quantas pontas tem a folha de bordo da bandeira do Canadá?',
+    a: ['11', '7', '9', '13'],
+    fact: 'A folha da bandeira do Canadá é um desenho simplificado com 11 pontas. As folhas de bordo de verdade têm mais.',
+  },
+  australia_stars: {
+    q: 'Quantas estrelas há na bandeira da Austrália?',
+    a: ['Seis', 'Quatro', 'Cinco', 'Sete'],
+    fact: 'A bandeira da Austrália tem seis estrelas: cinco no Cruzeiro do Sul e uma grande estrela de sete pontas abaixo da Union Jack.',
+  },
+  cuba_triangle: {
+    q: 'Qual bandeira tem listras azuis e brancas e uma estrela branca sobre um triângulo vermelho?',
+    fact: 'A bandeira de Cuba foi criada em 1849. A bandeira de Porto Rico usa o mesmo desenho com as cores trocadas.',
+  },
+  czech_triangle: {
+    q: 'Qual bandeira tem um triângulo azul apontando para faixas branca e vermelha?',
+    fact: 'A República Tcheca manteve a antiga bandeira da Tchecoslováquia depois que os dois países se separaram, em 1993.',
+  },
+  austria_stripes: {
+    q: 'Vermelho, branco e vermelho em três faixas horizontais iguais. Qual bandeira?',
+    fact: 'A bandeira da Áustria é uma das mais antigas do mundo. Diz a lenda que ela vem da túnica branca de um duque, encharcada de sangue, menos onde ficava o cinto.',
+  },
+  thailand_stripes: {
+    q: 'Qual bandeira tem listras vermelhas, brancas e azuis, com uma faixa azul larga no meio?',
+    fact: 'A bandeira da Tailândia é usada desde 1917. A da Costa Rica tem o mesmo padrão, com o azul e o vermelho trocados.',
+  },
+  guatemala_quetzal: {
+    q: 'Qual bandeira mostra uma ave chamada quetzal?',
+    fact: 'O quetzal é a ave nacional da Guatemala. A moeda do país também se chama quetzal.',
+  },
+  colombia_yellow: {
+    q: 'Faixas amarela, azul e vermelha, a amarela com o dobro da largura, e nenhum emblema. Qual bandeira?',
+    fact: 'A bandeira da Colômbia tem uma faixa amarela larga. O Equador usa as mesmas faixas e acrescenta seu brasão.',
+  },
+  ghana_star: {
+    q: 'Qual bandeira tem uma estrela preta no meio de uma faixa dourada?',
+    fact: 'A estrela preta da bandeira de Gana representa a liberdade africana. A seleção de futebol de Gana tem o apelido de Black Stars, as Estrelas Negras.',
+  },
+  malaysia_stripes: {
+    q: 'Qual bandeira tem 14 listras vermelhas e brancas?',
+    fact: 'A bandeira da Malásia tem 14 listras, para os 13 estados e o governo federal. A dos Estados Unidos tem 13.',
+  },
+  kosovo_map: {
+    q: 'Qual bandeira mostra um mapa dourado do país sob seis estrelas brancas?',
+    fact: 'A bandeira do Kosovo mostra o próprio contorno do país. As seis estrelas representam seus principais grupos étnicos.',
+  },
+  bosnia_triangle: {
+    q: 'Qual bandeira tem um triângulo amarelo e uma fileira de estrelas brancas sobre azul?',
+    fact: 'O triângulo na bandeira da Bósnia e Herzegovina segue mais ou menos o formato do país.',
+  },
+  dominican_bible: {
+    q: 'Qual bandeira mostra uma Bíblia aberta?',
+    fact: 'A bandeira da República Dominicana é a única bandeira nacional com uma Bíblia no desenho.',
+  },
+  honduras_stars: {
+    q: 'Qual bandeira tem cinco estrelas azuis no meio de uma faixa branca?',
+    fact: 'As cinco estrelas da bandeira de Honduras representam as cinco nações da antiga República Federal da América Central.',
+  },
+  chile_lone_star: {
+    q: 'Qual bandeira tem uma faixa branca, uma faixa vermelha e uma estrela branca sobre um quadrado azul?',
+    fact: 'A bandeira do Chile é chamada de La Estrella Solitaria, a Estrela Solitária.',
+  },
+  somalia_star: {
+    q: 'Qual bandeira é uma única estrela branca sobre azul-claro?',
+    fact: 'As cinco pontas da estrela na bandeira da Somália representam as cinco regiões onde vive o povo somali.',
+  },
+  palau_moon: {
+    q: 'Qual bandeira é um círculo amarelo sobre azul-claro?',
+    fact: 'O círculo amarelo da bandeira de Palau é uma lua cheia. Ele fica um pouco fora do centro, como o círculo vermelho de Bangladesh.',
+  },
+  armenia_stripes: {
+    q: 'Faixas horizontais vermelha, azul e laranja. Qual bandeira?',
+    fact: 'A bandeira da Armênia é vermelha, azul e laranja. Costuma-se dizer que o laranja representa o trabalho duro do país.',
+  },
+  moldova_romania: {
+    q: 'A bandeira de qual país parece a da Romênia com um brasão no meio?',
+    fact: 'A bandeira da Moldávia é azul, amarela e vermelha, com uma águia no meio. A de Andorra também é parecida.',
+  },
+  seychelles_rays: {
+    q: 'Qual bandeira tem cinco faixas coloridas que se abrem em leque a partir do canto inferior esquerdo?',
+    fact: 'As Seicheles adotaram a bandeira em leque em 1996. As faixas se abrem para mostrar um país que avança rumo ao futuro.',
+  },
+  laos_circle: {
+    q: 'Qual bandeira tem um círculo branco sobre uma faixa azul entre duas listras vermelhas?',
+    fact: 'O círculo branco da bandeira do Laos costuma ser visto como a lua cheia sobre o Rio Mekong.',
+  },
+  lithuania_stripes: {
+    q: 'Faixas horizontais amarela, verde e vermelha, de cima para baixo. Qual bandeira?',
+    fact: 'A bandeira da Lituânia é amarela, verde e vermelha. A Bolívia usa as mesmas cores na ordem vermelho, amarelo e verde.',
+  },
+  mauritius_stripes: {
+    q: 'Qual bandeira tem quatro faixas horizontais iguais: vermelha, azul, amarela e verde?',
+    fact: 'As quatro faixas de Maurício representam a luta pela liberdade, o Oceano Índico, a luz da independência e as terras cultivadas da ilha.',
+  },
+  mongolia_soyombo: {
+    q: 'Qual bandeira mostra o Soyombo, um símbolo de fogo, sol e lua?',
+    fact: 'O Soyombo da bandeira da Mongólia foi criado em 1686 por um monge budista. Ele também é uma letra da escrita soyombo.',
+  },
+
+  // ─── records ───
+  largest_south_america: {
+    q: 'Qual é o maior país da América do Sul?',
+    fact: 'O Brasil ocupa quase metade da América do Sul e faz fronteira com todos os outros países do continente, menos o Chile e o Equador.',
+  },
+  most_people_africa: {
+    q: 'Qual país da África tem mais habitantes?',
+    fact: 'A Nigéria tem mais de 220 milhões de habitantes, cerca de uma em cada seis pessoas da África.',
+  },
+  driest_continent: {
+    q: 'Qual é o continente mais seco?',
+    a: ['Antártida', 'África', 'Austrália', 'Ásia'],
+    fact: 'A Antártida é o continente mais seco. A Austrália é o mais seco entre os habitados.',
+  },
+  tallest_statue: {
+    q: 'Qual país tem a estátua mais alta do mundo?',
+    fact: 'A Estátua da Unidade, na Índia, tem 182 metros de altura, cerca do dobro da Estátua da Liberdade com a base.',
+  },
+  largest_in_asia: {
+    q: 'Qual é o maior país que fica inteiramente na Ásia?',
+    fact: 'A China tem cerca de 9,6 milhões de quilômetros quadrados. A Rússia é maior, mas grande parte da sua população vive na Europa.',
+  },
+  longest_river_europe: {
+    q: 'Qual é o rio mais longo da Europa?',
+    a: ['Volga', 'Danúbio', 'Reno', 'Tâmisa'],
+    fact: 'O Volga tem cerca de 3.500 quilômetros, corre todo dentro da Rússia e deságua no Mar Cáspio.',
+  },
+  longest_river_asia: {
+    q: 'Qual é o rio mais longo da Ásia?',
+    a: ['Yangtzé', 'Mekong', 'Ganges', 'Indo'],
+    fact: 'O Yangtzé, na China, tem cerca de 6.300 quilômetros. É o terceiro rio mais longo do mundo.',
+  },
+  highest_north_america: {
+    q: 'Qual é a montanha mais alta da América do Norte?',
+    a: ['Denali', 'Monte Whitney', 'Monte Logan', 'Pico de Orizaba'],
+    fact: 'O Denali, no Alasca, tem 6.190 metros. Seu nome significa "o alto" na língua koyukon.',
+  },
+  largest_middle_east: {
+    q: 'Qual é o maior país do Oriente Médio?',
+    fact: 'A Arábia Saudita tem cerca de 2,15 milhões de quilômetros quadrados, a maior parte da Península Arábica.',
+  },
+  longest_river_us: {
+    q: 'Qual é o rio mais longo dos Estados Unidos?',
+    a: ['Missouri', 'Mississippi', 'Colorado', 'Ohio'],
+    fact: 'O Missouri é um pouco mais longo que o Mississippi. Ele deságua no Mississippi logo ao norte de St. Louis.',
+  },
+  highest_europe: {
+    q: 'Qual montanha costuma ser apontada como a mais alta da Europa?',
+    a: ['Monte Elbrus', 'Mont Blanc', 'Matterhorn', 'Monte Etna'],
+    fact: 'O Monte Elbrus, no Cáucaso russo, tem 5.642 metros de altura. O Mont Blanc é o mais alto dos Alpes.',
+  },
+  smallest_asia: {
+    q: 'Qual é o menor país da Ásia?',
+    fact: 'As Maldivas têm cerca de 300 quilômetros quadrados de terra, espalhados por mais de 1.000 ilhas de coral.',
+  },
+  smallest_americas: {
+    q: 'Qual é o menor país das Américas?',
+    fact: 'São Cristóvão e Névis tem 261 quilômetros quadrados, em duas ilhas do Caribe.',
+  },
+  smallest_oceania: {
+    q: 'Qual é o menor país da Oceania?',
+    fact: 'Nauru tem 21 quilômetros quadrados. É o terceiro menor país do mundo, depois da Cidade do Vaticano e de Mônaco.',
+  },
+  longest_rail_tunnel: {
+    q: 'Qual país tem o túnel ferroviário mais longo do mundo?',
+    fact: 'O Túnel de Base de São Gotardo, na Suíça, tem 57 quilômetros sob os Alpes. Foi inaugurado em 2016.',
+  },
+  largest_central_america: {
+    q: 'Qual é o maior país da América Central?',
+    fact: 'A Nicarágua tem cerca de 130.000 quilômetros quadrados e os dois maiores lagos da América Central.',
+  },
+  largest_lake_europe: {
+    q: 'Qual é o maior lago da Europa?',
+    a: ['Lago Ladoga', 'Lago de Genebra', 'Lago Vänern', 'Lago Balaton'],
+    fact: 'O Lago Ladoga, perto de São Petersburgo, na Rússia, cobre cerca de 17.700 quilômetros quadrados.',
+  },
+  largest_pyramid: {
+    q: 'A maior pirâmide do mundo em volume fica em qual país?',
+    fact: 'A Grande Pirâmide de Cholula, no México, tem mais volume que qualquer pirâmide do Egito. Ela parece um morro com uma igreja no topo.',
+  },
+  highest_town: {
+    q: 'A cidade mais alta do mundo, a cerca de 5.100 metros, fica em qual país?',
+    fact: 'La Rinconada, no Peru, é uma cidade de mineração de ouro no alto dos Andes. Dezenas de milhares de pessoas vivem lá.',
   },
 };

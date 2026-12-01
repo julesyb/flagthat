@@ -145,7 +145,7 @@ export const extraFacts: Record<FactCategory, FactSeed[]> = {
     // ─── Medium ───
     { id: 'largest_in_asia', level: 'medium', c: ['cn', 'in', 'kz', 'mn'],
       q: 'What is the largest country entirely in Asia?',
-      fact: 'China covers about 9.6 million square kilometres. Russia is larger, but much of its people live in Europe.' },
+      fact: 'China covers about 9.6 million square kilometres. Russia is larger, but part of it lies in Europe.' },
     { id: 'longest_river_europe', level: 'medium', a: ['Volga', 'Danube', 'Rhine', 'Thames'],
       q: 'What is the longest river in Europe?',
       fact: 'The Volga runs about 3,500 kilometres, entirely inside Russia, and flows into the Caspian Sea.' },
@@ -275,7 +275,7 @@ export const extraFacts: Record<FactCategory, FactSeed[]> = {
     { id: 'botswana_elephants', level: 'hard', c: ['bw', 'ke', 'tz', 'za'],
       q: 'Which country has the most wild elephants?',
       fact: "Botswana has about 130,000 elephants, roughly a third of all of Africa's elephants." },
-    { id: 'aloe_socotra', level: 'hard', a: ['A desert', 'A rainforest', 'A wetland', 'A tundra'],
+    { id: 'three_deserts', level: 'hard', a: ['A desert', 'A rainforest', 'A wetland', 'A tundra'],
       q: 'The Atacama, the Gobi and the Kalahari are all examples of what?',
       fact: 'All three are deserts: the Atacama in Chile, the Gobi in Mongolia and China, and the Kalahari in southern Africa.' },
   ],
@@ -400,7 +400,7 @@ export const extraFacts: Record<FactCategory, FactSeed[]> = {
       fact: 'The Vikings came from what is now Denmark, Norway and Sweden. They sailed as far as Canada and Baghdad.' },
     { id: 'un_headquarters', level: 'easy', a: ['New York', 'Geneva', 'Paris', 'Brussels'],
       q: 'The United Nations headquarters is in which city?',
-      fact: 'The United Nations headquarters in New York stands on land that counts as international territory.' },
+      fact: 'The United Nations headquarters in New York opened in 1952. Its grounds have a special status: local police cannot enter without permission.' },
 
     // ─── Medium ───
     { id: 'gold_coast', level: 'medium', c: ['gh', 'ci', 'ng', 'sl'],
@@ -562,7 +562,7 @@ export const extraFacts: Record<FactCategory, FactSeed[]> = {
       fact: 'In Thai, men add "khrap" and women add "kha" to the end of sawasdee to be polite.' },
     { id: 'portuguese_africa', level: 'medium', c: ['ao', 'ke', 'gh', 'sn'],
       q: 'In which of these African countries is Portuguese the official language?',
-      fact: 'Portuguese is official in five African countries: Angola, Mozambique, Guinea-Bissau, Cabo Verde and São Tomé and Príncipe.' },
+      fact: 'Portuguese is official in Angola, Mozambique, Guinea-Bissau, Cabo Verde and São Tomé and Príncipe, and since 2010 in Equatorial Guinea too.' },
     { id: 'french_americas', level: 'medium', c: ['ht', 'jm', 'gy', 'bz'],
       q: 'In which of these countries is French an official language?',
       fact: 'Haiti has two official languages, French and Haitian Creole. Most people speak Creole at home.' },
