@@ -26,7 +26,7 @@ export const countryNeighbors: Record<string, string[]> = {
   gh: ['ci', 'bf', 'tg'],                                       // Ghana
   gn: ['lr', 'sl', 'ci', 'ml', 'sn', 'gw'],                    // Guinea
   gw: ['sn', 'gn'],                                              // Guinea-Bissau
-  ke: ['et', 'so', 'tz', 'ug', 'ss', 'sd'],                    // Kenya
+  ke: ['et', 'so', 'tz', 'ug', 'ss'],                    // Kenya
   ls: ['za'],                                                     // Lesotho
   lr: ['gn', 'ci', 'sl'],                                       // Liberia
   ly: ['tn', 'dz', 'ne', 'td', 'sd', 'eg'],                    // Libya

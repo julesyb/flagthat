@@ -7,6 +7,17 @@ external console/account.
 
 ## Status summary
 
+Re-audit (2026-12-01): dependencies realigned to Expo SDK 55 (expo 55.0.32,
+react-native 0.83.10). `expo-av` (dropped from SDK 55) replaced with
+`expo-audio`; AsyncStorage pinned back to the SDK 55 version (2.2.0); unused
+`expo-sensors` and `expo-screen-orientation` removed. The `expo-audio` plugin
+is set so no background-audio mode or Android microphone permission is added.
+Screens now use `SafeAreaView` from `react-native-safe-area-context`. Game,
+deep-link, stats and privacy-page fixes are listed in the pull request.
+`tsc --noEmit` clean, 627/627 tests pass, web export builds. Still needed: one
+real iOS and Android build on device, since none of this can be run on a
+phone from CI.
+
 Re-verification (2026-10-20): `tsc --noEmit` clean, 208/208 tests pass,
 `expo export --platform web` production bundle succeeds, and expo-doctor's
 duplicate-native-module check now passes (the only failing checks need Expo's

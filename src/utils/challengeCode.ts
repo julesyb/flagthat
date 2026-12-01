@@ -5,6 +5,9 @@ import { twinPairs } from '../data/countryAliases';
 import { APP_DOMAIN, MAX_CHALLENGE_FLAGS, MAX_CHALLENGE_NAME_LENGTH, MAX_HOSTNAME_LENGTH, SHORT_CODE_LENGTH, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUNT, STANDARD_CHOICE_COUNT } from './config';
 import { t } from './i18n';
 
+/** Longest time limit a challenge link may carry, in seconds */
+const MAX_CHALLENGE_TIME_LIMIT = 600;
+
 /** Modes that support the challenge feature */
 export const CHALLENGE_MODES: GameMode[] = [
   'flagpuzzle', 'easy', 'medium', 'hard', 'timeattack', 'neighbors', 'capitalconnection',
@@ -122,7 +125,7 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   if (!mode) return null;
 
   const timeLimit = parseInt(timeLimitStr, 10);
-  if (isNaN(timeLimit)) return null;
+  if (isNaN(timeLimit) || timeLimit < 0 || timeLimit > MAX_CHALLENGE_TIME_LIMIT) return null;
 
   const flagIds: string[] = [];
   for (let i = 0; i < flags.length; i += 2) {
@@ -164,7 +167,7 @@ function decodeV3Base64(encoded: string): ChallengeData | null {
   if (!mode) return null;
 
   const timeLimit = parseInt(timeLimitStr, 10);
-  if (isNaN(timeLimit)) return null;
+  if (isNaN(timeLimit) || timeLimit < 0 || timeLimit > MAX_CHALLENGE_TIME_LIMIT) return null;
 
   const flagIds: string[] = [];
   for (let i = 0; i < flags.length; i += 2) {
@@ -195,7 +198,7 @@ function decodeV2(encoded: string): ChallengeData | null {
   if (!mode) return null;
 
   const timeLimit = parseInt(timeLimitStr, 10);
-  if (isNaN(timeLimit)) return null;
+  if (isNaN(timeLimit) || timeLimit < 0 || timeLimit > MAX_CHALLENGE_TIME_LIMIT) return null;
 
   const flagIds: string[] = [];
   for (let i = 0; i < flags.length; i += 2) {
@@ -227,12 +230,13 @@ function decodeV1(encoded: string): ChallengeData | null {
   const json = fromBase64(encoded);
   const compact: CompactChallengeV1 = JSON.parse(json);
 
-  if (!compact.n || typeof compact.t !== 'number' || !Array.isArray(compact.f) || !Array.isArray(compact.r)) {
+  if (typeof compact.n !== 'string' || !compact.n || compact.n.length > MAX_HOSTNAME_LENGTH) return null;
+  if (typeof compact.t !== 'number' || compact.t < 0 || compact.t > MAX_CHALLENGE_TIME_LIMIT) return null;
+  if (!Array.isArray(compact.f) || !Array.isArray(compact.r)) return null;
+  if (compact.f.length === 0 || compact.f.length > MAX_CHALLENGE_FLAGS || compact.f.length !== compact.r.length) {
     return null;
   }
-  if (compact.f.length === 0 || compact.f.length !== compact.r.length) {
-    return null;
-  }
+  if (!compact.f.every((id) => typeof id === 'string')) return null;
 
   const mode = (compact.m || 'flagpuzzle') as GameMode;
   if (!CHALLENGE_MODES.includes(mode)) return null;
@@ -423,6 +427,7 @@ export function decodeResponse(code: string): DecodeResponseResult {
     const recipientScore = parseInt(scoreStr, 10);
     const totalFlags = parseInt(totalStr, 10);
     if (isNaN(recipientScore) || isNaN(totalFlags) || recipientScore < 0 || totalFlags <= 0) return { status: 'invalid' };
+    if (totalFlags > MAX_CHALLENGE_FLAGS || recipientScore > totalFlags || recipientName.length > MAX_HOSTNAME_LENGTH) return { status: 'invalid' };
 
     let resultDetails: boolean[] | undefined;
     if (bitsHex) {

@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   Animated,
   Easing,
   Share,
@@ -13,6 +12,7 @@ import {
   Keyboard,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, shadows, ThemeColors } from '../utils/theme';
 import { APP_URL } from '../utils/config';
@@ -28,7 +28,7 @@ import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import ReminderPrompt from '../components/ReminderPrompt';
 import { useNavTabs } from '../hooks/useNavTabs';
-import { UNLIMITED_QUESTIONS, SHARE_GRID_ROW_SIZE, DAILY_QUESTION_COUNT, GOOD_ACCURACY_PCT } from '../utils/config';
+import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, SHARE_GRID_ROW_SIZE, DAILY_QUESTION_COUNT, GOOD_ACCURACY_PCT } from '../utils/config';
 import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getAllEarnedBadges, detectPerGameBadges, buildBadgeContext, BADGES, TIER_COLORS, EarnedBadge, getBadgeName, getBadgeDescription } from '../utils/badges';
@@ -47,7 +47,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
 // ── Extracted helpers for processResults ──
 
 interface PreGameSnapshot {
-  preFlagStats: Awaited<ReturnType<typeof getFlagStats>>;
+  preSeen: number;
   preBadgeIds: Set<string>;
   wasNewBestStreak: boolean;
 }
@@ -61,7 +61,10 @@ async function snapshotPreGameState(streak: number): Promise<PreGameSnapshot> {
 
   const wasNewBestStreak = streak > preStats.bestStreak;
 
-  return { preFlagStats, preBadgeIds, wasNewBestStreak };
+  // Count now: the flag stats object is shared and gets updated in place on save.
+  const preSeen = Object.values(preFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
+
+  return { preSeen, preBadgeIds, wasNewBestStreak };
 }
 
 async function persistGameData(
@@ -80,11 +83,16 @@ async function persistGameData(
   const speedData = correctResults.length > 0
     ? { correctTimeMs: correctResults.reduce((sum, r) => sum + r.timeTaken, 0), correctCount: correctResults.length }
     : undefined;
-  await updateStats(correct, questionTotal, streak, config.mode, config.category, speedData);
-  await updateFlagResults(results);
-  // Record that these flags were just shown so the rotation engine surfaces
-  // other flags next time. Covers every mode that routes through Results.
-  await recordFlagsShown(results.map((r) => r.question.flag.id));
+  // Lifetime stats count only the questions that were answered, so leaving
+  // early or running out of lives does not log the rest as wrong.
+  await updateStats(correct, results.length, streak, config.mode, config.category, speedData);
+  // Impostor rounds are not about one flag, so they leave per-flag stats alone.
+  if (config.mode !== 'impostor') {
+    await updateFlagResults(results);
+    // Record that these flags were just shown so the rotation engine surfaces
+    // other flags next time.
+    await recordFlagsShown(results.map((r) => r.question.flag.id));
+  }
   await addGameHistoryEntry(accuracy, config.mode);
   // Auto-progression: track perfect games for skill level advancement
   const skillUp = await recordGameForProgression(correct, questionTotal, config.mode);
@@ -184,7 +192,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const onNavigate = useNavTabs();
   const { results, config, reviewOnly, challenge, playerName } = route.params;
   const isChallenge = !!challenge;
-  const canChallenge = CHALLENGE_MODES.includes(config.mode);
+  // A challenge link holds at most MAX_CHALLENGE_FLAGS flags
+  const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS;
   const correct = countCorrect(results);
   const isDaily = config.mode === 'daily';
   const isBaseline = config.mode === 'baseline';
@@ -379,7 +388,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   useEffect(() => {
     // ── Data processing ──
     async function processResults() {
-      const { preFlagStats, preBadgeIds, wasNewBestStreak } =
+      const { preSeen, preBadgeIds, wasNewBestStreak } =
         await snapshotPreGameState(streak);
 
       if (!reviewOnly) {
@@ -404,7 +413,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
       setOverallStats(postStats);
       setDayStreakCount(postDayStreakCount);
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
-      const preSeen = Object.values(preFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
       setNewBadges(postBadges.filter((b) => !preBadgeIds.has(b.id)));
       setTotalBadgesEarned(postBadges.length);
       setIsNewBestStreak(wasNewBestStreak && !reviewOnly);

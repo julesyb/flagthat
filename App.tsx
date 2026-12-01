@@ -39,10 +39,12 @@ import { ChevronLeftIcon } from './src/components/Icons';
 import { RootStackParamList } from './src/types/navigation';
 import { colors, fontSize, spacing, APP_URL } from './src/utils/theme';
 import { useLayout } from './src/utils/useLayout';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
 import { initLocale, t } from './src/utils/i18n';
-import { hasCompletedOnboarding, primeFlagLastShownCache, primeFlagStatsCache } from './src/utils/storage';
+import { hasCompletedOnboarding, primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
+import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -77,18 +79,10 @@ const linking = {
   prefixes: [APP_URL, 'flagthat://'],
   config: {
     screens: {
-      JoinChallenge: {
-        path: 'c/:code',
-        parse: { code: (code: string) => decodeURIComponent(code) },
-      },
-      ChallengeResponse: {
-        path: 'r/:code',
-        parse: { code: (code: string) => decodeURIComponent(code) },
-      },
-      DailyShareReceive: {
-        path: 'd/:code',
-        parse: { code: (code: string) => decodeURIComponent(code) },
-      },
+      // React Navigation already URL-decodes params. Decoding again throws on a stray "%".
+      JoinChallenge: { path: 'c/:code' },
+      ChallengeResponse: { path: 'r/:code' },
+      DailyShareReceive: { path: 'd/:code' },
       Game: { path: 'Game', ...gameScreenConfig },
       FlagPuzzle: { path: 'FlagPuzzle', ...gameScreenConfig },
       Neighbors: { path: 'Neighbors', ...gameScreenConfig },
@@ -98,6 +92,12 @@ const linking = {
     },
   },
 };
+
+/** Go back, or Home when a link opened this screen with nothing behind it. */
+function leaveScreen(navigation: { canGoBack: () => boolean; goBack: () => void; replace: (name: 'Home') => void }) {
+  if (navigation.canGoBack()) navigation.goBack();
+  else navigation.replace('Home');
+}
 
 function BackButton({ onPress }: { onPress: () => void }) {
   const { colors: c } = useTheme();
@@ -190,11 +190,15 @@ function AppContent() {
     }
     initLocale()
       .then(async () => {
-        const [onboarded] = await Promise.all([
+        const [onboarded, settings] = await Promise.all([
           hasCompletedOnboarding(),
+          getSettings(),
           primeFlagLastShownCache(),
           primeFlagStatsCache(),
         ]);
+        // Apply saved toggles here so they hold even when a link skips Home
+        setSoundsEnabled(settings.soundEnabled);
+        setHapticsEnabled(settings.hapticsEnabled);
         setInitialRoute(onboarded ? 'Home' : 'Onboarding');
         setLocaleReady(true);
         syncNotificationSchedule();
@@ -224,7 +228,7 @@ function AppContent() {
           name="GameSetup"
           component={GameSetupScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.goBack()} />,
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
         />
         <Stack.Screen
@@ -256,21 +260,21 @@ function AppContent() {
           name="GeoFacts"
           component={GeoFactsScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.goBack()} />,
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
         />
         <Stack.Screen
           name="JoinChallenge"
           component={JoinChallengeScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.goBack()} />,
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
         />
         <Stack.Screen
           name="ChallengeResponse"
           component={ChallengeResponseScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.goBack()} />,
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
         />
         <Stack.Screen
@@ -290,21 +294,21 @@ function AppContent() {
           name="Stats"
           component={StatsScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.goBack()} />,
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
         />
         <Stack.Screen
           name="Settings"
           component={SettingsScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.goBack()} />,
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
         />
         <Stack.Screen
           name="Browse"
           component={BrowseScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.goBack()} />,
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
         />
       </Stack.Navigator>
@@ -328,18 +332,19 @@ export default function App() {
     return (
       <View style={loadingStyles.container}>
         <ActivityIndicator size="large" color={colors.ink} />
-        <Text style={loadingStyles.text}>Loading</Text>
       </View>
     );
   }
 
   return (
-    <ThemeProvider>
-      <ErrorBoundary>
-        <AppContent />
-        {Platform.OS === 'web' && <Analytics />}
-      </ErrorBoundary>
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <ErrorBoundary>
+          <AppContent />
+          {Platform.OS === 'web' && <Analytics />}
+        </ErrorBoundary>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }
 

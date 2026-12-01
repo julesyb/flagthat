@@ -5,12 +5,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   Switch,
   Platform,
   Linking,
   Alert,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
@@ -438,7 +438,7 @@ export default function SettingsScreen() {
           <View style={styles.settingDivider} />
           <TouchableOpacity
             style={styles.settingRow}
-            onPress={() => Linking.openURL(`mailto:support@${APP_DOMAIN}`).catch(() => {})}
+            onPress={() => Linking.openURL(`mailto:support@${APP_DOMAIN}`).catch(() => Linking.openURL(`${APP_URL}/support`).catch(() => {}))}
             activeOpacity={0.7}
             accessibilityRole="link"
             accessibilityLabel={t('settings.support')}

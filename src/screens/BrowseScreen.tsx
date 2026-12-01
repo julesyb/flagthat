@@ -5,10 +5,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  SafeAreaView,
   TextInput,
   useWindowDimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -70,7 +70,7 @@ export default function BrowseScreen({ route, navigation }: Props) {
   );
 
   const filteredFlags = useMemo(() => {
-    let flags = allFlags;
+    let flags = [...allFlags]; // copy: sorting in place would reorder the shared list the daily seed relies on
     if (selectedFilter === PRACTICE_MORE) {
       const missedSet = new Set(missedFlagIds);
       flags = flags.filter((f) => missedSet.has(f.id));
