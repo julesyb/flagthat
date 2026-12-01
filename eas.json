@@ -23,10 +23,10 @@
     "production": {
       "autoIncrement": true,
       "ios": {
-        "image": "latest"
+        "image": "default"
       },
       "android": {
-        "image": "latest",
+        "image": "default",
         "buildType": "app-bundle"
       }
     }
