@@ -146,8 +146,8 @@ None of this lives in the repo; prepare it before submission:
 
 ## Notes
 
-- `minimumOSVersion: 16.4` (iOS) and `minSdkVersion: 24` / `targetSdkVersion: 35`
-  (Android) meet current store requirements.
+- `ios.deploymentTarget: 16.4` (iOS). Android uses the SDK 58 defaults for
+  min and target SDK, which meet current store requirements.
 - No custom native modules beyond Expo config plugins
   (`expo-screen-orientation`, `expo-notifications`), so the managed EAS build
   flow is sufficient - no bare workflow needed.
