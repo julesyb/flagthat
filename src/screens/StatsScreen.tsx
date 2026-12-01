@@ -29,6 +29,7 @@ import { BadgeDetailModal, ChallengeDetailModal, ChallengeDisplayRow } from '../
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
+import CountUpText from '../components/CountUpText';
 
 const EMPTY_FLAG_STATS: FlagStats = {};
 const toPct = (e: { correct: number; total: number } | undefined) =>
@@ -98,7 +99,6 @@ export default function StatsScreen() {
   const heroFade = useRef(new Animated.Value(0)).current;
   const heroSlide = useRef(new Animated.Value(12)).current;
   const countAnim = useRef(new Animated.Value(0)).current;
-  const [displayAcc, setDisplayAcc] = useState(0);
   const progressFade = useRef(new Animated.Value(0)).current;
   const progressBarAnim = useRef(new Animated.Value(0)).current;
   const regionFade = useRef(new Animated.Value(0)).current;
@@ -110,13 +110,6 @@ export default function StatsScreen() {
     return map;
   }, []);
 
-  // Count-up listener
-  React.useEffect(() => {
-    const listenerId = countAnim.addListener(({ value }) => {
-      setDisplayAcc(Math.round(value));
-    });
-    return () => countAnim.removeListener(listenerId);
-  }, [countAnim]);
 
   useFocusEffect(
     useCallback(() => {
@@ -137,7 +130,6 @@ export default function StatsScreen() {
           heroFade.setValue(0);
           heroSlide.setValue(12);
           countAnim.setValue(0);
-          setDisplayAcc(0);
           progressFade.setValue(0);
           progressBarAnim.setValue(0);
           regionFade.setValue(0);
@@ -171,7 +163,6 @@ export default function StatsScreen() {
           heroFade.setValue(1);
           heroSlide.setValue(0);
           countAnim.setValue(acc);
-          setDisplayAcc(acc);
           progressFade.setValue(1);
           progressBarAnim.setValue(pct);
           regionFade.setValue(1);
@@ -394,7 +385,7 @@ export default function StatsScreen() {
               <Text style={styles.heroStatLabel}>{t('stats.gamesPlayedLabel')}</Text>
             </View>
             <View style={[styles.heroStatItem, styles.heroStatDivider]}>
-              <Text style={[styles.heroStatValue, { color: colors.text }]}>{displayAcc}%</Text>
+              <CountUpText value={countAnim} style={[styles.heroStatValue, { color: colors.text }]} suffix="%" />
               <Text style={styles.heroStatLabel}>{t('stats.accuracy')}</Text>
             </View>
             <View style={[styles.heroStatItem, styles.heroStatDivider]}>

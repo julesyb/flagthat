@@ -34,6 +34,7 @@ import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
+import CountUpText from '../components/CountUpText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
 
@@ -214,7 +215,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // ── Animation values ──
   // Phase 1: Count-up (0 → accuracy%)
   const countAnim = useRef(new Animated.Value(0)).current;
-  const [displayAcc, setDisplayAcc] = useState(0);
   // Phase 2: Score line fade
   const scoreFade = useRef(new Animated.Value(0)).current;
   // Phase 4: Timeline dots (staggered springs)
@@ -371,13 +371,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
     return { hostCorrect, playerCorrect, hostAvg, playerAvg, h2hTotal, winner };
   })() : null;
 
-  useEffect(() => {
-    // Listen to count-up animation for display
-    const listenerId = countAnim.addListener(({ value }) => {
-      setDisplayAcc(Math.round(value));
-    });
-    return () => countAnim.removeListener(listenerId);
-  }, [countAnim]);
 
   useEffect(() => {
     // ── Data processing ──
@@ -618,7 +611,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Text>
 
           {/* Count-up number */}
-          <Text style={styles.heroAccuracy}>{displayAcc}%</Text>
+          <CountUpText value={countAnim} style={styles.heroAccuracy} suffix="%" />
 
           {/* Score line */}
           <Animated.Text style={[styles.heroScoreText, { opacity: scoreFade }]}>

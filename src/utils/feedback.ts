@@ -59,19 +59,20 @@ export async function hapticSelect() {
   } catch {}
 }
 
-// Play a bundled sound asset. Each play gets its own player, released when it finishes.
+// One player per sound, made on first use and replayed from the start after.
+// Making a new player for every answer decoded the file each time.
+const players = new Map<AudioSource, ReturnType<typeof createAudioPlayer>>();
+
 async function playSound(source: AudioSource, volume: number = 0.5) {
   if (!soundsEnabled) return;
-
   try {
-    const player = createAudioPlayer(source);
+    let player = players.get(source);
+    if (!player) {
+      player = createAudioPlayer(source);
+      players.set(source, player);
+    }
     player.volume = volume;
-    const subscription = player.addListener('playbackStatusUpdate', (status) => {
-      if (status.didJustFinish) {
-        subscription.remove();
-        player.remove();
-      }
-    });
+    await player.seekTo(0);
     player.play();
   } catch {
     // Sound not available on this device

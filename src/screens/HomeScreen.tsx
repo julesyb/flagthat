@@ -56,6 +56,38 @@ function newOpening(atlas: Atlas, difficulty: GameMode): { question: GameQuestio
   return question ? { question, shownAt: Date.now(), category } : null;
 }
 
+/**
+ * One row in Home's lists (Daily, Learn, Challenge). Declared outside Home so
+ * the rows stay mounted when Home redraws.
+ */
+function ModeRow({ m }: { m: ModeItem }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  return (
+    <PressableScale
+      style={styles.modeCard}
+      disabled={m.disabled}
+      onPress={m.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={m.a11yLabel}
+      accessibilityHint={m.a11yHint}
+      accessibilityState={{ disabled: !!m.disabled }}
+    >
+      <IconTile muted={m.done}>{m.icon}</IconTile>
+      <View style={styles.modeTextWrap}>
+        <Text style={[styles.modeTitle, m.titleColor ? { color: m.titleColor } : null]} numberOfLines={1}>
+          {m.title}
+        </Text>
+        <Text style={styles.modeTag} numberOfLines={1}>{m.tag}</Text>
+      </View>
+      {/* Done is not right or wrong, so the tick stays neutral */}
+      {m.done
+        ? <CheckIcon size={16} color={colors.textSecondary} />
+        : <ChevronRightIcon size={16} color={colors.textTertiary} />}
+    </PressableScale>
+  );
+}
+
 export default function HomeScreen({ navigation }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -276,29 +308,6 @@ export default function HomeScreen({ navigation }: Props) {
   const roundSummary = roundCategory === 'all'
     ? t('home.playSummary', { count: questionCount, difficulty: t(`common.${mode}`) })
     : t('home.roundSummary', { count: questionCount, difficulty: t(`common.${mode}`), region: t(`categories.${roundCategory}`) });
-
-  const ModeRow = ({ m }: { m: ModeItem }) => (
-    <PressableScale
-      style={styles.modeCard}
-      disabled={m.disabled}
-      onPress={m.onPress}
-      accessibilityRole="button"
-      accessibilityLabel={m.a11yLabel}
-      accessibilityHint={m.a11yHint}
-      accessibilityState={{ disabled: !!m.disabled }}
-    >
-      <IconTile muted={m.done}>{m.icon}</IconTile>
-      <View style={styles.modeTextWrap}>
-        <Text style={[styles.modeTitle, m.titleColor ? { color: m.titleColor } : null]} numberOfLines={1}>
-          {m.title}
-        </Text>
-        <Text style={styles.modeTag} numberOfLines={1}>{m.tag}</Text>
-      </View>
-      {m.done
-        ? <CheckIcon size={16} color={colors.success} />
-        : <ChevronRightIcon size={16} color={colors.textTertiary} />}
-    </PressableScale>
-  );
 
   return (
     <SafeAreaView style={styles.container} {...tabSwipe}>

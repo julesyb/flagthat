@@ -147,6 +147,7 @@ function FlagPicture({
   }, [retry]);
 
   const fallbackText = hideLabel ? t('common.tapToRetry') : countryCode.toUpperCase();
+  const bundled = !!FLAG_ASSETS[countryCode.toLowerCase()];
 
   return (
     <View
@@ -165,7 +166,8 @@ function FlagPicture({
           >
             <Text style={[styles.errorText, labelStyle]} numberOfLines={1}>{fallbackText}</Text>
           </Pressable>
-        ) : (
+        ) : bundled ? null : (
+          // Flags that ship with the app appear at once; only a network fallback shows a spinner
           <View style={placeholderStyle}>
             <ActivityIndicator size="small" color={colors.textTertiary} />
           </View>

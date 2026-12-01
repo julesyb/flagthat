@@ -218,14 +218,15 @@ function AppContent() {
     if (Platform.OS === 'web') {
       document.title = 'Flag That';
     }
-    initLocale()
-      .then(async () => {
-        const [onboarded, settings] = await Promise.all([
-          hasCompletedOnboarding(),
-          getSettings(),
-          primeFlagLastShownCache(),
-          primeFlagStatsCache(),
-        ]);
+    // Everything the first screen needs, read together
+    Promise.all([
+      hasCompletedOnboarding(),
+      getSettings(),
+      initLocale(),
+      primeFlagLastShownCache(),
+      primeFlagStatsCache(),
+    ])
+      .then(([onboarded, settings]) => {
         // Apply saved toggles here so they hold even when a link skips Home
         setSoundsEnabled(settings.soundEnabled);
         setHapticsEnabled(settings.hapticsEnabled);
@@ -237,6 +238,11 @@ function AppContent() {
         setLocaleReady(true);
       });
   }, []);
+
+  // Keep the splash up until the first screen can draw, so there is no blank frame
+  useEffect(() => {
+    if (localeReady) SplashScreen.hideAsync().catch(() => {});
+  }, [localeReady]);
 
   if (!localeReady) return null;
 
@@ -355,10 +361,11 @@ export default function App() {
     AtkinsonHyperlegible_700Bold,
   });
 
-  // Keep the native splash up until fonts are ready, so the first frame is final
+  // The splash hides in AppContent once the first screen is ready
   useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {});
-  }, [fontsLoaded, fontError]);
+    // A font that fails to load must not leave the splash up for ever
+    if (fontError) SplashScreen.hideAsync().catch(() => {});
+  }, [fontError]);
 
   if (!fontsLoaded && !fontError) return null;
 
