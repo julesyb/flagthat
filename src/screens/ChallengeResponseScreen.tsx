@@ -112,7 +112,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
               )}
               <PressableScale
                 style={styles.secondaryButton}
-                onPress={() => navigation.navigate('Home')}
+                onPress={() => navigation.navigate('Home', undefined, { pop: true })}
                 accessibilityRole="button"
               >
                 <Text style={styles.secondaryButtonText}>{t('common.home')}</Text>
@@ -129,7 +129,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
               <Text style={styles.subtitle}>{t('challenge.invalidCode')}</Text>
               <PressableScale
                 style={styles.secondaryButton}
-                onPress={() => navigation.navigate('Home')}
+                onPress={() => navigation.navigate('Home', undefined, { pop: true })}
                 accessibilityRole="button"
               >
                 <Text style={styles.secondaryButtonText}>{t('common.home')}</Text>

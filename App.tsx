@@ -8,7 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { BigShoulders_800ExtraBold } from '@expo-google-fonts/big-shoulders/800ExtraBold';
 import { AtkinsonHyperlegible_400Regular } from '@expo-google-fonts/atkinson-hyperlegible/400Regular';
 import { AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible/700Bold';
-import { NavigationContainer, NavigationContainerRefWithCurrent, useNavigationContainerRef } from '@react-navigation/native';
+import { CommonActions, NavigationContainer, NavigationContainerRefWithCurrent, NavigationState, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './src/screens/HomeScreen';
 import GameSetupScreen from './src/screens/GameSetupScreen';
@@ -39,7 +39,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
-import { initLocale, t } from './src/utils/i18n';
+import { initLocale, onLocaleChange, t } from './src/utils/i18n';
 import { hasCompletedOnboarding, primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
 import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
 
@@ -172,7 +172,7 @@ function useGlobalShortcuts(navigationRef: NavigationContainerRefWithCurrent<Roo
     if (!route || GAME_ROUTES.has(route)) return false;
     // Results has no screen to go back to; its back button goes Home too
     if (route === 'Results') {
-      navigationRef.navigate('Home');
+      navigationRef.dispatch(CommonActions.navigate('Home', undefined, { pop: true }));
       return true;
     }
     if (navigationRef.canGoBack()) {
@@ -195,6 +195,15 @@ function AppContent() {
   const screenOptions = useScreenOptions();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   useGlobalShortcuts(navigationRef);
+
+  // A language change redraws every screen in the stack, keeping the player where they are
+  const [localeKey, setLocaleKey] = useState(0);
+  const [resumeState, setResumeState] = useState<NavigationState | undefined>(undefined);
+  useEffect(() => onLocaleChange(() => {
+    // Before the first screen is up (startup picking the saved language) there is nothing to keep
+    setResumeState(navigationRef.isReady() ? navigationRef.getRootState() : undefined);
+    setLocaleKey((k) => k + 1);
+  }), [navigationRef]);
 
   useEffect(() => {
     if (Platform.OS === 'web') {
@@ -224,7 +233,7 @@ function AppContent() {
 
   return (
     <>
-    <NavigationContainer ref={navigationRef} linking={linking}>
+    <NavigationContainer key={localeKey} ref={navigationRef} linking={linking} initialState={resumeState}>
       <Stack.Navigator screenOptions={screenOptions} initialRouteName={initialRoute}>
         <Stack.Screen
           name="Onboarding"
@@ -298,7 +307,7 @@ function AppContent() {
           name="Results"
           component={ResultsScreen}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.navigate('Home')} />,
+            headerLeft: () => <BackButton onPress={() => navigation.navigate('Home', undefined, { pop: true })} />,
             gestureEnabled: false,
           })}
         />

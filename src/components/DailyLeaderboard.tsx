@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { spacing, typography, fontFamily, fontSize, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontSize, borderRadius, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { DailyLeaderboardEntry, sortLeaderboard } from '../utils/storage';
 import { DAILY_QUESTION_COUNT } from '../utils/config';
@@ -115,8 +115,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.sm,
   },
   rowMe: {
-    borderColor: colors.goldBright + '50',
-    borderWidth: 2,
+    borderColor: colors.accentMark,
+    borderWidth: 1,
   },
   rankBadge: {
     width: 28,
@@ -130,8 +130,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.goldAlpha15,
   },
   rankText: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.sm,
+    ...typography.captionStrong,
     color: colors.textTertiary,
   },
   rankTextTop: {

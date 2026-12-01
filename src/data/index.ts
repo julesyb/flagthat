@@ -21,6 +21,12 @@ export function getTotalFlagCount(): number {
 
 const flagByName = new Map<string, FlagItem>(countries.map((c) => [c.name, c]));
 
+const flagById = new Map<string, FlagItem>(countries.map((c) => [c.id, c]));
+
+export function getFlagById(id: string): FlagItem | undefined {
+  return flagById.get(id.toLowerCase());
+}
+
 export function getFlagByName(name: string): FlagItem | undefined {
   return flagByName.get(name);
 }

@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import SegBtn from '../components/SegBtn';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, ThemeColors } from '../utils/theme';
@@ -62,8 +63,8 @@ export default function GeoFactsScreen({ navigation }: Props) {
           <Text style={styles.title}>{t('geofacts.title')}</Text>
           <Text style={styles.subtitle}>{t('geofacts.subtitle')}</Text>
           <View style={styles.toggleRow}>
-            <ToggleBtn label={t('geofacts.browse')} active={tab === 'browse'} onPress={() => setTab('browse')} colors={colors} />
-            <ToggleBtn label={t('geofacts.quiz')} active={tab === 'quiz'} onPress={() => setTab('quiz')} colors={colors} />
+            <SegBtn label={t('geofacts.browse')} active={tab === 'browse'} onPress={() => setTab('browse')} />
+            <SegBtn label={t('geofacts.quiz')} active={tab === 'quiz'} onPress={() => setTab('quiz')} />
           </View>
         </ScreenContainer>
       </View>
@@ -72,22 +73,6 @@ export default function GeoFactsScreen({ navigation }: Props) {
 
       <BottomNav activeTab="Modes" onNavigate={onNavigate} />
     </SafeAreaView>
-  );
-}
-
-// ─── Toggle button ───────────────────────────────────────────
-function ToggleBtn({ label, active, onPress, colors }: { label: string; active: boolean; onPress: () => void; colors: ThemeColors }) {
-  const styles = useMemo(() => createStyles(colors), [colors]);
-  return (
-    <PressableScale
-      style={[styles.toggleBtn, active && styles.toggleBtnOn]}
-      onPress={() => { hapticTap(); onPress(); }}
-      accessibilityRole="tab"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={label}
-    >
-      <Text style={[styles.toggleText, active && styles.toggleTextOn]}>{label}</Text>
-    </PressableScale>
   );
 }
 
@@ -155,16 +140,13 @@ function BrowseView({ colors }: { colors: ThemeColors }) {
               {FILTERS.map((f) => {
                 const active = filter === f.id;
                 return (
-                  <PressableScale
+                  <SegBtn
                     key={f.id}
-                    style={[styles.chip, active && styles.chipOn]}
-                    onPress={() => { hapticTap(); setFilter(f.id); }}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={t(f.labelKey)}
-                  >
-                    <Text style={[styles.chipText, active && styles.chipTextOn]}>{t(f.labelKey)}</Text>
-                  </PressableScale>
+                    variant="chip"
+                    label={t(f.labelKey)}
+                    active={active}
+                    onPress={() => setFilter(f.id)}
+                  />
                 );
               })}
             </View>
@@ -369,26 +351,6 @@ const createStyles = (colors: ThemeColors) => {
       flexDirection: 'row',
       gap: spacing.sm,
     },
-    toggleBtn: {
-      flex: 1,
-      paddingVertical: spacing.sm + spacing.xs,
-      borderRadius: borderRadius.md,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.surface,
-      alignItems: 'center',
-    },
-    toggleBtnOn: {
-      backgroundColor: colors.goldBright,
-      borderColor: colors.goldBright,
-    },
-    toggleText: {
-      ...typography.label,
-      color: colors.textTertiary,
-    },
-    toggleTextOn: {
-      color: colors.playText,
-    },
 
     // Browse list
     list: {
@@ -403,25 +365,6 @@ const createStyles = (colors: ThemeColors) => {
       flexWrap: 'wrap',
       gap: spacing.xs,
       marginBottom: spacing.sm,
-    },
-    chip: {
-      paddingVertical: spacing.xs,
-      paddingHorizontal: spacing.sm + spacing.xs,
-      borderRadius: borderRadius.full,
-      borderWidth: 1,
-      borderColor: colors.border,
-      backgroundColor: colors.surface,
-    },
-    chipOn: {
-      backgroundColor: colors.goldBright,
-      borderColor: colors.goldBright,
-    },
-    chipText: {
-      ...typography.microMedium,
-      color: colors.textTertiary,
-    },
-    chipTextOn: {
-      color: colors.playText,
     },
     countLabel: {
       ...typography.micro,
@@ -487,8 +430,8 @@ const createStyles = (colors: ThemeColors) => {
     },
     introCard: {
       backgroundColor: colors.surface,
-      borderWidth: 2,
-      borderColor: colors.rule,
+      borderWidth: 1,
+      borderColor: colors.line,
       borderRadius: borderRadius.lg,
       padding: spacing.lg,
       gap: spacing.md,

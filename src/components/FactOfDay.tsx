@@ -108,7 +108,7 @@ export default function FactOfDay() {
 
       {fact.flagId && (
         <View style={styles.flagWrap}>
-          <FlagImage countryCode={fact.flagId} size="medium" fill style={styles.flag} />
+          <FlagImage countryCode={fact.flagId} size="medium" fill style={styles.flag} hideLabel={!answered} />
         </View>
       )}
 
@@ -135,8 +135,8 @@ export default function FactOfDay() {
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.rule,
+    borderWidth: 1,
+    borderColor: colors.line,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     gap: spacing.sm,

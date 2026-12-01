@@ -48,6 +48,7 @@ export interface GameConfig {
   guessLimit?: number; // max wrong guesses before game over (omitted or 0 = unlimited)
   difficulty?: 'easy' | 'medium' | 'hard'; // difficulty for modes that support it (timeattack, capitalconnection)
   dailyFlagIds?: string[]; // pre-selected flag IDs for daily flagpuzzle/capitalconnection variants
+  dailyDate?: string; // the day this Daily belongs to (YYYY-MM-DD), kept if the round runs past midnight
 }
 
 export interface GameQuestion {

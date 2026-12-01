@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, useWindowDimensions } from 'react-native';
-import PressableScale from '../components/PressableScale';
+import SegBtn from '../components/SegBtn';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
@@ -159,28 +159,15 @@ export default function BrowseScreen({ route }: Props) {
           {filterOptions.map((filter) => {
             const active = selectedFilter === filter;
             return (
-              <PressableScale
+              <SegBtn
                 key={filter}
-                style={[styles.chip, active && styles.chipActive]}
+                variant="chip"
+                label={filter === PRACTICE_MORE
+                  ? t('browse.practiceMore')
+                  : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter}
+                active={active}
                 onPress={() => setSelectedFilter(filter)}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  filter === PRACTICE_MORE
-                    ? t('browse.practiceMore')
-                    : REGION_KEYS[filter]
-                      ? t(REGION_KEYS[filter])
-                      : filter
-                }
-                accessibilityState={{ selected: active }}
-              >
-                <Text style={[styles.chipLabel, active && styles.chipLabelActive]}>
-                  {filter === PRACTICE_MORE
-                    ? t('browse.practiceMore')
-                    : REGION_KEYS[filter]
-                      ? t(REGION_KEYS[filter])
-                      : filter}
-                </Text>
-              </PressableScale>
+              />
             );
           })}
         </View>
@@ -247,25 +234,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.sm,
     marginBottom: spacing.sm,
-  },
-  chip: {
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  chipActive: {
-    backgroundColor: colors.goldBright,
-    borderColor: colors.goldBright,
-  },
-  chipLabel: {
-    ...typography.tag,
-    color: colors.textSecondary,
-  },
-  chipLabelActive: {
-    color: colors.playText,
   },
   resultCount: {
     ...typography.caption,

@@ -2,9 +2,10 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const fr: DeepPartial<TranslationStrings> = {
   common: {
+    linkCopied: 'Lien copi\u00e9',
     loading: 'Chargement...',
-    correct: 'Correct !',
-    wrong: 'Faux !',
+    correct: 'Correct',
+    wrong: 'Faux',
     next: 'Suivant',
     submit: 'Valider',
     cancel: 'Annuler',
@@ -83,6 +84,8 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    flagImpostor: 'Faux drapeau',
+    flagImpostorDesc: 'Rep\u00e9rez le faux drapeau',
     chooseYourGame: 'Choisissez votre jeu',
     quiz: 'Quiz',
     quizDesc: 'Quiz classique',
@@ -113,6 +116,10 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   game: {
+    leaveTitle: 'Quitter cette partie ?',
+    leaveDiscard: 'Vos r\u00e9ponses ne seront pas enregistr\u00e9es.',
+    leaveScored: 'Cette partie sera not\u00e9e en l\u2019\u00e9tat et vous ne pourrez pas la rejouer.',
+    leave: 'Quitter',
     questionOf: '{current} / {total}',
     correctCount: '{count} correct',
     streak: '{count}x s\u00e9rie',
@@ -138,7 +145,7 @@ const fr: DeepPartial<TranslationStrings> = {
     skipped: 'Pass\u00e9',
     shareTitle: 'Flag That D\u00e9fi Quotidien',
     shareScore: '{correct}/10',
-    perfectShareNote: 'SCORE PARFAIT !',
+    perfectShareNote: 'Score parfait',
     newBest: 'Nouveau record',
     badgesUnlocked: 'Badges d\u00e9bloqu\u00e9s',
     gamesPlayed: '{count} parties jou\u00e9es',
@@ -298,7 +305,7 @@ const fr: DeepPartial<TranslationStrings> = {
     americas: 'Am\u00e9riques',
     oceania: 'Oc\u00e9anie',
     practiceMore: 'R\u00e9viser',
-    noMissedFlags: 'Aucun drapeau manqu\u00e9, continuez !',
+    noMissedFlags: 'Aucun drapeau manqu\u00e9, continuez',
     flagCount: '{count} drapeau',
     flagCountPlural: '{count} drapeaux',
   },
@@ -345,7 +352,7 @@ const fr: DeepPartial<TranslationStrings> = {
   impostor: {
     spotImpostor: 'Trouvez l\'imposteur',
     spotImpostorDesc: 'Un de ces drapeaux est faux. Appuyez dessus.',
-    fake: 'FAUX',
+    fake: 'Faux',
     fakeFlag: 'Faux drapeau',
   },
 
@@ -372,8 +379,6 @@ const fr: DeepPartial<TranslationStrings> = {
     body4: 'Maintenez votre s\u00e9rie avec le d\u00e9fi du jour.',
     title5: 'Flag That - Quotidien',
     body5: '10 nouveaux drapeaux. Combien pouvez-vous nommer ?',
-    streakTitle: 'Ne brisez pas la s\u00e9rie',
-    streakBody: 'Vous \u00eates sur une s\u00e9rie de {streak} jours. Continuez !',
     channelName: 'D\u00e9fi quotidien',
   },
 
@@ -436,7 +441,7 @@ const fr: DeepPartial<TranslationStrings> = {
     skillIntermediateTag: 'Moyen',
     skillAdvancedTag: 'Difficile',
     skillExpertTag: 'Expert',
-    skillLevelUp: 'Bravo ! Vous passez au niveau {level}',
+    skillLevelUp: 'Bravo. Vous passez au niveau {level}',
   },
 
   modes: {
@@ -485,9 +490,9 @@ const fr: DeepPartial<TranslationStrings> = {
     enterName: 'Ton nom',
     headToHead: 'Face \u00e0 face',
     you: 'Toi',
-    youWin: 'Tu gagnes !',
-    theyWin: '{name} gagne !',
-    tie: '\u00c9galit\u00e9 !',
+    youWin: 'Tu gagnes',
+    theyWin: '{name} gagne',
+    tie: '\u00c9galit\u00e9',
     previewMode: 'Mode',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s en moyenne',
@@ -496,14 +501,14 @@ const fr: DeepPartial<TranslationStrings> = {
     challengeBack: 'Contre-d\u00e9fi',
     sendResultsBack: 'Renvoyer les résultats',
     sendResultsBackDesc: 'Montrez-leur votre score',
-    responseShareCard: '{name} a obtenu {correct}/{total} sur votre défi Flag That !\n\n{link}',
-    responseReceived: 'Résultats reçus !',
+    responseShareCard: '{name} a obtenu {correct}/{total} sur votre défi Flag That.\n\n{link}',
+    responseReceived: 'Résultats reçus',
     responseReceivedDesc: '{name} a obtenu {score}/{total} sur votre défi',
     responseNotFound: 'Défi correspondant introuvable',
     recentChallenges: 'Défis récents',
     last10: '10 derniers',
     copyCode: 'Copier le code',
-    codeCopied: 'Copié !',
+    codeCopied: 'Copi\u00e9',
     alreadyPlayed: 'Déjà joué',
     yourPreviousScore: 'Vous avez obtenu {correct}/{total}',
   },
@@ -522,6 +527,7 @@ const fr: DeepPartial<TranslationStrings> = {
     timeLimitSeconds: '{label} : {seconds} secondes',
     playMode: 'Jouer {mode}',
     flagOption: 'Option de drapeau {number}',
+    flagToIdentify: 'Drapeau \u00e0 identifier',
     selectImpostor: 'Appuyez pour s\u00e9lectionner comme faux drapeau',
     selectCountry: 'S\u00e9lectionner {name}',
     startBaseline: 'Commencer le test {region}',

@@ -15,6 +15,7 @@ import { countryCapitals } from '../data/countryCapitals';
 import { countryCities } from '../data/countryCities';
 import FlagImage from '../components/FlagImage';
 import { useGameControls } from '../hooks/useGameControls';
+import { useGameExit } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import { t } from '../utils/i18n';
@@ -108,6 +109,17 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
   const pendingResultsRef = useRef<GameResult[] | null>(null);
   const navigatedRef = useRef(false);
 
+  // One way out: finishing, the X, Esc and system back all go through here
+  const { exit, finish } = useGameExit({
+    navigation, config, challenge, playerName,
+    getResults: () => pendingResultsRef.current ?? results,
+    questionTotal: questions.length,
+    onLeave: () => {
+      navigatedRef.current = true;
+      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
+    },
+  });
+
   // Clean up auto-advance timer on unmount
   useEffect(() => {
     return () => {
@@ -145,9 +157,9 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
       });
     } else if (!navigatedRef.current) {
       navigatedRef.current = true;
-      navigation.replace('Results', { results: newResults, config, ...(challenge && { challenge, playerName }) });
+      finish(newResults);
     }
-  }, [currentIndex, questions, navigation, config, fadeAnim]);
+  }, [currentIndex, questions, finish, fadeAnim]);
 
   const handleAnswer = useCallback((answer: string) => {
     if (showFeedback || !question) return;
@@ -198,7 +210,7 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
           <Text style={styles.emptyBody}>
             {t('capital.noCountriesDesc')}
           </Text>
-          <PressableScale style={styles.emptyButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
+          <PressableScale style={styles.emptyButton} onPress={exit} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
             <Text style={styles.emptyButtonText}>{t('common.goBack')}</Text>
           </PressableScale>
         </View>
@@ -214,12 +226,7 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
 
       <ScreenContainer flex game>
       <GameTopBar
-        onExit={() => {
-          if (navigatedRef.current) return;
-          navigatedRef.current = true;
-          if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
-          navigation.popToTop();
-        }}
+        onExit={exit}
         center={
           <View style={styles.centerInfo}>
             <Text style={styles.counter}>

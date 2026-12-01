@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import { StyleSheet, View, Text, ScrollView, useWindowDimensions, StyleProp, ViewStyle, ScrollViewInstance } from 'react-native';
 import PressableScale from './PressableScale';
 import { Image } from 'expo-image';
-import { fontFamily, fontSize, borderRadius, spacing, shadows, ThemeColors } from '../utils/theme';
+import { fontFamily, fontSize, borderRadius, spacing, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { countryCoordinates } from '../data/countryCoordinates';
@@ -289,7 +289,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.accent,
     borderWidth: 3,
     borderColor: colors.white,
-    ...shadows.small,
   },
   pinPoint: {
     width: 0,
@@ -325,10 +324,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     lineHeight: 22,
   },
   zoomButtonDisabled: {
-    opacity: 0.3,
+    backgroundColor: colors.surfaceSecondary,
+    borderColor: colors.line,
   },
   zoomTextDisabled: {
-    color: colors.textTertiary,
+    color: colors.textSecondary,
   },
 });
 

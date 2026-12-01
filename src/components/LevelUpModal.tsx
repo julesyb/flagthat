@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Text, Modal, StyleSheet, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
-import { ThemeColors, spacing, fontFamily, borderRadius, typography, fontSize } from '../utils/theme';
+import { ThemeColors, spacing, fontFamily, borderRadius, typography, fontSize, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { getTierLabel, getLevelTier } from '../utils/levels';
@@ -49,7 +49,9 @@ export default function LevelUpModal({
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
   modalOverlay: {
     flex: 1, backgroundColor: colors.overlay,
     justifyContent: 'center', alignItems: 'center', padding: spacing.lg,
@@ -57,7 +59,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   levelUpCard: {
     backgroundColor: colors.surface, borderRadius: borderRadius.xl,
     padding: spacing.xl, width: '100%', maxWidth: 320,
-    alignItems: 'center', borderWidth: 2, borderColor: colors.goldBright,
+    alignItems: 'center', borderWidth: 1, borderColor: colors.accentMark,
   },
   levelUpTitle: {
     ...typography.eyebrow, color: colors.goldText,
@@ -76,11 +78,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     textAlign: 'center', marginBottom: spacing.lg,
   },
   levelUpButton: {
-    paddingVertical: spacing.md, paddingHorizontal: spacing.xxl,
-    alignItems: 'center', borderRadius: borderRadius.md,
-    backgroundColor: colors.button,
+    ...btn.primary,
+    paddingHorizontal: spacing.xxl,
   },
   levelUpButtonText: {
-    ...typography.actionLabel, color: colors.playText,
+    ...btn.primaryText,
   },
-});
+}); };

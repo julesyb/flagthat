@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated, Share } from 'react-native';
+import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import { t } from '../utils/i18n';
 import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHistoryEntry } from '../utils/storage';
 import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
 import { NATIVE_DRIVER } from '../utils/motion';
+import { shareMessage } from '../utils/share';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JoinChallenge'>;
 
@@ -156,9 +157,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       total: String(previousAttempt.totalFlags),
       link,
     });
-    try {
-      await Share.share({ message });
-    } catch { /* share cancelled */ }
+    await shareMessage(message);
   };
 
   const hostScore = preview
@@ -213,7 +212,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
               { opacity: cardOpacity, transform: [{ translateY: cardSlide }] },
             ]}>
               {/* Eyebrow */}
-              <Text style={styles.challengeEyebrow}>{t('challenge.headToHead').toUpperCase()}</Text>
+              <Text style={styles.challengeEyebrow}>{t('challenge.headToHead')}</Text>
 
               {/* Opponent score hero */}
               <View style={styles.opponentHero}>
@@ -224,7 +223,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
               {/* Divider with "vs" */}
               <View style={styles.vsDivider}>
                 <View style={styles.vsLine} />
-                <Text style={styles.vsText}>{t('common.vs').toUpperCase()}</Text>
+                <Text style={styles.vsText}>{t('common.vs')}</Text>
                 <View style={styles.vsLine} />
               </View>
 
@@ -327,8 +326,8 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                 accessibilityLabel={t('a11y.acceptChallenge', { name: preview.hostName })}
                 accessibilityState={{ disabled: !canPlay }}
               >
-                <PlayIcon size={16} color={colors.playText} />
-                <Text style={styles.playButtonText}>{t('challenge.playName', { name: preview.hostName })}</Text>
+                <PlayIcon size={16} color={canPlay ? colors.onButton : colors.textSecondary} />
+                <Text style={[styles.playButtonText, !canPlay && styles.disabledText]}>{t('challenge.playName', { name: preview.hostName })}</Text>
               </PressableScale>
             </Animated.View>
           )}
@@ -375,8 +374,8 @@ const createStyles = (colors: ThemeColors) => {
   codeInput: {
     width: '100%',
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     ...typography.body,
@@ -399,8 +398,8 @@ const createStyles = (colors: ThemeColors) => {
   // ── Challenge card
   challengeCard: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.goldBright + '40',
+    borderWidth: 1,
+    borderColor: colors.line,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
     marginBottom: spacing.lg,
@@ -504,8 +503,8 @@ const createStyles = (colors: ThemeColors) => {
   },
   nameInput: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     ...typography.body,
@@ -556,14 +555,11 @@ const createStyles = (colors: ThemeColors) => {
   // ── Play button
   playButton: {
     ...btn.primary,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.sm,
   },
   playButtonDisabled: {
-    backgroundColor: colors.textTertiary,
-    shadowColor: colors.textTertiary,
+    ...btn.disabled,
   },
+  disabledText: { ...btn.disabledText },
   playButtonText: {
     ...btn.primaryText,
   },

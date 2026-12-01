@@ -41,7 +41,7 @@ const darkPalette = {
   surface2: '#1B1B1F',        // key chips and quiet fills only; not for text3
   line: 'rgba(255,255,255,0.08)', // decorative hairlines
   lineControl: '#626267',     // edges of anything tappable (3:1)
-  track: '#5D5D62',           // empty progress segments (3:1)
+  track: '#646469',           // empty progress segments and bars (3:1 on bg and surface)
   text1: '#F2F3F5',
   text2: '#9A9CA5',
   text3: '#7E8086',
@@ -53,7 +53,6 @@ const darkPalette = {
   accentSoftEdge: shift(ACCENT, 0.55),
   accentText: ensureContrast(ACCENT, '#141417', 4.5),  // accent as text on bg/surface
   accentMark: ensureContrast(ACCENT, '#141417', 3),    // small marks (streak dot, tab marker)
-  accentBorder: ensureContrast(ACCENT, '#0B0B0D', 3),  // accent block edge
   ok: '#22C55E',
   okText: '#4ADE80',
   okTint: '#0F2A19',
@@ -80,8 +79,7 @@ const lightPalette: typeof darkPalette = {
   onAccentSoft: inkOn(shift(ACCENT, 0.55)),
   accentSoftEdge: ensureContrast(ACCENT, '#FBFBFA', 3),
   accentText: ensureContrast(ACCENT, '#F2F2F0', 4.5),  // accent as text on bg/surface/surface2
-  accentMark: ensureContrast(ACCENT, '#FFFFFF', 3),    // small marks
-  accentBorder: ensureContrast(ACCENT, '#FFFFFF', 3),  // pale-ish blocks keep a visible edge
+  accentMark: ensureContrast(ACCENT, '#FBFBFA', 3),    // small marks and outlines (3:1 on bg and surface)
   ok: '#16A34A',
   okText: '#166534',
   okTint: '#ECF8F0',
@@ -111,7 +109,6 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     onAccentSoft: p.onAccentSoft,
     accentSoftEdge: p.accentSoftEdge,
     accentBlock: brand.accent,
-    accentBlockBorder: p.accentBorder,
     accentInk: brand.accentInk,
     accentText: p.accentText,
     accentMark: p.accentMark,
@@ -137,23 +134,11 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     goldBright: p.accentSoft,   // selected chips, segments and tabs
     goldText: p.accentText,
     accent: p.accentText,
-    playText: p.onAccentSoft,
     warning: p.accentText,
     warningBg: accentAlpha(isDark ? 0.10 : 0.08),
     accentBg: accentAlpha(isDark ? 0.08 : 0.06),
     dim: p.track,
     navBg: p.bg,
-
-    // Difficulty: neutral. Green and red are reserved for right and wrong.
-    diffEasy: p.button,
-    diffMedium: p.button,
-    diffHard: p.button,
-    diffEasyBg: p.surface,
-    diffEasyBorder: p.lineControl,
-    diffMediumBg: p.surface,
-    diffMediumBorder: p.lineControl,
-    diffHardBg: p.surface,
-    diffHardBorder: p.lineControl,
 
     // Badge tiers: medal colours are content, shown as small marks only
     tierBronze: '#C4884A',
@@ -167,9 +152,7 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
 
 
     // Accent alpha (rare highlights)
-    goldAlpha10: accentAlpha(isDark ? 0.10 : 0.08),
     goldAlpha15: accentAlpha(isDark ? 0.15 : 0.12),
-    goldAlpha50: accentAlpha(isDark ? 0.5 : 0.4),
 
     // Mode list markers: neutral (no colour-coded bars)
     modeRed: p.text3,
@@ -269,12 +252,10 @@ export const typography = {
   heading: {
     fontSize: fontSize.lg,
     fontFamily: fontFamily.uiLabel,
-    letterSpacing: -0.2,
   },
   headingUpper: {
     fontSize: fontSize.lg,
     fontFamily: fontFamily.uiLabel,
-    letterSpacing: -0.2,
   },
   body: {
     fontSize: fontSize.body,
@@ -300,7 +281,6 @@ export const typography = {
   eyebrow: {
     fontSize: fontSize.xs,
     fontFamily: fontFamily.uiLabel,
-    letterSpacing: 0.1,
   },
   micro: {
     fontSize: fontSize.xs,
@@ -346,6 +326,8 @@ export const typography = {
 export function buildButtons(c: ThemeColors) {
   return {
     primary: {
+      flexDirection: 'row' as const,
+      gap: spacing.sm,
       backgroundColor: c.button,
       borderWidth: 1,
       borderColor: c.buttonEdge,
@@ -362,6 +344,8 @@ export function buildButtons(c: ThemeColors) {
       color: c.onButton,
     },
     secondary: {
+      flexDirection: 'row' as const,
+      gap: spacing.sm,
       backgroundColor: c.surface,
       minHeight: 48,
       paddingVertical: 14,
@@ -377,23 +361,48 @@ export function buildButtons(c: ThemeColors) {
       fontSize: fontSize.body,
       color: c.text,
     },
-    // The screen's one accent moment (Play, Give it a try). At most one per screen.
-    accent: {
-      backgroundColor: c.accentBlock,
-      minHeight: 56,
-      paddingHorizontal: 24,
+    // A button that can't be pressed yet. Same shape, quiet fill, still readable.
+    disabled: {
+      backgroundColor: c.surfaceSecondary,
+      borderColor: c.line,
+    },
+    disabledText: {
+      color: c.textSecondary,
+    },
+
+    // ---- Selectable controls: one look for every choice in the app ----
+    // Small controls (segments, chips, filter pills) fill with pale amber when selected.
+    choice: {
+      minHeight: 44,
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
-      flexDirection: 'row' as const,
-      gap: 8,
+      backgroundColor: c.surface,
       borderWidth: 1,
-      borderColor: c.accentBlockBorder,
+      borderColor: c.lineControl,
       borderRadius: borderRadius.md,
     },
-    accentText: {
-      fontFamily: fontFamily.display,
-      fontSize: fontSize.lg + 4,
-      color: c.accentInk,
+    choiceOn: {
+      backgroundColor: c.accentSoft,
+      borderColor: c.accentSoftEdge,
+    },
+    choiceText: {
+      ...typography.label,
+      color: c.textSecondary,
+    },
+    choiceTextOn: {
+      color: c.onAccentSoft,
+    },
+    // Larger option cards (game modes, theme previews) keep their ground and take an amber outline.
+    card: {
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.lineControl,
+      borderRadius: borderRadius.md,
+    },
+    cardOn: {
+      borderColor: c.accentMark,
     },
   };
 }
@@ -424,14 +433,8 @@ export const layout = {
 };
 
 // No drop shadows in the system. `flag` is the single soft shadow under the
-// big game flag; the others are kept as no-ops so older styles stay flat.
-const none = { shadowColor: '#000', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0, shadowRadius: 0, elevation: 0 };
+// big game flag.
 export const shadows = {
-  small: none,
-  medium: none,
-  large: none,
-  gold: none,
-  accent: none,
   flag: {
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },

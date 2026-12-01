@@ -65,7 +65,7 @@ export default function PressableScale({
       onPressIn={handleIn}
       onPressOut={handleOut}
       onPress={handlePress}
-      style={[style, { transform: [{ scale }] }, disabled ? { opacity: 0.5 } : null]}
+      style={[style, { transform: [{ scale }] }]}
     >
       {children}
     </AnimatedPressable>

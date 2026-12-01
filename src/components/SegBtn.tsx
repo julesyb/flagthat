@@ -1,68 +1,66 @@
-import { useMemo } from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { useMemo, ReactNode } from 'react';
+import { Text, View, StyleSheet } from 'react-native';
 import PressableScale from './PressableScale';
-import { spacing, fontSize, borderRadius, typography, ThemeColors } from '../utils/theme';
+import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
-import { hapticTap } from '../utils/feedback';
+import { hapticSelect } from '../utils/feedback';
 
 interface SegBtnProps {
   label: string;
   active: boolean;
   onPress: () => void;
-  maxWidth?: number;
-  /** Tighter padding + smaller text for dense layouts (e.g. the Home config). */
-  compact?: boolean;
+  /**
+   * `segment` shares a row equally with its siblings (settings rows, difficulty).
+   * `chip` sizes to its label and wraps (filters, categories).
+   */
+  variant?: 'segment' | 'chip';
+  /** Optional second line, e.g. a count under a category name. */
+  sublabel?: string;
+  /** Optional trailing glyph, drawn in the label colour. */
+  trailing?: (color: string) => ReactNode;
   accessibilityLabel?: string;
 }
 
-export default function SegBtn({ label, active, onPress, maxWidth = 80, compact = false, accessibilityLabel }: SegBtnProps) {
+/**
+ * The one selectable control. Every segment and chip in the app uses it, so
+ * selected and unselected look the same everywhere: pale amber with dark ink
+ * when on, a plain tappable edge with readable grey text when off.
+ */
+export default function SegBtn({
+  label, active, onPress, variant = 'segment', sublabel, trailing, accessibilityLabel,
+}: SegBtnProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const textColor = active ? colors.onAccentSoft : colors.textSecondary;
 
   return (
     <PressableScale
-      style={[styles.segBtn, compact && styles.segBtnCompact, { maxWidth }, active && styles.segBtnOn]}
-      onPress={() => { hapticTap(); onPress(); }}
+      style={[styles.base, variant === 'segment' ? styles.segment : styles.chip, active && styles.on]}
+      haptic={false}
+      onPress={() => { hapticSelect(); onPress(); }}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={accessibilityLabel ?? (sublabel ? `${label}, ${sublabel}` : label)}
       accessibilityState={{ selected: active }}
     >
-      <Text style={[styles.segBtnText, compact && styles.segBtnTextCompact, active && styles.segBtnTextOn]}>{label}</Text>
+      <View style={styles.textGroup}>
+        <Text style={[styles.text, active && styles.textOn]} numberOfLines={1}>{label}</Text>
+        {sublabel ? <Text style={[styles.sub, active && styles.textOn]} numberOfLines={1}>{sublabel}</Text> : null}
+      </View>
+      {trailing ? trailing(textColor) : null}
     </PressableScale>
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  segBtn: {
-    flex: 1,
-    paddingVertical: spacing.sm,
-    backgroundColor: colors.surfaceSecondary,
-    borderWidth: 1,
-    borderColor: colors.rule,
-    borderRadius: borderRadius.sm,
-    alignItems: 'center',
-  },
-  segBtnCompact: {
-    paddingVertical: spacing.xs - 1,
-    borderWidth: 1,
-    // Keep the visual size tight, but guarantee a comfortable tap target.
-    minHeight: 40,
-    justifyContent: 'center',
-  },
-  segBtnOn: {
-    backgroundColor: colors.goldBright,
-    borderColor: colors.goldBright,
-  },
-  segBtnText: {
-    ...typography.actionLabel,
-    letterSpacing: 0,
-    color: colors.textTertiary,
-  },
-  segBtnTextCompact: {
-    fontSize: fontSize.sm,
-  },
-  segBtnTextOn: {
-    color: colors.playText,
-  },
-});
-
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
+    base: { ...btn.choice, flexDirection: 'row', gap: spacing.xs },
+    segment: { flex: 1 },
+    chip: {},
+    on: { ...btn.choiceOn },
+    textGroup: { alignItems: 'center' },
+    text: { ...btn.choiceText },
+    textOn: { ...btn.choiceTextOn },
+    sub: { ...typography.micro, color: colors.textSecondary },
+  });
+};

@@ -10,7 +10,7 @@ import { hapticTap } from '../utils/feedback';
 import { skipOnboarding } from '../utils/storage';
 import { RootStackParamList } from '../types/navigation';
 import { CategoryId, BASELINE_REGIONS, GameConfig } from '../types';
-import { PlayIcon, CrosshairIcon, CompassIcon, FlagIcon, ClockIcon } from '../components/Icons';
+import { CrosshairIcon, CompassIcon, FlagIcon, ClockIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import IconTile from '../components/IconTile';
 import ScreenContainer from '../components/ScreenContainer';
@@ -152,7 +152,6 @@ export default function OnboardingScreen({ navigation }: Props) {
               accessibilityLabel={t('onboarding.giveItATry')}
             >
               <Text style={styles.tryBtnText}>{t('onboarding.giveItATry')}</Text>
-              <PlayIcon size={15} color={colors.accentInk} />
             </PressableScale>
           </View>
 
@@ -225,11 +224,11 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingTop: spacing.xs,
   },
   tryBtn: {
-    ...btn.accent,
+    ...btn.primary,
     alignSelf: 'stretch',
   },
   tryBtnText: {
-    ...btn.accentText,
+    ...btn.primaryText,
   },
 
   // ── Action squares grid
@@ -258,7 +257,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     fontFamily: fontFamily.bodyBold,
     fontSize: fontSize.body,
     color: colors.ink,
-    letterSpacing: -0.2,
   },
   squareSub: {
     ...typography.micro,

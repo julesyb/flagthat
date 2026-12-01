@@ -372,10 +372,10 @@ export async function getDailyChallengeData(): Promise<DailyChallengeData | null
   }
 }
 
-export async function saveDailyChallenge(results: GameResult[]): Promise<void> {
+export async function saveDailyChallenge(results: GameResult[], date?: string): Promise<void> {
   try {
     const score = results.filter((r) => r.correct).length;
-    const today = getTodayDate();
+    const today = date ?? getTodayDate();
     const data: DailyChallengeData = {
       date: today,
       completed: true,

@@ -18,6 +18,7 @@ import { countries } from '../data/countries';
 import FlagImage from '../components/FlagImage';
 import { CheckIcon, CrossIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
+import { useGameExit } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -409,6 +410,13 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
   // Blocks a second Next (key, swipe or tap) while the round fades out
   const advancingRef = useRef(false);
 
+  // One way out: finishing, the X, Esc and system back all go through here
+  const { exit, finish } = useGameExit({
+    navigation, config,
+    getResults: () => results,
+    questionTotal: rounds.length,
+  });
+
   const guessLimit = config.guessLimit ?? 0;
   const wrongCount = countWrong(results);
 
@@ -452,7 +460,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     else { hapticWrong(); playWrongSound(); }
 
     const tappedFlag = grid[index];
-    const userLabel = tappedFlag.isFake ? t('impostor.fakeFlag') : tappedFlag.flag!.name;
+    const userLabel = tappedFlag.isFake ? t('impostor.fakeFlag') : flagName(tappedFlag.flag!);
 
     setResults((prev) => [...prev, {
       question: { flag: round.realFlags[0], options: round.realFlags.map((f) => f.name) },
@@ -472,7 +480,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     }
     // Fire-and-forget; persistence failures shouldn't block navigation.
     recordFlagsShown([...seenIds]);
-    navigation.replace('Results', { results: finalResults, config });
+    finish(finalResults);
   };
 
   const handleNext = () => {
@@ -501,7 +509,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.container} {...gameSwipe}>
       <ScreenContainer flex game>
       <GameTopBar
-        onExit={() => navigation.goBack()}
+        onExit={exit}
         center={
           <View style={styles.centerInfo}>
             <Text style={styles.counter}>{t('game.questionOf', { current: roundIndex + 1, total: rounds.length })}</Text>
@@ -555,7 +563,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
                       <FakeFlagSvg flag={item.fakeFlag!} width={FLAG_W} height={FLAG_H} />
                     </View>
                   ) : (
-                    <FlagImage countryCode={item.flag!.id} size="medium" />
+                    <FlagImage countryCode={item.flag!.id} size="medium" hideLabel={picked === null} />
                   )}
 
                   {isRevealed && (
@@ -565,7 +573,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
                       ) : (
                         <>
                           <Text style={styles.realName}>{flagName(item.flag!)}</Text>
-                          <Text style={styles.realRegion}>{item.flag!.region}</Text>
+                          <Text style={styles.realRegion}>{t(`categories.${item.flag!.region.toLowerCase()}`)}</Text>
                         </>
                       )}
                     </View>
@@ -617,8 +625,8 @@ const createStyles = (colors: ThemeColors) => {
     width: '46%',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     gap: spacing.sm,

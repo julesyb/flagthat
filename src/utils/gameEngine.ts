@@ -237,6 +237,7 @@ export function getDailyConfig(dateStr?: string): GameConfig {
   const variant = getDailyVariant(date);
   const config: GameConfig = {
     mode: 'daily',
+    dailyDate: date,
     category: 'all',
     questionCount: DAILY_QUESTION_COUNT,
     displayMode: variant.displayMode,

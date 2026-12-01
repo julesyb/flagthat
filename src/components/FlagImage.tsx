@@ -6,6 +6,14 @@ import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap } from '../utils/feedback';
 import { FLAG_ASSETS } from '../data/flagAssets';
+import { getFlagById } from '../data';
+import { flagName } from '../data/countryNames';
+
+/** The country's name in the current language, for screen readers. */
+function countryLabel(code: string): string {
+  const flag = getFlagById(code);
+  return t('common.flagOf', { country: flag ? flagName(flag) : code.toUpperCase() });
+}
 
 interface FlagImageProps {
   countryCode: string;
@@ -183,7 +191,8 @@ export default function FlagImage({ countryCode, size = 'large', fill, style, ac
   const { width: screenWidth } = useWindowDimensions();
   const transitionMs = transitionProp ?? 200;
 
-  const a11yLabel = accessibilityLabel || t('common.flagOf', { country: countryCode.toUpperCase() });
+  // A flag the player is guessing never says its own name
+  const a11yLabel = accessibilityLabel || (hideLabel ? t('a11y.flagToIdentify') : countryLabel(countryCode));
 
   const fill100 = { width: '100%' as const, height: '100%' as const };
   // Hero fills parent width via aspectRatio; sized uses fixed pixels (or fills when `fill`).
@@ -219,7 +228,7 @@ export function FlagImageSmall({ countryCode }: { countryCode: string }) {
       placeholderStyle={[styles.placeholder, { width: 56, height: 37 }]}
       transition={150}
       labelStyle={{ fontSize: fontSize.xs }}
-      accessibilityLabel={t('common.flagOf', { country: countryCode.toUpperCase() })}
+      accessibilityLabel={countryLabel(countryCode)}
     />
   );
 }

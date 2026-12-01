@@ -68,12 +68,8 @@ export function BadgeDetailModal({
                 </View>
                 <Text style={styles.modalBadgeName}>{getBadgeName(badge)}</Text>
                 <Text style={styles.modalBadgeDesc}>{getBadgeDescription(badge)}</Text>
-                <View style={[styles.modalStatusPill, {
-                  backgroundColor: isEarned ? colors.successBg : inProgress ? colors.warningBg : colors.surfaceSecondary,
-                }]}>
-                  <Text style={[styles.modalStatusText, {
-                    color: isEarned ? colors.success : inProgress ? colors.warning : colors.textTertiary,
-                  }]}>
+                <View style={[styles.modalStatusPill, isEarned && styles.modalStatusPillOn]}>
+                  <Text style={[styles.modalStatusText, isEarned && styles.modalStatusTextOn]}>
                     {isEarned
                       ? t('stats.badgeDetailEarned')
                       : inProgress
@@ -163,13 +159,8 @@ export function ChallengeDetailModal({
                   </View>
                 )}
 
-                <View style={[styles.modalStatusPill, {
-                  backgroundColor: won ? colors.successBg : lost ? colors.errorBg : colors.surfaceSecondary,
-                  marginTop: spacing.md,
-                }]}>
-                  <Text style={[styles.modalStatusText, {
-                    color: won ? colors.success : lost ? colors.error : colors.textTertiary,
-                  }]}>
+                <View style={[styles.modalStatusPill, won && styles.modalStatusPillOn, { marginTop: spacing.md }]}>
+                  <Text style={[styles.modalStatusText, won && styles.modalStatusTextOn]}>
                     {won ? t('challenge.youWin')
                       : lost ? t('challenge.theyWin', { name: ch.displayOpponentName || '' })
                       : tied ? t('challenge.tie')
@@ -188,17 +179,15 @@ export function ChallengeDetailModal({
                     {Array.from({ length: ch.totalFlags }).map((_, qi) => {
                       const myOk = myResults ? myResults[qi] : undefined;
                       const oppOk = ch.displayOpponentResults ? ch.displayOpponentResults[qi] : undefined;
-                      const myWon = myOk === true && oppOk === false;
-                      const oppWon = oppOk === true && myOk === false;
                       return (
-                        <View key={qi} style={[styles.h2hDetailsRow, qi % 2 === 0 && { backgroundColor: colors.surfaceSecondary + '40' }]}>
+                        <View key={qi} style={styles.h2hDetailsRow}>
                           <View style={hasOpponent ? styles.h2hDetailsSide : undefined}>
                             {myOk === undefined ? (
                               <View style={[styles.h2hDot, { backgroundColor: colors.surfaceSecondary }]} />
                             ) : myOk ? (
-                              <CheckIcon size={14} color={myWon ? colors.success : colors.success + '90'} />
+                              <CheckIcon size={14} color={colors.success} />
                             ) : (
-                              <CrossIcon size={14} color={colors.error + (oppWon ? 'FF' : '90')} />
+                              <CrossIcon size={14} color={colors.error} />
                             )}
                           </View>
                           <Text style={styles.h2hDetailsQ}>{qi + 1}</Text>
@@ -207,9 +196,9 @@ export function ChallengeDetailModal({
                               {oppOk === undefined ? (
                                 <View style={[styles.h2hDot, { backgroundColor: colors.surfaceSecondary }]} />
                               ) : oppOk ? (
-                                <CheckIcon size={14} color={oppWon ? colors.success : colors.success + '90'} />
+                                <CheckIcon size={14} color={colors.success} />
                               ) : (
-                                <CrossIcon size={14} color={colors.error + (myWon ? 'FF' : '90')} />
+                                <CrossIcon size={14} color={colors.error} />
                               )}
                             </View>
                           )}
@@ -304,10 +293,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: borderRadius.full,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
+    backgroundColor: colors.surfaceSecondary,
+  },
+  modalStatusPillOn: {
+    backgroundColor: colors.accentSoft,
   },
   modalStatusText: {
     ...typography.captionStrong,
     textAlign: 'center',
+    color: colors.textSecondary,
+  },
+  modalStatusTextOn: {
+    color: colors.onAccentSoft,
   },
   modalProgressWrap: {
     height: 6,
