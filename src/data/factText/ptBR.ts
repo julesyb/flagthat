@@ -47,7 +47,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   germany_colours: {
     q: 'Qual bandeira tem faixas horizontais preta, vermelha e dourada?',
-    fact: 'A bandeira da Alemanha é preta, vermelha e dourada. A Bélgica usa as mesmas três cores em faixas verticais.',
+    fact: 'A bandeira da Alemanha é preta, vermelha e dourada. A Bélgica usa preto, amarelo e vermelho em faixas verticais.',
   },
   israel_star: {
     q: 'Qual bandeira tem uma estrela azul de seis pontas?',
@@ -109,7 +109,7 @@ export const factTextPtBR: Record<string, FactText> = {
   purple_rare: {
     q: 'Qual cor quase não aparece em bandeiras nacionais?',
     a: ['Roxo', 'Laranja', 'Preto', 'Azul-claro'],
-    fact: 'O corante roxo já foi caríssimo. Hoje, só Dominica (um papagaio) e Nicarágua (um arco-íris) têm algum roxo.',
+    fact: 'O corante roxo já foi caríssimo. Hoje, pouquíssimas bandeiras o usam: a Dominica tem um papagaio roxo e a Nicarágua, um arco-íris com uma faixa roxa.',
   },
   lebanon_cedar: {
     q: 'Qual país tem um cedro na bandeira?',
@@ -181,7 +181,7 @@ export const factTextPtBR: Record<string, FactText> = {
   eu_stars: {
     q: 'Quantas estrelas há na bandeira da União Europeia?',
     a: ['12', '15', '27', '50'],
-    fact: 'A bandeira europeia tem 12 estrelas. O número nunca acompanhou o número de países-membros.',
+    fact: 'A bandeira europeia tem 12 estrelas. Elas representam a união, não os membros, por isso o número não muda quando novos países entram.',
   },
   red_cross_swiss: {
     q: 'O emblema da Cruz Vermelha é a bandeira de qual país com as cores invertidas?',
@@ -237,7 +237,7 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A bandeira do Lesoto mostra um mokorotlo, o chapéu de palha cônico do povo basoto.',
   },
   kazakhstan_eagle: {
-    q: 'Qual bandeira mostra uma águia dourada voando sob um sol?',
+    q: 'Qual bandeira mostra uma águia voando sob um sol, sobre azul-celeste?',
     fact: 'A bandeira do Cazaquistão mostra uma águia-das-estepes sob um sol de 32 raios, sobre um fundo azul-celeste.',
   },
   turkmenistan_carpet: {
@@ -346,7 +346,7 @@ export const factTextPtBR: Record<string, FactText> = {
   smallest_continent: {
     q: 'Qual é o menor continente?',
     a: ['Austrália', 'Europa', 'Antártida', 'América do Sul'],
-    fact: 'A Austrália é o menor continente. É também o único continente formado por um só país.',
+    fact: 'A Austrália é o menor continente. É também o único continente ocupado quase inteiramente por um só país.',
   },
   africa_most_countries: {
     q: 'Qual continente tem mais países?',
@@ -417,7 +417,7 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A fronteira entre o Canadá e os Estados Unidos tem 8.891 quilômetros, incluindo a fronteira com o Alasca.',
   },
   highest_capital: {
-    q: 'Qual país tem a capital mais alta do mundo?',
+    q: 'A sede de governo mais alta do mundo fica em qual país?',
     fact: 'La Paz, sede do governo da Bolívia, fica a cerca de 3.640 metros acima do nível do mar. Os visitantes costumam sentir falta de ar.',
   },
   lowest_land: {
@@ -506,8 +506,8 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'Mônaco reúne cerca de 38.000 pessoas em 2 quilômetros quadrados.',
   },
   longest_place_name: {
-    q: 'Um vilarejo com um nome de 58 letras, que começa com "Llanfair", fica em qual parte do Reino Unido?',
-    a: ['País de Gales', 'Islândia', 'Finlândia', 'Irlanda'],
+    q: 'Um vilarejo com um nome de 58 caracteres, que começa com "Llanfair", fica em qual parte do Reino Unido?',
+    a: ['País de Gales', 'Escócia', 'Inglaterra', 'Irlanda do Norte'],
     fact: 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch fica no País de Gales. O nome foi alongado na década de 1860 para atrair visitantes.',
   },
   largest_desert: {
@@ -825,7 +825,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   door_to_hell: {
     q: 'Uma cratera de gás que queima desde os anos 1970, chamada Porta do Inferno, fica em qual país?',
-    fact: 'A cratera de gás de Darvaza, no Turcomenistão, tem cerca de 70 metros de largura e queima há uns 50 anos.',
+    fact: 'A cratera de gás de Darvaza, no Turcomenistão, tem cerca de 70 metros de largura. Ela queima desde 1971.',
   },
 
   // ─── geography ───
@@ -990,7 +990,7 @@ export const factTextPtBR: Record<string, FactText> = {
   northernmost_capital: {
     q: 'Qual é a capital de país mais ao norte do mundo?',
     a: ['Reykjavík', 'Oslo', 'Helsinque', 'Moscou'],
-    fact: 'Reykjavík, a capital da Islândia, fica logo ao sul do Círculo Polar Ártico.',
+    fact: 'Reykjavík, a capital da Islândia, fica a cerca de 64 graus de latitude norte. No inverno, os dias lá duram cerca de quatro horas.',
   },
   stan_meaning: {
     q: 'O que significa a terminação "-stão" em nomes como Cazaquistão?',
@@ -1393,8 +1393,8 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A família imperial do Japão reina há mais de 1.500 anos e, segundo a tradição, desde 660 a.C.',
   },
   named_after_philip: {
-    q: 'Qual país tem o nome de um rei da Espanha?',
-    fact: 'As Filipinas têm o nome do rei Filipe II da Espanha, que reinava quando as ilhas foram colonizadas no século XVI.',
+    q: 'Qual país tem o nome de um príncipe espanhol que depois virou rei?',
+    fact: 'Exploradores espanhóis deram nome às ilhas em 1543 em homenagem ao príncipe Filipe, que se tornou o rei Filipe II da Espanha em 1556.',
   },
   little_venice: {
     q: 'O nome de qual país significa Pequena Veneza?',
@@ -1411,7 +1411,7 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'Todos os trechos da Grande Muralha somam cerca de 21.000 quilômetros, mais da metade da volta da Terra.',
   },
   named_after_woman: {
-    q: 'Qual é o único país com o nome de uma mulher que existiu de verdade?',
+    q: 'Qual país tem o nome de uma santa?',
     fact: 'Santa Lúcia tem o nome de Santa Luzia de Siracusa, que viveu há cerca de 1.700 anos.',
   },
   upper_volta: {

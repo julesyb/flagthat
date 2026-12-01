@@ -5,7 +5,7 @@ export const recordFacts: FactSeed[] = [
   // ─── Easy ───
   { id: 'largest_country', level: 'easy', c: ['ru', 'ca', 'cn', 'us'],
     q: 'What is the largest country in the world?',
-    fact: 'Russia covers about 17 million square kilometres, nearly twice the size of Canada, the second largest.' },
+    fact: 'Russia covers about 17 million square kilometres, about 1.7 times the size of Canada, the second largest.' },
   { id: 'smallest_country', level: 'easy', c: ['va', 'mc', 'sm', 'li'],
     q: 'What is the smallest country in the world?',
     fact: 'Vatican City covers less than half a square kilometre. You can walk across it in about 20 minutes.' },

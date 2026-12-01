@@ -5,6 +5,7 @@ import { natureFacts } from './nature';
 import { geographyFacts } from './geography';
 import { historyFacts } from './history';
 import { cultureFacts } from './culture';
+import { extraFacts } from './extra';
 
 // ─── The fact pool ───────────────────────────────────────────
 // Every curated fact in the app, written in English, one file per category.
@@ -32,4 +33,5 @@ export const FACT_POOL: Fact[] = [
   ...tag('geography', geographyFacts),
   ...tag('history', historyFacts),
   ...tag('culture', cultureFacts),
+  ...FACT_CATEGORIES.flatMap((category) => tag(category, extraFacts[category])),
 ];

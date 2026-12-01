@@ -47,7 +47,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   germany_colours: {
     q: '哪面国旗是黑、红、金三色横条？',
-    fact: '德国国旗为黑、红、金三色。比利时用同样的三种颜色，但为竖条。',
+    fact: '德国国旗为黑、红、金三色。比利时用黑、黄、红三色竖条。',
   },
   israel_star: {
     q: '哪面国旗上有一颗蓝色六角星？',
@@ -109,7 +109,7 @@ export const factTextZh: Record<string, FactText> = {
   purple_rare: {
     q: '哪种颜色几乎从不出现在国旗上？',
     a: ['紫色', '橙色', '黑色', '浅蓝色'],
-    fact: '紫色染料曾经极其昂贵。如今只有多米尼克（一只鹦鹉）和尼加拉瓜（一道彩虹）的国旗上有紫色。',
+    fact: '紫色染料曾经极其昂贵。如今很少有国旗用到紫色：多米尼克国旗上有一只紫色鹦鹉，尼加拉瓜国旗上的彩虹有一道紫色。',
   },
   lebanon_cedar: {
     q: '哪个国家的国旗上有一棵雪松？',
@@ -181,7 +181,7 @@ export const factTextZh: Record<string, FactText> = {
   eu_stars: {
     q: '欧盟旗帜上有多少颗星？',
     a: ['12', '15', '27', '50'],
-    fact: '欧洲旗帜上有12颗星。这个数字从未与成员国数量一致过。',
+    fact: '欧洲旗帜上有12颗星。它们代表团结，而不代表成员国，所以有新国家加入时数目也不变。',
   },
   red_cross_swiss: {
     q: '红十字标志是把哪个国家的国旗颜色对调而成的？',
@@ -237,7 +237,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '莱索托国旗上是一顶莫科罗特洛帽（mokorotlo），即巴索托人的圆锥形草帽。',
   },
   kazakhstan_eagle: {
-    q: '哪面国旗上有一只在太阳下飞翔的金色雄鹰？',
+    q: '哪面国旗是天蓝色底上，一只鹰在太阳下飞翔？',
     fact: '哈萨克斯坦国旗是天蓝色底上，一只草原雕在有32道光芒的太阳下飞翔。',
   },
   turkmenistan_carpet: {
@@ -313,7 +313,7 @@ export const factTextZh: Record<string, FactText> = {
   // ─── records ───
   largest_country: {
     q: '世界上面积最大的国家是哪个？',
-    fact: '俄罗斯面积约1700万平方公里，几乎是第二大国加拿大的两倍。',
+    fact: '俄罗斯面积约1700万平方公里，约为第二大国加拿大的1.7倍。',
   },
   smallest_country: {
     q: '世界上最小的国家是哪个？',
@@ -346,7 +346,7 @@ export const factTextZh: Record<string, FactText> = {
   smallest_continent: {
     q: '哪块大陆最小？',
     a: ['澳大利亚大陆', '欧洲', '南极洲', '南美洲'],
-    fact: '澳大利亚是最小的大陆，也是唯一由一个国家构成的大陆。',
+    fact: '澳大利亚是最小的大陆，也是唯一几乎全部被一个国家占据的大陆。',
   },
   africa_most_countries: {
     q: '哪个大洲的国家最多？',
@@ -417,7 +417,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '加拿大和美国之间的边界长8891公里，包括与阿拉斯加的边界。',
   },
   highest_capital: {
-    q: '哪个国家的首都是世界上海拔最高的？',
+    q: '世界上海拔最高的政府所在地在哪个国家？',
     fact: '玻利维亚政府所在地拉巴斯海拔约3640米。游客常常感到呼吸困难。',
   },
   lowest_land: {
@@ -506,8 +506,8 @@ export const factTextZh: Record<string, FactText> = {
     fact: '摩纳哥约3.8万人挤在2平方公里的土地上。',
   },
   longest_place_name: {
-    q: '一个名字有58个字母、以「Llanfair」开头的村庄位于英国的哪个部分？',
-    a: ['威尔士', '冰岛', '芬兰', '爱尔兰'],
+    q: '一个名字有58个字符、以「Llanfair」开头的村庄位于英国的哪个部分？',
+    a: ['威尔士', '苏格兰', '英格兰', '北爱尔兰'],
     fact: 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch位于威尔士。这个名字在19世纪60年代被加长，用来吸引游客。',
   },
   largest_desert: {
@@ -674,7 +674,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '挪威有1000多条峡湾，那是冰川切割出的深长海湾。「fjord」这个词来自挪威语。',
   },
   sheep_nz: {
-    q: '哪个国家平均每人约有五只羊？',
+    q: '哪个国家平均每人有四只以上的羊？',
     fact: '新西兰约有500万人，羊却超过2300万只。20世纪80年代，这一比例是22比1。',
   },
   no_snakes: {
@@ -825,7 +825,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   door_to_hell: {
     q: '一个自20世纪70年代燃烧至今、被称为「地狱之门」的天然气坑在哪个国家？',
-    fact: '土库曼斯坦的达尔瓦札天然气坑宽约70米，已燃烧了约50年。',
+    fact: '土库曼斯坦的达尔瓦札天然气坑宽约70米，自1971年起一直在燃烧。',
   },
 
   // ─── geography ───
@@ -990,7 +990,7 @@ export const factTextZh: Record<string, FactText> = {
   northernmost_capital: {
     q: '哪个国家首都的位置最北？',
     a: ['雷克雅未克', '奥斯陆', '赫尔辛基', '莫斯科'],
-    fact: '冰岛首都雷克雅未克就在北极圈以南不远处。',
+    fact: '冰岛首都雷克雅未克位于北纬约64度。那里冬天的白昼只有约四小时。',
   },
   stan_meaning: {
     q: '像Kazakhstan（哈萨克斯坦）这样的名字里，结尾的「-stan」是什么意思？',
@@ -1203,7 +1203,7 @@ export const factTextZh: Record<string, FactText> = {
   // ─── history ───
   statue_of_liberty: {
     q: '哪个国家把自由女神像送给了美国？',
-    fact: '法国于1886年把自由女神像送给美国。它被拆成350块运过大西洋。',
+    fact: '自由女神像是法国赠送的礼物。它被拆成350块运过大西洋，于1886年在纽约揭幕。',
   },
   constantinople: {
     q: '哪座城市过去叫君士坦丁堡？',
@@ -1310,7 +1310,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '早在欧洲人见到澳大利亚之前，古地图上就画着一片未知的南方大陆「Terra Australis」。',
   },
   montenegro_meaning: {
-    q: '哪个国家的名字意为「黑色的山」？',
+    q: '哪个国家的名字在本国语言中意为「黑色的山」？',
     fact: 'Montenegro意为「黑色的山」。它得名于洛夫琴山上幽暗的森林。',
   },
   costa_rica_meaning: {
@@ -1393,8 +1393,8 @@ export const factTextZh: Record<string, FactText> = {
     fact: '日本皇室已延续1500多年，按传统说法始于公元前660年。',
   },
   named_after_philip: {
-    q: '哪个国家以一位西班牙国王命名？',
-    fact: '菲律宾以西班牙国王腓力二世命名，这些岛屿在16世纪被殖民时正是他在位。',
+    q: '哪个国家以一位后来成为国王的西班牙王子命名？',
+    fact: '1543年，西班牙探险者以腓力王子的名字为这些岛屿命名。他于1556年成为西班牙国王腓力二世。',
   },
   little_venice: {
     q: '哪个国家的名字意为「小威尼斯」？',
@@ -1411,7 +1411,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '长城各段加起来约21000公里，超过地球周长的一半。',
   },
   named_after_woman: {
-    q: '哪个国家是唯一以真实女性命名的国家？',
+    q: '哪个国家以一位女性圣人命名？',
     fact: '圣卢西亚以锡拉库萨的圣露西命名，她生活在约1700年前。',
   },
   upper_volta: {

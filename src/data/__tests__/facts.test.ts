@@ -148,7 +148,7 @@ describe('quiz rounds', () => {
   });
 
   it('returns well formed rounds that open on an easy question', () => {
-    for (let round = 0; round < 30; round++) {
+    for (let round = 0; round < 3000; round++) {
       const quiz = generateGeoQuiz(10);
       expect(quiz).toHaveLength(10);
       expect(quiz[0].level).toBe('easy');

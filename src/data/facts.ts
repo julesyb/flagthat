@@ -316,6 +316,8 @@ function makeDrawer<T extends Drawable>(items: T[]) {
 }
 
 const drawFacts = makeDrawer(FACT_POOL);
+// Used only when a round happens to draw no easy question to open on.
+const drawEasyFact = makeDrawer(FACT_POOL.filter((f) => f.level === 'easy'));
 const drawRecipes = makeDrawer(GENERATED_QUESTIONS);
 
 /**
@@ -337,6 +339,10 @@ export function generateGeoQuiz(count = 10): GeoQuizQuestion[] {
   const questions = shuffle([...facts, ...extra].map(factQuestion).concat(recipes.map(recipeQuestion)));
   const opener = questions.findIndex((q) => q.level === 'easy');
   if (opener > 0) [questions[0], questions[opener]] = [questions[opener], questions[0]];
+  if (opener < 0 && questions.length > 0) {
+    const easy = drawEasyFact(1)[0];
+    if (easy && !questions.some((q) => q.id === `${TRIVIA_PREFIX}${easy.id}`)) questions[0] = factQuestion(easy);
+  }
 
   return questions.map((q) => {
     if (!q.optionFlags) return q;

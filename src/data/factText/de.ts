@@ -47,7 +47,7 @@ export const factTextDe: Record<string, FactText> = {
   },
   germany_colours: {
     q: 'Welche Flagge hat waagerechte Streifen in Schwarz, Rot und Gold?',
-    fact: 'Die Flagge Deutschlands ist schwarz, rot und gold. Belgien nutzt dieselben drei Farben in senkrechten Streifen.',
+    fact: 'Die Flagge Deutschlands ist schwarz, rot und gold. Belgien nutzt Schwarz, Gelb und Rot in senkrechten Streifen.',
   },
   israel_star: {
     q: 'Welche Flagge zeigt einen blauen sechszackigen Stern?',
@@ -109,7 +109,7 @@ export const factTextDe: Record<string, FactText> = {
   purple_rare: {
     q: 'Welche Farbe kommt auf fast keiner Nationalflagge vor?',
     a: ['Lila', 'Orange', 'Schwarz', 'Hellblau'],
-    fact: 'Purpurfarbstoff war früher extrem teuer. Heute zeigen nur Dominica (ein Papagei) und Nicaragua (ein Regenbogen) etwas Lila.',
+    fact: 'Purpurfarbstoff war früher extrem teuer. Heute nutzen es nur sehr wenige Flaggen: Dominica zeigt einen lila Papagei und Nicaragua einen Regenbogen mit lila Streifen.',
   },
   lebanon_cedar: {
     q: 'Welches Land hat eine Zeder auf der Flagge?',
@@ -181,7 +181,7 @@ export const factTextDe: Record<string, FactText> = {
   eu_stars: {
     q: 'Wie viele Sterne hat die Flagge der Europäischen Union?',
     a: ['12', '15', '27', '50'],
-    fact: 'Die Europaflagge hat 12 Sterne. Die Zahl hat nie der Zahl der Mitgliedsländer entsprochen.',
+    fact: 'Die Europaflagge hat 12 Sterne. Sie stehen für Einheit, nicht für Mitglieder, daher bleibt die Zahl gleich, wenn Länder beitreten.',
   },
   red_cross_swiss: {
     q: 'Das Emblem des Roten Kreuzes ist die Flagge welches Landes mit vertauschten Farben?',
@@ -237,7 +237,7 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'Die Flagge Lesothos zeigt einen Mokorotlo, den kegelförmigen Strohhut der Basotho.',
   },
   kazakhstan_eagle: {
-    q: 'Welche Flagge zeigt einen goldenen Adler, der unter einer Sonne fliegt?',
+    q: 'Welche Flagge zeigt einen Adler, der auf Himmelblau unter einer Sonne fliegt?',
     fact: 'Die Flagge Kasachstans zeigt einen Steppenadler unter einer Sonne mit 32 Strahlen, auf himmelblauem Grund.',
   },
   turkmenistan_carpet: {
@@ -313,7 +313,7 @@ export const factTextDe: Record<string, FactText> = {
   // ─── records ───
   largest_country: {
     q: 'Welches ist das größte Land der Welt?',
-    fact: 'Russland umfasst etwa 17 Millionen Quadratkilometer, fast doppelt so viel wie Kanada, das zweitgrößte Land.',
+    fact: 'Russland umfasst etwa 17 Millionen Quadratkilometer, etwa das 1,7-Fache von Kanada, dem zweitgrößten Land.',
   },
   smallest_country: {
     q: 'Welches ist das kleinste Land der Welt?',
@@ -346,7 +346,7 @@ export const factTextDe: Record<string, FactText> = {
   smallest_continent: {
     q: 'Welcher ist der kleinste Kontinent?',
     a: ['Australien', 'Europa', 'Antarktika', 'Südamerika'],
-    fact: 'Australien ist der kleinste Kontinent. Er ist auch der einzige Kontinent, der aus einem einzigen Land besteht.',
+    fact: 'Australien ist der kleinste Kontinent. Er ist auch der einzige Kontinent, den fast vollständig ein einziges Land einnimmt.',
   },
   africa_most_countries: {
     q: 'Welcher Kontinent hat die meisten Länder?',
@@ -417,7 +417,7 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'Die Grenze zwischen Kanada und den Vereinigten Staaten ist 8.891 Kilometer lang, die Grenze zu Alaska mitgerechnet.',
   },
   highest_capital: {
-    q: 'Welches Land hat die höchstgelegene Hauptstadt der Welt?',
+    q: 'In welchem Land liegt der höchstgelegene Regierungssitz der Welt?',
     fact: 'La Paz, der Regierungssitz Boliviens, liegt etwa 3.640 Meter über dem Meeresspiegel. Besucher kommen oft schnell außer Atem.',
   },
   lowest_land: {
@@ -506,8 +506,8 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'In Monaco leben etwa 38.000 Menschen auf 2 Quadratkilometern.',
   },
   longest_place_name: {
-    q: 'Ein Dorf mit einem 58 Buchstaben langen Namen, der mit «Llanfair» beginnt, liegt in welchem Teil des Vereinigten Königreichs?',
-    a: ['Wales', 'Island', 'Finnland', 'Irland'],
+    q: 'Ein Dorf mit einem 58 Zeichen langen Namen, der mit «Llanfair» beginnt, liegt in welchem Teil des Vereinigten Königreichs?',
+    a: ['Wales', 'Schottland', 'England', 'Nordirland'],
     fact: 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch liegt in Wales. Der Name wurde in den 1860er-Jahren verlängert, um Besucher anzulocken.',
   },
   largest_desert: {
@@ -674,7 +674,7 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'Norwegen hat mehr als 1.000 Fjorde, tiefe Meeresarme, die von Gletschern geformt wurden. Das Wort Fjord ist norwegisch.',
   },
   sheep_nz: {
-    q: 'Welches Land hat etwa fünf Schafe pro Einwohner?',
+    q: 'Welches Land hat mehr als vier Schafe pro Einwohner?',
     fact: 'Neuseeland hat etwa 5 Millionen Einwohner und mehr als 23 Millionen Schafe. In den 1980er-Jahren lag das Verhältnis bei 22 zu eins.',
   },
   no_snakes: {
@@ -825,7 +825,7 @@ export const factTextDe: Record<string, FactText> = {
   },
   door_to_hell: {
     q: 'Ein Gaskrater, der seit den 1970er-Jahren brennt, das sogenannte Tor zur Hölle, liegt in welchem Land?',
-    fact: 'Der Gaskrater von Darvaza in Turkmenistan ist etwa 70 Meter breit und brennt seit rund 50 Jahren.',
+    fact: 'Der Gaskrater von Darvaza in Turkmenistan ist etwa 70 Meter breit. Er brennt seit 1971.',
   },
 
   // ─── geography ───
@@ -990,7 +990,7 @@ export const factTextDe: Record<string, FactText> = {
   northernmost_capital: {
     q: 'Welches ist die nördlichste Hauptstadt eines Landes?',
     a: ['Reykjavík', 'Oslo', 'Helsinki', 'Moskau'],
-    fact: 'Reykjavík, die Hauptstadt Islands, liegt knapp südlich des Polarkreises.',
+    fact: 'Reykjavík, die Hauptstadt Islands, liegt auf etwa 64 Grad nördlicher Breite. Im Winter dauern die Tage dort etwa vier Stunden.',
   },
   stan_meaning: {
     q: 'Was bedeutet die Endung «-stan» in Namen wie Kasachstan?',
@@ -1203,7 +1203,7 @@ export const factTextDe: Record<string, FactText> = {
   // ─── history ───
   statue_of_liberty: {
     q: 'Welches Land schenkte den Vereinigten Staaten die Freiheitsstatue?',
-    fact: 'Frankreich schenkte den Vereinigten Staaten 1886 die Freiheitsstatue. Sie überquerte den Atlantik in 350 Teilen.',
+    fact: 'Die Freiheitsstatue war ein Geschenk Frankreichs. Sie überquerte den Atlantik in 350 Teilen und wurde 1886 in New York enthüllt.',
   },
   constantinople: {
     q: 'Welche Stadt hieß früher Konstantinopel?',
@@ -1393,8 +1393,8 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'Die japanische Kaiserfamilie herrscht seit mehr als 1.500 Jahren, der Überlieferung nach seit 660 v. Chr.',
   },
   named_after_philip: {
-    q: 'Welches Land ist nach einem spanischen König benannt?',
-    fact: 'Die Philippinen sind nach König Philipp II. von Spanien benannt, der herrschte, als die Inseln im 16. Jahrhundert kolonisiert wurden.',
+    q: 'Welches Land ist nach einem spanischen Prinzen benannt, der später König wurde?',
+    fact: 'Spanische Entdecker benannten die Inseln 1543 nach Prinz Philipp, der 1556 als Philipp II. König von Spanien wurde.',
   },
   little_venice: {
     q: 'Welcher Landesname bedeutet Klein-Venedig?',
@@ -1411,7 +1411,7 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'Alle Abschnitte der Chinesischen Mauer ergeben zusammen etwa 21.000 Kilometer, mehr als die halbe Strecke um die Erde.',
   },
   named_after_woman: {
-    q: 'Welches ist das einzige Land, das nach einer realen Frau benannt ist?',
+    q: 'Welches Land ist nach einer Heiligen benannt?',
     fact: 'St. Lucia ist nach der heiligen Lucia von Syrakus benannt, die vor etwa 1.700 Jahren lebte.',
   },
   upper_volta: {
