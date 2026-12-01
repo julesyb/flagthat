@@ -18,7 +18,7 @@
 // =====================
 
 import brandConfig from '../../brand.json';
-import { ensureContrast, inkOn, alpha } from './color';
+import { ensureContrast, inkOn, alpha, shift } from './color';
 
 // Re-export config constants for backward compat
 export { APP_DOMAIN, APP_URL } from './config';
@@ -46,8 +46,9 @@ const darkPalette = {
   text1: '#F2F3F5',
   text2: '#9A9CA5',
   text3: '#7E8086',
-  button: '#F2F3F5',
-  onButton: '#0B0B0D',
+  button: shift(ACCENT, 0.55),
+  onButton: inkOn(shift(ACCENT, 0.55)),
+  buttonEdge: shift(ACCENT, 0.55),     // no visible edge needed on dark
   accentText: ensureContrast(ACCENT, '#141417', 4.5),  // accent as text on bg/surface
   accentMark: ensureContrast(ACCENT, '#141417', 3),    // small marks (streak dot, tab marker)
   accentBorder: ensureContrast(ACCENT, '#0B0B0D', 3),  // accent block edge
@@ -70,8 +71,9 @@ const lightPalette: typeof darkPalette = {
   text1: '#111114',
   text2: '#565962',
   text3: '#6B6E76',
-  button: '#111114',
-  onButton: '#FFFFFF',
+  button: shift(ACCENT, 0.55),
+  onButton: inkOn(shift(ACCENT, 0.55)),
+  buttonEdge: ensureContrast(ACCENT, '#FBFBFA', 3), // pale fill on a light ground needs a 3:1 edge
   accentText: ensureContrast(ACCENT, '#F2F2F0', 4.5),  // accent as text on bg/surface/surface2
   accentMark: ensureContrast(ACCENT, '#FFFFFF', 3),    // small marks
   accentBorder: ensureContrast(ACCENT, '#FFFFFF', 3),  // pale-ish blocks keep a visible edge
@@ -99,6 +101,7 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     textTertiary: p.text3,
     button: p.button,
     onButton: p.onButton,
+    buttonEdge: p.buttonEdge,
     accentBlock: brand.accent,
     accentBlockBorder: p.accentBorder,
     accentInk: brand.accentInk,
@@ -338,6 +341,8 @@ export function buildButtons(c: ThemeColors) {
   return {
     primary: {
       backgroundColor: c.button,
+      borderWidth: 1,
+      borderColor: c.buttonEdge,
       minHeight: 48,
       paddingVertical: 14,
       paddingHorizontal: 24,
