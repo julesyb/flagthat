@@ -50,6 +50,10 @@ const TRANSCONTINENTAL = new Set(['ru', 'tr', 'kz', 'az', 'ge', 'am', 'cy', 'eg'
 // No official capital (see the curated fact `no_capital`).
 const NO_CAPITAL = new Set(['nr']);
 
+// Capitals already asked by a curated fact (australia_capital and others),
+// so the same question does not come up twice.
+const CURATED_CAPITAL = new Set(['au', 'ca', 'tr', 'br', 'ch', 'nz', 'mm', 'ng', 'kz']);
+
 // The usual list of landlocked countries (Caspian Sea coasts count as landlocked).
 const LANDLOCKED = new Set([
   'af', 'ad', 'am', 'at', 'az', 'by', 'bt', 'bo', 'bw', 'bf', 'bi', 'cf', 'td', 'cz', 'sz',
@@ -162,7 +166,7 @@ function capitals(): QuestionRecipe[] {
     const capital = countryCapitals[f.id];
     const small = f.tags.includes('island_nations') && !famous.has(f.id);
     const level: FactLevel = famous.has(f.id) ? 'easy' : small ? 'hard' : 'medium';
-    out.push({
+    if (!CURATED_CAPITAL.has(f.id)) out.push({
       id: `q-cap-${f.id}`,
       level,
       build: () => {
