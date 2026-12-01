@@ -1,13 +1,41 @@
-// Raises every CocoaPods target to the app's minimum iOS version.
-// Some pods ship resource-bundle targets set to iOS 9-13, which newer
-// Xcode versions reject ("supported range is 15.0 to ...").
-const { withDangerousMod } = require('expo/config-plugins');
+// Puts the whole iOS build on one minimum iOS version.
+// - the app target (Xcode project) and the Podfile platform
+// - every CocoaPods target, some of which ship resource bundles set to
+//   iOS 9-13 that newer Xcode rejects ("supported range is 15.0 to ...")
+// Everything must match: Xcode refuses an app target older than the
+// modules it imports ("compiling for iOS 15.1, but module 'Expo' has a
+// minimum deployment target of iOS 16.0").
+const {
+  withDangerousMod,
+  withPodfileProperties,
+  withXcodeProject,
+} = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
 const MARKER = '# flagthat: pods deployment target';
 
-module.exports = function withPodsDeploymentTarget(config, { target = '16.0' } = {}) {
+function withPodfilePlatform(config, target) {
+  return withPodfileProperties(config, (cfg) => {
+    cfg.modResults['ios.deploymentTarget'] = target;
+    return cfg;
+  });
+}
+
+function withAppTarget(config, target) {
+  return withXcodeProject(config, (cfg) => {
+    const configs = cfg.modResults.pbxXCBuildConfigurationSection();
+    for (const key of Object.keys(configs)) {
+      const settings = configs[key].buildSettings;
+      if (settings && settings.IPHONEOS_DEPLOYMENT_TARGET !== undefined) {
+        settings.IPHONEOS_DEPLOYMENT_TARGET = target;
+      }
+    }
+    return cfg;
+  });
+}
+
+function withPodTargets(config, target) {
   return withDangerousMod(config, [
     'ios',
     (cfg) => {
@@ -36,4 +64,10 @@ module.exports = function withPodsDeploymentTarget(config, { target = '16.0' } =
       return cfg;
     },
   ]);
+}
+
+module.exports = function withPodsDeploymentTarget(config, { target = '16.0' } = {}) {
+  config = withPodfilePlatform(config, target);
+  config = withAppTarget(config, target);
+  return withPodTargets(config, target);
 };
