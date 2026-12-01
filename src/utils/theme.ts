@@ -241,16 +241,18 @@ export const fontSize = {
   sm: 13,         // captions, meta, segment buttons
   body: 16,       // body text, options, row titles
   lg: 20,         // buttons labels are 16; this is section titles and stat values
-  title: 36,      // screen titles, wordmark
-  display: 52,    // big numbers
-  hero: 88,       // results score, countdown feedback
-  countdown: 120, // full-screen countdown numbers
+  title: 28,      // screen titles: quiet, the content is the hero
+  display: 40,    // big stat numbers
+  hero: 64,       // feature numbers (challenge code, countdown feedback)
+  countdown: 96,  // the results score and full-screen countdown
 };
 
 export const typography = {
-  // Screen titles (Big Shoulders 36)
+  // Screen titles (Big Shoulders 28). Hierarchy comes from weight and
+  // space, not size: titles stay modest so flags and numbers lead.
   title: {
     fontSize: fontSize.title,
+    lineHeight: Math.round(fontSize.title * 1.1),
     fontFamily: fontFamily.display,
     letterSpacing: 0,
   },

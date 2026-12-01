@@ -427,8 +427,7 @@ const createStyles = (colors: ThemeColors) => {
     fontFamily: fontFamily.display,
     fontSize: fontSize.hero,
     color: colors.ink,
-    letterSpacing: -2,
-    lineHeight: 80,
+    lineHeight: Math.round(fontSize.hero * 1.1),
   },
   // ── VS divider
   vsDivider: {

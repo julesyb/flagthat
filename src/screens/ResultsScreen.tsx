@@ -1049,9 +1049,9 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   heroAccuracy: {
     fontFamily: fontFamily.display,
-    fontSize: fontSize.countdown, // 120px - THE number
+    fontSize: fontSize.countdown, // THE number
     color: colors.accentInk,
-    lineHeight: 120,
+    lineHeight: fontSize.countdown,
     fontVariant: ['tabular-nums'],
   },
   heroScoreText: {
@@ -1216,8 +1216,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     fontFamily: fontFamily.display,
     fontSize: fontSize.display,
     color: colors.ink,
-    letterSpacing: -1,
-    lineHeight: 48,
+    lineHeight: Math.round(fontSize.display * 1.1),
   },
   h2hScoreSub: {
     ...typography.body,

@@ -13,7 +13,8 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - **Two families only.**
   - `Big Shoulders` (800) - screen titles, big numbers, the wordmark. 20px and up only.
   - `Atkinson Hyperlegible` (400, 700) - everything else.
-- Sentence case everywhere. No uppercase labels, no wide letter-spacing.
+- Sentence case everywhere (proper names like Daily Challenge or Timed Quiz keep their capitals). No uppercase labels, no wide letter-spacing.
+- Modest titles: screen titles are 28px. Hierarchy comes from weight, contrast and space, not size. Only numbers that are the point of a screen go big (Results score).
 - Wordmark: the `Wordmark` component (icon mark, "flag", "that" in `textTertiary`). Never inside the app icon.
 
 ### Visual Rules

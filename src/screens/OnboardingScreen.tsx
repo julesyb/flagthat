@@ -210,11 +210,8 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingBottom: spacing.md,
   },
   welcomeTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.display,
-    lineHeight: 40,
+    ...typography.title,
     color: colors.ink,
-    letterSpacing: -0.5,
   },
   welcomeSub: {
     ...typography.label,
