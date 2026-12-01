@@ -19,8 +19,8 @@ interface Props {
 }
 
 /**
- * The family icon tile: the brand colour with a near-black glyph, the same
- * construction as the app icon. Colours come from brand.json via the theme.
+ * The family icon tile: pale amber with a near-black glyph. The full amber
+ * is kept for buttons. Colours come from brand.json via the theme.
  */
 export default function IconTile({ children, size = 'md', muted = false }: Props) {
   const { colors } = useTheme();
@@ -31,7 +31,7 @@ export default function IconTile({ children, size = 'md', muted = false }: Props
       style={[styles.tile, { width: s.box, height: s.box }, muted && styles.muted]}
       importantForAccessibility="no-hide-descendants"
     >
-      {children(muted ? colors.textTertiary : colors.accentInk, s.glyph)}
+      {children(muted ? colors.textTertiary : colors.onAccentSoft, s.glyph)}
     </View>
   );
 }
@@ -40,9 +40,9 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     tile: {
       borderRadius: borderRadius.md,
-      backgroundColor: colors.accentBlock,
+      backgroundColor: colors.accentSoft,
       borderWidth: 1,
-      borderColor: colors.accentBlockBorder,
+      borderColor: colors.accentSoftEdge,
       alignItems: 'center',
       justifyContent: 'center',
     },

@@ -20,9 +20,10 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 ### Visual Rules
 - No gradients, no drop shadows (`shadows.flag` under the game flag is the only one).
 - Borders are 1px. `line` for decoration, `lineControl` for anything tappable (3:1).
-- The accent shows as **one large block per screen** at most (Home Play, Onboarding Give it a try, Results score card), always with `accentInk` text. Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
-- Icons for modes, sections and actions sit in an `IconTile`: brand-colour tile, near-black glyph, like the app icon. `muted` for done or unavailable items.
-- Primary buttons are pale amber (`btn.primary`: `button` fill, `onButton` text, `buttonEdge` edge), derived from `brand.json` so they stay a quieter step below the one full-amber block. Selected segments and chips use the same fill. Everything else is `btn.secondary`.
+- No large amber slabs. The Results score sits on the normal card with a 1px amber outline (`accentMark`), number in `text` at hero size (64). Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
+- Icons for modes, sections and actions sit in an `IconTile`: pale amber tile, near-black glyph. `muted` for done or unavailable items.
+- Primary buttons are full amber (`btn.primary`: `button` fill, `onButton` text, `buttonEdge` edge). Everything else is `btn.secondary`.
+- Pale amber (`accentSoft`, `onAccentSoft`, `accentSoftEdge`) is for icon tiles, fact tiles and selected chips, segments and tabs. Both shades are derived from `brand.json`.
 - Green and red mean right and wrong only. Always with a mark and a word (`AnswerMark`: "Correct" / "Your pick"). Text uses `successText`/`errorText`; fills use `successBg`/`errorBg`.
 - No coloured side bars, no per-mode colours, no colour-coded difficulty.
 - No emoji anywhere in the UI. Use SVG icons from `src/components/Icons.tsx`.
@@ -31,7 +32,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 
 ### Colors
 - All colours come from `useTheme().colors` (built in `src/utils/theme.ts`). Light and dark are equals.
-- Core tokens: `background`, `surface`, `surfaceSecondary`, `line`, `lineControl`, `track`, `text`, `textSecondary`, `textTertiary`, `button`, `onButton`, `buttonEdge`, `accentBlock`, `accentBlockBorder`, `accentInk`, `accentText`, `accentMark`, `success`/`successText`/`successBg`, `error`/`errorText`/`errorBg`, `overlay`.
+- Core tokens: `background`, `surface`, `surfaceSecondary`, `line`, `lineControl`, `track`, `text`, `textSecondary`, `textTertiary`, `button`, `onButton`, `buttonEdge`, `accentSoft`, `onAccentSoft`, `accentSoftEdge`, `accentBlock`, `accentBlockBorder`, `accentInk`, `accentText`, `accentMark`, `success`/`successText`/`successBg`, `error`/`errorText`/`errorBg`, `overlay`.
 - Older names (`gold`, `goldBright`, `ink`, `border`, `modeRed`...) are role aliases kept so screens map onto the system; prefer the core tokens in new code.
 
 ### Component Patterns

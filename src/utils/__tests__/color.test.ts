@@ -39,6 +39,8 @@ describe('derived theme stays accessible', () => {
       [`${name} onButton on button`, c.onButton, c.button, 4.5],
       [`${name} button edge on background`, c.buttonEdge, c.background, 3],
       [`${name} button edge on surface`, c.buttonEdge, c.surface, 3],
+      [`${name} onAccentSoft on accentSoft`, c.onAccentSoft, c.accentSoft, 4.5],
+      [`${name} score outline on surface`, c.accentMark, c.surface, 3],
       [`${name} successText on successBg`, c.successText, c.successBg, 4.5],
       [`${name} errorText on errorBg`, c.errorText, c.errorBg, 4.5],
       [`${name} lineControl on surface`, c.lineControl, c.surface, 3],

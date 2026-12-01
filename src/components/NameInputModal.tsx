@@ -93,7 +93,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   shareBtn: {
     paddingVertical: spacing.md, alignItems: 'center',
-    borderRadius: borderRadius.md, backgroundColor: colors.goldBright,
+    borderRadius: borderRadius.md, backgroundColor: colors.button,
   },
   shareBtnDisabled: { backgroundColor: colors.textTertiary },
   shareBtnText: {

@@ -105,8 +105,8 @@ function FactCard({ item, colors }: { item: GeoFact; colors: ThemeColors }) {
           <FlagImage countryCode={item.flagId} size="small" fill accessibilityLabel={t(meta.labelKey)} />
         </View>
       ) : (
-        <View style={[styles.factMedia, styles.factMediaTile, { backgroundColor: colors.accentBlock }]}>
-          <Icon size={30} color={colors.accentInk} />
+        <View style={[styles.factMedia, styles.factMediaTile, { backgroundColor: colors.accentSoft }]}>
+          <Icon size={30} color={colors.onAccentSoft} />
         </View>
       )}
       <View style={styles.factContent}>

@@ -595,7 +595,7 @@ const createStyles = (colors: ThemeColors) => {
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.goldBright,
+    backgroundColor: colors.button,
     paddingVertical: spacing.sm + spacing.xs,
     paddingHorizontal: spacing.lg,
     borderRadius: borderRadius.md,

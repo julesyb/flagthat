@@ -78,7 +78,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   levelUpButton: {
     paddingVertical: spacing.md, paddingHorizontal: spacing.xxl,
     alignItems: 'center', borderRadius: borderRadius.md,
-    backgroundColor: colors.goldBright,
+    backgroundColor: colors.button,
   },
   levelUpButtonText: {
     ...typography.actionLabel, color: colors.playText,
