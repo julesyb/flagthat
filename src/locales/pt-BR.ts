@@ -476,6 +476,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    yourOwn: 'Este \u00e9 o seu pr\u00f3prio desafio. Envie o link para um amigo jogar.',
     joinTitle: 'Desafio',
     joinSubtitle: 'Cole um c\u00f3digo de desafio e jogue as mesmas bandeiras.',
     namePlaceholder: 'Digite seu nome',

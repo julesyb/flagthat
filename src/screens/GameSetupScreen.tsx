@@ -83,11 +83,16 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       case 'timeattack': return 'timeattack';
       case 'neighbors': return 'neighbors';
       case 'capitalconnection': return 'capitalconnection';
+      case 'impostor': return 'impostor';
       default: return 'quiz';
     }
   });
-  // Default is always medium difficulty, regardless of how setup was entered.
-  const [difficulty, setDifficulty] = useState<QuizDifficulty>('medium');
+  // Start from the difficulty asked for (challenge back keeps the round's), else medium
+  const [difficulty, setDifficulty] = useState<QuizDifficulty>(() => {
+    const asked = route.params?.initialDifficulty;
+    if (asked) return asked;
+    return initialMode === 'easy' || initialMode === 'hard' ? initialMode : 'medium';
+  });
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   // Default is always 10 cards.
   const [questionCount, setQuestionCount] = useState(10);

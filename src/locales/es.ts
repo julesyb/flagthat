@@ -476,6 +476,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    yourOwn: 'Este es tu propio desaf\u00edo. Env\u00eda el enlace a un amigo para que lo juegue.',
     joinTitle: 'Desaf\u00edo',
     joinSubtitle: 'Pega un c\u00f3digo de desaf\u00edo y juega las mismas banderas.',
     namePlaceholder: 'Ingresa tu nombre',

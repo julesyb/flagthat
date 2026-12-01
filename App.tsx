@@ -58,7 +58,9 @@ type GuardedProps = {
  */
 function withConfigGuard<P extends GuardedProps>(Screen: React.ComponentType<P>) {
   return function ConfigGuard(props: P) {
-    const config = props.route.params?.config;
+    // A config that came back from a URL as text (e.g. a refreshed page) is not usable
+    const raw = props.route.params?.config;
+    const config = raw && typeof raw === 'object' ? raw : undefined;
     useEffect(() => {
       if (!config) props.navigation.replace('Home');
     }, [config, props.navigation]);
@@ -92,6 +94,12 @@ const linking = {
       FlagImpostor: { path: 'FlagImpostor', ...gameScreenConfig },
       CapitalConnection: { path: 'CapitalConnection', ...gameScreenConfig },
       GeoFacts: { path: 'GeoFacts' },
+      // A round's results can't live in a URL: a refreshed Results page goes Home
+      Results: {
+        path: 'Results',
+        parse: { results: () => undefined, config: () => undefined, challenge: () => undefined },
+        stringify: { results: () => '', config: () => '', challenge: () => '' },
+      },
     },
   },
 };
@@ -188,6 +196,7 @@ const GuardedFlagPuzzle = withConfigGuard(FlagPuzzleScreen);
 const GuardedNeighbors = withConfigGuard(NeighborsScreen);
 const GuardedFlagImpostor = withConfigGuard(FlagImpostorScreen);
 const GuardedCapitalConnection = withConfigGuard(CapitalConnectionScreen);
+const GuardedResults = withConfigGuard(ResultsScreen);
 
 function AppContent() {
   const [localeReady, setLocaleReady] = useState(false);
@@ -305,7 +314,7 @@ function AppContent() {
         />
         <Stack.Screen
           name="Results"
-          component={ResultsScreen}
+          component={GuardedResults}
           options={({ navigation }) => ({
             headerLeft: () => <BackButton onPress={() => navigation.navigate('Home', undefined, { pop: true })} />,
             gestureEnabled: false,

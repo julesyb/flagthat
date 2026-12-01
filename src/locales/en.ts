@@ -384,6 +384,7 @@ const en = {
 
   // ─── Challenge Mode ────────────────────────────────────
   challenge: {
+    yourOwn: 'This is your own challenge. Send the link to a friend to play it.',
     joinTitle: 'Challenge',
     joinSubtitle: 'Paste a challenge code and play the same flags.',
     namePlaceholder: 'Enter your name',

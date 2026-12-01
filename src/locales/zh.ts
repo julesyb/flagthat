@@ -475,6 +475,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    yourOwn: '\u8fd9\u662f\u4f60\u81ea\u5df1\u7684\u6311\u6218\u3002\u628a\u94fe\u63a5\u53d1\u7ed9\u670b\u53cb\u6765\u73a9\u3002',
     joinTitle: '\u6311\u6218',
     joinSubtitle: '\u7c98\u8d34\u6311\u6218\u7801\uff0c\u73a9\u76f8\u540c\u7684\u56fd\u65d7\u3002',
     namePlaceholder: '\u8f93\u5165\u4f60\u7684\u540d\u5b57',

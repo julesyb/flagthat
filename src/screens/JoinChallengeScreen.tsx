@@ -57,6 +57,8 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
 
   const preview: ChallengeData | null = decoded?.status === 'ok' ? decoded.data : null;
 
+  const [ownChallenge, setOwnChallenge] = useState(false);
+
   // Check if user has already played this challenge
   useEffect(() => {
     if (!preview) {
@@ -69,10 +71,12 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
         (h) => h.shortCode === shortCode && h.direction === 'received',
       );
       setPreviousAttempt(existing ?? null);
+      // Your own challenge: you can't play against yourself
+      setOwnChallenge(history.some((h) => h.shortCode === shortCode && h.direction === 'sent'));
     }).catch(() => {});
   }, [preview]);
 
-  const canPlay = decoded?.status === 'ok' && name.trim().length > 0 && !previousAttempt;
+  const canPlay = decoded?.status === 'ok' && name.trim().length > 0 && !previousAttempt && !ownChallenge;
 
   // Animate challenge card in when preview becomes available
   useEffect(() => {
@@ -295,7 +299,11 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
           )}
 
           {/* ── NAME INPUT (only when not already played) ── */}
-          {preview && !previousAttempt && (
+          {preview && ownChallenge && (
+            <Text style={styles.ownChallenge}>{t('challenge.yourOwn')}</Text>
+          )}
+
+          {preview && !previousAttempt && !ownChallenge && (
             <Animated.View style={{ opacity: cardOpacity }}>
               <Text style={styles.nameLabel}>{t('challenge.enterName')}</Text>
               <TextInput
@@ -553,6 +561,12 @@ const createStyles = (colors: ThemeColors) => {
   },
 
   // ── Play button
+  ownChallenge: {
+    ...typography.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.md,
+  },
   playButton: {
     ...btn.primary,
   },
