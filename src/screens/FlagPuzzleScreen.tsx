@@ -6,7 +6,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, buildButtons, borderRadius, ThemeColors, fontSize } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
-import { generateQuestions, checkAnswer } from '../utils/gameEngine';
+import { generateQuestions, checkAnswer, suggestCountries } from '../utils/gameEngine';
 import { hapticCorrect, hapticWrong, hapticTap, playWrongSound } from '../utils/feedback';
 import FlagImage from '../components/FlagImage';
 import { useGameAnimations } from '../hooks/useGameAnimations';
@@ -69,7 +69,12 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   const revealIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const allFlagNames = useMemo(() => getAllFlags().map((f) => flagName(f)).sort((a, b) => a.localeCompare(b)), []);
+  const nameChoices = useMemo(
+    () => getAllFlags()
+      .map((f) => ({ english: f.name, display: flagName(f) }))
+      .sort((a, b) => a.display.localeCompare(b.display)),
+    [],
+  );
   const handleAnswerRef = useRef<(answer: string) => void>(() => {});
 
   const { fadeAnim, streakScale, animateStreak, animateTransition } = useGameAnimations();
@@ -163,10 +168,8 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   }, [revealedCount, revealOrder]);
 
   const suggestions = useMemo(() => {
-    if (textInput.trim().length < 2) return [];
-    const query = textInput.toLowerCase().trim();
-    return allFlagNames.filter((name) => name.toLowerCase().startsWith(query)).slice(0, 5);
-  }, [textInput, allFlagNames]);
+    return suggestCountries(textInput, nameChoices).map((c) => c.display);
+  }, [textInput, nameChoices]);
 
   const pendingResultsRef = useRef<GameResult[] | null>(null);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

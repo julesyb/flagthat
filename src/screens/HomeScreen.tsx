@@ -86,7 +86,7 @@ export default function HomeScreen({ navigation }: Props) {
       : diffLabel;
     return t('home.dailyVariant', { mode: modeStr });
   }, [dailyVariant]);
-  const autocomplete = false;
+  const autocomplete = true;
   const atlasRef = useRef<Atlas | null>(null);
   const [baseline, setBaseline] = useState<BaselineData | null>(null);
   const [dayStreak, setDayStreak] = useState(0);

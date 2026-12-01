@@ -8,7 +8,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ThemeColors, spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
-import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer } from '../utils/gameEngine';
+import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer, suggestCountries } from '../utils/gameEngine';
 import { getMissedFlagIds, getSettings } from '../utils/storage';
 import { hapticCorrect, hapticWrong, hapticTap, playCorrectSound, playWrongSound } from '../utils/feedback';
 import { t } from '../utils/i18n';
@@ -162,11 +162,8 @@ export default function GameScreen({ route, navigation }: Props) {
   );
 
   const suggestions = useMemo(() => {
-    if (!isAutocomplete || textInput.trim().length < 1 || showFeedback) return [];
-    const query = textInput.trim().toLowerCase();
-    return namePairs
-      .filter((p) => p.display.toLowerCase().includes(query) || p.english.toLowerCase().includes(query))
-      .slice(0, 5);
+    if (!isAutocomplete || showFeedback) return [];
+    return suggestCountries(textInput, namePairs);
   }, [isAutocomplete, textInput, showFeedback, namePairs]);
 
   const goToNext = useCallback(() => {

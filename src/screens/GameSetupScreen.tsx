@@ -93,7 +93,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [timeLimit, setTimeLimit] = useState(60);
   const [filterType, setFilterType] = useState<CategoryType | null>(null);
   const [guessLimit, setGuessLimit] = useState(DEFAULT_GUESS_LIMIT);
-  const [autocomplete, setAutocomplete] = useState(false);
+  // Type-ahead hints are on unless the player turns them off
+  const [autocomplete, setAutocomplete] = useState(true);
 
   const totalFlags = getTotalFlagCount();
   const isFacts = setupMode === 'facts';
@@ -185,6 +186,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     if (isFlagPuzzle) return FLAGPUZZLE_TIMES;
     return TIMEATTACK_TIMES; // Used for both Flash Flag and Timed Quiz
   };
+
+  // Only offer counts the chosen region or theme can fill; "All" covers the rest
+  const availableFlags = getCategoryCount(selectedCategory);
+  const questionCountOptions = SETUP_QUESTION_COUNTS.filter((n) => n < availableFlags);
+  useEffect(() => {
+    if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
+  }, [availableFlags, questionCount, questionCountAll]);
 
   const showQuestionCount = !isTimeAttack && !isFlagPuzzle && !isFacts && filterType !== 'theme';
 
@@ -301,31 +309,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             </ConfigRow>
           )}
 
-          {/* Question Count (for FlagPuzzle within time modes) */}
-          {hasTimeLimit && isFlagPuzzle && (
+          {/* Question count: never more than the chosen region or theme has */}
+          {(showQuestionCount || (hasTimeLimit && isFlagPuzzle)) && (
             <ConfigRow label={t('setup.questions')}>
-              {SETUP_QUESTION_COUNTS.map((count) => (
-                <SegBtn
-                  key={count}
-                  label={String(count)}
-                  active={!questionCountAll && questionCount === count}
-                  onPress={() => { setQuestionCount(count); setQuestionCountAll(false); }}
-                  accessibilityLabel={t('common.nQuestions', { n: count })}
-                />
-              ))}
-              <SegBtn
-                label={t('common.all')}
-                active={questionCountAll}
-                onPress={() => setQuestionCountAll(true)}
-                accessibilityLabel={t('common.allQuestions')}
-              />
-            </ConfigRow>
-          )}
-
-          {/* Question Count (everything except Flash Flag/TimeAttack/FlagPuzzle) */}
-          {showQuestionCount && (
-            <ConfigRow label={t('setup.questions')}>
-              {SETUP_QUESTION_COUNTS.map((count) => (
+              {questionCountOptions.map((count) => (
                 <SegBtn
                   key={count}
                   label={String(count)}
