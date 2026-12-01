@@ -2294,7 +2294,7 @@ export const factTextEs: Record<string, FactText> = {
   },
   coffee_per_person: {
     q: '¿En qué país se bebe más café por persona?',
-    fact: 'Cada finlandés bebe unos 12 kilos de café al año. Allí los trabajadores suelen tener pausas para el café por ley.',
+    fact: 'Cada finlandés bebe unos 12 kilos de café al año. La mayoría de los lugares de trabajo incluyen dos pausas para el café en la jornada.',
   },
   bollywood: {
     q: '¿En qué ciudad se hacen sobre todo las películas de Bollywood?',

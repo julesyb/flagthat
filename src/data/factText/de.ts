@@ -2295,7 +2295,7 @@ export const factTextDe: Record<string, FactText> = {
   },
   coffee_per_person: {
     q: 'In welchem Land trinken die Menschen pro Kopf den meisten Kaffee?',
-    fact: 'Finnen trinken jeweils etwa 12 Kilogramm Kaffee im Jahr. Arbeitnehmer dort haben oft gesetzlich Anspruch auf Kaffeepausen.',
+    fact: 'Finnen trinken jeweils etwa 12 Kilogramm Kaffee im Jahr. An den meisten Arbeitsplätzen gehören zwei Kaffeepausen fest zum Arbeitstag.',
   },
   bollywood: {
     q: 'In welcher Stadt werden Bollywood-Filme hauptsächlich gedreht?',

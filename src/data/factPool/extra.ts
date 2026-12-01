@@ -517,7 +517,7 @@ export const extraFacts: Record<FactCategory, FactSeed[]> = {
       fact: 'People in Turkey drink about 3 kilograms of tea each a year, served in small tulip-shaped glasses.' },
     { id: 'coffee_per_person', level: 'medium', c: ['fi', 'it', 'br', 'us'],
       q: 'People in which country drink the most coffee per person?',
-      fact: 'Finns drink about 12 kilograms of coffee each a year. Workers there often get coffee breaks by law.' },
+      fact: 'Finns drink about 12 kilograms of coffee each a year. Most workplaces build two coffee breaks into the working day.' },
     { id: 'bollywood', level: 'medium', a: ['Mumbai', 'Delhi', 'Kolkata', 'Chennai'],
       q: 'Bollywood films are made mainly in which city?',
       fact: 'The name Bollywood mixes Bombay, the old name of Mumbai, with Hollywood.' },

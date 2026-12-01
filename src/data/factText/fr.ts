@@ -2294,7 +2294,7 @@ export const factTextFr: Record<string, FactText> = {
   },
   coffee_per_person: {
     q: 'Dans quel pays boit-on le plus de café par habitant ?',
-    fact: 'Les Finlandais boivent environ 12 kilogrammes de café chacun par an. Là-bas, les salariés ont souvent droit à des pauses café par la loi.',
+    fact: 'Les Finlandais boivent environ 12 kilogrammes de café chacun par an. La plupart des lieux de travail prévoient deux pauses café dans la journée.',
   },
   bollywood: {
     q: 'Les films de Bollywood sont surtout tournés dans quelle ville ?',

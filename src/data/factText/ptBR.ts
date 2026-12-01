@@ -1956,7 +1956,7 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'Qual país tem mais elefantes selvagens?',
     fact: 'Botsuana tem cerca de 130.000 elefantes, aproximadamente um terço de todos os elefantes da África.',
   },
-  aloe_socotra: {
+  three_deserts: {
     q: 'O Atacama, o Gobi e o Kalahari são exemplos de quê?',
     a: ['Um deserto', 'Uma floresta tropical', 'Um pântano', 'Uma tundra'],
     fact: 'Os três são desertos: o Atacama no Chile, o Gobi na Mongólia e na China, e o Kalahari no sul da África.',
