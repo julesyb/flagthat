@@ -18,9 +18,8 @@
       "associatedDomains": [
         "applinks:flagthat.app"
       ],
-      "minimumOSVersion": "16.0",
+      "minimumOSVersion": "16.4",
       "infoPlist": {
-        "CFBundleDisplayName": "Flag That",
         "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
@@ -115,9 +114,21 @@
       [
         "./plugins/withPodsDeploymentTarget",
         {
-          "target": "16.0"
+          "target": "16.4"
         }
-      ]
+      ],
+      "expo-asset",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
+      "expo-font",
+      "expo-image"
     ],
     "extra": {
       "eas": {

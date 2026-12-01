@@ -131,7 +131,7 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     scrim: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: colors.overlay,
     },
     sheet: {

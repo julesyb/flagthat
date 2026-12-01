@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, ScrollView, useWindowDimensions, StyleProp, ViewStyle } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, ScrollView, useWindowDimensions, StyleProp, ViewStyle, ScrollViewInstance } from 'react-native';
 import { Image } from 'expo-image';
 import { fontFamily, fontSize, borderRadius, spacing, shadows, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -75,7 +75,7 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
   const { width: screenWidth } = useWindowDimensions();
   const coord = countryCoordinates[countryCode.toLowerCase()];
   const [zoomDelta, setZoomDelta] = useState(0);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   // Reset zoom when switching to a different country
   useEffect(() => {

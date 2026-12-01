@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
-import { StyleSheet, View, Text, ActivityIndicator, Pressable, useWindowDimensions, StyleProp, ViewStyle, TextStyle, ImageStyle, ImageSourcePropType } from 'react-native';
-import { Image } from 'expo-image';
+import { StyleSheet, View, Text, ActivityIndicator, Pressable, useWindowDimensions, StyleProp, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { Image, ImageProps } from 'expo-image';
 import { fontFamily, fontSize, borderRadius, spacing, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
@@ -45,7 +45,7 @@ function nearestCdnWidth(desired: number): number {
  * offline and never depend on a third-party server. The CDN is only a backup
  * for a code we don't ship.
  */
-function getFlagSource(code: string, width: number, attempt: number): ImageSourcePropType {
+function getFlagSource(code: string, width: number, attempt: number): ImageProps['source'] {
   const bundled = FLAG_ASSETS[code.toLowerCase()];
   if (bundled) return bundled;
   return { uri: getFlagUrl(code, width, attempt) };

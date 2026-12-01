@@ -1,9 +1,8 @@
 // Generated from assets/flags (public-domain flags, svg-country-flags, 800px wide).
 // Flags ship with the app so the game works offline and never waits on a CDN.
 // Regenerate with: node scripts/generate-flag-assets.js
-import { ImageSourcePropType } from 'react-native';
 
-export const FLAG_ASSETS: Record<string, ImageSourcePropType> = {
+export const FLAG_ASSETS: Record<string, number> = {
   ad: require('../../assets/flags/ad.png'),
   ae: require('../../assets/flags/ae.png'),
   af: require('../../assets/flags/af.png'),
