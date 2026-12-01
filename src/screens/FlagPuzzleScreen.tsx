@@ -1,19 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  Animated,
-  Keyboard,
-  ScrollView,
-  ActivityIndicator,
-  useWindowDimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ScrollView, ActivityIndicator, useWindowDimensions } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, typography, fontFamily, buildButtons, borderRadius, buildNav, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontFamily, buildButtons, borderRadius, buildNav, ThemeColors, fontSize } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
 import { generateQuestions, checkAnswer } from '../utils/gameEngine';
@@ -81,7 +71,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   const allFlagNames = useMemo(() => getAllFlags().map((f) => flagName(f)).sort((a, b) => a.localeCompare(b)), []);
   const handleAnswerRef = useRef<(answer: string) => void>(() => {});
 
-  const { fadeAnim, streakScale, shakeAnim, animateStreak, animateWrong, animateTransition } = useGameAnimations();
+  const { fadeAnim, streakScale, animateStreak, animateTransition } = useGameAnimations();
 
   useEffect(() => {
     let q: GameQuestion[];
@@ -238,7 +228,6 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
         hapticWrong();
         playWrongSound();
         setCurrentStreak(0);
-        animateWrong();
       }
 
       const result: GameResult = {
@@ -255,7 +244,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
         goToNext();
       }, correct ? 600 : 2000);
     },
-    [showFeedback, currentQuestion, questionStartTime, results, animateStreak, animateWrong, goToNext],
+    [showFeedback, currentQuestion, questionStartTime, results, animateStreak, goToNext],
   );
 
   handleAnswerRef.current = handleAnswer;
@@ -343,7 +332,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
       <Animated.View
         style={[
           styles.questionContainer,
-          { opacity: fadeAnim, transform: [{ translateX: shakeAnim }] },
+          { opacity: fadeAnim },
         ]}
       >
         <View style={styles.flagContainer}>
@@ -402,20 +391,19 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
               editable={!showFeedback}
               accessibilityLabel={t('puzzle.typePlaceholder')}
             />
-            <TouchableOpacity
+            <PressableScale
               style={[
                 styles.submitButton,
                 textInput.trim().length === 0 && styles.submitButtonDisabled,
               ]}
               onPress={handleSubmit}
               disabled={textInput.trim().length === 0 || showFeedback}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t('common.submit')}
               accessibilityState={{ disabled: textInput.trim().length === 0 || showFeedback }}
             >
               <Text style={styles.submitButtonText}>{t('common.submit')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
 
           {showSuggestions && suggestions.length > 0 && !showFeedback && (
@@ -424,16 +412,15 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
               keyboardShouldPersistTaps="handled"
             >
               {suggestions.map((name) => (
-                <TouchableOpacity
+                <PressableScale haptic={false}
                   key={name}
                   style={styles.suggestionItem}
                   onPress={() => handleSuggestionSelect(name)}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={t('a11y.selectCountry', { name })}
                 >
                   <Text style={styles.suggestionText}>{name}</Text>
-                </TouchableOpacity>
+                </PressableScale>
               ))}
             </ScrollView>
           )}
@@ -448,16 +435,15 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
                 {flagName(currentQuestion.flag)}
               </Text>
             )}
-            <TouchableOpacity
+            <PressableScale
               style={styles.nextButton}
               onPress={goToNext}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t('common.next')}
             >
               <Text style={styles.nextButtonText}>{t('common.next')}</Text>
               <ChevronRightIcon size={16} color={colors.playText} />
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         )}
       </Animated.View>
@@ -482,7 +468,7 @@ const createStyles = (colors: ThemeColors) => {
   },
   progressBar: {
     height: 3,
-    backgroundColor: colors.border,
+    backgroundColor: colors.track,
   },
   progressFill: {
     height: '100%',
@@ -512,7 +498,9 @@ const createStyles = (colors: ThemeColors) => {
     alignItems: 'center',
   },
   counter: {
-    ...typography.bodyBold,
+    fontFamily: fontFamily.display,
+    fontSize: fontSize.lg + 2,
+    fontVariant: ['tabular-nums'],
     color: colors.text,
   },
   streakText: {
@@ -521,7 +509,7 @@ const createStyles = (colors: ThemeColors) => {
   },
   score: {
     ...typography.caption,
-    color: colors.success,
+    color: colors.textSecondary,
   },
   questionContainer: {
     flex: 1,
@@ -596,11 +584,11 @@ const createStyles = (colors: ThemeColors) => {
   },
   feedbackCorrect: {
     ...typography.heading,
-    color: colors.success,
+    color: colors.successText,
   },
   feedbackWrong: {
     ...typography.heading,
-    color: colors.error,
+    color: colors.text,
   },
   nextButton: {
     flexDirection: 'row',
@@ -616,7 +604,6 @@ const createStyles = (colors: ThemeColors) => {
   nextButtonText: {
     ...typography.captionBold,
     color: colors.playText,
-    textTransform: 'uppercase',
   },
   });
 };

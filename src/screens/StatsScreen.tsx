@@ -1,14 +1,6 @@
 import React, { useState, useCallback, useRef, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  Animated,
-  Easing,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Animated, Easing } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -396,11 +388,11 @@ export default function StatsScreen() {
           </View>
           <View style={styles.heroCard}>
             <View style={styles.heroStatItem}>
-              <Text style={[styles.heroStatValue, { color: colors.goldText }]}>{stats.totalGamesPlayed}</Text>
+              <Text style={[styles.heroStatValue, { color: colors.text }]}>{stats.totalGamesPlayed}</Text>
               <Text style={styles.heroStatLabel}>{t('stats.gamesPlayedLabel')}</Text>
             </View>
             <View style={[styles.heroStatItem, styles.heroStatDivider]}>
-              <Text style={[styles.heroStatValue, { color: colors.success }]}>{displayAcc}%</Text>
+              <Text style={[styles.heroStatValue, { color: colors.text }]}>{displayAcc}%</Text>
               <Text style={styles.heroStatLabel}>{t('stats.accuracy')}</Text>
             </View>
             <View style={[styles.heroStatItem, styles.heroStatDivider]}>
@@ -412,12 +404,11 @@ export default function StatsScreen() {
               ) : (
                 <>
                   <Text style={[styles.heroStatValue, { color: colors.textTertiary }]}>-</Text>
-                  <TouchableOpacity
+                  <PressableScale
                     onPress={() => navigation.navigate('Game', { config: TIME_ATTACK_CONFIG })}
-                    activeOpacity={0.7}
                   >
                     <Text style={[styles.heroStatLabel, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('stats.tryNow')}</Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 </>
               )}
             </View>
@@ -516,23 +507,22 @@ export default function StatsScreen() {
                     </View>
                     <View style={[styles.regionScoreCol, styles.regionScoreColDivider]}>
                       <Text style={styles.regionScoreLabel}>{t('stats.bestScore')}</Text>
-                      <Text style={[styles.regionScoreValue, bestPct !== null && bestPct >= GOOD_ACCURACY_PCT && { color: colors.success }, bestPct === null && styles.regionScoreEmpty]}>{bestPct !== null ? `${bestPct}%` : dash}</Text>
+                      <Text style={[styles.regionScoreValue, bestPct !== null && bestPct >= GOOD_ACCURACY_PCT && { color: colors.successText }, bestPct === null && styles.regionScoreEmpty]}>{bestPct !== null ? `${bestPct}%` : dash}</Text>
                     </View>
                     <View style={[styles.regionScoreCol, styles.regionScoreColDivider]}>
                       <Text style={styles.regionScoreLabel}>{t('stats.recentScore')}</Text>
                       <Text style={[styles.regionScoreValue, recentPct === null && styles.regionScoreEmpty]}>{recentPct !== null ? `${recentPct}%` : dash}</Text>
                     </View>
                   </View>
-                  <TouchableOpacity
+                  <PressableScale
                     onPress={() => navigation.navigate('Game', {
                       config: { mode: 'medium', category: id as CategoryId, questionCount: getCategoryCount(id as CategoryId), displayMode: 'flag' },
                     })}
-                    activeOpacity={0.7}
                     style={styles.regionRetakeLink}
                   >
                     <Text style={styles.regionRetakeLinkText}>{t('stats.takeTest')}</Text>
                     <ChevronRightIcon size={12} color={colors.accent} />
-                  </TouchableOpacity>
+                  </PressableScale>
                 </View>
               );
             })}
@@ -584,10 +574,9 @@ export default function StatsScreen() {
                 const lost = hasOpponent && ch.myScore < ch.displayOpponentScore!;
                 const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                 return (
-                  <TouchableOpacity
+                  <PressableScale
                     key={`${ch.shortCode}-${ch.direction}-${ch.displayOpponentName ?? 'awaiting'}-${i}`}
                     style={styles.challengeRow}
-                    activeOpacity={0.7}
                     onPress={() => setSelectedChallenge(ch)}
                   >
                     <View style={[
@@ -606,13 +595,13 @@ export default function StatsScreen() {
                       <Text style={styles.challengeMode}>{t(modeLabelKey(ch.mode))}{hasOpponent ? ` - ${t('common.vs')} ${ch.displayOpponentName}` : ''}</Text>
                       <View style={styles.challengeScoreRow}>
                         <Text style={styles.challengeScoreLabel}>{t('challenge.you')}:</Text>
-                        <Text style={[styles.challengeScore, won && { color: colors.success }]}>
+                        <Text style={[styles.challengeScore, won && { color: colors.successText }]}>
                           {ch.myScore}/{ch.totalFlags}
                         </Text>
                       </View>
                     </View>
                     <ChevronRightIcon size={14} color={colors.textTertiary} />
-                  </TouchableOpacity>
+                  </PressableScale>
                 );
               })}
             </View>
@@ -629,10 +618,9 @@ export default function StatsScreen() {
             {sortedBadges.map(({ badge, earned, progress }) => {
               const tierColor = TIER_COLORS[badge.tier];
               return (
-                <TouchableOpacity
+                <PressableScale
                   key={badge.id}
                   style={[styles.badgeCard, !earned && styles.badgeCardLocked]}
-                  activeOpacity={0.7}
                   onPress={() => setSelectedBadge(badge)}
                 >
                   <View style={[styles.badgeIconWrap, { backgroundColor: earned ? tierColor + '18' : colors.surfaceSecondary }]}>
@@ -644,7 +632,7 @@ export default function StatsScreen() {
                       <View style={[styles.badgeProgressFill, { width: `${progress.pct}%` }]} />
                     </View>
                   )}
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -655,16 +643,15 @@ export default function StatsScreen() {
           <Animated.View style={{ opacity: restFade }}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('stats.weakFlags')}</Text>
-              <TouchableOpacity
+              <PressableScale
                 onPress={() => navigation.navigate('Game', {
                   config: { mode: 'practice', category: 'all', questionCount: data.weakFlagCount, displayMode: 'flag' },
                 })}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={t('stats.practiceThese')}
               >
                 <Text style={[styles.sectionMeta, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('stats.practiceThese')}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             </View>
             {weakFlags.map(([id, fs], i) => {
               const totalSeen = fs.right + fs.wrong;
@@ -697,9 +684,8 @@ export default function StatsScreen() {
                   <Text style={styles.dailyDateLabel}>{label}</Text>
                   <DailyLeaderboard entries={entries} />
                   {isToday && !data.dailyCompleteToday && (
-                    <TouchableOpacity
+                    <PressableScale
                       style={styles.dailyPlayBtn}
-                      activeOpacity={0.85}
                       onPress={() => {
                         hapticTap();
                         const config = getDailyConfig(today);
@@ -716,12 +702,11 @@ export default function StatsScreen() {
                       accessibilityLabel={t('stats.playDailyChallenge')}
                     >
                       <Text style={styles.dailyPlayBtnText}>{t('stats.playDailyChallenge')}</Text>
-                    </TouchableOpacity>
+                    </PressableScale>
                   )}
                   {isToday && data.dailyCompleteToday && data.dailyChallengeData && data.dailyChallengeData.results.length > 0 && (
-                    <TouchableOpacity
+                    <PressableScale
                       style={styles.dailyViewBtn}
-                      activeOpacity={0.85}
                       onPress={() => {
                         hapticTap();
                         const config = getDailyConfig(today);
@@ -735,7 +720,7 @@ export default function StatsScreen() {
                       accessibilityLabel={t('stats.viewDailyResults')}
                     >
                       <Text style={styles.dailyViewBtnText}>{t('stats.viewDailyResults')}</Text>
-                    </TouchableOpacity>
+                    </PressableScale>
                   )}
                 </View>
               );
@@ -744,17 +729,16 @@ export default function StatsScreen() {
         )}
 
         <Animated.View style={{ opacity: restFade }}>
-          <TouchableOpacity
+          <PressableScale
             style={styles.settingsLink}
             onPress={() => navigation.navigate('Settings')}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={t('app.settings')}
             accessibilityHint={t('app.settings')}
           >
             <Text style={styles.settingsLinkText}>{t('app.settings')}</Text>
             <ChevronRightIcon size={14} color={colors.textTertiary} />
-          </TouchableOpacity>
+          </PressableScale>
         </Animated.View>
         </ScreenContainer>
       </ScrollView>
@@ -849,8 +833,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   levelTier: {
     ...typography.micro,
     color: colors.textTertiary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0,
     marginTop: 1,
   },
   levelGoalDesc: {
@@ -941,7 +924,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   scoreBadgeText: {
     ...typography.tag,
-    color: colors.error,
+    color: colors.errorText,
   },
 
   // ── Score Distribution
@@ -986,7 +969,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     textAlign: 'right',
   },
   distCountGood: {
-    color: colors.success,
+    color: colors.successText,
   },
 
   // ── Challenges
@@ -1023,7 +1006,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   challengeCode: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.sm,
-    letterSpacing: 1.5,
+    letterSpacing: 0,
     color: colors.ink,
   },
   challengeDate: {

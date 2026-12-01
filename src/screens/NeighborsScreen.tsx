@@ -1,12 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Animated,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Animated } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
@@ -129,9 +123,9 @@ export default function NeighborsScreen({ navigation, route }: Props) {
           <Text style={styles.emptyBody}>
             {t('neighbors.noCountriesDesc')}
           </Text>
-          <TouchableOpacity style={styles.emptyButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
+          <PressableScale style={styles.emptyButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
             <Text style={styles.emptyButtonText}>{t('common.goBack')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       </SafeAreaView>
     );
@@ -238,7 +232,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
               const showMissed = submitted && isNeighbor && !isSelected;
 
               return (
-                <TouchableOpacity
+                <PressableScale
                   key={flag.id}
                   style={[
                     styles.optionCard,
@@ -248,7 +242,6 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                     showWrong && styles.optionWrong,
                   ]}
                   onPress={() => toggleSelect(flag.id)}
-                  activeOpacity={0.7}
                   disabled={submitted}
                   accessibilityRole="button"
                   accessibilityLabel={
@@ -267,7 +260,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                   <FlagImage countryCode={flag.id} size="small" />
                   {submitted && showCorrect && isSelected && (
                     <View style={[styles.resultBadgeCircle, styles.resultBadgeCorrect]}>
-                      <CheckIcon size={12} color={colors.white} />
+                      <CheckIcon size={12} color={colors.accentInk} />
                     </View>
                   )}
                   {submitted && showMissed && (
@@ -277,12 +270,12 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                   )}
                   {submitted && showWrong && (
                     <View style={[styles.resultBadgeCircle, styles.resultBadgeWrong]}>
-                      <CrossIcon size={12} color={colors.white} />
+                      <CrossIcon size={12} color={colors.accentInk} />
                     </View>
                   )}
                   {!submitted && isSelected && (
                     <View style={styles.checkBadge}>
-                      <CheckIcon size={12} color={colors.white} />
+                      <CheckIcon size={12} color={colors.onButton} />
                     </View>
                   )}
                   <Text
@@ -302,7 +295,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                   {submitted && showWrong && (
                     <Text style={styles.wrongLabel}>{t('neighbors.notANeighbor')}</Text>
                   )}
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -332,21 +325,20 @@ export default function NeighborsScreen({ navigation, route }: Props) {
 
       <View style={styles.bottomBar}>
         {!submitted ? (
-          <TouchableOpacity
+          <PressableScale
             style={[styles.actionButton, selected.size === 0 && styles.actionButtonDisabled]}
             onPress={handleSubmit}
-            activeOpacity={0.8}
             disabled={selected.size === 0}
             accessibilityRole="button"
             accessibilityLabel={t('neighbors.submitSelected', { count: selected.size })}
             accessibilityState={{ disabled: selected.size === 0 }}
           >
             <Text style={styles.actionButtonText}>{t('neighbors.submitSelected', { count: selected.size })}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         ) : (
-          <TouchableOpacity style={styles.actionButton} onPress={handleNext} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={isLastRound ? t('common.seeResults') : t('common.next')}>
+          <PressableScale style={styles.actionButton} onPress={handleNext} accessibilityRole="button" accessibilityLabel={isLastRound ? t('common.seeResults') : t('common.next')}>
             <Text style={styles.actionButtonText}>{isLastRound ? t('common.seeResults') : t('common.next')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         )}
       </View>
       </ScreenContainer>
@@ -364,10 +356,10 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingVertical: spacing.sm,
   },
   centerInfo: { alignItems: 'center' },
-  counter: { ...typography.bodyBold, color: colors.text },
-  scoreText: { ...typography.caption, color: colors.success },
+  counter: { fontFamily: fontFamily.display, fontSize: fontSize.lg + 2, fontVariant: ['tabular-nums'], color: colors.text },
+  scoreText: { ...typography.caption, color: colors.textSecondary },
   spacer: { width: 60 },
-  livesText: { ...typography.bodyBold, color: colors.error, width: 60, textAlign: 'right' },
+  livesText: { ...typography.bodyBold, color: colors.errorText, width: 60, textAlign: 'right' },
   content: { padding: spacing.lg, paddingBottom: 120 },
   prompt: { ...typography.headingUpper, color: colors.text, textAlign: 'center', marginBottom: spacing.lg },
   flagCenter: { alignItems: 'center', marginBottom: spacing.lg },
@@ -389,11 +381,11 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   optionWrong: { borderColor: colors.error, backgroundColor: colors.errorBg },
   optionMissed: { borderColor: colors.warning, backgroundColor: colors.warningBg },
   optionName: { ...typography.microMedium, color: colors.textSecondary, textAlign: 'center' },
-  optionNameCorrect: { color: colors.success, fontFamily: fontFamily.bodyBold },
+  optionNameCorrect: { color: colors.successText, fontFamily: fontFamily.bodyBold },
   optionNameMissed: { color: colors.warning, fontFamily: fontFamily.bodyBold },
-  optionNameWrong: { color: colors.error },
+  optionNameWrong: { color: colors.errorText },
   missedLabel: { ...typography.eyebrow, color: colors.warning },
-  wrongLabel: { ...typography.eyebrow, color: colors.error },
+  wrongLabel: { ...typography.eyebrow, color: colors.errorText },
   resultBadgeCircle: {
     position: 'absolute',
     top: spacing.xs,
@@ -405,9 +397,9 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     alignItems: 'center',
   },
   resultBadgeCorrect: { backgroundColor: colors.success },
-  resultBadgeMissed: { backgroundColor: colors.warning },
+  resultBadgeMissed: { backgroundColor: colors.accentBlock },
   resultBadgeWrong: { backgroundColor: colors.error },
-  resultBadgeText: { ...typography.eyebrow, color: colors.white },
+  resultBadgeText: { ...typography.eyebrow, color: colors.accentInk },
   checkBadge: {
     position: 'absolute',
     top: spacing.xs,
@@ -415,12 +407,12 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     width: 18,
     height: 18,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.button,
     justifyContent: 'center',
     alignItems: 'center',
   },
   mapSection: { marginTop: spacing.xl, alignItems: 'center' },
-  mapLabel: { ...typography.captionBold, color: colors.textSecondary, marginBottom: spacing.md, textTransform: 'uppercase' },
+  mapLabel: { ...typography.captionBold, color: colors.textSecondary, marginBottom: spacing.md },
   neighborList: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md, justifyContent: 'center' },
   neighborChip: {
     flexDirection: 'row',
@@ -433,7 +425,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingVertical: spacing.xs,
     gap: spacing.xs,
   },
-  neighborChipText: { ...typography.microMedium, color: colors.success },
+  neighborChipText: { ...typography.microMedium, color: colors.successText },
   bottomBar: {
     position: 'absolute',
     bottom: 0, left: 0, right: 0,

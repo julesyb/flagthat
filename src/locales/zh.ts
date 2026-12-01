@@ -139,6 +139,7 @@ const zh: DeepPartial<TranslationStrings> = {
     typePlaceholder: '\u8f93\u5165\u7b54\u6848...',
     learnTitle: '差一点',
     youPicked: '你选了{name}',
+    yourPick: '你的选择',
     answer: '正确答案是{name}',
     gotIt: '知道了',
   },

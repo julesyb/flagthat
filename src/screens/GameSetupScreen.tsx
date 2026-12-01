@@ -1,11 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, shadows, ThemeColors } from '../utils/theme';
@@ -215,11 +210,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           {SETUP_MODES.map((m) => {
             const isActive = setupMode === m.key;
             return (
-              <TouchableOpacity
+              <PressableScale
                 key={m.key}
                 style={[styles.modeCard, isActive && styles.modeCardActive]}
                 onPress={() => { hapticTap(); setSetupMode(m.key); }}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isActive }}
                 accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
@@ -233,7 +227,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 <Text style={[styles.modeDesc, isActive && styles.modeDescActive]}>
                   {t(m.descKey)}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
@@ -255,14 +249,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                   : d.key === 'hard' ? colors.diffHardBorder
                   : colors.diffMediumBorder;
                 return (
-                  <TouchableOpacity
+                  <PressableScale
                     key={d.key}
                     style={[
                       styles.diffBtn,
                       isActive && { backgroundColor: diffBg, borderColor: diffBorder },
                     ]}
                     onPress={() => { hapticTap(); setDifficulty(d.key); }}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={t(d.labelKey)}
                     accessibilityState={{ selected: isActive }}
@@ -271,7 +264,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                       styles.diffBtnText,
                       isActive && { color: d.key === 'medium' ? colors.goldText : diffColor },
                     ]}>{t(d.labelKey)}</Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 );
               })}
             </View>
@@ -381,11 +374,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           {(['region', 'theme'] as CategoryType[]).map((type) => {
             const isActive = filterType === type;
             return (
-              <TouchableOpacity
+              <PressableScale
                 key={type}
                 style={[styles.filterTypeChip, isActive && styles.filterTypeChipActive]}
                 onPress={() => handleFilterTypeSelect(type)}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={type === 'region' ? t('setup.byRegion') : t('setup.byTheme')}
                 accessibilityState={{ selected: isActive }}
@@ -399,7 +391,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                     color={isActive ? colors.playText : colors.textTertiary}
                   />
                 </View>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
@@ -410,11 +402,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               const count = getCategoryCount(cat.id);
               const isActive = selectedCategory === cat.id;
               return (
-                <TouchableOpacity
+                <PressableScale
                   key={cat.id}
                   style={[styles.categoryChip, isActive && styles.categoryChipActive]}
                   onPress={() => handleCategorySelect(cat.id)}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isActive }}
                   accessibilityLabel={`${t(`categories.${cat.id}`)}, ${count} flags`}
@@ -427,7 +418,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                       {t('browse.flagCountPlural', { count })}
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -444,18 +435,17 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       {/* Pinned start button */}
       <View style={styles.startButtonWrap}>
         <ScreenContainer>
-          <TouchableOpacity
+          <PressableScale
             style={[
               styles.startButton,
               startButtonColor != null && { backgroundColor: startButtonColor },
             ]}
             onPress={startGame}
-            activeOpacity={0.8}
             accessibilityRole="button"
             accessibilityLabel={startButtonLabel}
           >
             <Text style={styles.startButtonText}>{startButtonLabel}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </ScreenContainer>
       </View>
 

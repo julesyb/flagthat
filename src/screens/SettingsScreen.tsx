@@ -1,15 +1,6 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Switch,
-  Platform,
-  Linking,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Switch, Platform, Linking, Alert } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -17,11 +8,7 @@ import { RootStackParamList } from '../types/navigation';
 import Constants from 'expo-constants';
 import { spacing, typography, fontFamily, fontSize, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, ThemeMode } from '../utils/theme';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
-import {
-  setSoundsEnabled,
-  setHapticsEnabled,
-  hapticTap,
-} from '../utils/feedback';
+import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
 import { t, setLocale, getLocale, SUPPORTED_LOCALES, LocaleCode } from '../utils/i18n';
 import { ChevronRightIcon, ChevronDownIcon, CheckIcon } from '../components/Icons';
@@ -64,6 +51,8 @@ export default function SettingsScreen() {
 
     if (key === 'soundEnabled') setSoundsEnabled(value as boolean);
     if (key === 'hapticsEnabled') setHapticsEnabled(value as boolean);
+    // Tick on every toggle (after applying, so turning haptics on is felt)
+    if (typeof value === 'boolean') hapticSelect();
   };
 
   const handleToggleReminder = async (enabled: boolean) => {
@@ -185,16 +174,15 @@ export default function SettingsScreen() {
               const isActive = themeMode === mode;
               const label = t(`settings.theme${mode.charAt(0).toUpperCase() + mode.slice(1)}` as 'settings.themeLight');
               return (
-                <TouchableOpacity
+                <PressableScale
                   key={mode}
                   style={[styles.themeOption, isActive && styles.themeOptionActive]}
                   onPress={() => setThemeMode(mode)}
-                  activeOpacity={0.7}
                 >
                   <Text style={[styles.themeOptionText, isActive && styles.themeOptionTextActive]}>
                     {label}
                   </Text>
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -217,11 +205,10 @@ export default function SettingsScreen() {
                 {SKILL_LEVELS.map((level) => {
                   const isActive = skillLevel === level;
                   return (
-                    <TouchableOpacity
+                    <PressableScale
                       key={level}
                       style={[styles.skillOption, isActive && styles.skillOptionActive]}
                       onPress={() => handleSkillChange(level)}
-                      activeOpacity={0.7}
                       accessibilityRole="button"
                       accessibilityLabel={t(SKILL_TAG_KEYS[level])}
                       accessibilityState={{ selected: isActive }}
@@ -229,7 +216,7 @@ export default function SettingsScreen() {
                       <Text style={[styles.skillOptionText, isActive && styles.skillOptionTextActive]}>
                         {t(SKILL_TAG_KEYS[level])}
                       </Text>
-                    </TouchableOpacity>
+                    </PressableScale>
                   );
                 })}
               </View>
@@ -249,7 +236,9 @@ export default function SettingsScreen() {
             <Switch
               value={settings.soundEnabled}
               onValueChange={(v) => updateSetting('soundEnabled', v)}
-              trackColor={{ false: colors.rule, true: colors.ink }}
+              trackColor={{ false: colors.track, true: colors.accentMark }}
+              ios_backgroundColor={colors.track}
+              {...webSwitchColors}
               thumbColor={colors.white}
               accessibilityRole="switch"
               accessibilityLabel={t('settings.soundEffects')}
@@ -265,7 +254,9 @@ export default function SettingsScreen() {
             <Switch
               value={settings.hapticsEnabled}
               onValueChange={(v) => updateSetting('hapticsEnabled', v)}
-              trackColor={{ false: colors.rule, true: colors.ink }}
+              trackColor={{ false: colors.track, true: colors.accentMark }}
+              ios_backgroundColor={colors.track}
+              {...webSwitchColors}
               thumbColor={colors.white}
               accessibilityRole="switch"
               accessibilityLabel={t('settings.haptics')}
@@ -281,7 +272,9 @@ export default function SettingsScreen() {
             <Switch
               value={settings.missTips}
               onValueChange={(v) => updateSetting('missTips', v)}
-              trackColor={{ false: colors.rule, true: colors.ink }}
+              trackColor={{ false: colors.track, true: colors.accentMark }}
+              ios_backgroundColor={colors.track}
+              {...webSwitchColors}
               thumbColor={colors.white}
               accessibilityRole="switch"
               accessibilityLabel={t('settings.missTips')}
@@ -306,7 +299,9 @@ export default function SettingsScreen() {
             <Switch
               value={settings.dailyReminderEnabled}
               onValueChange={handleToggleReminder}
-              trackColor={{ false: colors.rule, true: colors.ink }}
+              trackColor={{ false: colors.track, true: colors.accentMark }}
+              ios_backgroundColor={colors.track}
+              {...webSwitchColors}
               thumbColor={colors.white}
               disabled={Platform.OS === 'web'}
               accessibilityRole="switch"
@@ -317,10 +312,9 @@ export default function SettingsScreen() {
           {Platform.OS !== 'web' && (
             <>
               <View style={styles.settingDivider} />
-              <TouchableOpacity
+              <PressableScale
                 style={styles.settingRow}
                 onPress={cycleReminderTime}
-                activeOpacity={0.7}
                 disabled={!settings.dailyReminderEnabled}
                 accessibilityRole="button"
                 accessibilityLabel={`${t('settings.reminderTime')}: ${formatTime(settings.reminderHour, settings.reminderMinute)}`}
@@ -336,7 +330,7 @@ export default function SettingsScreen() {
                 <Text style={[styles.settingTimeValue, !settings.dailyReminderEnabled && styles.settingDisabled]}>
                   {formatTime(settings.reminderHour, settings.reminderMinute)}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             </>
           )}
         </View>
@@ -345,10 +339,9 @@ export default function SettingsScreen() {
         <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
 
         <View style={styles.settingCard}>
-          <TouchableOpacity
+          <PressableScale
             style={styles.settingRow}
             onPress={() => setLangOpen(!langOpen)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={`${t('settings.language')}: ${currentLocaleName}`}
             accessibilityHint={t('a11y.opensLanguage')}
@@ -362,7 +355,7 @@ export default function SettingsScreen() {
               size={18}
               color={colors.textTertiary}
             />
-          </TouchableOpacity>
+          </PressableScale>
           {langOpen && (
             <>
               {SUPPORTED_LOCALES.map((locale) => {
@@ -370,10 +363,9 @@ export default function SettingsScreen() {
                 return (
                   <React.Fragment key={locale.code}>
                     <View style={styles.settingDivider} />
-                    <TouchableOpacity
+                    <PressableScale
                       style={[styles.settingRow, isActive && styles.langRowActive]}
                       onPress={() => selectLanguage(locale.code)}
-                      activeOpacity={0.7}
                       accessibilityRole="button"
                       accessibilityLabel={locale.name}
                       accessibilityState={{ selected: isActive }}
@@ -382,7 +374,7 @@ export default function SettingsScreen() {
                         {locale.name}
                       </Text>
                       {isActive && <CheckIcon size={16} color={colors.ink} />}
-                    </TouchableOpacity>
+                    </PressableScale>
                   </React.Fragment>
                 );
               })}
@@ -401,72 +393,70 @@ export default function SettingsScreen() {
           {hasShortcutsToShow() && (
             <>
               <View style={styles.settingDivider} />
-              <TouchableOpacity
+              <PressableScale
                 style={styles.settingRow}
                 onPress={() => { hapticTap(); setShortcutsHelpOpen(true); }}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={t('settings.shortcuts')}
               >
                 <Text style={styles.settingLabel}>{t('settings.shortcuts')}</Text>
                 <ChevronRightIcon size={18} color={colors.textTertiary} />
-              </TouchableOpacity>
+              </PressableScale>
             </>
           )}
           <View style={styles.settingDivider} />
-          <TouchableOpacity
+          <PressableScale
             style={styles.settingRow}
             onPress={() => Linking.openURL(`${APP_URL}/privacy`).catch(() => {})}
-            activeOpacity={0.7}
             accessibilityRole="link"
             accessibilityLabel={t('settings.privacyPolicy')}
           >
             <Text style={styles.settingLabel}>{t('settings.privacyPolicy')}</Text>
             <ChevronRightIcon size={18} color={colors.textTertiary} />
-          </TouchableOpacity>
+          </PressableScale>
           <View style={styles.settingDivider} />
-          <TouchableOpacity
+          <PressableScale
             style={styles.settingRow}
             onPress={() => Linking.openURL(`${APP_URL}/terms`).catch(() => {})}
-            activeOpacity={0.7}
             accessibilityRole="link"
             accessibilityLabel={t('settings.termsOfService')}
           >
             <Text style={styles.settingLabel}>{t('settings.termsOfService')}</Text>
             <ChevronRightIcon size={18} color={colors.textTertiary} />
-          </TouchableOpacity>
+          </PressableScale>
           <View style={styles.settingDivider} />
-          <TouchableOpacity
+          <PressableScale
             style={styles.settingRow}
             onPress={() => Linking.openURL(`mailto:support@${APP_DOMAIN}`).catch(() => Linking.openURL(`${APP_URL}/support`).catch(() => {}))}
-            activeOpacity={0.7}
             accessibilityRole="link"
             accessibilityLabel={t('settings.support')}
           >
             <Text style={styles.settingLabel}>{t('settings.support')}</Text>
             <ChevronRightIcon size={18} color={colors.textTertiary} />
-          </TouchableOpacity>
+          </PressableScale>
         </View>
 
         {/* Danger zone */}
         <Text style={styles.sectionTitle}>{t('settings.data')}</Text>
 
-        <TouchableOpacity
+        <PressableScale
           style={styles.resetButton}
           onPress={handleReset}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={t('settings.resetAllData')}
           accessibilityHint={t('a11y.deletesProgress')}
         >
           <Text style={styles.resetButtonText}>{t('settings.resetAllData')}</Text>
-        </TouchableOpacity>
+        </PressableScale>
         </ScreenContainer>
       </ScrollView>
       <BottomNav activeTab="Settings" onNavigate={onNavigate} />
     </SafeAreaView>
   );
 }
+
+// React Native Web paints the 'on' knob teal unless told otherwise
+const webSwitchColors: Record<string, string> = Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {};
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
@@ -524,7 +514,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   settingTimeValue: {
     ...typography.bodyBold,
     color: colors.text,
-    letterSpacing: 0.5,
+    letterSpacing: 0,
   },
   themeRow: {
     flexDirection: 'row',
@@ -590,6 +580,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   resetButtonText: {
     ...typography.label,
-    color: colors.error,
+    color: colors.errorText,
   },
 });

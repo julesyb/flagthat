@@ -243,7 +243,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   errorText: {
     fontFamily: fontFamily.uiLabelMedium,
     fontSize: fontSize.xs,
-    letterSpacing: 1,
+    letterSpacing: 0,
     color: colors.textTertiary,
     textAlign: 'center',
     paddingHorizontal: spacing.xs,

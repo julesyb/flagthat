@@ -139,6 +139,7 @@ const fr: DeepPartial<TranslationStrings> = {
     typePlaceholder: 'Votre r\u00e9ponse...',
     learnTitle: 'Pas tout à fait',
     youPicked: 'Vous avez choisi {name}',
+    yourPick: 'Votre choix',
     answer: 'La réponse était {name}',
     gotIt: 'Compris',
   },

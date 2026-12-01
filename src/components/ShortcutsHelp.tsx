@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
+import { Modal, View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
+import PressableScale from './PressableScale';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, spacing, borderRadius, typography, buildButtons } from '../utils/theme';
 import { t } from '../utils/i18n';
@@ -65,14 +66,13 @@ export default function ShortcutsHelp() {
 
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-      <TouchableOpacity
+      <Pressable
         style={styles.overlay}
-        activeOpacity={1}
         onPress={close}
         accessibilityRole="button"
         accessibilityLabel={t('common.closeDialog')}
       >
-        <TouchableOpacity activeOpacity={1} style={styles.card} onPress={() => {}} accessibilityViewIsModal>
+        <Pressable style={styles.card} onPress={() => {}} accessibilityViewIsModal>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <Text style={styles.title} accessibilityRole="header">{t('shortcuts.title')}</Text>
             {sections.map((section) => (
@@ -97,18 +97,17 @@ export default function ShortcutsHelp() {
                 ))}
               </View>
             ))}
-            <TouchableOpacity
+            <PressableScale
               style={[btn.secondary, styles.closeBtn]}
               onPress={close}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t('shortcuts.close')}
             >
               <Text style={btn.secondaryText}>{t('shortcuts.close')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </ScrollView>
-        </TouchableOpacity>
-      </TouchableOpacity>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }

@@ -1,17 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Keyboard,
-  Alert,
-  Platform,
-  Animated,
-  Share,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated, Share } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
@@ -292,16 +281,15 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                     ))}
                   </View>
                 )}
-                <TouchableOpacity
+                <PressableScale
                   style={styles.resendButton}
                   onPress={handleResendResults}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={t('challenge.sendResultsBack')}
                 >
                   <LinkIcon size={14} color={colors.gold} />
                   <Text style={styles.resendButtonText}>{t('challenge.sendResultsBack')}</Text>
-                </TouchableOpacity>
+                </PressableScale>
               </View>
             </Animated.View>
           )}
@@ -330,18 +318,17 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
           {/* ── PLAY CTA (only when not already played) ── */}
           {preview && !previousAttempt && (
             <Animated.View style={{ opacity: cardOpacity, transform: [{ scale: ctaScale }] }}>
-              <TouchableOpacity
+              <PressableScale
                 style={[styles.playButton, !canPlay && styles.playButtonDisabled]}
                 onPress={handlePlay}
                 disabled={!canPlay}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.acceptChallenge', { name: preview.hostName })}
                 accessibilityState={{ disabled: !canPlay }}
               >
                 <PlayIcon size={16} color={colors.playText} />
                 <Text style={styles.playButtonText}>{t('challenge.playName', { name: preview.hostName })}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             </Animated.View>
           )}
         </ScreenContainer>
@@ -403,7 +390,7 @@ const createStyles = (colors: ThemeColors) => {
   },
   error: {
     ...typography.micro,
-    color: colors.error,
+    color: colors.errorText,
     marginTop: spacing.sm,
     textAlign: 'center',
   },
@@ -426,7 +413,7 @@ const createStyles = (colors: ThemeColors) => {
   challengeEyebrow: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.xs,
-    letterSpacing: 2,
+    letterSpacing: 0,
     color: colors.goldText,
     textAlign: 'center',
     marginBottom: spacing.md,
@@ -462,7 +449,7 @@ const createStyles = (colors: ThemeColors) => {
   vsText: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.xs,
-    letterSpacing: 2,
+    letterSpacing: 0,
     color: colors.textTertiary,
     marginHorizontal: spacing.md,
   },
@@ -519,8 +506,7 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.microMedium,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
+    letterSpacing: 0,
   },
   nameInput: {
     backgroundColor: colors.surface,
@@ -549,7 +535,7 @@ const createStyles = (colors: ThemeColors) => {
   alreadyPlayedTitle: {
     fontFamily: fontFamily.bodyBold,
     fontSize: fontSize.sm,
-    color: colors.success,
+    color: colors.successText,
   },
   alreadyPlayedScore: {
     ...typography.body,

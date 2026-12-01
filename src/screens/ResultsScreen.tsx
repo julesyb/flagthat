@@ -1,17 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Animated,
-  Easing,
-  Share,
-  Platform,
-  Keyboard,
-  Alert,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Animated, Easing, Share, Platform, Keyboard, Alert } from 'react-native';
+import PressableScale from '../components/PressableScale';
+import { prefersReducedMotion } from '../hooks/useReduceMotion';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, shadows, ThemeColors } from '../utils/theme';
@@ -225,7 +215,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Phase 6: Everything else
   const restFade = useRef(new Animated.Value(0)).current;
   // Perfect celebration + hero glow for great scores
-  const heroGlow = useRef(new Animated.Value(0)).current;
+  const heroPop = useRef(new Animated.Value(1)).current;
   // Review items
   const reviewAnims = useRef(results.map(() => new Animated.Value(0))).current;
   // Progress data
@@ -435,13 +425,17 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
     // ── Animation sequence ──
     // Phase 1: Count-up (0 → accuracy)
-    Animated.timing(countAnim, {
-      toValue: accuracy,
-      duration: 1200,
-      delay: 300,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
-    }).start();
+    if (prefersReducedMotion()) {
+      countAnim.setValue(accuracy);
+    } else {
+      Animated.timing(countAnim, {
+        toValue: accuracy,
+        duration: 1200,
+        delay: 300,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: false,
+      }).start();
+    }
 
     // Phase 2: Score text (after count-up)
     const revealDelay = 1500;
@@ -479,24 +473,28 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
     // Celebration intensity scaling (no flashing banner)
     if (isPerfect) {
-      // Perfect: sound + haptic + hero glow
+      // Perfect: sound + haptic + score card pop
       setTimeout(() => {
         hapticCorrect();
         playCelebrationSound();
       }, revealDelay);
-      Animated.sequence([
-        Animated.timing(heroGlow, { toValue: 1, duration: 400, delay: revealDelay, useNativeDriver: false }),
-        Animated.timing(heroGlow, { toValue: 0, duration: 600, useNativeDriver: false }),
-      ]).start();
+      if (!prefersReducedMotion()) {
+        Animated.sequence([
+          Animated.timing(heroPop, { toValue: 1.04, duration: 180, delay: revealDelay, useNativeDriver: true }),
+          Animated.spring(heroPop, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 10 }),
+        ]).start();
+      }
     } else if (accuracy >= 90) {
-      // Great score: haptic + hero glow flash (gold tint)
+      // Great score: haptic + small score card pop
       setTimeout(() => {
         hapticCorrect();
       }, revealDelay);
-      Animated.sequence([
-        Animated.timing(heroGlow, { toValue: 0.7, duration: 350, delay: revealDelay, useNativeDriver: false }),
-        Animated.timing(heroGlow, { toValue: 0, duration: 500, useNativeDriver: false }),
-      ]).start();
+      if (!prefersReducedMotion()) {
+        Animated.sequence([
+          Animated.timing(heroPop, { toValue: 1.025, duration: 160, delay: revealDelay, useNativeDriver: true }),
+          Animated.spring(heroPop, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 8 }),
+        ]).start();
+      }
     } else if (accuracy >= 80) {
       // Good score: light haptic
       setTimeout(() => hapticTap(), revealDelay);
@@ -592,12 +590,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   const dataLoaded = overallStats !== null;
 
-  // Hero glow: interpolate to a warm gold border overlay
-  const heroGlowColor = heroGlow.interpolate({
-    inputRange: [0, 1],
-    outputRange: [colors.goldGlow0, colors.goldGlow35],
-  });
-
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -612,7 +604,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
             Hidden for challenge mode — h2h card is the hero instead.
             ══════════════════════════════════════════════════════════ */}
         {!isChallenge && (
-        <Animated.View style={[styles.heroCard, { borderColor: heroGlowColor, borderWidth: 2 }]}>
+        <Animated.View style={[styles.heroCard, { transform: [{ scale: heroPop }] }]}>
           <Text style={styles.heroEyebrow}>
             {isDaily ? t('results.dailyTitle') : modeLabel}
           </Text>
@@ -661,7 +653,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                   styles.h2hName,
                   h2h.winner === 'player' && styles.h2hNameWinner,
                 ]}>{playerName || t('challenge.you')}</Text>
-                <Text style={[styles.h2hScoreBig, h2h.winner === 'player' && { color: colors.success }]}>{h2h.playerCorrect}</Text>
+                <Text style={[styles.h2hScoreBig, h2h.winner === 'player' && { color: colors.successText }]}>{h2h.playerCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
                 <Text style={styles.h2hTime}>{t('challenge.shareCardAvg', { time: h2h.playerAvg })}</Text>
               </View>
@@ -677,7 +669,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                   styles.h2hName,
                   h2h.winner === 'host' && styles.h2hNameWinner,
                 ]}>{challenge.hostName}</Text>
-                <Text style={[styles.h2hScoreBig, h2h.winner === 'host' && { color: colors.success }]}>{h2h.hostCorrect}</Text>
+                <Text style={[styles.h2hScoreBig, h2h.winner === 'host' && { color: colors.successText }]}>{h2h.hostCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
                 <Text style={styles.h2hTime}>{t('challenge.shareCardAvg', { time: h2h.hostAvg })}</Text>
               </View>
@@ -711,33 +703,31 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* ── SEND RESULTS BACK (for received challenges — shown first) ── */}
         {isChallenge && challenge && playerName && !reviewOnly && (
           <Animated.View style={{ opacity: scoreFade }}>
-            <TouchableOpacity
+            <PressableScale
               style={styles.challengeButton}
               onPress={() => { hapticTap(); doShareResponse(); }}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t('challenge.sendResultsBack')}
             >
               <View style={styles.challengeButtonInner}>
-                <UsersIcon size={18} color={colors.goldText} />
+                <UsersIcon size={18} color={colors.text} />
                 <View style={styles.challengeButtonContent}>
                   <Text style={styles.challengeButtonTitle}>{t('challenge.sendResultsBack')}</Text>
                   <Text style={styles.challengeButtonDesc}>{t('challenge.sendResultsBackDesc')}</Text>
                 </View>
-                <ChevronRightIcon size={14} color={colors.goldText} />
+                <ChevronRightIcon size={14} color={colors.textTertiary} />
               </View>
-            </TouchableOpacity>
+            </PressableScale>
             {/* Challenge Back as text link underneath */}
             {canChallenge && (
-              <TouchableOpacity
+              <PressableScale
                 style={[styles.challengeBackLink, { marginTop: -spacing.sm }]}
                 onPress={() => { hapticTap(); navigation.replace('GameSetup', { initialMode: config.mode, ...(config.difficulty && { initialDifficulty: config.difficulty }) }); }}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={t('challenge.challengeBack')}
               >
                 <Text style={styles.challengeBackLinkText}>{t('challenge.challengeBack')}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             )}
           </Animated.View>
         )}
@@ -820,7 +810,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
             {newCountriesCount > 0 && (
               <View style={styles.insightChip}>
                 <GlobeIcon size={13} color={colors.success} />
-                <Text style={[styles.insightText, { color: colors.success }]}>
+                <Text style={[styles.insightText, { color: colors.successText }]}>
                   {t('results.newCountries', { count: newCountriesCount })}
                 </Text>
               </View>
@@ -832,20 +822,20 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* Daily: just Share. Challenge: Send Results + Challenge Again. Other: Play Again + Share */}
         {isDaily && !isChallenge && (
           <Animated.View style={[styles.buttonRow, { opacity: restFade }]}>
-            <TouchableOpacity style={styles.primaryButton} onPress={handleDailyShareTap} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('common.share')}>
+            <PressableScale style={styles.primaryButton} onPress={handleDailyShareTap} accessibilityRole="button" accessibilityLabel={t('common.share')}>
               <Text style={styles.primaryButtonText}>{t('common.share')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </Animated.View>
         )}
         {!isDaily && !isChallenge && (
         <Animated.View style={[styles.buttonRow, { opacity: restFade }]}>
-          <TouchableOpacity style={[styles.primaryButton, !isBaseline && styles.buttonHalf]} onPress={playAgain} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={playCtaText}>
+          <PressableScale style={[styles.primaryButton, !isBaseline && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
             <Text style={styles.primaryButtonText}>{playCtaText}</Text>
-          </TouchableOpacity>
+          </PressableScale>
           {!isBaseline && (
-            <TouchableOpacity style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('common.share')}>
+            <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('common.share')}>
               <Text style={styles.secondaryButtonText}>{t('common.share')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           )}
         </Animated.View>
         )}
@@ -860,16 +850,15 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* ── CHALLENGE A FRIEND (not shown for daily — daily has its own share) ── */}
         {canChallenge && !isChallenge && !isDaily && !reviewOnly && (
           <Animated.View style={{ opacity: restFade }}>
-            <TouchableOpacity
+            <PressableScale
               style={styles.challengeShareButton}
               onPress={handleChallengeTap}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t('challenge.challengeFriend')}
             >
-              <UsersIcon size={16} color={colors.goldText} />
+              <UsersIcon size={16} color={colors.text} />
               <Text style={styles.challengeShareText}>{t('challenge.challengeFriend')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </Animated.View>
         )}
 
@@ -1023,13 +1012,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
           <Text style={styles.skillUpText}>
             {t('onboarding.skillLevelUp', { level: t(SKILL_TAG_KEYS[skillLevelUp]) })}
           </Text>
-          <TouchableOpacity
+          <PressableScale
             onPress={() => setSkillLevelUp(null)}
             accessibilityRole="button"
             accessibilityLabel={t('common.closeDialog')}
           >
             <Text style={styles.skillUpDismissText}>{t('common.next')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </Animated.View>
       )}
     </SafeAreaView>
@@ -1042,9 +1031,12 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   content: { padding: spacing.md, paddingBottom: spacing.xxl },
 
   // ── Hero (THE centerpiece)
+  // The screen's one accent moment
   heroCard: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.xl,
+    backgroundColor: colors.accentBlock,
+    borderWidth: 1,
+    borderColor: colors.accentBlockBorder,
+    borderRadius: borderRadius.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xl,
     paddingBottom: spacing.lg,
@@ -1053,18 +1045,18 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   heroEyebrow: {
     ...typography.eyebrow,
-    color: colors.textSecondary, marginBottom: spacing.lg,
+    color: colors.accentInk, marginBottom: spacing.md,
   },
   heroAccuracy: {
     fontFamily: fontFamily.display,
     fontSize: fontSize.countdown, // 120px - THE number
-    color: colors.ink,
-    letterSpacing: -3,
+    color: colors.accentInk,
     lineHeight: 120,
+    fontVariant: ['tabular-nums'],
   },
   heroScoreText: {
-    fontFamily: fontFamily.bodyMedium, fontSize: fontSize.lg,
-    color: colors.textSecondary,
+    fontFamily: fontFamily.bodyBold, fontSize: fontSize.lg,
+    color: colors.accentInk,
   },
 
   // ── Timeline
@@ -1163,21 +1155,21 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   reviewItem: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
     padding: spacing.sm + spacing.xs, paddingHorizontal: spacing.md, marginBottom: spacing.sm,
-    borderLeftWidth: 4, borderRadius: borderRadius.md, gap: spacing.sm + spacing.xs,
+    borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.md, gap: spacing.sm + spacing.xs,
   },
-  reviewCorrect: { borderLeftColor: colors.success },
-  reviewWrong: { borderLeftColor: colors.error },
+  reviewCorrect: {},
+  reviewWrong: {},
   reviewIndex: { fontFamily: fontFamily.display, fontSize: fontSize.sm, minWidth: 18, textAlign: 'center' },
-  reviewIndexCorrect: { color: colors.success },
-  reviewIndexWrong: { color: colors.error },
+  reviewIndexCorrect: { color: colors.successText },
+  reviewIndexWrong: { color: colors.errorText },
   reviewContent: { flex: 1 },
   reviewName: { ...typography.bodyBold, color: colors.text },
   reviewAnswerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   reviewWrongFlag: { width: 28, height: 19, borderWidth: 1, borderColor: colors.ruleDark },
-  reviewAnswer: { ...typography.micro, color: colors.error, marginTop: spacing.xxs, flexShrink: 1 },
+  reviewAnswer: { ...typography.micro, color: colors.errorText, marginTop: spacing.xxs, flexShrink: 1 },
   reviewRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   reviewTime: { ...typography.microMedium, color: colors.textTertiary },
-  reviewTimeFastest: { color: colors.success },
+  reviewTimeFastest: { color: colors.successText },
   reviewH2hHeader: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm + spacing.xs,
     paddingHorizontal: spacing.md, marginBottom: spacing.xs,
@@ -1205,8 +1197,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   h2hBannerText: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.sm,
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
   },
   h2hTitle: {
     ...typography.eyebrow,
@@ -1218,10 +1209,9 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   h2hPlayer: { flex: 1, alignItems: 'center' },
   h2hName: {
     ...typography.microMedium,
-    color: colors.ink, marginBottom: spacing.xs,
-    textTransform: 'uppercase', letterSpacing: 0.5,
+    color: colors.ink, marginBottom: spacing.xs, letterSpacing: 0,
   },
-  h2hNameWinner: { color: colors.success },
+  h2hNameWinner: { color: colors.successText },
   h2hScoreBig: {
     fontFamily: fontFamily.display,
     fontSize: fontSize.display,
@@ -1246,9 +1236,8 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   h2hVsText: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.xs,
-    letterSpacing: 1,
+    letterSpacing: 0,
     color: colors.textTertiary,
-    textTransform: 'uppercase',
   },
   h2hDotsSection: {
     marginTop: spacing.md,
@@ -1290,8 +1279,10 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    borderWidth: 2,
-    borderColor: colors.goldBright,
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
+    backgroundColor: colors.surface,
     borderRadius: borderRadius.md,
     paddingVertical: spacing.sm + spacing.xs,
     paddingHorizontal: spacing.lg,
@@ -1299,12 +1290,12 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   challengeShareText: {
     ...typography.bodyBold,
-    color: colors.goldText,
+    color: colors.text,
   },
   challengeButton: {
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.goldBright + '50',
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     marginBottom: spacing.md,
@@ -1319,7 +1310,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   challengeButtonTitle: {
     ...typography.bodyBold,
-    color: colors.goldText,
+    color: colors.text,
     marginBottom: spacing.xxs,
   },
   challengeButtonDesc: {

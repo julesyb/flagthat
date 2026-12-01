@@ -2,40 +2,47 @@
 
 ## Design System
 
+Strict and calm: near-black or near-white ground, three greys for hierarchy, thin borders instead of shadows, one accent colour, and green/red reserved for right and wrong. If a screen starts to look decorated, it is wrong.
+
+### Brand colour: one place
+- The accent lives in `brand.json` and nowhere else. Change it there, then run `npm run brand` to redraw the icon, splash, favicon, web mark and Android icons.
+- `src/utils/theme.ts` derives every accent value from it (text, marks, edges, tints, ink on blocks) with `src/utils/color.ts`, checked against WCAG.
+- `src/utils/__tests__/color.test.ts` fails if any colour pair drops below AA in either theme. Never hard-code a hex in a screen.
+
 ### Typography
-- **Two font families only** — no exceptions.
-  - `LibreBaskerville` — display/editorial headings, wordmark, big numbers
-  - `Barlow` — everything else (body, labels, buttons, gameplay, UI)
-- Homepage wordmark ("FlagThat") uses LibreBaskerville at ~23px, single line. "Flag" in ink, "That" in italic gold.
+- **Two families only.**
+  - `Big Shoulders` (800) - screen titles, big numbers, the wordmark. 20px and up only.
+  - `Atkinson Hyperlegible` (400, 700) - everything else.
+- Sentence case everywhere. No uppercase labels, no wide letter-spacing.
+- Wordmark: the `Wordmark` component (icon mark, "flag", "that" in `textTertiary`). Never inside the app icon.
 
 ### Visual Rules
-- Rounded corners on cards and interactive elements (sm-xl scale).
-- No gradients. Flat color planes.
-- No drop shadows except offset hard shadows on CTA buttons.
-- Gold (`colors.goldBright` / `colors.gold`) is the primary CTA accent color.
-- Red reserved for errors, hard difficulty, and wrong-answer feedback.
+- No gradients, no drop shadows (`shadows.flag` under the game flag is the only one).
+- Borders are 1px. `line` for decoration, `lineControl` for anything tappable (3:1).
+- The accent shows as **one block per screen** at most (`btn.accent`: Home Play, Onboarding Give it a try, Results score card), always with `accentInk` text. Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
+- Primary buttons are neutral (`btn.primary`: `button` fill, `onButton` text). Everything else is `btn.secondary`.
+- Green and red mean right and wrong only. Always with a mark and a word (`AnswerMark`: "Correct" / "Your pick"). Text uses `successText`/`errorText`; fills use `successBg`/`errorBg`.
+- No coloured side bars, no pastel icon tiles, no colour-coded modes or difficulty.
 - No emoji anywhere in the UI. Use SVG icons from `src/components/Icons.tsx`.
 - No em dashes in user-facing text. Use hyphens or commas.
 - No circles in procedurally generated fake flags (impostor mode).
 
 ### Colors
-- All colors defined in `src/utils/theme.ts` — single source of truth.
-- Warm-neutral palette: warm parchment background, midnight ink text, gold CTA accent, green/red/blue/purple pops.
-- Dark surfaces use `colors.ink` (#1A1820).
-- Background uses `colors.background` (#F5EFE6).
-- Primary CTA buttons use `colors.gold` (#9A5C0A) with white text.
-- Streak indicators and active states use `colors.goldBright` (#E9BA4C).
-- Difficulty colors: Easy=green, Medium=gold, Hard=red (use `colors.diffEasy/diffMedium/diffHard`).
-- Game mode bars use `colors.modeRed/modeGold/modeBlue/modeGreen/modePurple`.
+- All colours come from `useTheme().colors` (built in `src/utils/theme.ts`). Light and dark are equals.
+- Core tokens: `background`, `surface`, `surfaceSecondary`, `line`, `lineControl`, `track`, `text`, `textSecondary`, `textTertiary`, `button`, `onButton`, `accentBlock`, `accentBlockBorder`, `accentInk`, `accentText`, `accentMark`, `success`/`successText`/`successBg`, `error`/`errorText`/`errorBg`, `overlay`.
+- Older names (`gold`, `goldBright`, `ink`, `border`, `modeRed`...) are role aliases kept so screens map onto the system; prefer the core tokens in new code.
 
 ### Component Patterns
-- **Streak badge**: `StreakPill` - flame, streak number, pip dots (max 7). Top right of Home and Stats.
-- **Play/CTA button**: Gold background, white text, hard shadow below.
-- **Difficulty buttons**: 3-column grid, colored when active (green/gold/red).
-- **Mode list**: Rows with colored sidebar bar (3px), title, tag, and chevron.
-- **Stats hero**: 3-column card (streak/accuracy/mastered) with dividers.
-- **Bottom nav**: Gold active indicator bar at top of active tab.
-- **Region/filter chips**: Gold background when active.
+- **Press feedback**: every tappable uses `PressableScale` (native-driver spring + light haptic, respects Reduce Motion). Answer buttons pass `haptic={false}` because the answer fires its own correct/wrong haptic.
+- **Streak**: `StreakPill` - accent dot, number, "day streak".
+- **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`.
+- **Progress**: `ProgressSegments` - one segment per question (empty, current, right, wrong).
+- **Bottom nav**: accent marker above the active tab.
+
+### Motion
+- Native driver for everything that can use it. 150-250ms, ease-out; springs for press feedback.
+- Tabs cross-fade, games push, results fade in (`App.tsx`); all motion off with Reduce Motion (`useReduceMotion`).
+- One thing moves at a time. A wrong answer is the red row, the error haptic, then the Learn sheet. No shaking.
 
 ## Architecture
 - React Native / Expo SDK 58 (iOS, Android, Web)
@@ -78,8 +85,14 @@
 - `src/components/GameTopBar.tsx` — game screen header with score, streak, progress
 - `src/components/PageHeader.tsx` — screen title and subtitle header
 - `src/components/ErrorBoundary.tsx` — error boundary wrapper for crash recovery
-- `src/components/AppIcon.tsx` — app icon display component
-- `src/components/StreakPill.tsx` - day streak pill (flame, number, 7 pips), used on Home and Stats
+- `src/components/StreakPill.tsx` - day streak pill (accent dot, number, "day streak"), used on Home and Stats
+- `src/components/Wordmark.tsx` - icon mark + flag**that** wordmark
+- `src/components/PressableScale.tsx` - the one pressable: spring + haptic + Reduce Motion
+- `src/components/AnswerMark.tsx` - check/cross + "Correct"/"Your pick" label on revealed answers
+- `src/components/ProgressSegments.tsx` - per-question progress segments
+- `src/hooks/useReduceMotion.ts` - Reduce Motion state for animations
+- `src/utils/color.ts` - contrast maths used to derive the palette from `brand.json`
+- `brand.json` + `scripts/generate-brand-assets.js` (`npm run brand`) - brand colour and generated icons
 - `src/components/LearnCard.tsx` - after a miss: picked flag next to the answer, waits for "Got it"
 - `src/components/ReminderPrompt.tsx` - one-time daily reminder offer after a good round
 - `src/contexts/ThemeContext.tsx` — theme provider with light/dark/system support
@@ -129,9 +142,10 @@
 - New shortcuts or gestures go in the `ShortcutsHelp` lists too
 
 ### Sound and Haptics
-- Import helpers from `src/utils/feedback.ts`: `hapticTap()`, `hapticCorrect()`, `hapticWrong()`
-- Call `hapticTap()` on button presses
-- Sound/haptic toggles are runtime-configurable via settings
+- Import helpers from `src/utils/feedback.ts`: `hapticTap()`, `hapticSelect()`, `hapticCorrect()`, `hapticWrong()`
+- `PressableScale` already taps on press; repeated taps within 120ms count as one
+- `hapticSelect()` for toggles and segment changes; correct/wrong haptics for answers
+- Haptics are on by default; sound/haptic toggles are runtime-configurable via settings
 
 ### Testing
 - Jest for unit tests, test files in `__tests__/` directories

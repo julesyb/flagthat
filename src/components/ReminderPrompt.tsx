@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
+import PressableScale from './PressableScale';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, spacing, borderRadius, fontFamily, fontSize, buildButtons } from '../utils/theme';
 import { getSettings, saveSettings } from '../utils/storage';
@@ -47,24 +48,22 @@ export default function ReminderPrompt({ eligible }: Props) {
         <Text style={styles.title}>{t('results.reminderTitle')}</Text>
       </View>
       <View style={styles.row}>
-        <TouchableOpacity
+        <PressableScale
           style={[btn.secondary, styles.half]}
           onPress={() => answer(false)}
-          activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={t('results.reminderNo')}
         >
           <Text style={[btn.secondaryText, styles.btnText]}>{t('results.reminderNo')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </PressableScale>
+        <PressableScale
           style={[btn.primary, styles.half]}
           onPress={() => answer(true)}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={t('results.reminderYes')}
         >
           <Text style={[btn.primaryText, styles.btnText]}>{t('results.reminderYes')}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
     </View>
   );

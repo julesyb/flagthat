@@ -1,11 +1,7 @@
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-} from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
+import PressableScale from '../components/PressableScale';
+import AnswerMark from '../components/AnswerMark';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors, layout } from '../utils/theme';
@@ -201,9 +197,9 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
           <Text style={styles.emptyBody}>
             {t('capital.noCountriesDesc')}
           </Text>
-          <TouchableOpacity style={styles.emptyButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
+          <PressableScale style={styles.emptyButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
             <Text style={styles.emptyButtonText}>{t('common.goBack')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       </SafeAreaView>
     );
@@ -272,18 +268,19 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
             }
 
             return (
-              <TouchableOpacity
+              <PressableScale haptic={false}
                 key={`${currentIndex}-${index}`}
                 style={optionStyle}
                 onPress={() => handleAnswer(option)}
                 disabled={showFeedback}
-                activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={option}
+                accessibilityLabel={[option, showFeedback && isCorrect ? t('results.correct') : null, showFeedback && isSelected && !isCorrect ? t('game.yourPick') : null].filter(Boolean).join(', ')}
                 accessibilityState={{ disabled: showFeedback }}
               >
                 <Text style={textStyle}>{option}</Text>
-              </TouchableOpacity>
+                {showFeedback && isCorrect && <AnswerMark kind="correct" pinned={false} />}
+                {showFeedback && isSelected && !isCorrect && <AnswerMark kind="wrong" pinned={false} />}
+              </PressableScale>
             );
           })}
         </View>
@@ -307,7 +304,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   container: { flex: 1, backgroundColor: colors.background },
   progressBar: {
     height: 3,
-    backgroundColor: colors.border,
+    backgroundColor: colors.track,
     width: '100%',
   },
   progressFill: {
@@ -325,19 +322,21 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     alignItems: 'center',
   },
   counter: {
-    ...typography.bodyBold,
+    fontFamily: fontFamily.display,
+    fontSize: fontSize.lg + 2,
+    fontVariant: ['tabular-nums'],
     color: colors.text,
   },
   scoreText: {
     ...typography.caption,
-    color: colors.success,
+    color: colors.textSecondary,
   },
   streakText: {
     ...typography.caption,
     color: colors.accent,
   },
   spacer: { width: 60 },
-  livesText: { ...typography.bodyBold, color: colors.error, width: 60, textAlign: 'right' },
+  livesText: { ...typography.bodyBold, color: colors.errorText, width: 60, textAlign: 'right' },
   questionContainer: {
     flex: 1,
     padding: spacing.lg,
@@ -362,26 +361,29 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   optionButton: {
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
+    minHeight: 52,
+    flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.border,
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.md,
   },
   optionCorrect: {
-    backgroundColor: colors.success,
+    backgroundColor: colors.successBg,
     borderColor: colors.success,
   },
   optionWrong: {
-    backgroundColor: colors.error,
+    backgroundColor: colors.errorBg,
     borderColor: colors.error,
   },
   optionText: {
     ...typography.bodyBold,
     color: colors.text,
+    flex: 1,
   },
   optionTextFeedback: {
-    color: colors.white,
+    color: colors.text,
   },
   feedbackContainer: {
     marginTop: spacing.lg,
@@ -389,11 +391,11 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   feedbackCorrect: {
     ...typography.heading,
-    color: colors.success,
+    color: colors.successText,
   },
   feedbackWrong: {
     ...typography.heading,
-    color: colors.error,
+    color: colors.text,
   },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
   emptyTitle: { ...typography.heading, color: colors.text, marginBottom: spacing.sm },

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
+import PressableScale from './PressableScale';
 import { spacing, fontFamily, fontSize, borderRadius, typography, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { hapticTap } from '../utils/feedback';
@@ -19,16 +20,15 @@ export default function SegBtn({ label, active, onPress, maxWidth = 80, compact 
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
-    <TouchableOpacity
+    <PressableScale
       style={[styles.segBtn, compact && styles.segBtnCompact, { maxWidth }, active && styles.segBtnOn]}
       onPress={() => { hapticTap(); onPress(); }}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected: active }}
     >
       <Text style={[styles.segBtnText, compact && styles.segBtnTextCompact, active && styles.segBtnTextOn]}>{label}</Text>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 

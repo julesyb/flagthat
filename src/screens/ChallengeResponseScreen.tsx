@@ -1,11 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, borderRadius, buildButtons, typography, ThemeColors } from '../utils/theme';
@@ -89,15 +84,14 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
                   total: String(result.total ?? 0),
                 })}
               </Text>
-              <TouchableOpacity
+              <PressableScale
                 style={styles.primaryButton}
                 onPress={() => navigation.navigate('Stats', { highlightChallenge: result.shortCode })}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={t('stats.challengeDetail')}
               >
                 <Text style={styles.primaryButtonText}>{t('stats.challengeDetail')}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             </View>
           )}
 
@@ -116,14 +110,13 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
                   })}
                 </Text>
               )}
-              <TouchableOpacity
+              <PressableScale
                 style={styles.secondaryButton}
                 onPress={() => navigation.navigate('Home')}
-                activeOpacity={0.7}
                 accessibilityRole="button"
               >
                 <Text style={styles.secondaryButtonText}>{t('common.home')}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             </View>
           )}
 
@@ -134,14 +127,13 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
               </View>
               <Text style={styles.title}>{t('challenge.invalidCodeTitle')}</Text>
               <Text style={styles.subtitle}>{t('challenge.invalidCode')}</Text>
-              <TouchableOpacity
+              <PressableScale
                 style={styles.secondaryButton}
                 onPress={() => navigation.navigate('Home')}
-                activeOpacity={0.7}
                 accessibilityRole="button"
               >
                 <Text style={styles.secondaryButtonText}>{t('common.home')}</Text>
-              </TouchableOpacity>
+              </PressableScale>
             </View>
           )}
         </ScreenContainer>
