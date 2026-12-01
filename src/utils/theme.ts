@@ -18,7 +18,7 @@
 // =====================
 
 import brandConfig from '../../brand.json';
-import { ensureContrast, inkOn, alpha } from './color';
+import { ensureContrast, inkOn, alpha, shift } from './color';
 
 // Re-export config constants for backward compat
 export { APP_DOMAIN, APP_URL } from './config';
@@ -46,8 +46,12 @@ const darkPalette = {
   text1: '#F2F3F5',
   text2: '#9A9CA5',
   text3: '#7E8086',
-  button: '#F2F3F5',
-  onButton: '#0B0B0D',
+  button: ACCENT,                      // primary buttons: the full brand colour
+  onButton: inkOn(ACCENT),
+  buttonEdge: ensureContrast(ACCENT, '#0B0B0D', 3),
+  accentSoft: shift(ACCENT, 0.55),     // pale amber: icon tiles, selected chips and tabs
+  onAccentSoft: inkOn(shift(ACCENT, 0.55)),
+  accentSoftEdge: shift(ACCENT, 0.55),
   accentText: ensureContrast(ACCENT, '#141417', 4.5),  // accent as text on bg/surface
   accentMark: ensureContrast(ACCENT, '#141417', 3),    // small marks (streak dot, tab marker)
   accentBorder: ensureContrast(ACCENT, '#0B0B0D', 3),  // accent block edge
@@ -70,8 +74,12 @@ const lightPalette: typeof darkPalette = {
   text1: '#111114',
   text2: '#565962',
   text3: '#6B6E76',
-  button: '#111114',
-  onButton: '#FFFFFF',
+  button: ACCENT,
+  onButton: inkOn(ACCENT),
+  buttonEdge: ensureContrast(ACCENT, '#FBFBFA', 3), // amber on a light ground needs a 3:1 edge
+  accentSoft: shift(ACCENT, 0.55),
+  onAccentSoft: inkOn(shift(ACCENT, 0.55)),
+  accentSoftEdge: ensureContrast(ACCENT, '#FBFBFA', 3),
   accentText: ensureContrast(ACCENT, '#F2F2F0', 4.5),  // accent as text on bg/surface/surface2
   accentMark: ensureContrast(ACCENT, '#FFFFFF', 3),    // small marks
   accentBorder: ensureContrast(ACCENT, '#FFFFFF', 3),  // pale-ish blocks keep a visible edge
@@ -99,6 +107,10 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     textTertiary: p.text3,
     button: p.button,
     onButton: p.onButton,
+    buttonEdge: p.buttonEdge,
+    accentSoft: p.accentSoft,
+    onAccentSoft: p.onAccentSoft,
+    accentSoftEdge: p.accentSoftEdge,
     accentBlock: brand.accent,
     accentBlockBorder: p.accentBorder,
     accentInk: brand.accentInk,
@@ -125,10 +137,10 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     // Old gold roles: fills and selected states become the neutral button,
     // gold text becomes accent text.
     gold: p.accentText,
-    goldBright: p.button,
+    goldBright: p.accentSoft,   // selected chips, segments and tabs
     goldText: p.accentText,
     accent: p.accentText,
-    playText: p.onButton,
+    playText: p.onAccentSoft,
     warning: p.accentText,
     warningBg: accentAlpha(isDark ? 0.10 : 0.08),
     accentBg: accentAlpha(isDark ? 0.08 : 0.06),
@@ -241,16 +253,18 @@ export const fontSize = {
   sm: 13,         // captions, meta, segment buttons
   body: 16,       // body text, options, row titles
   lg: 20,         // buttons labels are 16; this is section titles and stat values
-  title: 36,      // screen titles, wordmark
-  display: 52,    // big numbers
-  hero: 88,       // results score, countdown feedback
-  countdown: 120, // full-screen countdown numbers
+  title: 28,      // screen titles: quiet, the content is the hero
+  display: 40,    // big stat numbers
+  hero: 64,       // feature numbers (challenge code, countdown feedback)
+  countdown: 96,  // the results score and full-screen countdown
 };
 
 export const typography = {
-  // Screen titles (Big Shoulders 36)
+  // Screen titles (Big Shoulders 28). Hierarchy comes from weight and
+  // space, not size: titles stay modest so flags and numbers lead.
   title: {
     fontSize: fontSize.title,
+    lineHeight: Math.round(fontSize.title * 1.1),
     fontFamily: fontFamily.display,
     letterSpacing: 0,
   },
@@ -336,6 +350,8 @@ export function buildButtons(c: ThemeColors) {
   return {
     primary: {
       backgroundColor: c.button,
+      borderWidth: 1,
+      borderColor: c.buttonEdge,
       minHeight: 48,
       paddingVertical: 14,
       paddingHorizontal: 24,

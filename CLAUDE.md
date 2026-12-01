@@ -13,27 +13,32 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - **Two families only.**
   - `Big Shoulders` (800) - screen titles, big numbers, the wordmark. 20px and up only.
   - `Atkinson Hyperlegible` (400, 700) - everything else.
-- Sentence case everywhere. No uppercase labels, no wide letter-spacing.
+- Sentence case everywhere (proper names like Daily Challenge or Timed Quiz keep their capitals). No uppercase labels, no wide letter-spacing.
+- Modest titles: screen titles are 28px. Hierarchy comes from weight, contrast and space, not size. Only numbers that are the point of a screen go big (Results score).
 - Wordmark: the `Wordmark` component (icon mark, "flag", "that" in `textTertiary`). Never inside the app icon.
 
 ### Visual Rules
 - No gradients, no drop shadows (`shadows.flag` under the game flag is the only one).
 - Borders are 1px. `line` for decoration, `lineControl` for anything tappable (3:1).
-- The accent shows as **one block per screen** at most (`btn.accent`: Home Play, Onboarding Give it a try, Results score card), always with `accentInk` text. Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
-- Primary buttons are neutral (`btn.primary`: `button` fill, `onButton` text). Everything else is `btn.secondary`.
+- No large amber slabs. The Results score sits on the normal card with a 1px amber outline (`accentMark`), number in `text` at hero size (64). Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
+- Icons for modes, sections and actions sit in an `IconTile`: pale amber tile, near-black glyph. `muted` for done or unavailable items.
+- Primary buttons are full amber (`btn.primary`: `button` fill, `onButton` text, `buttonEdge` edge). Everything else is `btn.secondary`.
+- Pale amber (`accentSoft`, `onAccentSoft`, `accentSoftEdge`) is for icon tiles, fact tiles and selected chips, segments and tabs. Both shades are derived from `brand.json`.
 - Green and red mean right and wrong only. Always with a mark and a word (`AnswerMark`: "Correct" / "Your pick"). Text uses `successText`/`errorText`; fills use `successBg`/`errorBg`.
-- No coloured side bars, no pastel icon tiles, no colour-coded modes or difficulty.
+- No coloured side bars, no per-mode colours, no colour-coded difficulty.
 - No emoji anywhere in the UI. Use SVG icons from `src/components/Icons.tsx`.
 - No em dashes in user-facing text. Use hyphens or commas.
 - No circles in procedurally generated fake flags (impostor mode).
 
 ### Colors
 - All colours come from `useTheme().colors` (built in `src/utils/theme.ts`). Light and dark are equals.
-- Core tokens: `background`, `surface`, `surfaceSecondary`, `line`, `lineControl`, `track`, `text`, `textSecondary`, `textTertiary`, `button`, `onButton`, `accentBlock`, `accentBlockBorder`, `accentInk`, `accentText`, `accentMark`, `success`/`successText`/`successBg`, `error`/`errorText`/`errorBg`, `overlay`.
+- Core tokens: `background`, `surface`, `surfaceSecondary`, `line`, `lineControl`, `track`, `text`, `textSecondary`, `textTertiary`, `button`, `onButton`, `buttonEdge`, `accentSoft`, `onAccentSoft`, `accentSoftEdge`, `accentBlock`, `accentBlockBorder`, `accentInk`, `accentText`, `accentMark`, `success`/`successText`/`successBg`, `error`/`errorText`/`errorBg`, `overlay`.
 - Older names (`gold`, `goldBright`, `ink`, `border`, `modeRed`...) are role aliases kept so screens map onto the system; prefer the core tokens in new code.
 
 ### Component Patterns
 - **Press feedback**: every tappable uses `PressableScale` (native-driver spring + light haptic, respects Reduce Motion). Answer buttons pass `haptic={false}` because the answer fires its own correct/wrong haptic.
+- **Home**: opens on a real flag from the player's weakest region (`src/utils/atlas.ts`). Answering it starts a 10-flag round with that answer as question 1 (Game `opening` param). Then "Your atlas" (percent mastered, a bar per region), Daily Challenge, Learn (practise misses, browse, GeoFacts), Challenge. All other modes live in the Modes tab.
+- **Icons**: `IconTile` around every mode/section icon.
 - **Streak**: `StreakPill` - accent dot, number, "day streak".
 - **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`.
 - **Progress**: `ProgressSegments` - one segment per question (empty, current, right, wrong).
@@ -66,7 +71,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/config.ts` — app domain, game constants, challenge limits
 - `src/utils/levels.ts` — 10-level progression system with requirement types and evaluation
 - `src/utils/gameHelpers.ts` — helper functions (countCorrect, countWrong, calculateProgress)
-- `src/hooks/useGameAnimations.ts` — shared game animation hook (fade, shake, streak spring)
+- `src/hooks/useGameAnimations.ts` — shared game animation hook (fade, streak spring)
 - `src/hooks/useCountdown.ts` — countdown timer hook for timed game modes
 - `src/hooks/useKeyShortcuts.ts` - base web keyboard hook. Only the screen in front hears keys, and keys pause while a dialog is open
 - `src/hooks/useGameControls.ts` - shared game controls: 1-9/A-I pick, Enter/Space continue, swipe left continues
@@ -88,9 +93,11 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/components/StreakPill.tsx` - day streak pill (accent dot, number, "day streak"), used on Home and Stats
 - `src/components/Wordmark.tsx` - icon mark + flag**that** wordmark
 - `src/components/PressableScale.tsx` - the one pressable: spring + haptic + Reduce Motion
+- `src/components/IconTile.tsx` - brand-colour icon tile with near-black glyph
 - `src/components/AnswerMark.tsx` - check/cross + "Correct"/"Your pick" label on revealed answers
 - `src/components/ProgressSegments.tsx` - per-question progress segments
 - `src/hooks/useReduceMotion.ts` - Reduce Motion state for animations
+- `src/utils/atlas.ts` - per-region mastery and the weakest region (unit tested)
 - `src/utils/color.ts` - contrast maths used to derive the palette from `brand.json`
 - `brand.json` + `scripts/generate-brand-assets.js` (`npm run brand`) - brand colour and generated icons
 - `src/components/LearnCard.tsx` - after a miss: picked flag next to the answer, waits for "Got it"

@@ -70,8 +70,10 @@ const gameScreenConfig = {
     config: (json: string) => {
       try { return JSON.parse(json); } catch { return undefined; }
     },
+    // A Home opening only makes sense once; a refreshed page starts fresh
+    opening: () => undefined,
   },
-  stringify: { config: (config: object) => JSON.stringify(config) },
+  stringify: { config: (config: object) => JSON.stringify(config), opening: () => '' },
 };
 
 const linking = {

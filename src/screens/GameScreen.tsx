@@ -33,6 +33,9 @@ export default function GameScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { config, challenge, playerName } = route.params;
+  // A question already answered on Home becomes question 1 of this round
+  const opening = route.params.opening && route.params.opening.question?.flag ? route.params.opening : undefined;
+  const openingPlayedRef = useRef(false);
   const isTimeAttack = config.mode === 'timeattack';
   const [questions, setQuestions] = useState<GameQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -62,7 +65,8 @@ export default function GameScreen({ route, navigation }: Props) {
         return;
       }
       setQuestions(q);
-      setQuestionStartTime(Date.now());
+      // Time the opening from when it appeared on Home
+      setQuestionStartTime(opening && q[0]?.flag.id === opening.question.flag.id ? opening.shownAt : Date.now());
     };
     if (challenge) {
       start(buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || []);
@@ -70,6 +74,11 @@ export default function GameScreen({ route, navigation }: Props) {
       start(generateDailyQuestions());
     } else if (config.mode === 'practice') {
       getMissedFlagIds().then((ids) => start(generatePracticeQuestions(ids))).catch(leave);
+    } else if (opening && !isTimeAttack) {
+      const rest = generateQuestions({ ...config, questionCount: config.questionCount })
+        .filter((q) => q.flag.id !== opening.question.flag.id)
+        .slice(0, Math.max(0, config.questionCount - 1));
+      start([opening.question, ...rest]);
     } else {
       const timeAttackConfig = isTimeAttack
         ? { ...config, questionCount: UNLIMITED_QUESTIONS }
@@ -228,6 +237,15 @@ export default function GameScreen({ route, navigation }: Props) {
     },
     [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, goToNext, guessLimit],
   );
+
+  // Play the answer the player already gave on Home, once the round is ready
+  useEffect(() => {
+    if (!opening || openingPlayedRef.current || !currentQuestion) return;
+    if (currentIndex !== 0 || currentQuestion.flag.id !== opening.question.flag.id) return;
+    if (questionStartTime !== opening.shownAt) return;
+    openingPlayedRef.current = true;
+    handleAnswer(opening.answer);
+  }, [opening, currentQuestion, currentIndex, questionStartTime, handleAnswer]);
 
   // Keys pick an answer and skip the feedback pause; swipe left skips it too.
   // Not after the last life: that round ends on its own timer.

@@ -23,7 +23,6 @@ export const SPEED_FAST_MS = 2000;
 export const SPEED_MEDIUM_MS = 5000;
 
 // ---- Home screen quick-play presets ----
-export const HOME_QUESTION_COUNTS = [5, 10, 15, 20] as const;
 
 // ---- GameSetup screen presets ----
 export const SETUP_QUESTION_COUNTS = [10, 20, 50, 100] as const;

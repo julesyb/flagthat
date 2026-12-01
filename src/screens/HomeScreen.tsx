@@ -4,32 +4,32 @@ import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { fontFamily, fontSize, spacing, borderRadius, buildButtons, typography } from '../utils/theme';
+import { fontFamily, fontSize, spacing, borderRadius, typography } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { getTotalFlagCount, getCategoryCount } from '../data';
-import { initAudio, hapticTap, hapticCorrect, hapticWrong, playWrongSound, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
+import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
 import { getStats, getSettings, getMissedFlagIds, getBaselineData, isDailyCompleteToday, BaselineData, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
-import { generateQuestions, getDailyConfig, getDailyVariant } from '../utils/gameEngine';
-import { RootStackParamList } from '../types/navigation';
-import { GameMode, UserStats, GameQuestion, CategoryId, BASELINE_REGIONS } from '../types';
-import { PlayIcon, ChevronRightIcon, CheckIcon, LinkIcon, CalendarIcon, GlobeIcon, ClockIcon, PuzzleIcon, EyeIcon, CrosshairIcon } from '../components/Icons';
-import Wordmark from '../components/Wordmark';
+import { getDailyConfig, getDailyVariant, generateQuestions } from '../utils/gameEngine';
+import { computeAtlas, weakestRegion, Atlas } from '../utils/atlas';
+import { translateName } from '../data/countryNames';
 import FlagImage from '../components/FlagImage';
+import { RootStackParamList } from '../types/navigation';
+import { GameMode, UserStats, CategoryId, GameQuestion, BASELINE_REGIONS } from '../types';
+import { ChevronRightIcon, CheckIcon, LinkIcon, CalendarIcon, GlobeIcon, CrosshairIcon, FlagIcon } from '../components/Icons';
+import Wordmark from '../components/Wordmark';
+import IconTile from '../components/IconTile';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
-import SegBtn from '../components/SegBtn';
-import ConfigRow, { ConfigCard } from '../components/ConfigRow';
 import FactOfDay from '../components/FactOfDay';
 import StreakPill from '../components/StreakPill';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { computeLevelProgress } from '../utils/levels';
 import { t } from '../utils/i18n';
-import { translateName, flagName } from '../data/countryNames';
-import { HOME_QUESTION_COUNTS, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME } from '../utils/config';
 
-const MODE_KEYS: GameMode[] = ['easy', 'medium', 'hard'];
+// Quick play length. All modes and lengths live in the Modes tab.
+const HOME_QUESTION_COUNT = 10;
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -38,7 +38,7 @@ interface ModeItem {
   key: string;
   title: string;
   tag: string;
-  icon: React.ReactNode;
+  icon: (color: string, size: number) => React.ReactNode;
   accent: string;
   onPress: () => void;
   titleColor?: string;
@@ -46,109 +46,6 @@ interface ModeItem {
   done?: boolean;
   a11yLabel: string;
   a11yHint?: string;
-}
-
-// ─── Flag Teaser (inline mini-quiz) ─────────────────────────
-function FlagTeaser({ onAnswer }: { onAnswer?: () => void }) {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-  const question = useMemo<GameQuestion | null>(() => {
-    const qs = generateQuestions({ mode: 'medium', category: 'all', questionCount: 1, displayMode: 'flag' });
-    return qs[0] ?? null;
-  }, []);
-
-  const [picked, setPicked] = useState<string | null>(null);
-  const optAnims = useRef([0, 1, 2, 3].map(() => new Animated.Value(0))).current;
-
-  useEffect(() => {
-    // Pop in options after a short delay
-    const timer = setTimeout(() => {
-      Animated.stagger(
-        100,
-        optAnims.map((a) =>
-          Animated.spring(a, { toValue: 1, useNativeDriver: true, tension: 120, friction: 10 }),
-        ),
-      ).start();
-    }, 400);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (!question) return null;
-
-  const handlePick = (opt: string) => {
-    if (picked) return;
-    setPicked(opt);
-    if (opt === question.flag.name) {
-      hapticCorrect();
-    } else {
-      hapticWrong();
-      playWrongSound();
-    }
-    onAnswer?.();
-  };
-
-  const renderOption = (opt: string, idx: number) => {
-    const isCorrect = opt === question.flag.name;
-    const isSelected = picked === opt;
-    const showCorrect = picked !== null && isCorrect;
-    const showWrong = isSelected && !isCorrect;
-    return (
-      <Animated.View
-        key={opt}
-        style={[
-          styles.optWrap,
-          { opacity: optAnims[idx], transform: [{ scale: optAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }] },
-        ]}
-      >
-        <PressableScale
-          style={[styles.optBtn, showCorrect && styles.optCorrect, showWrong && styles.optWrong]}
-          onPress={() => handlePick(opt)}
-          disabled={picked !== null}
-          accessibilityRole="button"
-          accessibilityLabel={translateName(opt)}
-          accessibilityState={{ disabled: picked !== null }}
-        >
-          <Text style={[styles.optText, showCorrect && styles.optTextCorrect, showWrong && styles.optTextWrong]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{translateName(opt)}</Text>
-        </PressableScale>
-      </Animated.View>
-    );
-  };
-
-  return (
-    <View style={styles.heroCard}>
-      <Text style={styles.heroLabel}>{t('home.nameThisFlag')}</Text>
-      <View style={styles.flagWrap}>
-        <FlagImage
-          countryCode={question.flag.id}
-          size="hero"
-          style={{ width: '100%' }}
-          hideLabel
-        />
-      </View>
-
-      {/* Options 2x2 — stay visible after pick to show correct/wrong highlights */}
-      <View style={styles.optsGrid}>
-        <View style={styles.optsRow}>
-          {question.options.slice(0, 2).map((opt, i) => renderOption(opt, i))}
-        </View>
-        <View style={styles.optsRow}>
-          {question.options.slice(2, 4).map((opt, i) => renderOption(opt, i + 2))}
-        </View>
-      </View>
-
-      {/* Result label appears after pick */}
-      {picked && (
-        <View style={styles.teaserResult}>
-          <Text
-            style={[styles.teaserResultText, picked === question.flag.name ? styles.teaserResultCorrect : styles.teaserResultWrong]}
-            accessibilityLiveRegion="polite"
-          >
-            {picked === question.flag.name ? t('common.correct') : flagName(question.flag)}
-          </Text>
-        </View>
-      )}
-    </View>
-  );
 }
 
 export default function HomeScreen({ navigation }: Props) {
@@ -159,10 +56,11 @@ export default function HomeScreen({ navigation }: Props) {
   const tabSwipe = useTabGestures('Home');
   const totalFlags = getTotalFlagCount();
   const [mode, setMode] = useState<GameMode>('medium');
-  const [questionCount, setQuestionCount] = useState(10);
-  const [questionCountAll, setQuestionCountAll] = useState(false);
+  const questionCount = HOME_QUESTION_COUNT;
   const [stats, setStats] = useState<UserStats | null>(null);
-  const [teaserKey, setTeaserKey] = useState(0);
+  const [atlas, setAtlas] = useState<Atlas | null>(null);
+  // The flag Home opens on: from the weakest region, regenerated on every visit
+  const [opening, setOpening] = useState<{ question: GameQuestion; shownAt: number; category: CategoryId } | null>(null);
   const [weakFlagCount, setWeakFlagCount] = useState(0);
   const [dailyDone, setDailyDone] = useState(false);
   const dailyVariant = useMemo(() => getDailyVariant(), []);
@@ -179,19 +77,9 @@ export default function HomeScreen({ navigation }: Props) {
       : diffLabel;
     return t('home.dailyVariant', { mode: modeStr });
   }, [dailyVariant]);
-  const [autocomplete, setAutocomplete] = useState(false);
+  const autocomplete = false;
   const [baseline, setBaseline] = useState<BaselineData | null>(null);
   const [dayStreak, setDayStreak] = useState(0);
-  const playBtnScale = useRef(new Animated.Value(1)).current;
-
-  const pulsePlayBtn = useCallback(() => {
-    setTimeout(() => {
-      Animated.sequence([
-        Animated.timing(playBtnScale, { toValue: 1.05, duration: 200, useNativeDriver: true }),
-        Animated.spring(playBtnScale, { toValue: 1, useNativeDriver: true, tension: 200, friction: 10 }),
-      ]).start();
-    }, 600);
-  }, [playBtnScale]);
 
   useEffect(() => {
     initAudio();
@@ -210,7 +98,6 @@ export default function HomeScreen({ navigation }: Props) {
       getMissedFlagIds().then((ids) => setWeakFlagCount(ids.length)).catch(() => {});
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
       getBaselineData().then(setBaseline).catch(() => {});
-      setTeaserKey((k) => k + 1);
       // Sync difficulty when skill level changes (initial load or auto-promotion)
       getSkillLevel().then((skill) => {
         if (skill && skill !== lastSkillRef.current) {
@@ -221,6 +108,11 @@ export default function HomeScreen({ navigation }: Props) {
       Promise.all([getStats(), getFlagStats(), getBadgeData(), getDayStreakInfo(), getPersistedLevel()]).then(
         ([s, fs, bd, dsi, pl]) => {
           setStats(s);
+          const a = computeAtlas(fs);
+          setAtlas(a);
+          const category: CategoryId = weakestRegion(a) ?? 'all';
+          const q = generateQuestions({ mode: 'medium', category, questionCount: 1, displayMode: 'flag' })[0];
+          setOpening(q ? { question: q, shownAt: Date.now(), category } : null);
           setDayStreak(dsi.current);
           const lp = computeLevelProgress({ stats: s, flagStats: fs, badgeData: bd, dayStreakInfo: dsi }, pl);
           persistLevel(lp.currentLevel);
@@ -229,18 +121,36 @@ export default function HomeScreen({ navigation }: Props) {
     }, []),
   );
 
+  const roundCategory: CategoryId = opening?.category ?? 'all';
+  const roundConfig = {
+    mode, category: roundCategory, questionCount, displayMode: 'flag' as const,
+    ...(mode === 'hard' && { autocomplete }),
+  };
+
   const play = () => {
     hapticTap();
+    navigation.navigate('Game', { config: roundConfig });
+  };
+
+  // Answering the Home flag starts the round with that answer as question 1
+  const pickOpening = (answer: string) => {
+    if (!opening) return;
     navigation.navigate('Game', {
-      config: { mode, category: 'all', questionCount: questionCountAll ? totalFlags : questionCount, displayMode: 'flag', ...(mode === 'hard' && { autocomplete }) },
+      config: roundConfig,
+      opening: { question: opening.question, answer, shownAt: opening.shownAt },
     });
   };
 
   // Web: Enter starts a round, same as Play
   useKeyShortcuts((key) => {
-    if (key !== 'Enter') return false;
-    play();
-    return true;
+    if (key === 'Enter') { play(); return true; }
+    // 1-4 answer the Home flag, the same keys as in a round
+    const n = Number(key);
+    if (opening && n >= 1 && n <= opening.question.options.length) {
+      pickOpening(opening.question.options[n - 1]);
+      return true;
+    }
+    return false;
   });
 
   const onboardingComplete = baseline ? baseline.completedAt !== null : true;
@@ -253,9 +163,9 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'daily',
       title: t('home.daily'),
       tag: dailyDone ? t('home.comeBackTomorrow') : dailyTagText,
-      icon: <CalendarIcon size={20} color={dailyDone ? colors.textTertiary : colors.accentText} />,
+      icon: (c, s) => <CalendarIcon size={s} color={c} />,
       accent: colors.modeGold,
-      titleColor: dailyDone ? colors.textTertiary : colors.goldText,
+      titleColor: dailyDone ? colors.textTertiary : undefined,
       disabled: dailyDone,
       done: dailyDone,
       onPress: () => {
@@ -273,55 +183,10 @@ export default function HomeScreen({ navigation }: Props) {
       a11yHint: dailyDone ? undefined : t('a11y.opensMode'),
     },
     {
-      key: 'timeattack',
-      title: t('home.timedQuiz'),
-      tag: t('home.timedQuizTag'),
-      icon: <ClockIcon size={20} color={colors.textSecondary} />,
-      accent: colors.modeRed,
-      onPress: () => {
-        hapticTap();
-        navigation.navigate('Game', {
-          config: { mode: 'timeattack', category: 'all', questionCount: UNLIMITED_QUESTIONS, timeLimit: TIMEATTACK_DEFAULT_TIME, displayMode: 'flag' },
-        });
-      },
-      a11yLabel: t('a11y.playMode', { mode: t('home.timedQuiz') }),
-      a11yHint: t('a11y.opensMode'),
-    },
-    {
-      key: 'impostor',
-      title: t('home.flagImpostor'),
-      tag: t('home.flagImpostorDesc'),
-      icon: <EyeIcon size={20} color={colors.textSecondary} />,
-      accent: colors.modeGreen,
-      onPress: () => {
-        hapticTap();
-        navigation.navigate('FlagImpostor', {
-          config: { mode: 'impostor', category: 'all', questionCount: 10, displayMode: 'flag' },
-        });
-      },
-      a11yLabel: t('a11y.playMode', { mode: t('home.flagImpostor') }),
-      a11yHint: t('a11y.opensMode'),
-    },
-    {
-      key: 'flagpuzzle',
-      title: t('setup.flagPuzzle'),
-      tag: t('setup.flagPuzzleDesc'),
-      icon: <PuzzleIcon size={20} color={colors.textSecondary} />,
-      accent: colors.modePurple,
-      onPress: () => {
-        hapticTap();
-        navigation.navigate('FlagPuzzle', {
-          config: { mode: 'flagpuzzle', category: 'all', questionCount: 10, timeLimit: 15, displayMode: 'flag' },
-        });
-      },
-      a11yLabel: t('a11y.playMode', { mode: t('setup.flagPuzzle') }),
-      a11yHint: t('a11y.opensMode'),
-    },
-    {
       key: 'geofacts',
       title: t('home.geoFacts'),
       tag: t('home.geoFactsDesc'),
-      icon: <GlobeIcon size={20} color={colors.textSecondary} />,
+      icon: (c, s) => <GlobeIcon size={s} color={c} />,
       accent: colors.modeBlue,
       onPress: () => {
         hapticTap();
@@ -334,7 +199,7 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'practiceWeak',
       title: t('home.practiceWeak'),
       tag: weakFlagCount === 1 ? t('home.flagsToReview', { count: weakFlagCount }) : t('home.flagsToReviewPlural', { count: weakFlagCount }),
-      icon: <CrosshairIcon size={20} color={colors.textSecondary} />,
+      icon: (c, s) => <CrosshairIcon size={s} color={c} />,
       accent: colors.modeRed,
       onPress: () => {
         hapticTap();
@@ -349,7 +214,7 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'join',
       title: t('challenge.joinTitle'),
       tag: t('challenge.codeHint'),
-      icon: <LinkIcon size={20} color={colors.textSecondary} />,
+      icon: (c, s) => <LinkIcon size={s} color={c} />,
       accent: colors.modeGold,
       onPress: () => {
         hapticTap();
@@ -359,6 +224,50 @@ export default function HomeScreen({ navigation }: Props) {
       a11yHint: t('challenge.codeHint'),
     },
   ];
+
+  const dailyItem = modes.find((m) => m.key === 'daily');
+  const joinItem = modes.find((m) => m.key === 'join');
+  const browseItem: ModeItem = {
+    key: 'browse',
+    title: t('home.practiceDesc'),
+    tag: `${totalFlags} ${t('home.countries')}`,
+    icon: (c, sz) => <FlagIcon size={sz} color={c} />,
+    accent: colors.modeGold,
+    onPress: () => { hapticTap(); navigation.navigate('Browse'); },
+    a11yLabel: t('home.practiceDesc'),
+    a11yHint: t('a11y.opensMode'),
+  };
+  const learnItems = [
+    ...modes.filter((m) => m.key === 'practiceWeak'),
+    browseItem,
+    ...modes.filter((m) => m.key === 'geofacts'),
+  ];
+  const roundSummary = roundCategory === 'all'
+    ? t('home.playSummary', { count: questionCount, difficulty: t(`common.${mode}`) })
+    : t('home.roundSummary', { count: questionCount, difficulty: t(`common.${mode}`), region: t(`categories.${roundCategory}`) });
+
+  const ModeRow = ({ m }: { m: ModeItem }) => (
+    <PressableScale
+      style={[styles.modeCard, m.disabled && styles.modeCardDisabled]}
+      disabled={m.disabled}
+      onPress={m.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={m.a11yLabel}
+      accessibilityHint={m.a11yHint}
+      accessibilityState={{ disabled: !!m.disabled }}
+    >
+      <IconTile muted={m.done}>{m.icon}</IconTile>
+      <View style={styles.modeTextWrap}>
+        <Text style={[styles.modeTitle, m.titleColor ? { color: m.titleColor } : null]} numberOfLines={1}>
+          {m.title}
+        </Text>
+        <Text style={styles.modeTag} numberOfLines={1}>{m.tag}</Text>
+      </View>
+      {m.done
+        ? <CheckIcon size={16} color={colors.success} />
+        : <ChevronRightIcon size={16} color={colors.textTertiary} />}
+    </PressableScale>
+  );
 
   return (
     <SafeAreaView style={styles.container} {...tabSwipe}>
@@ -376,118 +285,97 @@ export default function HomeScreen({ navigation }: Props) {
           />
         </View>
 
-        {/* ── CONFIG (above the flag so players notice they can change the mode) ── */}
-        <View style={{ marginHorizontal: spacing.md, marginTop: spacing.sm }}>
-          <ConfigCard compact>
-            <ConfigRow label={t('home.cards')} showDivider={false} compact>
-              {HOME_QUESTION_COUNTS.map((c) => (
-                <SegBtn
-                  key={c}
-                  label={String(c)}
-                  active={!questionCountAll && questionCount === c}
-                  onPress={() => { setQuestionCount(c); setQuestionCountAll(false); }}
-                  maxWidth={54}
-                  compact
-                  accessibilityLabel={t('common.nCards', { n: c })}
-                />
+        {/* ── THE FLAG IS THE DOOR: answer it and the round carries on ── */}
+        {opening && (
+          <View style={styles.sectionWrap}>
+            <Text style={styles.openingLbl}>{t('home.nameToStart')}</Text>
+            <View style={styles.openingFrame}>
+              <FlagImage countryCode={opening.question.flag.id} size="hero" style={styles.openingFlag} hideLabel />
+            </View>
+            <View style={styles.optsGrid}>
+              {opening.question.options.map((opt) => (
+                <PressableScale
+                  key={opt}
+                  haptic={false}
+                  style={styles.optBtn}
+                  onPress={() => pickOpening(opt)}
+                  accessibilityRole="button"
+                  accessibilityLabel={translateName(opt)}
+                >
+                  <Text style={styles.optText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                    {translateName(opt)}
+                  </Text>
+                </PressableScale>
               ))}
-              <SegBtn
-                label={t('common.all')}
-                active={questionCountAll}
-                onPress={() => setQuestionCountAll(true)}
-                maxWidth={54}
-                compact
-                accessibilityLabel={t('common.allCards')}
-              />
-            </ConfigRow>
-            <ConfigRow label={t('home.difficulty')} compact>
-              {MODE_KEYS.map((m) => (
-                <SegBtn
-                  key={m}
-                  label={t(`common.${m}`)}
-                  active={mode === m}
-                  onPress={() => setMode(m)}
-                  maxWidth={54}
-                  compact
-                  accessibilityLabel={`${t('home.difficulty')}: ${t(`common.${m}`)}`}
-                />
-              ))}
-            </ConfigRow>
-            {mode === 'hard' && (
-              <ConfigRow label={t('home.hints')} compact>
-                <SegBtn
-                  label={t('common.off')}
-                  active={!autocomplete}
-                  onPress={() => setAutocomplete(false)}
-                  maxWidth={54}
-                  compact
-                  accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`}
-                />
-                <SegBtn
-                  label={t('common.on')}
-                  active={autocomplete}
-                  onPress={() => setAutocomplete(true)}
-                  maxWidth={54}
-                  compact
-                  accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`}
-                />
-              </ConfigRow>
-            )}
-          </ConfigCard>
-        </View>
+            </View>
+            <View style={styles.roundRow}>
+              <Text style={styles.roundSummary} numberOfLines={1}>{roundSummary}</Text>
+              <PressableScale
+                onPress={() => navigation.navigate('GameSetup')}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('home.change')}
+                accessibilityHint={t('common.seeAllModes')}
+              >
+                <Text style={styles.roundChange}>{t('home.change')}</Text>
+              </PressableScale>
+            </View>
+          </View>
+        )}
 
-        {/* ── FLAG TEASER ── */}
-        <FlagTeaser key={teaserKey} onAnswer={pulsePlayBtn} />
-
-        {/* ── PLAY NOW ── */}
-        <Animated.View style={[styles.playWrap, { transform: [{ scale: playBtnScale }] }]}>
-          <PressableScale style={styles.playBtn} onPress={play} accessibilityRole="button" accessibilityLabel={t('home.playNow')}>
-            <Text style={styles.playBtnText}>{t('home.playNow')}</Text>
-            <PlayIcon size={14} color={colors.accentInk} />
-          </PressableScale>
-        </Animated.View>
-
-        {/* ── FACT OF THE DAY ── */}
-        <View style={{ marginHorizontal: spacing.md, marginTop: spacing.md }}>
-          <FactOfDay />
-        </View>
-
-        {/* ── GAME MODES ── */}
-        <View style={styles.sectionWrap}>
-          <View style={styles.sectionHead}>
-            <Text style={styles.sectionLbl}>{t('home.gameModes')}</Text>
-            <PressableScale onPress={() => navigation.navigate('GameSetup')} accessibilityRole="button" accessibilityLabel={t('common.seeAllModes')}>
-              <Text style={styles.sectionAll}>{t('common.all')}</Text>
+        {/* ── YOUR ATLAS: how much of the world you know ── */}
+        {atlas && (
+          <View style={styles.sectionWrap}>
+            <PressableScale
+              style={styles.atlasCard}
+              onPress={() => navigation.navigate('Stats')}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}% ${t('home.atlasMastered')}`}
+              accessibilityHint={t('a11y.opensStats')}
+            >
+              <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
+              <View style={styles.atlasTop}>
+                <Text style={styles.atlasPct}>{atlas.overall}%</Text>
+                <Text style={styles.atlasCaption}>
+                  {atlas.started ? t('home.atlasMastered') : t('home.atlasEmpty')}
+                </Text>
+              </View>
+              <View style={styles.atlasRegions}>
+                {atlas.regions.map((r) => (
+                  <View key={r.id} style={styles.atlasRegion}>
+                    <View style={styles.atlasTrack}>
+                      <View style={[styles.atlasFill, { width: `${r.pct}%` }]} />
+                    </View>
+                    <Text style={styles.atlasRegionName} numberOfLines={1}>{t(`categories.${r.id}`)}</Text>
+                    <Text style={styles.atlasRegionPct}>{r.pct}%</Text>
+                  </View>
+                ))}
+              </View>
             </PressableScale>
           </View>
+        )}
 
+        {/* ── DAILY ── */}
+        <View style={styles.sectionWrap}>
+          {dailyItem && <ModeRow m={dailyItem} />}
+        </View>
+
+        {/* ── LEARN ── */}
+        <View style={styles.sectionWrap}>
+          <Text style={styles.sectionLbl}>{t('home.learn')}</Text>
           <View style={styles.modeList}>
-            {modes.map((m) => (
-              <PressableScale
-                key={m.key}
-                style={[styles.modeCard, m.disabled && styles.modeCardDisabled]}
-                disabled={m.disabled}
-                onPress={m.onPress}
-                accessibilityRole="button"
-                accessibilityLabel={m.a11yLabel}
-                accessibilityHint={m.a11yHint}
-                accessibilityState={{ disabled: !!m.disabled }}
-              >
-                <View style={styles.modeIcon}>
-                  {m.icon}
-                </View>
-                <View style={styles.modeTextWrap}>
-                  <Text style={[styles.modeTitle, m.titleColor ? { color: m.titleColor } : null]} numberOfLines={1}>
-                    {m.title}
-                  </Text>
-                  <Text style={styles.modeTag} numberOfLines={1}>{m.tag}</Text>
-                </View>
-                {m.done
-                  ? <CheckIcon size={16} color={colors.success} />
-                  : <ChevronRightIcon size={16} color={colors.textTertiary} />}
-              </PressableScale>
-            ))}
+            {learnItems.map((m) => <ModeRow key={m.key} m={m} />)}
           </View>
+        </View>
+
+        {/* ── PLAY A FRIEND'S CHALLENGE ── */}
+        <View style={styles.sectionWrap}>
+          {joinItem && <ModeRow m={joinItem} />}
+        </View>
+
+        {/* ── FACT OF THE DAY ── */}
+        <View style={styles.sectionWrap}>
+          <FactOfDay />
         </View>
 
         {/* ── ONBOARDING PROGRESS (at bottom until complete) ── */}
@@ -578,7 +466,7 @@ export default function HomeScreen({ navigation }: Props) {
 }
 
 // ─── Styles ──────────────────────────────────────────────────
-const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors); return StyleSheet.create({
+const createStyles = (colors: ThemeColors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -631,7 +519,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.goldBright,
+    backgroundColor: colors.button,
     borderRadius: borderRadius.sm,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm + spacing.xs,
@@ -700,102 +588,120 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     color: colors.successText,
   },
 
-  // ── Hero flag teaser (light mode - no dark background)
-  heroCard: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.md,
+  // ── Opening flag
+  openingLbl: {
+    ...typography.captionBold,
+    color: colors.textSecondary,
+    marginBottom: spacing.sm,
   },
-  heroLabel: {
-    ...typography.eyebrow,
-    fontSize: fontSize.sm,
-    color: colors.textTertiary,
-    marginBottom: spacing.xs,
-  },
-  // White frame around the flag: flags come in many shapes, so the frame keeps
-  // the hero a steady size and the empty space around wide or tall flags looks intended.
-  flagWrap: {
-    width: '100%',
-    padding: spacing.md,
+  openingFrame: {
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.line,
     borderRadius: borderRadius.lg,
-    overflow: 'hidden',
+    padding: spacing.sm + spacing.xs,
+    alignItems: 'center',
   },
-
-  // Options 2x2
-  optsGrid: {
-    marginTop: spacing.sm,
-    gap: spacing.sm,
+  openingFlag: {
     width: '100%',
   },
-  optsRow: {
+  optsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
-  },
-  optWrap: {
-    flex: 1,
+    marginTop: spacing.sm,
   },
   optBtn: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
-    minHeight: spacing.xxl,
+    flexBasis: '47%',
+    flexGrow: 1,
+    minHeight: 48,
     paddingHorizontal: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  optCorrect: {
-    backgroundColor: colors.successBg,
-    borderColor: colors.success,
-  },
-  optWrong: {
-    backgroundColor: colors.errorBg,
-    borderColor: colors.error,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
+    borderRadius: borderRadius.md,
   },
   optText: {
-    ...typography.label,
-    color: colors.ink,
-    textAlign: 'center',
+    ...typography.bodyBold,
+    color: colors.text,
   },
-  optTextCorrect: {
-    color: colors.successText,
-  },
-  optTextWrong: {
-    color: colors.errorText,
-  },
-
-  // ── Teaser result
-  teaserResult: {
-    marginTop: spacing.md,
+  roundRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    marginTop: spacing.sm + spacing.xs,
   },
-  teaserResultText: {
-    fontFamily: fontFamily.uiLabel,
-    fontSize: fontSize.lg,
-    letterSpacing: 0,
-    color: colors.ink,
+  roundSummary: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flexShrink: 1,
   },
-  teaserResultCorrect: {
-    color: colors.successText,
+  roundChange: {
+    ...typography.captionBold,
+    color: colors.text,
+    textDecorationLine: 'underline',
   },
-  teaserResultWrong: {
-    color: colors.errorText,
-    fontSize: fontSize.lg,
+  // ── Atlas
+  atlasCard: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
-  // ── Play button
-  playWrap: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
+  atlasLbl: {
+    ...typography.captionBold,
+    color: colors.textSecondary,
   },
-  // The screen's one accent moment
-  playBtn: {
-    ...btn.accent,
+  atlasTop: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
   },
-  playBtnText: {
-    ...btn.accentText,
+  atlasPct: {
+    fontFamily: fontFamily.display,
+    fontSize: fontSize.display,
+    lineHeight: Math.round(fontSize.display * 1.05),
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  atlasCaption: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flexShrink: 1,
+  },
+  atlasRegions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  atlasRegion: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xxs,
+  },
+  atlasTrack: {
+    alignSelf: 'stretch',
+    height: 6,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.track,
+    overflow: 'hidden',
+  },
+  atlasFill: {
+    height: '100%',
+    backgroundColor: colors.accentMark,
+  },
+  atlasRegionName: {
+    ...typography.micro,
+    color: colors.textSecondary,
+  },
+  atlasRegionPct: {
+    ...typography.microBold,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
   },
 
   // ── Game modes
@@ -803,19 +709,9 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingHorizontal: spacing.md,
     marginTop: spacing.lg,
   },
-  sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    marginBottom: spacing.md,
-  },
   sectionLbl: {
     ...typography.heading,
     color: colors.ink,
-  },
-  sectionAll: {
-    ...typography.captionBold,
-    color: colors.textSecondary,
   },
   modeList: {
     gap: spacing.sm,
@@ -834,12 +730,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   modeCardDisabled: {
     opacity: 0.6,
   },
-  modeIcon: {
-    width: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   modeTextWrap: {
     flex: 1,
   },
@@ -853,4 +743,4 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     marginTop: spacing.xxs,
   },
 
-}); };
+});

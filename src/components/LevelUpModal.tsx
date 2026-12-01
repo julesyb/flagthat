@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, Modal, StyleSheet, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
-import { ThemeColors, spacing, fontFamily, borderRadius, typography } from '../utils/theme';
+import { ThemeColors, spacing, fontFamily, borderRadius, typography, fontSize } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { getTierLabel, getLevelTier } from '../utils/levels';
@@ -64,8 +64,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     letterSpacing: 0, marginBottom: spacing.sm,
   },
   levelUpNumber: {
-    fontFamily: fontFamily.display, fontSize: 56,
-    color: colors.goldText, lineHeight: 64,
+    fontFamily: fontFamily.display, fontSize: fontSize.hero,
+    color: colors.goldText, lineHeight: Math.round(fontSize.hero * 1.1),
   },
   levelUpTier: {
     ...typography.bodyBold, color: colors.textSecondary,
@@ -78,7 +78,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   levelUpButton: {
     paddingVertical: spacing.md, paddingHorizontal: spacing.xxl,
     alignItems: 'center', borderRadius: borderRadius.md,
-    backgroundColor: colors.goldBright,
+    backgroundColor: colors.button,
   },
   levelUpButtonText: {
     ...typography.actionLabel, color: colors.playText,

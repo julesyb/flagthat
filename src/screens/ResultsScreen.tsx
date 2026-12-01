@@ -1031,11 +1031,11 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   content: { padding: spacing.md, paddingBottom: spacing.xxl },
 
   // ── Hero (THE centerpiece)
-  // The screen's one accent moment
+  // Outlined in amber on the normal card ground, like the family sheet
   heroCard: {
-    backgroundColor: colors.accentBlock,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.accentBlockBorder,
+    borderColor: colors.accentMark,
     borderRadius: borderRadius.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.xl,
@@ -1045,18 +1045,18 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   heroEyebrow: {
     ...typography.eyebrow,
-    color: colors.accentInk, marginBottom: spacing.md,
+    color: colors.textTertiary, marginBottom: spacing.sm,
   },
   heroAccuracy: {
     fontFamily: fontFamily.display,
-    fontSize: fontSize.countdown, // 120px - THE number
-    color: colors.accentInk,
-    lineHeight: 120,
+    fontSize: fontSize.hero,
+    color: colors.text,
+    lineHeight: fontSize.hero,
     fontVariant: ['tabular-nums'],
   },
   heroScoreText: {
-    fontFamily: fontFamily.bodyBold, fontSize: fontSize.lg,
-    color: colors.accentInk,
+    fontFamily: fontFamily.bodyBold, fontSize: fontSize.body,
+    color: colors.textSecondary,
   },
 
   // ── Timeline
@@ -1216,8 +1216,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     fontFamily: fontFamily.display,
     fontSize: fontSize.display,
     color: colors.ink,
-    letterSpacing: -1,
-    lineHeight: 48,
+    lineHeight: Math.round(fontSize.display * 1.1),
   },
   h2hScoreSub: {
     ...typography.body,

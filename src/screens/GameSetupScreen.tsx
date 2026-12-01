@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, shadows, ThemeColors } from '../utils/theme';
@@ -45,13 +46,13 @@ type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'capitalconnection';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
-const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (active: boolean, colors: ThemeColors) => React.ReactNode }[] = [
-  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc', icon: (a, c) => <FlagIcon size={22} color={a ? c.goldText : c.textTertiary} filled={a} /> },
-  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc', icon: (a, c) => <GlobeIcon size={22} color={a ? c.goldText : c.textTertiary} /> },
-  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (a, c) => <PuzzleIcon size={22} color={a ? c.goldText : c.textTertiary} /> },
-  { key: 'timeattack', labelKey: 'setup.timedQuiz', descKey: 'setup.timedQuizDesc', icon: (a, c) => <ClockIcon size={22} color={a ? c.goldText : c.textTertiary} /> },
-  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (a, c) => <UsersIcon size={22} color={a ? c.goldText : c.textTertiary} /> },
-  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (a, c) => <LinkIcon size={22} color={a ? c.goldText : c.textTertiary} strokeWidth={a ? 2 : 1.5} /> },
+const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (color: string, size: number, active: boolean) => React.ReactNode }[] = [
+  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc', icon: (c, s, a) => <FlagIcon size={s} color={c} filled={a} /> },
+  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc', icon: (c, s, a) => <GlobeIcon size={s} color={c} /> },
+  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (c, s, a) => <PuzzleIcon size={s} color={c} /> },
+  { key: 'timeattack', labelKey: 'setup.timedQuiz', descKey: 'setup.timedQuizDesc', icon: (c, s, a) => <ClockIcon size={s} color={c} /> },
+  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s, a) => <UsersIcon size={s} color={c} /> },
+  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
 ];
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
@@ -218,8 +219,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 accessibilityState={{ selected: isActive }}
                 accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
               >
-                <View style={[styles.modeIconBadge, isActive && styles.modeIconBadgeActive]}>
-                  {m.icon(isActive, colors)}
+                <View style={styles.modeIconBadge}>
+                  <IconTile>{(c, size) => m.icon(c, size, isActive)}</IconTile>
                 </View>
                 <Text style={[styles.modeLabel, isActive && styles.modeLabelActive]}>
                   {t(m.labelKey)}
@@ -548,23 +549,14 @@ const createStyles = (colors: ThemeColors) => {
     backgroundColor: colors.goldAlpha10,
   },
   modeIconBadge: {
-    width: 42,
-    height: 42,
-    backgroundColor: colors.surfaceSecondary,
-    justifyContent: 'center',
-    alignItems: 'center',
     marginBottom: spacing.sm,
-    borderRadius: borderRadius.lg,
-  },
-  modeIconBadgeActive: {
-    backgroundColor: colors.goldAlpha15,
   },
   modeLabel: {
     ...typography.bodyBold,
     color: colors.text,
   },
   modeLabelActive: {
-    color: colors.goldText,
+    color: colors.text,
   },
   modeDesc: {
     ...typography.caption,

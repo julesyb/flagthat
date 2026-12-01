@@ -1,11 +1,17 @@
-import { GameConfig, GameResult, GameMode } from './index';
+import { GameQuestion, GameConfig, GameResult, GameMode } from './index';
 import { ChallengeData } from '../utils/challengeCode';
 
 export type RootStackParamList = {
   Onboarding: undefined;
   Home: undefined;
   GameSetup: { initialMode?: GameMode; initialDifficulty?: 'easy' | 'medium' | 'hard' } | undefined;
-  Game: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
+  Game: {
+    config: GameConfig;
+    challenge?: ChallengeData;
+    playerName?: string;
+    /** A question already answered on Home: it becomes question 1 of the round. */
+    opening?: { question: GameQuestion; answer: string; shownAt: number };
+  };
   FlagPuzzle: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   Neighbors: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   FlagImpostor: { config: GameConfig };

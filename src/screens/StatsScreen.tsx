@@ -827,8 +827,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontFamily: fontFamily.display,
     fontSize: fontSize.title,
     color: colors.goldText,
-    letterSpacing: -0.5,
-    lineHeight: 28,
+    lineHeight: Math.round(fontSize.title * 1.1),
   },
   levelTier: {
     ...typography.micro,
