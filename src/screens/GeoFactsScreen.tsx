@@ -26,14 +26,14 @@ const GEO_QUIZ_COUNT = 10;
 // Category metadata drives both the filter chips and each card's badge, so
 // adding a fact category only means extending this list (and the locale keys).
 type IconCmp = (props: { size?: number; color: string }) => React.ReactElement;
-type CategoryMeta = { id: FactCategory; labelKey: string; color: (c: ThemeColors) => string; Icon: IconCmp };
+type CategoryMeta = { id: FactCategory; labelKey: string; Icon: IconCmp };
 
 const CATEGORY_META: CategoryMeta[] = [
-  { id: 'flags', labelKey: 'geofacts.catFlags', color: (c) => c.modeRed, Icon: FlagIcon },
-  { id: 'records', labelKey: 'geofacts.catRecords', color: (c) => c.goldText, Icon: TrophyIcon },
-  { id: 'nature', labelKey: 'geofacts.catNature', color: (c) => c.modeGreen, Icon: CompassIcon },
-  { id: 'geography', labelKey: 'geofacts.catGeography', color: (c) => c.modeBlue, Icon: GlobeIcon },
-  { id: 'history', labelKey: 'geofacts.catHistory', color: (c) => c.modePurple, Icon: CalendarIcon },
+  { id: 'flags', labelKey: 'geofacts.catFlags', Icon: FlagIcon },
+  { id: 'records', labelKey: 'geofacts.catRecords', Icon: TrophyIcon },
+  { id: 'nature', labelKey: 'geofacts.catNature', Icon: CompassIcon },
+  { id: 'geography', labelKey: 'geofacts.catGeography', Icon: GlobeIcon },
+  { id: 'history', labelKey: 'geofacts.catHistory', Icon: CalendarIcon },
 ];
 
 const CATEGORY_BY_ID = CATEGORY_META.reduce(
@@ -95,25 +95,24 @@ function ToggleBtn({ label, active, onPress, colors }: { label: string; active: 
 function FactCard({ item, colors }: { item: GeoFact; colors: ThemeColors }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const meta = CATEGORY_BY_ID[item.category];
-  const accent = meta.color(colors);
   const Icon = meta.Icon;
   return (
     <View style={[styles.factCard, { borderColor: colors.border }]}>
-      {/* Visual anchor: the country flag, or a category-tinted tile with the
+      {/* Visual anchor: the country flag, or the brand icon tile with the
           category icon when the fact is not tied to a single country. */}
       {item.flagId ? (
         <View style={styles.factMedia}>
           <FlagImage countryCode={item.flagId} size="small" fill accessibilityLabel={t(meta.labelKey)} />
         </View>
       ) : (
-        <View style={[styles.factMedia, styles.factMediaTile, { backgroundColor: `${accent}1A` }]}>
-          <Icon size={30} color={accent} />
+        <View style={[styles.factMedia, styles.factMediaTile, { backgroundColor: colors.accentBlock }]}>
+          <Icon size={30} color={colors.accentInk} />
         </View>
       )}
       <View style={styles.factContent}>
         <View style={styles.factEyebrow}>
-          <Icon size={13} color={accent} />
-          <Text style={[styles.factEyebrowText, { color: accent }]}>{t(meta.labelKey)}</Text>
+          <Icon size={13} color={colors.textSecondary} />
+          <Text style={[styles.factEyebrowText, { color: colors.textSecondary }]}>{t(meta.labelKey)}</Text>
         </View>
         <Text style={styles.factText}>{renderGeoFact(item)}</Text>
       </View>

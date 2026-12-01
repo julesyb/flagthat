@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated, Share } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
@@ -176,7 +177,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
           {!preview && (
             <View style={styles.emptyState}>
               <View style={styles.iconCircle}>
-                <LinkIcon size={28} color={colors.goldText} />
+                <IconTile size="lg">{(c, sz) => <LinkIcon size={sz} color={c} />}</IconTile>
               </View>
               <Text style={styles.title}>{t('challenge.joinTitle')}</Text>
               <Text style={styles.subtitle}>{t('challenge.joinSubtitle')}</Text>
@@ -356,12 +357,6 @@ const createStyles = (colors: ThemeColors) => {
     paddingTop: spacing.xl,
   },
   iconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.goldBright + '18',
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: spacing.lg,
   },
   title: {

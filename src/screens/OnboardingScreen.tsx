@@ -12,6 +12,7 @@ import { RootStackParamList } from '../types/navigation';
 import { CategoryId, BASELINE_REGIONS, GameConfig } from '../types';
 import { PlayIcon, CrosshairIcon, CompassIcon, FlagIcon, ClockIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
+import IconTile from '../components/IconTile';
 import ScreenContainer from '../components/ScreenContainer';
 import { t } from '../utils/i18n';
 import { UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME } from '../utils/config';
@@ -27,7 +28,7 @@ interface ActionSquare {
   key: string;
   title: string;
   subtitle: string;
-  icon: React.ReactNode;
+  icon: (color: string, size: number) => React.ReactNode;
   accent: string;
   onPress: () => void;
   a11yLabel: string;
@@ -74,7 +75,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       key: 'baseline',
       title: t('onboarding.baselineProgress'),
       subtitle: t('onboarding.regionsComplete', { count: 0, total: BASELINE_REGIONS.length }),
-      icon: <CrosshairIcon size={22} color={colors.modeBlue} />,
+      icon: (c, sz) => <CrosshairIcon size={sz} color={c} />,
       accent: colors.modeBlue,
       onPress: () => {
         hapticTap();
@@ -88,7 +89,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       key: 'choose',
       title: t('home.chooseYourGame'),
       subtitle: t('home.chooseYourGameDesc'),
-      icon: <CompassIcon size={22} color={colors.modePurple} />,
+      icon: (c, sz) => <CompassIcon size={sz} color={c} />,
       accent: colors.modePurple,
       onPress: () => {
         hapticTap();
@@ -101,7 +102,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       key: 'practice',
       title: t('home.practice'),
       subtitle: t('home.practiceDesc'),
-      icon: <FlagIcon size={22} color={colors.modeGreen} />,
+      icon: (c, sz) => <FlagIcon size={sz} color={c} />,
       accent: colors.modeGreen,
       onPress: () => {
         hapticTap();
@@ -114,7 +115,7 @@ export default function OnboardingScreen({ navigation }: Props) {
       key: 'timed',
       title: t('home.timedQuiz'),
       subtitle: t('home.timedQuizTag'),
-      icon: <ClockIcon size={22} color={colors.modeRed} />,
+      icon: (c, sz) => <ClockIcon size={sz} color={c} />,
       accent: colors.modeRed,
       onPress: () => {
         hapticTap();
@@ -166,9 +167,7 @@ export default function OnboardingScreen({ navigation }: Props) {
                 accessibilityLabel={sq.a11yLabel}
                 accessibilityHint={sq.a11yHint}
               >
-                <View style={[styles.squareIcon, { backgroundColor: sq.accent + '22' }]}>
-                  {sq.icon}
-                </View>
+                <IconTile>{sq.icon}</IconTile>
                 <View style={styles.squareText}>
                   <Text style={styles.squareTitle} numberOfLines={2}>{sq.title}</Text>
                   <Text style={styles.squareSub} numberOfLines={2}>{sq.subtitle}</Text>
@@ -254,14 +253,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     justifyContent: 'space-between',
-  },
-  squareIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: borderRadius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
   },
   squareText: {
     gap: spacing.xxs,

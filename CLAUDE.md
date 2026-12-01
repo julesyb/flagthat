@@ -19,10 +19,11 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 ### Visual Rules
 - No gradients, no drop shadows (`shadows.flag` under the game flag is the only one).
 - Borders are 1px. `line` for decoration, `lineControl` for anything tappable (3:1).
-- The accent shows as **one block per screen** at most (`btn.accent`: Home Play, Onboarding Give it a try, Results score card), always with `accentInk` text. Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
+- The accent shows as **one large block per screen** at most (Home Play, Onboarding Give it a try, Results score card), always with `accentInk` text. Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
+- Icons for modes, sections and actions sit in an `IconTile`: brand-colour tile, near-black glyph, like the app icon. `muted` for done or unavailable items.
 - Primary buttons are neutral (`btn.primary`: `button` fill, `onButton` text). Everything else is `btn.secondary`.
 - Green and red mean right and wrong only. Always with a mark and a word (`AnswerMark`: "Correct" / "Your pick"). Text uses `successText`/`errorText`; fills use `successBg`/`errorBg`.
-- No coloured side bars, no pastel icon tiles, no colour-coded modes or difficulty.
+- No coloured side bars, no per-mode colours, no colour-coded difficulty.
 - No emoji anywhere in the UI. Use SVG icons from `src/components/Icons.tsx`.
 - No em dashes in user-facing text. Use hyphens or commas.
 - No circles in procedurally generated fake flags (impostor mode).
@@ -34,6 +35,8 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 
 ### Component Patterns
 - **Press feedback**: every tappable uses `PressableScale` (native-driver spring + light haptic, respects Reduce Motion). Answer buttons pass `haptic={false}` because the answer fires its own correct/wrong haptic.
+- **Home**: Play block first (one tap starts a 10-flag game; "Change" opens Modes), then Daily Challenge, then Learn (practise misses, browse, GeoFacts), then Challenge. All other modes live in the Modes tab.
+- **Icons**: `IconTile` around every mode/section icon.
 - **Streak**: `StreakPill` - accent dot, number, "day streak".
 - **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`.
 - **Progress**: `ProgressSegments` - one segment per question (empty, current, right, wrong).
@@ -66,7 +69,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/config.ts` — app domain, game constants, challenge limits
 - `src/utils/levels.ts` — 10-level progression system with requirement types and evaluation
 - `src/utils/gameHelpers.ts` — helper functions (countCorrect, countWrong, calculateProgress)
-- `src/hooks/useGameAnimations.ts` — shared game animation hook (fade, shake, streak spring)
+- `src/hooks/useGameAnimations.ts` — shared game animation hook (fade, streak spring)
 - `src/hooks/useCountdown.ts` — countdown timer hook for timed game modes
 - `src/hooks/useKeyShortcuts.ts` - base web keyboard hook. Only the screen in front hears keys, and keys pause while a dialog is open
 - `src/hooks/useGameControls.ts` - shared game controls: 1-9/A-I pick, Enter/Space continue, swipe left continues
@@ -88,6 +91,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/components/StreakPill.tsx` - day streak pill (accent dot, number, "day streak"), used on Home and Stats
 - `src/components/Wordmark.tsx` - icon mark + flag**that** wordmark
 - `src/components/PressableScale.tsx` - the one pressable: spring + haptic + Reduce Motion
+- `src/components/IconTile.tsx` - brand-colour icon tile with near-black glyph
 - `src/components/AnswerMark.tsx` - check/cross + "Correct"/"Your pick" label on revealed answers
 - `src/components/ProgressSegments.tsx` - per-question progress segments
 - `src/hooks/useReduceMotion.ts` - Reduce Motion state for animations
