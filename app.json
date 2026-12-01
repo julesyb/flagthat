@@ -76,14 +76,6 @@
     },
     "plugins": [
       [
-        "expo-audio",
-        {
-          "microphonePermission": "Flag That does not use the microphone.",
-          "recordAudioAndroid": false,
-          "enableBackgroundPlayback": false
-        }
-      ],
-      [
         "expo-notifications",
         {
           "sounds": []

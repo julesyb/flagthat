@@ -1,4 +1,4 @@
-import { createAudioPlayer, setAudioModeAsync, AudioPlayer } from 'expo-audio';
+import { createAudioPlayer, setAudioModeAsync, AudioSource } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 
 // Bundled sound assets - loaded once, reused across plays
@@ -52,24 +52,19 @@ export async function hapticHeavy() {
   } catch {}
 }
 
-type SoundName = keyof typeof SOUNDS;
-
-// One player per sound, made on first use and kept, so replays start at once.
-const players: Partial<Record<SoundName, AudioPlayer>> = {};
-
-async function playSound(name: SoundName, volume: number = 0.5) {
+// Play a bundled sound asset. Each play gets its own player, released when it finishes.
+async function playSound(source: AudioSource, volume: number = 0.5) {
   if (!soundsEnabled) return;
 
   try {
-    let player = players[name];
-    if (!player) {
-      player = createAudioPlayer(SOUNDS[name]);
-      players[name] = player;
-    } else {
-      // A finished player stays at the end, so rewind before replaying.
-      await player.seekTo(0);
-    }
+    const player = createAudioPlayer(source);
     player.volume = volume;
+    const subscription = player.addListener('playbackStatusUpdate', (status) => {
+      if (status.didJustFinish) {
+        subscription.remove();
+        player.remove();
+      }
+    });
     player.play();
   } catch {
     // Sound not available on this device
@@ -77,23 +72,23 @@ async function playSound(name: SoundName, volume: number = 0.5) {
 }
 
 export async function playCorrectSound() {
-  await playSound('correct', 0.4);
+  await playSound(SOUNDS.correct, 0.4);
 }
 
 export async function playWrongSound() {
-  await playSound('wrong', 0.3);
+  await playSound(SOUNDS.wrong, 0.3);
 }
 
 export async function playCountdownBeep() {
-  await playSound('tick', 0.25);
+  await playSound(SOUNDS.tick, 0.25);
 }
 
 export async function playGameStartSound() {
-  await playSound('start', 0.35);
+  await playSound(SOUNDS.start, 0.35);
 }
 
 export async function playCelebrationSound() {
-  await playSound('celebration', 0.5);
+  await playSound(SOUNDS.celebration, 0.5);
 }
 
 // Initialize audio mode
@@ -102,7 +97,7 @@ export async function initAudio() {
     await setAudioModeAsync({
       playsInSilentMode: true,
       shouldPlayInBackground: false,
-      interruptionMode: 'mixWithOthers',
+      interruptionMode: 'duckOthers',
     });
   } catch {
     // Audio not available

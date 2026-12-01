@@ -13,10 +13,10 @@
   "dependencies": {
     "@expo-google-fonts/barlow": "^0.4.1",
     "@expo-google-fonts/libre-baskerville": "^0.4.3",
-    "@react-native-async-storage/async-storage": "^2.2.0",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/native": "^7.1.33",
     "@react-navigation/native-stack": "^7.14.4",
-    "@vercel/analytics": "^2.0.0",
+    "@vercel/analytics": "^1.6.1",
     "expo": "~55.0.32",
     "expo-asset": "~55.0.20",
     "expo-audio": "~55.0.18",
@@ -28,12 +28,12 @@
     "expo-notifications": "~55.0.27",
     "expo-status-bar": "~55.0.6",
     "react": "19.2.0",
-    "react-dom": "^19.2.0",
-    "react-native": "^0.83.10",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.10",
     "react-native-safe-area-context": "~5.6.2",
     "react-native-screens": "~4.23.0",
-    "react-native-svg": "^15.15.3",
-    "react-native-web": "^0.21.4"
+    "react-native-svg": "15.15.3",
+    "react-native-web": "~0.21.0"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",
