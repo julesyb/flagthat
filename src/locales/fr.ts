@@ -347,17 +347,6 @@ const fr: DeepPartial<TranslationStrings> = {
     close: 'Fermer',
   },
 
-  support: {
-    title: 'Offrez-nous un caf\u00e9',
-    subtitle: 'Flag That est gratuit. Regardez une courte vidéo pour nous aider.',
-    watchButton: 'Regarder une vid\u00e9o',
-    watchAgain: 'Regarder',
-    thankYou: 'Vous \u00eates formidable. Merci !',
-    totalWatched: 'Soutenu {count} fois',
-    totalWatchedPlural: 'Soutenu {count} fois',
-    adFailed: 'Rien de disponible pour le moment. R\u00e9essayez plus tard !',
-  },
-
   browse: {
     title: 'Parcourir',
     countriesLabel: 'pays',

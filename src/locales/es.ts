@@ -347,17 +347,6 @@ const es: DeepPartial<TranslationStrings> = {
     close: 'Cerrar',
   },
 
-  support: {
-    title: 'Inv\u00edtanos a un caf\u00e9',
-    subtitle: 'Flag That es gratis. Mira un video corto para ayudarnos.',
-    watchButton: 'Ver un video',
-    watchAgain: 'Ver',
-    thankYou: 'Eres el mejor. \u00a1Gracias!',
-    totalWatched: 'Apoyado {count} vez',
-    totalWatchedPlural: 'Apoyado {count} veces',
-    adFailed: 'Nada disponible ahora. \u00a1Int\u00e9ntalo m\u00e1s tarde!',
-  },
-
   browse: {
     title: 'Explorar',
     countriesLabel: 'pa\u00edses',

@@ -355,18 +355,6 @@ const en = {
     close: 'Close',
   },
 
-  // ─── Support ───────────────────────────────────────────
-  support: {
-    title: 'Buy us a coffee',
-    subtitle: 'Flag That is free. Watch a short video to help keep it that way.',
-    watchButton: 'Watch a Video',
-    watchAgain: 'Watch',
-    thankYou: 'You are the best. Thank you!',
-    totalWatched: 'Supported {count} time',
-    totalWatchedPlural: 'Supported {count} times',
-    adFailed: 'Nothing available right now. Try again later!',
-  },
-
   // ─── Browse Screen ──────────────────────────────────────
   browse: {
     title: 'Browse',

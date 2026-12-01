@@ -347,17 +347,6 @@ const de: DeepPartial<TranslationStrings> = {
     close: 'Schließen',
   },
 
-  support: {
-    title: 'Spendier uns einen Kaffee',
-    subtitle: 'Flag That ist kostenlos. Schau ein kurzes Video, um uns zu helfen.',
-    watchButton: 'Video ansehen',
-    watchAgain: 'Ansehen',
-    thankYou: 'Du bist spitze. Danke!',
-    totalWatched: '{count} Mal unterst\u00fctzt',
-    totalWatchedPlural: '{count} Mal unterst\u00fctzt',
-    adFailed: 'Gerade nichts verf\u00fcgbar. Versuch es sp\u00e4ter!',
-  },
-
   browse: {
     title: 'Durchsuchen',
     countriesLabel: 'L\u00e4nder',

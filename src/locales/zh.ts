@@ -347,17 +347,6 @@ const zh: DeepPartial<TranslationStrings> = {
     close: '关闭',
   },
 
-  support: {
-    title: '\u8bf7\u6211\u4eec\u559d\u676f\u5496\u5561',
-    subtitle: 'Flag That 免费使用。看一个短视频来支持我们。',
-    watchButton: '\u89c2\u770b\u89c6\u9891',
-    watchAgain: '\u89c2\u770b',
-    thankYou: '\u4f60\u592a\u68d2\u4e86\uff0c\u8c22\u8c22\uff01',
-    totalWatched: '\u5df2\u652f\u6301{count}\u6b21',
-    totalWatchedPlural: '\u5df2\u652f\u6301{count}\u6b21',
-    adFailed: '\u6682\u65e0\u53ef\u7528\u5185\u5bb9\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5\uff01',
-  },
-
   browse: {
     title: '\u6d4f\u89c8',
     countriesLabel: '\u4e2a\u56fd\u5bb6',

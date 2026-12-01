@@ -347,17 +347,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     close: 'Fechar',
   },
 
-  support: {
-    title: 'Pague-nos um caf\u00e9',
-    subtitle: 'Flag That é gratuito. Assista a um vídeo curto para ajudar.',
-    watchButton: 'Assistir um v\u00eddeo',
-    watchAgain: 'Assistir',
-    thankYou: 'Voc\u00ea \u00e9 demais. Obrigado!',
-    totalWatched: 'Apoiado {count} vez',
-    totalWatchedPlural: 'Apoiado {count} vezes',
-    adFailed: 'Nada dispon\u00edvel agora. Tente mais tarde!',
-  },
-
   browse: {
     title: 'Explorar',
     countriesLabel: 'pa\u00edses',
