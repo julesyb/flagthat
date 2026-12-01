@@ -38,7 +38,7 @@
 - **Region/filter chips**: Gold background when active.
 
 ## Architecture
-- React Native / Expo SDK 55 (iOS, Android, Web)
+- React Native / Expo SDK 58 (iOS, Android, Web)
 - Local-first: all data stored via AsyncStorage, no backend
 - Navigation: React Navigation native stack
 - State: local component state + AsyncStorage persistence

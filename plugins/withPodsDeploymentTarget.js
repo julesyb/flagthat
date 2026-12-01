@@ -4,7 +4,7 @@
 //   iOS 9-13 that newer Xcode rejects ("supported range is 15.0 to ...")
 // Everything must match: Xcode refuses an app target older than the
 // modules it imports ("compiling for iOS 15.1, but module 'Expo' has a
-// minimum deployment target of iOS 16.0").
+// minimum deployment target of iOS 16.0"). Target comes from app.json.
 const {
   withDangerousMod,
   withPodfileProperties,
@@ -66,7 +66,7 @@ function withPodTargets(config, target) {
   ]);
 }
 
-module.exports = function withPodsDeploymentTarget(config, { target = '16.0' } = {}) {
+module.exports = function withPodsDeploymentTarget(config, { target = '16.4' } = {}) {
   config = withPodfilePlatform(config, target);
   config = withAppTarget(config, target);
   return withPodTargets(config, target);

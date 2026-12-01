@@ -7,11 +7,14 @@ external console/account.
 
 ## Status summary
 
-Re-audit (2026-12-01): dependencies realigned to Expo SDK 55 (expo 55.0.32,
-react-native 0.83.10). `expo-av` (dropped from SDK 55) replaced with
+Upgrade (2026-12-01): Expo SDK 58 (expo 58.1.0, react-native 0.88.1). SDK 58
+starts the app through a UIScene `SceneDelegate`, which the iOS 27 SDK
+requires (SDK 55 builds made with the iOS 27 SDK crashed on launch). Minimum
+iOS is now 16.4, the lowest SDK 58 supports. Earlier: dependencies realigned
+to Expo SDK 55. `expo-av` (dropped from SDK 55) replaced with
 `expo-audio`; AsyncStorage pinned back to the SDK 55 version (2.2.0); unused
 `expo-sensors` and `expo-screen-orientation` removed. The `expo-audio` plugin
-is set so no background-audio mode or Android microphone permission is added.
+is set so no background-audio mode or microphone permission is added.
 Screens now use `SafeAreaView` from `react-native-safe-area-context`. Game,
 deep-link, stats and privacy-page fixes are listed in the pull request.
 `tsc --noEmit` clean, 627/627 tests pass, web export builds. Still needed: one
@@ -143,7 +146,7 @@ None of this lives in the repo; prepare it before submission:
 
 ## Notes
 
-- `minimumOSVersion: 16.0` (iOS) and `minSdkVersion: 24` / `targetSdkVersion: 35`
+- `minimumOSVersion: 16.4` (iOS) and `minSdkVersion: 24` / `targetSdkVersion: 35`
   (Android) meet current store requirements.
 - No custom native modules beyond Expo config plugins
   (`expo-screen-orientation`, `expo-notifications`), so the managed EAS build
