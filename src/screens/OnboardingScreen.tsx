@@ -1,12 +1,6 @@
 import React, { useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StatusBar,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, StatusBar, ScrollView } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fontFamily, fontSize, spacing, borderRadius, buildButtons, typography, ThemeColors } from '../utils/theme';
@@ -17,6 +11,7 @@ import { skipOnboarding } from '../utils/storage';
 import { RootStackParamList } from '../types/navigation';
 import { CategoryId, BASELINE_REGIONS, GameConfig } from '../types';
 import { PlayIcon, CrosshairIcon, CompassIcon, FlagIcon, ClockIcon } from '../components/Icons';
+import Wordmark from '../components/Wordmark';
 import ScreenContainer from '../components/ScreenContainer';
 import { t } from '../utils/i18n';
 import { UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME } from '../utils/config';
@@ -138,10 +133,7 @@ export default function OnboardingScreen({ navigation }: Props) {
         <ScreenContainer>
           {/* ── HEADER ── */}
           <View style={styles.header}>
-            <Text style={styles.wordmark}>
-              <Text style={styles.wmFlag}>Flag</Text>
-              <Text style={styles.wmThat}>That</Text>
-            </Text>
+            <Wordmark />
           </View>
 
           {/* ── WELCOME ── */}
@@ -152,26 +144,24 @@ export default function OnboardingScreen({ navigation }: Props) {
 
           {/* ── GIVE IT A TRY (primary quick-play) ── */}
           <View style={styles.tryWrap}>
-            <TouchableOpacity
+            <PressableScale
               style={styles.tryBtn}
               onPress={playTry}
-              activeOpacity={0.85}
               accessibilityRole="button"
               accessibilityLabel={t('onboarding.giveItATry')}
             >
               <Text style={styles.tryBtnText}>{t('onboarding.giveItATry')}</Text>
-              <PlayIcon size={15} color={colors.playText} />
-            </TouchableOpacity>
+              <PlayIcon size={15} color={colors.accentInk} />
+            </PressableScale>
           </View>
 
           {/* ── ACTION SQUARES ── */}
           <View style={styles.grid}>
             {squares.map((sq) => (
-              <TouchableOpacity
+              <PressableScale
                 key={sq.key}
                 style={styles.square}
                 onPress={sq.onPress}
-                activeOpacity={0.85}
                 accessibilityRole="button"
                 accessibilityLabel={sq.a11yLabel}
                 accessibilityHint={sq.a11yHint}
@@ -183,7 +173,7 @@ export default function OnboardingScreen({ navigation }: Props) {
                   <Text style={styles.squareTitle} numberOfLines={2}>{sq.title}</Text>
                   <Text style={styles.squareSub} numberOfLines={2}>{sq.subtitle}</Text>
                 </View>
-              </TouchableOpacity>
+              </PressableScale>
             ))}
           </View>
 
@@ -213,20 +203,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
-  wordmark: {
-    lineHeight: 28,
-  },
-  wmFlag: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.title,
-    color: colors.ink,
-    letterSpacing: -0.4,
-  },
-  wmThat: {
-    fontFamily: fontFamily.displayItalic,
-    fontSize: fontSize.title,
-    color: colors.goldText,
-  },
 
   // ── Welcome
   welcomeWrap: {
@@ -253,15 +229,11 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingTop: spacing.xs,
   },
   tryBtn: {
-    ...btn.primary,
+    ...btn.accent,
     alignSelf: 'stretch',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
   },
   tryBtnText: {
-    ...btn.primaryText,
+    ...btn.accentText,
   },
 
   // ── Action squares grid

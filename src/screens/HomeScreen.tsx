@@ -1,13 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StatusBar,
-  Animated,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, StatusBar, Animated, ScrollView } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
@@ -21,6 +14,7 @@ import { generateQuestions, getDailyConfig, getDailyVariant } from '../utils/gam
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, UserStats, GameQuestion, CategoryId, BASELINE_REGIONS } from '../types';
 import { PlayIcon, ChevronRightIcon, CheckIcon, LinkIcon, CalendarIcon, GlobeIcon, ClockIcon, PuzzleIcon, EyeIcon, CrosshairIcon } from '../components/Icons';
+import Wordmark from '../components/Wordmark';
 import FlagImage from '../components/FlagImage';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
@@ -106,17 +100,16 @@ function FlagTeaser({ onAnswer }: { onAnswer?: () => void }) {
           { opacity: optAnims[idx], transform: [{ scale: optAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }] },
         ]}
       >
-        <TouchableOpacity
+        <PressableScale
           style={[styles.optBtn, showCorrect && styles.optCorrect, showWrong && styles.optWrong]}
           onPress={() => handlePick(opt)}
-          activeOpacity={0.8}
           disabled={picked !== null}
           accessibilityRole="button"
           accessibilityLabel={translateName(opt)}
           accessibilityState={{ disabled: picked !== null }}
         >
           <Text style={[styles.optText, showCorrect && styles.optTextCorrect, showWrong && styles.optTextWrong]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{translateName(opt)}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </Animated.View>
     );
   };
@@ -260,7 +253,7 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'daily',
       title: t('home.daily'),
       tag: dailyDone ? t('home.comeBackTomorrow') : dailyTagText,
-      icon: <CalendarIcon size={20} color={dailyDone ? colors.textTertiary : colors.modeGold} />,
+      icon: <CalendarIcon size={20} color={dailyDone ? colors.textTertiary : colors.accentText} />,
       accent: colors.modeGold,
       titleColor: dailyDone ? colors.textTertiary : colors.goldText,
       disabled: dailyDone,
@@ -283,7 +276,7 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'timeattack',
       title: t('home.timedQuiz'),
       tag: t('home.timedQuizTag'),
-      icon: <ClockIcon size={20} color={colors.modeRed} />,
+      icon: <ClockIcon size={20} color={colors.textSecondary} />,
       accent: colors.modeRed,
       onPress: () => {
         hapticTap();
@@ -298,7 +291,7 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'impostor',
       title: t('home.flagImpostor'),
       tag: t('home.flagImpostorDesc'),
-      icon: <EyeIcon size={20} color={colors.modeGreen} />,
+      icon: <EyeIcon size={20} color={colors.textSecondary} />,
       accent: colors.modeGreen,
       onPress: () => {
         hapticTap();
@@ -313,7 +306,7 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'flagpuzzle',
       title: t('setup.flagPuzzle'),
       tag: t('setup.flagPuzzleDesc'),
-      icon: <PuzzleIcon size={20} color={colors.modePurple} />,
+      icon: <PuzzleIcon size={20} color={colors.textSecondary} />,
       accent: colors.modePurple,
       onPress: () => {
         hapticTap();
@@ -328,7 +321,7 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'geofacts',
       title: t('home.geoFacts'),
       tag: t('home.geoFactsDesc'),
-      icon: <GlobeIcon size={20} color={colors.modeBlue} />,
+      icon: <GlobeIcon size={20} color={colors.textSecondary} />,
       accent: colors.modeBlue,
       onPress: () => {
         hapticTap();
@@ -341,9 +334,8 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'practiceWeak',
       title: t('home.practiceWeak'),
       tag: weakFlagCount === 1 ? t('home.flagsToReview', { count: weakFlagCount }) : t('home.flagsToReviewPlural', { count: weakFlagCount }),
-      icon: <CrosshairIcon size={20} color={colors.modeRed} />,
+      icon: <CrosshairIcon size={20} color={colors.textSecondary} />,
       accent: colors.modeRed,
-      titleColor: colors.red,
       onPress: () => {
         hapticTap();
         navigation.navigate('Game', {
@@ -357,9 +349,8 @@ export default function HomeScreen({ navigation }: Props) {
       key: 'join',
       title: t('challenge.joinTitle'),
       tag: t('challenge.codeHint'),
-      icon: <LinkIcon size={20} color={colors.goldText} />,
+      icon: <LinkIcon size={20} color={colors.textSecondary} />,
       accent: colors.modeGold,
-      titleColor: colors.goldText,
       onPress: () => {
         hapticTap();
         navigation.navigate('JoinChallenge');
@@ -377,10 +368,7 @@ export default function HomeScreen({ navigation }: Props) {
         <ScreenContainer>
         {/* ── HEADER ── */}
         <View style={styles.header}>
-          <Text style={styles.wordmark}>
-            <Text style={styles.wmFlag}>Flag</Text>
-            <Text style={styles.wmThat}>That</Text>
-          </Text>
+          <Wordmark />
           <StreakPill
             days={dayStreak}
             onPress={() => navigation.navigate('Stats')}
@@ -453,10 +441,10 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* ── PLAY NOW ── */}
         <Animated.View style={[styles.playWrap, { transform: [{ scale: playBtnScale }] }]}>
-          <TouchableOpacity style={styles.playBtn} onPress={play} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={t('home.playNow')}>
+          <PressableScale style={styles.playBtn} onPress={play} accessibilityRole="button" accessibilityLabel={t('home.playNow')}>
             <Text style={styles.playBtnText}>{t('home.playNow')}</Text>
-            <PlayIcon size={14} color={colors.playText} />
-          </TouchableOpacity>
+            <PlayIcon size={14} color={colors.accentInk} />
+          </PressableScale>
         </Animated.View>
 
         {/* ── FACT OF THE DAY ── */}
@@ -468,17 +456,16 @@ export default function HomeScreen({ navigation }: Props) {
         <View style={styles.sectionWrap}>
           <View style={styles.sectionHead}>
             <Text style={styles.sectionLbl}>{t('home.gameModes')}</Text>
-            <TouchableOpacity onPress={() => navigation.navigate('GameSetup')} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('common.seeAllModes')}>
+            <PressableScale onPress={() => navigation.navigate('GameSetup')} accessibilityRole="button" accessibilityLabel={t('common.seeAllModes')}>
               <Text style={styles.sectionAll}>{t('common.all')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
 
           <View style={styles.modeList}>
             {modes.map((m) => (
-              <TouchableOpacity
+              <PressableScale
                 key={m.key}
                 style={[styles.modeCard, m.disabled && styles.modeCardDisabled]}
-                activeOpacity={m.disabled ? 1 : 0.85}
                 disabled={m.disabled}
                 onPress={m.onPress}
                 accessibilityRole="button"
@@ -486,7 +473,7 @@ export default function HomeScreen({ navigation }: Props) {
                 accessibilityHint={m.a11yHint}
                 accessibilityState={{ disabled: !!m.disabled }}
               >
-                <View style={[styles.modeIcon, { backgroundColor: m.accent + '22' }]}>
+                <View style={styles.modeIcon}>
                   {m.icon}
                 </View>
                 <View style={styles.modeTextWrap}>
@@ -497,8 +484,8 @@ export default function HomeScreen({ navigation }: Props) {
                 </View>
                 {m.done
                   ? <CheckIcon size={16} color={colors.success} />
-                  : <ChevronRightIcon size={16} color={colors.dim} />}
-              </TouchableOpacity>
+                  : <ChevronRightIcon size={16} color={colors.textTertiary} />}
+              </PressableScale>
             ))}
           </View>
         </View>
@@ -513,9 +500,8 @@ export default function HomeScreen({ navigation }: Props) {
                   {t('onboarding.regionsComplete', { count: onboardingCount, total: BASELINE_REGIONS.length })}
                 </Text>
               </View>
-              <TouchableOpacity
+              <PressableScale
                 style={styles.onboardingCta}
-                activeOpacity={0.85}
                 onPress={() => {
                   hapticTap();
                   const count = getCategoryCount(nextRegion as CategoryId);
@@ -529,7 +515,7 @@ export default function HomeScreen({ navigation }: Props) {
               >
                 <Text style={styles.onboardingCtaText}>{t(`categories.${nextRegion}`)}</Text>
                 <ChevronRightIcon size={14} color={colors.playText} />
-              </TouchableOpacity>
+              </PressableScale>
             </View>
             <View style={styles.onboardingBarRow}>
               <View style={styles.onboardingBar}>
@@ -548,13 +534,12 @@ export default function HomeScreen({ navigation }: Props) {
                 const result = baseline?.regions[r];
                 const isDone = !!result;
                 return (
-                  <TouchableOpacity
+                  <PressableScale
                     key={r}
                     style={[
                       styles.onboardingChip,
                       isDone ? styles.onboardingChipDone : styles.onboardingChipPending,
                     ]}
-                    activeOpacity={isDone ? 1 : 0.7}
                     disabled={isDone}
                     onPress={() => {
                       hapticTap();
@@ -575,7 +560,7 @@ export default function HomeScreen({ navigation }: Props) {
                       {t(`categories.${r}`)}
                     </Text>
                     {isDone && <Text style={styles.onboardingChipPct}>{result!.accuracy}%</Text>}
-                  </TouchableOpacity>
+                  </PressableScale>
                 );
               })}
             </View>
@@ -613,20 +598,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
-  },
-  wordmark: {
-    lineHeight: 28,
-  },
-  wmFlag: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.title,
-    color: colors.ink,
-    letterSpacing: -0.4,
-  },
-  wmThat: {
-    fontFamily: fontFamily.displayItalic,
-    fontSize: fontSize.title,
-    color: colors.goldText,
   },
   // ── Onboarding progress
   onboardingWrap: {
@@ -668,8 +639,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   onboardingCtaText: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.xs,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
     color: colors.playText,
   },
   onboardingBarRow: {
@@ -683,7 +653,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   onboardingBarFill: {
     height: 6,
-    backgroundColor: colors.success,
+    backgroundColor: colors.text,
     borderRadius: borderRadius.full,
   },
   onboardingMotivation: {
@@ -720,14 +690,14 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     color: colors.textTertiary,
   },
   onboardingChipTextDone: {
-    color: colors.success,
+    color: colors.successText,
   },
   onboardingChipTextPending: {
     color: colors.goldText,
   },
   onboardingChipPct: {
     ...typography.tag,
-    color: colors.success,
+    color: colors.successText,
   },
 
   // ── Hero flag teaser (light mode - no dark background)
@@ -790,10 +760,10 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     textAlign: 'center',
   },
   optTextCorrect: {
-    color: colors.success,
+    color: colors.successText,
   },
   optTextWrong: {
-    color: colors.error,
+    color: colors.errorText,
   },
 
   // ── Teaser result
@@ -804,15 +774,14 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   teaserResultText: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.lg,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
     color: colors.ink,
   },
   teaserResultCorrect: {
-    color: colors.success,
+    color: colors.successText,
   },
   teaserResultWrong: {
-    color: colors.error,
+    color: colors.errorText,
     fontSize: fontSize.lg,
   },
   // ── Play button
@@ -821,15 +790,12 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     paddingTop: spacing.md,
     paddingBottom: spacing.xs,
   },
+  // The screen's one accent moment
   playBtn: {
-    ...btn.primary,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm + spacing.xs,
+    ...btn.accent,
   },
   playBtnText: {
-    ...btn.primaryText,
+    ...btn.accentText,
   },
 
   // ── Game modes
@@ -849,7 +815,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   sectionAll: {
     ...typography.captionBold,
-    color: colors.goldText,
+    color: colors.textSecondary,
   },
   modeList: {
     gap: spacing.sm,
@@ -860,7 +826,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     gap: spacing.md,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.lg,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
@@ -869,9 +835,8 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     opacity: 0.6,
   },
   modeIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: borderRadius.md,
+    width: 24,
+    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

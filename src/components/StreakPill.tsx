@@ -1,11 +1,9 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, spacing, borderRadius, fontFamily, fontSize } from '../utils/theme';
-import { FlameIcon } from './Icons';
 import { t } from '../utils/i18n';
-
-const MAX_PIPS = 7;
+import PressableScale from './PressableScale';
 
 interface Props {
   days: number;
@@ -13,39 +11,32 @@ interface Props {
   accessibilityHint?: string;
 }
 
-/** Day streak pill: flame, streak number, and up to 7 pip dots. */
+/** Day streak pill: accent dot, streak number, "day streak". */
 export default function StreakPill({ days, onPress, accessibilityHint }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const active = days > 0;
-  const lit = Math.min(days, MAX_PIPS);
+  const label = t('home.streakA11y', { count: days });
 
   const content = (
     <>
-      <FlameIcon size={16} color={active ? colors.goldBright : colors.textTertiary} />
-      <Text style={[styles.num, !active && styles.numInactive]}>{days}</Text>
-      <View style={styles.pips}>
-        {Array.from({ length: MAX_PIPS }).map((_, i) => (
-          <View key={i} style={[styles.pip, i < lit && styles.pipLit]} />
-        ))}
-      </View>
+      <View style={[styles.dot, !active && styles.dotOff]} />
+      <Text style={[styles.num, !active && styles.numOff]}>{days}</Text>
+      <Text style={styles.word}>{t('home.dayStreak')}</Text>
     </>
   );
 
-  const label = t('home.streakA11y', { count: days });
-
   if (onPress) {
     return (
-      <TouchableOpacity
+      <PressableScale
         style={styles.pill}
         onPress={onPress}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint={accessibilityHint}
       >
         {content}
-      </TouchableOpacity>
+      </PressableScale>
     );
   }
 
@@ -61,34 +52,36 @@ const createStyles = (colors: ThemeColors) =>
     pill: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: spacing.sm,
-      paddingVertical: spacing.sm,
-      paddingHorizontal: spacing.md,
+      gap: spacing.xs + 2,
+      minHeight: 36,
+      paddingHorizontal: spacing.sm + 4,
       borderRadius: borderRadius.full,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.line,
       backgroundColor: colors.surface,
+    },
+    dot: {
+      width: 7,
+      height: 7,
+      borderRadius: borderRadius.full,
+      backgroundColor: colors.accentMark,
+    },
+    dotOff: {
+      backgroundColor: colors.track,
     },
     num: {
       fontFamily: fontFamily.display,
       fontSize: fontSize.lg,
-      color: colors.gold,
-      lineHeight: 22,
+      lineHeight: 24,
+      color: colors.accentText,
+      fontVariant: ['tabular-nums'],
     },
-    numInactive: {
+    numOff: {
       color: colors.textTertiary,
     },
-    pips: {
-      flexDirection: 'row',
-      gap: spacing.xs,
-    },
-    pip: {
-      width: 6,
-      height: 6,
-      borderRadius: borderRadius.full,
-      backgroundColor: colors.pipInactive,
-    },
-    pipLit: {
-      backgroundColor: colors.pipActive,
+    word: {
+      fontFamily: fontFamily.body,
+      fontSize: fontSize.sm,
+      color: colors.textSecondary,
     },
   });

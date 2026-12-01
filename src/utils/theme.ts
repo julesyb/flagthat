@@ -1,200 +1,180 @@
 // =====================
-// BRAND GUIDELINES - Flag That
-// Voice: Playful. Confident. Nostalgic-modern.
+// DESIGN SYSTEM - Flag That (part of the "That" apps family)
 //
-// Typography: Two font families only.
-//   LibreBaskerville - display / editorial headings (Flag That wordmark, big numbers)
-//   Barlow - everything else (body, labels, buttons, gameplay, UI)
+// Look: strict. Near-black or near-white ground, three greys for hierarchy,
+// thin borders instead of shadows, one accent (amber), and
+// green/red reserved for right and wrong answers.
+//
+// Typography: two families only.
+//   Big Shoulders - headings, big numbers, the wordmark (20px and up)
+//   Atkinson Hyperlegible - everything else
 //
 // Rules:
-// - Rounded corners on cards and interactive elements (sm-xl scale).
-// - No gradients. Flat color planes.
-// - No drop shadows except offset hard shadows on hover.
-// - Gold is the primary CTA accent. Red reserved for errors and difficulty.
-// - No emoji anywhere in the UI. Use SVG icons from Icons.tsx.
-// - No em dashes in user-facing text. Use hyphens or commas.
-//
-// Palette: Warm-neutral (modern warmth meets clean polish).
-//   Warm parchment backgrounds, midnight ink text,
-//   gold CTA accent, green/red/blue/purple pops for variety.
+// - No gradients, no drop shadows (one soft shadow under the game flag only).
+// - No uppercase labels. Sentence case everywhere.
+// - Green and red mean right and wrong only. Always paired with a mark and a word.
+// - The accent shows as one block per screen at most, with near-black text on it.
+// - No emoji. SVG icons from Icons.tsx. No em dashes in user-facing text.
 // =====================
+
+import brandConfig from '../../brand.json';
+import { ensureContrast, inkOn, alpha } from './color';
 
 // Re-export config constants for backward compat
 export { APP_DOMAIN, APP_URL } from './config';
 
-// ---- Shared raw palette (constant across themes) ----
-const raw = {
-  gold: '#9A5C0A',
-  goldBright: '#E9BA4C',
-  goldShadow: '#5C3506',
-  red: '#C43030',
-  redLight: '#EC6666',
-  green: '#1E8F56',
-  greenBright: '#3DBF80',
-  blue: '#4DA8E8',
-  purple: '#A47FD4',
+// ---- Brand colour: the ONE place to change it is /brand.json ----
+// Every accent value below (text, marks, edges, tints, ink) is derived from
+// it and checked against WCAG, so a new colour stays accessible.
+
+const ACCENT = brandConfig.accent;
+const brand = {
+  accent: ACCENT,                 // accent blocks and the app icon tile
+  accentInk: inkOn(ACCENT),       // text and marks on accent blocks
   white: '#FFFFFF',
   black: '#000000',
 };
 
-// ---- Dark palette (DEFAULT) — aligned with HTML prototype vars ----
+// ---- Theme palettes. Every text pair below is checked to WCAG AA. ----
 const darkPalette = {
-  ink: '#EEE9E2',           // --ink: light text on dark background
-  inkSecondary: '#B8B2A8',  // --ink-2: secondary text
-  gold: raw.goldBright,     // Bright gold as CTA on dark
-  goldBright: raw.goldBright,
-  goldShadow: raw.goldShadow,
-  red: raw.redLight,        // Lighter red for dark bg readability
-  redLight: raw.redLight,
-  muted: '#8B8698',         // --muted: tertiary text
-  dim: '#3D3A4A',           // --dim: dimmed elements
-  paper: '#15141A',         // --bg: dark background
-  paperDark: '#1D1C23',     // --surface: raised dark surface
-  raise: '#25242D',         // --raise: secondary raised surface
-  white: raw.white,
-  black: raw.black,
-  green: raw.greenBright,   // Brighter green for dark bg
-  greenBright: raw.greenBright,
-  blue: raw.blue,
-  purple: raw.purple,
-  playText: '#130F00',      // --play-text: dark text on gold CTA
+  bg: '#0B0B0D',
+  surface: '#141417',
+  surface2: '#1B1B1F',        // key chips and quiet fills only; not for text3
+  line: 'rgba(255,255,255,0.08)', // decorative hairlines
+  lineControl: '#626267',     // edges of anything tappable (3:1)
+  track: '#5D5D62',           // empty progress segments (3:1)
+  text1: '#F2F3F5',
+  text2: '#9A9CA5',
+  text3: '#7E8086',
+  button: '#F2F3F5',
+  onButton: '#0B0B0D',
+  accentText: ensureContrast(ACCENT, '#141417', 4.5),  // accent as text on bg/surface
+  accentMark: ensureContrast(ACCENT, '#141417', 3),    // small marks (streak dot, tab marker)
+  accentBorder: ensureContrast(ACCENT, '#0B0B0D', 3),  // accent block edge
+  ok: '#22C55E',
+  okText: '#4ADE80',
+  okTint: '#0F2A19',
+  no: '#EF4444',
+  noText: '#F87171',
+  noTint: '#2C1214',
+  scrim: 'rgba(0,0,0,0.55)',
 };
 
-// ---- Light palette — warm parchment, classic Flag That ----
-const lightPalette = {
-  ink: '#1A1820',           // dark ink text
-  inkSecondary: '#5C5764',  // secondary text
-  gold: raw.gold,           // deeper gold for light bg
-  goldBright: raw.goldBright,
-  goldShadow: raw.goldShadow,
-  red: raw.red,             // standard red on light bg
-  redLight: raw.redLight,
-  muted: '#706A78',         // tertiary text
-  dim: '#D5CFC6',           // dimmed elements on light bg
-  paper: '#F5EFE6',         // warm parchment background
-  paperDark: '#FFFFFF',     // white surface cards
-  raise: '#EDE7DE',         // secondary raised surface
-  white: raw.white,
-  black: raw.black,
-  green: raw.green,         // standard green on light bg
-  greenBright: raw.greenBright,
-  blue: raw.blue,
-  purple: raw.purple,
-  playText: '#130F00',      // dark text on gold CTA
+const lightPalette: typeof darkPalette = {
+  bg: '#FBFBFA',
+  surface: '#FFFFFF',
+  surface2: '#F2F2F0',
+  line: '#E6E6E3',
+  lineControl: '#8B8D94',
+  track: '#8F9198',
+  text1: '#111114',
+  text2: '#565962',
+  text3: '#6B6E76',
+  button: '#111114',
+  onButton: '#FFFFFF',
+  accentText: ensureContrast(ACCENT, '#F2F2F0', 4.5),  // accent as text on bg/surface/surface2
+  accentMark: ensureContrast(ACCENT, '#FFFFFF', 3),    // small marks
+  accentBorder: ensureContrast(ACCENT, '#FFFFFF', 3),  // pale-ish blocks keep a visible edge
+  ok: '#16A34A',
+  okText: '#166534',
+  okTint: '#ECF8F0',
+  no: '#DC2626',
+  noText: '#B91C1C',
+  noTint: '#FDEEEE',
+  scrim: 'rgba(0,0,0,0.30)',
 };
 
 function buildColors(p: typeof darkPalette, isDark: boolean) {
-  const dk = isDark;
+  const accentAlpha = (a: number) => alpha(isDark ? ACCENT : p.accentText, a);
   return {
-    // Brand palette (direct access for commonly needed raw colors)
-    ink: p.ink,
-    red: p.red,
-    rule: dk ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)',
-    ruleDark: dk ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.10)',
-    white: p.white,
-    black: p.black,
-    gold: p.gold,
-    goldBright: p.goldBright,
-    // Gold for text and icons: bright gold only reads on dark surfaces
-    goldText: dk ? p.goldBright : p.gold,
-    purple: p.purple,
-    dim: p.dim,
+    // ---- Core tokens (use these in new code) ----
+    background: p.bg,
+    surface: p.surface,
+    surfaceSecondary: p.surface2,
+    line: p.line,
+    lineControl: p.lineControl,
+    track: p.track,
+    text: p.text1,
+    textSecondary: p.text2,
+    textTertiary: p.text3,
+    button: p.button,
+    onButton: p.onButton,
+    accentBlock: brand.accent,
+    accentBlockBorder: p.accentBorder,
+    accentInk: brand.accentInk,
+    accentText: p.accentText,
+    accentMark: p.accentMark,
+    success: p.ok,
+    successText: p.okText,
+    successBg: p.okTint,
+    error: p.no,
+    errorText: p.noText,
+    errorBg: p.noTint,
+    overlay: p.scrim,
+    white: brand.white,
+    black: brand.black,
 
-    // Semantic roles
-    primary: p.ink,
-    primaryLight: p.paperDark,
-    accent: p.gold,
-    accentLight: p.goldBright,
-    success: p.green,
-    error: p.red,
-    warning: p.gold,
-    background: p.paper,
-    surface: p.paperDark,
-    surfaceSecondary: p.raise,
-    text: p.ink,
-    textSecondary: p.inkSecondary,
-    textTertiary: p.muted,
-    border: dk ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)',
-    borderLight: dk ? 'rgba(255,255,255,0.13)' : 'rgba(0,0,0,0.12)',
-    shadow: dk ? 'rgba(0, 0, 0, 0.22)' : 'rgba(0, 0, 0, 0.10)',
-    overlay: 'rgba(0, 0, 0, 0.6)',
-    inkAlpha10: dk ? 'rgba(238, 233, 226, 0.10)' : 'rgba(26, 24, 32, 0.08)',
-    playText: p.playText,
+    // ---- Role aliases kept so every screen maps onto the new system ----
+    ink: p.text1,
+    primaryLight: p.surface,
+    red: p.no,
+    rule: p.line,
+    ruleDark: p.line,
+    border: p.line,
+    borderLight: p.lineControl,
+    // Old gold roles: fills and selected states become the neutral button,
+    // gold text becomes accent text.
+    gold: p.accentText,
+    goldBright: p.button,
+    goldText: p.accentText,
+    accent: p.accentText,
+    playText: p.onButton,
+    warning: p.accentText,
+    warningBg: accentAlpha(isDark ? 0.10 : 0.08),
+    accentBg: accentAlpha(isDark ? 0.08 : 0.06),
+    dim: p.track,
+    navBg: p.bg,
 
-    // Difficulty colors
-    diffEasy: dk ? raw.greenBright : raw.green,
-    diffMedium: raw.goldBright,
-    diffHard: dk ? raw.redLight : raw.red,
-    diffEasyBg: dk ? 'rgba(61, 191, 128, 0.12)' : 'rgba(30, 143, 86, 0.10)',
-    diffEasyBorder: dk ? 'rgba(61, 191, 128, 0.30)' : 'rgba(30, 143, 86, 0.25)',
-    diffMediumBg: 'rgba(233, 186, 76, 0.12)',
-    diffMediumBorder: dk ? 'rgba(233, 186, 76, 0.40)' : 'rgba(154, 92, 10, 0.25)',
-    diffHardBg: dk ? 'rgba(236, 102, 102, 0.12)' : 'rgba(196, 48, 48, 0.10)',
-    diffHardBorder: dk ? 'rgba(236, 102, 102, 0.30)' : 'rgba(196, 48, 48, 0.25)',
-    expertBg: dk ? 'rgba(164, 127, 212, 0.12)' : 'rgba(164, 127, 212, 0.10)',
-    expertBorder: dk ? 'rgba(164, 127, 212, 0.30)' : 'rgba(164, 127, 212, 0.25)',
+    // Difficulty: neutral. Green and red are reserved for right and wrong.
+    diffEasy: p.button,
+    diffMedium: p.button,
+    diffHard: p.button,
+    diffEasyBg: p.surface,
+    diffEasyBorder: p.lineControl,
+    diffMediumBg: p.surface,
+    diffMediumBorder: p.lineControl,
+    diffHardBg: p.surface,
+    diffHardBorder: p.lineControl,
 
-    // Translucent helpers
-    whiteAlpha15: dk ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.06)',
-    whiteAlpha20: dk ? 'rgba(255,255,255,0.20)' : 'rgba(0,0,0,0.08)',
-    whiteAlpha45: dk ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.20)',
-    whiteAlpha50: dk ? 'rgba(255,255,255,0.50)' : 'rgba(0,0,0,0.25)',
-    whiteAlpha60: dk ? 'rgba(255,255,255,0.60)' : 'rgba(0,0,0,0.35)',
-    whiteAlpha70: dk ? 'rgba(255,255,255,0.70)' : 'rgba(0,0,0,0.45)',
-
-    // Surface feedback
-    darkSurface: dk ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.04)',
-    darkBorder: dk ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)',
-    successOnDark: dk ? 'rgba(61,191,128,0.15)' : 'rgba(30,143,86,0.10)',
-    successBorderOnDark: dk ? 'rgba(61,191,128,0.35)' : 'rgba(30,143,86,0.25)',
-    successTextOnDark: dk ? raw.greenBright : raw.green,
-    errorOnDark: dk ? 'rgba(236,102,102,0.15)' : 'rgba(196,48,48,0.10)',
-    errorBorderOnDark: dk ? 'rgba(236,102,102,0.35)' : 'rgba(196,48,48,0.25)',
-    errorTextOnDark: dk ? raw.redLight : raw.red,
-
-    // Feedback backgrounds
-    successBg: dk ? 'rgba(61, 191, 128, 0.12)' : 'rgba(30, 143, 86, 0.10)',
-    errorBg: dk ? 'rgba(236, 102, 102, 0.12)' : 'rgba(196, 48, 48, 0.08)',
-    warningBg: 'rgba(233, 186, 76, 0.12)',
-    accentBg: 'rgba(233, 186, 76, 0.08)',
-
-    // Badge tier colors
+    // Badge tiers: medal colours are content, shown as small marks only
     tierBronze: '#C4884A',
     tierSilver: '#A0A0A0',
-    tierGold: raw.goldBright,
-    tierPlatinum: '#8B8DFF',
-
-    // Nav
-    navBg: dk ? 'rgba(21,20,26,0.97)' : 'rgba(245,239,230,0.97)',
+    tierGold: '#E9BA4C',  // medal gold, independent of the brand accent
+    tierPlatinum: '#9AA4FF',
 
     // Map
-    mapBackground: p.paperDark,
-    mapZoomSurface: dk ? 'rgba(29, 28, 35, 0.92)' : 'rgba(255, 255, 255, 0.92)',
+    mapBackground: p.surface,
+    mapZoomSurface: isDark ? 'rgba(20,20,23,0.92)' : 'rgba(255,255,255,0.92)',
 
-    // Streak / progress
-    pipActive: raw.goldBright,
-    pipInactive: p.dim,
 
-    // Gold alpha
-    goldAlpha10: 'rgba(233, 186, 76, 0.10)',
-    goldAlpha15: 'rgba(233, 186, 76, 0.15)',
-    goldAlpha50: 'rgba(233, 186, 76, 0.50)',
-    goldGlow0: 'rgba(201, 150, 12, 0)',
-    goldGlow35: 'rgba(201, 150, 12, 0.35)',
+    // Accent alpha (rare highlights)
+    goldAlpha10: accentAlpha(isDark ? 0.10 : 0.08),
+    goldAlpha15: accentAlpha(isDark ? 0.15 : 0.12),
+    goldAlpha50: accentAlpha(isDark ? 0.5 : 0.4),
 
-    // Mode bar colors (for game mode list)
-    modeRed: '#E05555',
-    modeGold: raw.goldBright,
-    modeBlue: raw.blue,
-    modeGreen: raw.greenBright,
-    modePurple: raw.purple,
+    // Mode list markers: neutral (no colour-coded bars)
+    modeRed: p.text3,
+    modeGold: p.text3,
+    modeBlue: p.text3,
+    modeGreen: p.text3,
+    modePurple: p.text3,
   };
 }
 
 export const darkColors = buildColors(darkPalette, true);
 export const lightColors = buildColors(lightPalette, false);
 
-/** Color values type — use with useTheme() hook */
+/** Color values type - use with useTheme() hook */
 export type ThemeColors = typeof darkColors;
 
 /** Theme mode preference */
@@ -231,62 +211,60 @@ export const spacing = {
 
 export const borderRadius = {
   none: 0,
-  xs: 2,
-  sm: 8,
-  md: 10,
-  lg: 14,
-  xl: 18,
+  xs: 4,   // key chips, thumbnails, progress segments
+  sm: 6,   // flags inside cards
+  md: 10,  // buttons, answer rows, game flag frame
+  lg: 12,  // lists, cards
+  xl: 20,  // bottom sheet top corners
   full: 999,
 };
 
-// Font family names — these must match the keys used when loading fonts
-// Two font families only:
-//   LibreBaskerville — display / editorial headings
-//   Barlow — everything else (body, labels, buttons, gameplay)
+// Font family names - must match the keys loaded in App.tsx.
+// Two families only:
+//   Big Shoulders - headings and numbers, 20px and up
+//   Atkinson Hyperlegible - everything else (400 regular, 700 bold)
 export const fontFamily = {
-  display: 'LibreBaskerville_700Bold',
-  displayItalic: 'LibreBaskerville_400Regular_Italic',
-  uiLabel: 'Barlow_600SemiBold',
-  uiLabelMedium: 'Barlow_500Medium',
-  body: 'Barlow_400Regular',
-  bodyMedium: 'Barlow_500Medium',
-  bodyBold: 'Barlow_600SemiBold',
+  display: 'BigShoulders_800ExtraBold',
+  displayItalic: 'BigShoulders_800ExtraBold',
+  uiLabel: 'AtkinsonHyperlegible_700Bold',
+  uiLabelMedium: 'AtkinsonHyperlegible_700Bold',
+  body: 'AtkinsonHyperlegible_400Regular',
+  bodyMedium: 'AtkinsonHyperlegible_400Regular',
+  bodyBold: 'AtkinsonHyperlegible_700Bold',
 };
 
-// ---- Type scale — single source of truth for every font size ----
-// 8-step ramp: 5 UI sizes + 3 display sizes. Minimum 12px for readability.
-// Every fontSize in the app must reference this scale — no math adjustments.
+// ---- Type scale - single source of truth for every font size ----
+// Text sizes (Atkinson) stay small and calm; display sizes (Big Shoulders,
+// a condensed face) run larger so they read at the same visual weight.
 export const fontSize = {
-  xs: 12,         // eyebrow labels, nav tabs, small caps, badges, chips
-  sm: 13,         // captions, subtitles, segment buttons, tags
-  body: 16,       // body text, labels, options, card titles
-  lg: 20,         // buttons, section titles, headings, stat values
-  title: 28,      // page titles, wordmark, large headings
-  display: 42,    // gameplay titles (Flash Flag), large stat numbers
-  hero: 72,       // hero display numbers, countdown feedback
+  xs: 12,         // labels, tab bar, chips
+  sm: 13,         // captions, meta, segment buttons
+  body: 16,       // body text, options, row titles
+  lg: 20,         // buttons labels are 16; this is section titles and stat values
+  title: 36,      // screen titles, wordmark
+  display: 52,    // big numbers
+  hero: 88,       // results score, countdown feedback
   countdown: 120, // full-screen countdown numbers
 };
 
 export const typography = {
-  // ── Page-level titles (LibreBaskerville 28px) ──
+  // Screen titles (Big Shoulders 36)
   title: {
     fontSize: fontSize.title,
     fontFamily: fontFamily.display,
-    letterSpacing: -0.5,
+    letterSpacing: 0,
   },
-  // ── Section headings (Barlow SemiBold 20px) ──
+  // Section headings (Atkinson Bold 20)
   heading: {
     fontSize: fontSize.lg,
     fontFamily: fontFamily.uiLabel,
-    letterSpacing: 0.3,
+    letterSpacing: -0.2,
   },
   headingUpper: {
     fontSize: fontSize.lg,
     fontFamily: fontFamily.uiLabel,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase' as const,
+    letterSpacing: -0.2,
   },
-  // ── Body text (Barlow 16px) ──
   body: {
     fontSize: fontSize.body,
     fontFamily: fontFamily.body,
@@ -295,7 +273,6 @@ export const typography = {
     fontSize: fontSize.body,
     fontFamily: fontFamily.bodyBold,
   },
-  // ── Captions / subtitles (Barlow 13px) ──
   caption: {
     fontSize: fontSize.sm,
     fontFamily: fontFamily.body,
@@ -303,21 +280,17 @@ export const typography = {
   captionBold: {
     fontSize: fontSize.sm,
     fontFamily: fontFamily.uiLabelMedium,
-    letterSpacing: 0.2,
   },
-  // ── Labels (Barlow Medium 16px) ──
   label: {
     fontSize: fontSize.body,
     fontFamily: fontFamily.bodyMedium,
   },
-  // ── Eyebrow labels (Barlow SemiBold 12px, uppercase) ──
+  // Eyebrow labels: small, sentence case, quiet
   eyebrow: {
     fontSize: fontSize.xs,
     fontFamily: fontFamily.uiLabel,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase' as const,
+    letterSpacing: 0.1,
   },
-  // ── Small text presets (12px) — for badges, chips, meta text ──
   micro: {
     fontSize: fontSize.xs,
     fontFamily: fontFamily.body,
@@ -330,72 +303,84 @@ export const typography = {
     fontSize: fontSize.xs,
     fontFamily: fontFamily.bodyBold,
   },
-  // ── Caption strong (13px SemiBold) — badge names, milestone titles ──
   captionStrong: {
     fontSize: fontSize.sm,
     fontFamily: fontFamily.bodyBold,
   },
-  // ── Small bold label (12px SemiBold, no uppercase) — nav tabs, score badges ──
   tag: {
     fontSize: fontSize.xs,
     fontFamily: fontFamily.uiLabel,
   },
-  // ── Action label (13px SemiBold, uppercase) — button text, CTAs ──
+  // Button and action labels: sentence case
   actionLabel: {
     fontSize: fontSize.sm,
     fontFamily: fontFamily.uiLabel,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase' as const,
+    letterSpacing: 0,
   },
-  // ── Display numerals (LibreBaskerville at lg/display/hero/countdown sizes) ──
+  // Numbers (Big Shoulders)
   statValue: {
-    fontSize: fontSize.lg,
+    fontSize: fontSize.lg + 8,
     fontFamily: fontFamily.display,
-    letterSpacing: -0.5,
+    letterSpacing: 0,
+    fontVariant: ['tabular-nums' as const],
   },
   displayValue: {
     fontSize: fontSize.display,
     fontFamily: fontFamily.display,
-    letterSpacing: -1,
+    letterSpacing: 0,
+    fontVariant: ['tabular-nums' as const],
   },
 };
 
 export function buildButtons(c: ThemeColors) {
   return {
     primary: {
-      backgroundColor: c.goldBright,
-      paddingVertical: 16,
+      backgroundColor: c.button,
+      minHeight: 48,
+      paddingVertical: 14,
       paddingHorizontal: 24,
       alignItems: 'center' as const,
-      borderRadius: borderRadius.lg,
-      shadowColor: raw.goldShadow,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 1,
-      shadowRadius: 0,
-      elevation: 3,
+      justifyContent: 'center' as const,
+      borderRadius: borderRadius.md,
     },
     primaryText: {
       fontFamily: fontFamily.uiLabel,
-      fontSize: fontSize.lg,
-      letterSpacing: 0.8,
-      textTransform: 'uppercase' as const,
-      color: c.playText,
+      fontSize: fontSize.body,
+      color: c.onButton,
     },
     secondary: {
       backgroundColor: c.surface,
-      paddingVertical: 16,
+      minHeight: 48,
+      paddingVertical: 14,
       paddingHorizontal: 24,
       alignItems: 'center' as const,
+      justifyContent: 'center' as const,
       borderWidth: 1,
-      borderColor: c.border,
-      borderRadius: borderRadius.lg,
+      borderColor: c.lineControl,
+      borderRadius: borderRadius.md,
     },
     secondaryText: {
       fontFamily: fontFamily.uiLabel,
-      fontSize: fontSize.lg,
-      letterSpacing: 0.8,
-      textTransform: 'uppercase' as const,
-      color: c.textSecondary,
+      fontSize: fontSize.body,
+      color: c.text,
+    },
+    // The screen's one accent moment (Play, Give it a try). At most one per screen.
+    accent: {
+      backgroundColor: c.accentBlock,
+      minHeight: 56,
+      paddingHorizontal: 24,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      flexDirection: 'row' as const,
+      gap: 8,
+      borderWidth: 1,
+      borderColor: c.accentBlockBorder,
+      borderRadius: borderRadius.md,
+    },
+    accentText: {
+      fontFamily: fontFamily.display,
+      fontSize: fontSize.lg + 4,
+      color: c.accentInk,
     },
   };
 }
@@ -409,9 +394,7 @@ export function buildNav(c: ThemeColors) {
     backText: {
       fontSize: fontSize.sm,
       fontFamily: fontFamily.bodyMedium,
-      letterSpacing: 0.3,
-      color: c.textTertiary,
-      textTransform: 'uppercase' as const,
+      color: c.textSecondary,
     },
   };
 }
@@ -427,40 +410,20 @@ export const layout = {
   },
 };
 
+// No drop shadows in the system. `flag` is the single soft shadow under the
+// big game flag; the others are kept as no-ops so older styles stay flat.
+const none = { shadowColor: '#000', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0, shadowRadius: 0, elevation: 0 };
 export const shadows = {
-  small: {
-    shadowColor: raw.black,
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 0,
-    elevation: 1,
-  },
-  medium: {
-    shadowColor: raw.black,
-    shadowOffset: { width: 4, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 0,
-    elevation: 2,
-  },
-  large: {
-    shadowColor: raw.black,
-    shadowOffset: { width: 5, height: 5 },
-    shadowOpacity: 0.6,
-    shadowRadius: 0,
-    elevation: 4,
-  },
-  gold: {
-    shadowColor: raw.goldShadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 3,
-  },
-  accent: {
-    shadowColor: raw.goldShadow,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.8,
-    shadowRadius: 0,
-    elevation: 3,
+  small: none,
+  medium: none,
+  large: none,
+  gold: none,
+  accent: none,
+  flag: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.25,
+    shadowRadius: 24,
+    elevation: 6,
   },
 };

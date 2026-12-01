@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import PressableScale from './PressableScale';
 import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
@@ -36,15 +37,14 @@ class ErrorBoundaryInner extends Component<Props & { colors: ThemeColors }, Stat
           <Text style={styles.subtitle}>
             {t('error.message')}
           </Text>
-          <TouchableOpacity
+          <PressableScale
             style={styles.button}
             onPress={this.handleReset}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={t('error.tryAgain')}
           >
             <Text style={styles.buttonText}>{t('error.tryAgain')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       );
     }

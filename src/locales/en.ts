@@ -143,6 +143,7 @@ const en = {
     typePlaceholder: 'Type your answer...',
     learnTitle: 'Not quite',
     youPicked: 'You picked {name}',
+    yourPick: 'Your pick',
     answer: 'The answer was {name}',
     gotIt: 'Got it',
   },

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import PressableScale from './PressableScale';
 import { spacing, buildNav, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
@@ -39,15 +40,14 @@ export default function GameTopBar({ onExit, center, right }: GameTopBarProps) {
 
   return (
     <View style={styles.topBar} nativeID={BAR_ID}>
-      <TouchableOpacity
+      <PressableScale
         onPress={onExit}
         style={styles.exitButton}
-        activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={t('common.exit')}
       >
         <CrossIcon size={20} color={colors.textTertiary} />
-      </TouchableOpacity>
+      </PressableScale>
       <View style={styles.centerSlot}>{center}</View>
       {right ?? <View style={styles.spacer} />}
     </View>

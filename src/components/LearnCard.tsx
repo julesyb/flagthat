@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
+import { prefersReducedMotion } from '../hooks/useReduceMotion';
+import PressableScale from './PressableScale';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, spacing, borderRadius, fontFamily, fontSize, typography, buildButtons } from '../utils/theme';
 import { FlagItem } from '../types';
@@ -40,7 +42,8 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
   const drag = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    Animated.spring(slide, { toValue: 1, useNativeDriver: true, tension: 90, friction: 12 }).start();
+    if (prefersReducedMotion()) slide.setValue(1);
+    else Animated.spring(slide, { toValue: 1, useNativeDriver: true, tension: 90, friction: 12 }).start();
   }, [slide]);
 
   const handleDone = () => {
@@ -114,15 +117,14 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
           {pickedFlag && pickedFlag.id !== answer.id && column(pickedFlag, 'game.youPicked')}
           {column(answer, 'game.answer')}
         </View>
-        <TouchableOpacity
+        <PressableScale
           style={[btn.primary, styles.button]}
           onPress={handleDone}
-          activeOpacity={0.85}
           accessibilityRole="button"
           accessibilityLabel={t('game.gotIt')}
         >
           <Text style={btn.primaryText}>{t('game.gotIt')}</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </Animated.View>
     </View>
   );

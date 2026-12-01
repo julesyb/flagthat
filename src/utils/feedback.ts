@@ -38,10 +38,26 @@ export async function hapticWrong() {
   } catch {}
 }
 
+// A press can trigger more than one tap (the pressable and its handler).
+// Taps within this window count as one so the phone never double-buzzes.
+const TAP_DEDUPE_MS = 120;
+let lastTapAt = 0;
+
 export async function hapticTap() {
   if (!hapticsEnabled) return;
+  const now = Date.now();
+  if (now - lastTapAt < TAP_DEDUPE_MS) return;
+  lastTapAt = now;
   try {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  } catch {}
+}
+
+/** Subtle tick for selection changes (segments, chips, toggles). */
+export async function hapticSelect() {
+  if (!hapticsEnabled) return;
+  try {
+    await Haptics.selectionAsync();
   } catch {}
 }
 

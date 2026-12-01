@@ -139,6 +139,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     typePlaceholder: 'Sua resposta...',
     learnTitle: 'Quase',
     youPicked: 'Você escolheu {name}',
+    yourPick: 'Sua escolha',
     answer: 'A resposta era {name}',
     gotIt: 'Entendi',
   },

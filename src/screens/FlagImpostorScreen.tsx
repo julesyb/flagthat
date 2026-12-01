@@ -1,12 +1,6 @@
 import React, { useState, useMemo, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Animated,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Animated } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Rect, Path } from 'react-native-svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -534,7 +528,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
               const showAsFake = isRevealed && item.isFake;
 
               return (
-                <TouchableOpacity
+                <PressableScale haptic={false}
                   key={item.index}
                   style={[
                     styles.gridCard,
@@ -543,7 +537,6 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
                     wrongPick && styles.gridCardWrong,
                   ]}
                   onPress={() => handlePick(item.index)}
-                  activeOpacity={0.7}
                   disabled={picked !== null}
                   accessibilityRole="button"
                   accessibilityLabel={
@@ -579,15 +572,15 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
 
                   {isRevealed && item.isFake && (
                     <View style={styles.badge}>
-                      <CrossIcon size={16} color={colors.white} />
+                      <CrossIcon size={16} color={colors.accentInk} />
                     </View>
                   )}
                   {correctPick && (
                     <View style={[styles.badge, styles.badgeCorrect]}>
-                      <CheckIcon size={16} color={colors.white} />
+                      <CheckIcon size={16} color={colors.accentInk} />
                     </View>
                   )}
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -597,9 +590,9 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
 
       {picked !== null && (
         <View style={styles.bottomBar}>
-          <TouchableOpacity style={styles.actionButton} onPress={handleNext} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={isLastRound ? t('common.seeResults') : t('common.next')}>
+          <PressableScale style={styles.actionButton} onPress={handleNext} accessibilityRole="button" accessibilityLabel={isLastRound ? t('common.seeResults') : t('common.next')}>
             <Text style={styles.actionButtonText}>{isLastRound ? t('common.seeResults') : t('common.next')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       )}
     </ScreenContainer>
@@ -619,10 +612,10 @@ const createStyles = (colors: ThemeColors) => {
     paddingVertical: spacing.sm,
   },
   centerInfo: { alignItems: 'center' },
-  counter: { ...typography.bodyBold, color: colors.text },
-  scoreText: { ...typography.caption, color: colors.success },
+  counter: { fontFamily: fontFamily.display, fontSize: fontSize.lg + 2, fontVariant: ['tabular-nums'], color: colors.text },
+  scoreText: { ...typography.caption, color: colors.textSecondary },
   spacer: { width: 60 },
-  livesText: { ...typography.bodyBold, color: colors.error, width: 60, textAlign: 'right' },
+  livesText: { ...typography.bodyBold, color: colors.errorText, width: 60, textAlign: 'right' },
   content: { padding: spacing.lg, paddingBottom: 120 },
   prompt: { ...typography.headingUpper, color: colors.text, textAlign: 'center', marginBottom: spacing.xs },
   subtitle: { ...typography.caption, color: colors.textTertiary, textAlign: 'center', marginBottom: spacing.xl },
@@ -648,7 +641,7 @@ const createStyles = (colors: ThemeColors) => {
     backgroundColor: 'transparent',
   },
   revealInfo: { alignItems: 'center', gap: spacing.xxs },
-  fakeLabel: { ...typography.actionLabel, letterSpacing: 1.2, color: colors.accent },
+  fakeLabel: { ...typography.actionLabel, letterSpacing: 0, color: colors.accent },
   realName: { ...typography.captionStrong, color: colors.ink, textAlign: 'center' },
   realRegion: { ...typography.micro, color: colors.textTertiary },
   badge: {
@@ -658,7 +651,7 @@ const createStyles = (colors: ThemeColors) => {
     width: 24,
     height: 24,
     borderRadius: borderRadius.full,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentBlock,
     justifyContent: 'center',
     alignItems: 'center',
   },

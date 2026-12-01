@@ -1,13 +1,6 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  StatusBar,
-  FlatList,
-  ScrollView,
-} from 'react-native';
+import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, ThemeColors } from '../utils/theme';
@@ -86,16 +79,15 @@ export default function GeoFactsScreen({ navigation }: Props) {
 function ToggleBtn({ label, active, onPress, colors }: { label: string; active: boolean; onPress: () => void; colors: ThemeColors }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   return (
-    <TouchableOpacity
+    <PressableScale
       style={[styles.toggleBtn, active && styles.toggleBtnOn]}
       onPress={() => { hapticTap(); onPress(); }}
-      activeOpacity={0.8}
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
     >
       <Text style={[styles.toggleText, active && styles.toggleTextOn]}>{label}</Text>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
@@ -164,17 +156,16 @@ function BrowseView({ colors }: { colors: ThemeColors }) {
               {FILTERS.map((f) => {
                 const active = filter === f.id;
                 return (
-                  <TouchableOpacity
+                  <PressableScale
                     key={f.id}
                     style={[styles.chip, active && styles.chipOn]}
                     onPress={() => { hapticTap(); setFilter(f.id); }}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={t(f.labelKey)}
                   >
                     <Text style={[styles.chipText, active && styles.chipTextOn]}>{t(f.labelKey)}</Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 );
               })}
             </View>
@@ -245,9 +236,9 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
         <ScreenContainer>
           <View style={styles.introCard}>
             <Text style={styles.introText}>{t('geofacts.quizIntro', { count: GEO_QUIZ_COUNT })}</Text>
-            <TouchableOpacity style={styles.primaryBtn} onPress={start} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={t('geofacts.startQuiz')}>
+            <PressableScale style={styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.startQuiz')}>
               <Text style={styles.primaryBtnText}>{t('geofacts.startQuiz')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         </ScreenContainer>
       </ScrollView>
@@ -261,12 +252,12 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
           <View style={styles.introCard}>
             <Text style={styles.doneTitle}>{t('geofacts.quizComplete')}</Text>
             <Text style={styles.doneScore}>{t('geofacts.scoreLine', { correct: score, total: questions.length })}</Text>
-            <TouchableOpacity style={styles.primaryBtn} onPress={start} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
+            <PressableScale style={styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
               <Text style={styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.secondaryBtn} onPress={() => { hapticTap(); navigation.goBack(); }} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={t('common.home')}>
+            </PressableScale>
+            <PressableScale style={styles.secondaryBtn} onPress={() => { hapticTap(); navigation.goBack(); }} accessibilityRole="button" accessibilityLabel={t('common.home')}>
               <Text style={styles.secondaryBtnText}>{t('common.home')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         </ScreenContainer>
       </ScrollView>
@@ -304,9 +295,9 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
         )}
 
         {answered && (
-          <TouchableOpacity style={styles.primaryBtn} onPress={next} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel={index + 1 >= questions.length ? t('geofacts.seeResult') : t('geofacts.next')}>
+          <PressableScale style={styles.primaryBtn} onPress={next} accessibilityRole="button" accessibilityLabel={index + 1 >= questions.length ? t('geofacts.seeResult') : t('geofacts.next')}>
             <Text style={styles.primaryBtnText}>{index + 1 >= questions.length ? t('geofacts.seeResult') : t('geofacts.next')}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         )}
       </ScreenContainer>
     </ScrollView>
@@ -321,10 +312,9 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
     const flagCode = q.optionFlags?.[i];
     return (
       <View key={i} style={styles.optWrap}>
-        <TouchableOpacity
+        <PressableScale haptic={false}
           style={[styles.optBtn, flagCode && styles.optBtnFlag, showCorrect && styles.optCorrect, showWrong && styles.optWrong]}
           onPress={() => pick(i)}
-          activeOpacity={0.8}
           disabled={answered}
           accessibilityRole="button"
           accessibilityLabel={label}
@@ -346,7 +336,7 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
               {label}
             </Text>
           )}
-        </TouchableOpacity>
+        </PressableScale>
       </View>
     );
   }
@@ -597,10 +587,10 @@ const createStyles = (colors: ThemeColors) => {
       textAlign: 'center',
     },
     optTextCorrect: {
-      color: colors.success,
+      color: colors.successText,
     },
     optTextWrong: {
-      color: colors.error,
+      color: colors.errorText,
     },
 
     doneTitle: {

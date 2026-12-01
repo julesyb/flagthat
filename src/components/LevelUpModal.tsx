@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+import { View, Text, Modal, StyleSheet, Pressable } from 'react-native';
+import PressableScale from './PressableScale';
 import { ThemeColors, spacing, fontFamily, borderRadius, typography } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
@@ -23,29 +24,27 @@ export default function LevelUpModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableOpacity
+      <Pressable
         style={styles.modalOverlay}
-        activeOpacity={1}
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel={t('common.closeDialog')}
       >
-        <TouchableOpacity activeOpacity={1} style={styles.levelUpCard} onPress={() => {}}>
+        <Pressable style={styles.levelUpCard} onPress={() => {}}>
           <Text style={styles.levelUpTitle}>{t('stats.levelUp')}</Text>
           <Text style={styles.levelUpNumber}>{level}</Text>
           <Text style={styles.levelUpTier}>{getTierLabel(getLevelTier(level ?? 1))}</Text>
           <Text style={styles.levelUpDesc}>{t('stats.levelReached', { level: level ?? 1 })}</Text>
-          <TouchableOpacity
+          <PressableScale
             style={styles.levelUpButton}
             onPress={onClose}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={t('common.next')}
           >
             <Text style={styles.levelUpButtonText}>{t('common.next')}</Text>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </TouchableOpacity>
+          </PressableScale>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
@@ -62,7 +61,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   levelUpTitle: {
     ...typography.eyebrow, color: colors.goldText,
-    letterSpacing: 1.5, marginBottom: spacing.sm,
+    letterSpacing: 0, marginBottom: spacing.sm,
   },
   levelUpNumber: {
     fontFamily: fontFamily.display, fontSize: 56,

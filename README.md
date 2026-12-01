@@ -103,18 +103,30 @@ assets/
 
 ## Design System
 
+Strict and calm: near-black or near-white ground, three greys, thin borders instead of shadows, one accent colour, green and red only for right and wrong. Full rules are in `CLAUDE.md`.
+
+### Brand colour
+
+The accent colour lives in `brand.json` and nowhere else. To change it:
+
+1. Edit `brand.json`.
+2. Run `npm run brand` to redraw the app icon, splash, favicon, web mark and Android icons.
+
+The app derives every accent shade from it and `npm test` checks that every colour pair still meets WCAG AA in light and dark.
+
 ### Typography
 
 Two font families only:
 
-- **LibreBaskerville** - Display / editorial headings (Flag That wordmark, big stat numbers)
-- **Barlow** - Everything else (body text, labels, buttons, gameplay UI)
+- **Big Shoulders** - headings, big numbers, the wordmark (20px and up)
+- **Atkinson Hyperlegible** - everything else
 
 ### Rules
 
-- Rounded corners on cards and interactive elements (sm-xl scale)
-- No gradients - flat color planes only
-- No drop shadows except offset hard shadows on hover
-- Accent red (#C43030) appears maximum twice per screen
+- No gradients, no drop shadows (one soft shadow under the game flag)
+- Sentence case everywhere, no uppercase labels
+- One accent block per screen at most
+- Right and wrong always show a mark and a word, never colour alone
 - No emoji anywhere in the UI - use SVG icons from Icons.tsx
 - No em dashes in user-facing text - use hyphens or commas
+

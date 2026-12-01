@@ -1,17 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, Platform, Linking } from 'react-native';
+import { Platform } from 'react-native';
+import PressableScale from './src/components/PressableScale';
 import { Analytics } from '@vercel/analytics/react';
 import { useFonts } from 'expo-font';
-import {
-  LibreBaskerville_700Bold,
-  LibreBaskerville_400Regular_Italic,
-} from '@expo-google-fonts/libre-baskerville';
-import {
-  Barlow_300Light,
-  Barlow_400Regular,
-  Barlow_500Medium,
-  Barlow_600SemiBold,
-} from '@expo-google-fonts/barlow';
+import * as SplashScreen from 'expo-splash-screen';
+// Import single weights so only the three font files we use are bundled
+import { BigShoulders_800ExtraBold } from '@expo-google-fonts/big-shoulders/800ExtraBold';
+import { AtkinsonHyperlegible_400Regular } from '@expo-google-fonts/atkinson-hyperlegible/400Regular';
+import { AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible/700Bold';
 import { NavigationContainer, NavigationContainerRefWithCurrent, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './src/screens/HomeScreen';
@@ -37,14 +33,17 @@ import { isShortcutsHelpOpen, setShortcutsHelpOpen } from './src/utils/shortcuts
 import { isWebDialogOpen } from './src/utils/webInput';
 import { ChevronLeftIcon } from './src/components/Icons';
 import { RootStackParamList } from './src/types/navigation';
-import { colors, fontSize, spacing, APP_URL } from './src/utils/theme';
+import { spacing, APP_URL } from './src/utils/theme';
 import { useLayout } from './src/utils/useLayout';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
+import { useReduceMotion } from './src/hooks/useReduceMotion';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
 import { initLocale, t } from './src/utils/i18n';
 import { hasCompletedOnboarding, primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
 import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -106,21 +105,23 @@ function BackButton({ onPress }: { onPress: () => void }) {
   const { screenWidth, contentWidth } = useLayout();
   const columnInset = Math.max(0, (screenWidth - contentWidth) / 2);
   return (
-    <TouchableOpacity
+    <PressableScale
       style={{ marginLeft: columnInset - spacing.sm, padding: spacing.sm }}
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={t('app.goBack')}
     >
       <ChevronLeftIcon size={22} color={c.ink} />
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
+const TAB_ROUTES = new Set(['Home', 'GameSetup', 'Stats', 'Browse', 'Settings']);
+
 function useScreenOptions() {
   const { colors: c } = useTheme();
-  return React.useMemo(() => ({
+  const reduceMotion = useReduceMotion();
+  return React.useCallback(({ route }: { route: { name: string } }) => ({
     headerStyle: {
       backgroundColor: c.background,
     },
@@ -131,7 +132,14 @@ function useScreenOptions() {
     contentStyle: {
       backgroundColor: c.background,
     },
-  }), [c]);
+    // Tabs cross-fade quickly; games push; results fade in. Reduce Motion: none.
+    animation: reduceMotion
+      ? ('none' as const)
+      : TAB_ROUTES.has(route.name) || route.name === 'Results'
+        ? ('fade' as const)
+        : ('default' as const),
+    animationDuration: 200,
+  }), [c, reduceMotion]);
 }
 
 // Configure notification display behavior at module level
@@ -319,22 +327,18 @@ function AppContent() {
 }
 
 export default function App() {
-  const [fontsLoaded] = useFonts({
-    LibreBaskerville_700Bold,
-    LibreBaskerville_400Regular_Italic,
-    Barlow_300Light,
-    Barlow_400Regular,
-    Barlow_500Medium,
-    Barlow_600SemiBold,
+  const [fontsLoaded, fontError] = useFonts({
+    BigShoulders_800ExtraBold,
+    AtkinsonHyperlegible_400Regular,
+    AtkinsonHyperlegible_700Bold,
   });
 
-  if (!fontsLoaded) {
-    return (
-      <View style={loadingStyles.container}>
-        <ActivityIndicator size="large" color={colors.ink} />
-      </View>
-    );
-  }
+  // Keep the native splash up until fonts are ready, so the first frame is final
+  useEffect(() => {
+    if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <SafeAreaProvider>
@@ -348,18 +352,3 @@ export default function App() {
   );
 }
 
-const loadingStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 16,
-  },
-  text: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    letterSpacing: 3,
-    textTransform: 'uppercase',
-  },
-});

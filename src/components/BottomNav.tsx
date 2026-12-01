@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import PressableScale from './PressableScale';
 import { fontFamily, fontSize, spacing, layout, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { HomeIcon, CrosshairIcon, BarChartIcon, GlobeIcon, GearIcon } from './Icons';
@@ -41,11 +42,10 @@ export default function BottomNav({ activeTab, onNavigate }: BottomNavProps) {
         {TAB_KEYS.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
-            <TouchableOpacity
+            <PressableScale
               key={tab.id}
               style={styles.tab}
               onPress={() => onNavigate(tab.id)}
-              activeOpacity={0.6}
               accessibilityRole="tab"
               accessibilityLabel={t(tab.labelKey)}
               accessibilityState={{ selected: isActive }}
@@ -53,7 +53,7 @@ export default function BottomNav({ activeTab, onNavigate }: BottomNavProps) {
               {isActive && <View style={styles.activeBar} />}
               {TAB_ICONS[tab.id](isActive, colors)}
               <Text style={[styles.label, isActive && styles.labelActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{t(tab.labelKey)}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>
@@ -85,8 +85,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   label: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.xs,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
     color: colors.textTertiary,
     maxWidth: '100%',
     paddingHorizontal: spacing.xxs,
@@ -99,7 +98,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     top: 0,
     width: 22,
     height: 2,
-    backgroundColor: colors.goldBright,
+    backgroundColor: colors.accentMark,
     borderRadius: 1,
   },
 });

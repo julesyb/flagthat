@@ -1,13 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  FlatList,
-  TextInput,
-  useWindowDimensions,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList, TextInput, useWindowDimensions } from 'react-native';
+import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
@@ -168,11 +161,10 @@ export default function BrowseScreen({ route, navigation }: Props) {
           {filterOptions.map((filter) => {
             const active = selectedFilter === filter;
             return (
-              <TouchableOpacity
+              <PressableScale
                 key={filter}
                 style={[styles.chip, active && styles.chipActive]}
                 onPress={() => setSelectedFilter(filter)}
-                activeOpacity={0.7}
                 accessibilityRole="button"
                 accessibilityLabel={
                   filter === PRACTICE_MORE
@@ -190,7 +182,7 @@ export default function BrowseScreen({ route, navigation }: Props) {
                       ? t(REGION_KEYS[filter])
                       : filter}
                 </Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>

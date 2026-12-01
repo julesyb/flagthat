@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
+import PressableScale from './PressableScale';
 import { fontFamily, fontSize, spacing, borderRadius, typography, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
@@ -76,10 +77,9 @@ export default function FactOfDay() {
           { opacity: optAnims[idx], transform: [{ scale: optAnims[idx].interpolate({ inputRange: [0, 1], outputRange: [0.95, 1] }) }] },
         ]}
       >
-        <TouchableOpacity
+        <PressableScale
           style={[styles.optBtn, showCorrect && styles.optCorrect, showWrong && styles.optWrong]}
           onPress={() => handlePick(idx)}
-          activeOpacity={0.8}
           disabled={answered}
           accessibilityRole="button"
           accessibilityLabel={label}
@@ -93,7 +93,7 @@ export default function FactOfDay() {
           >
             {label}
           </Text>
-        </TouchableOpacity>
+        </PressableScale>
       </Animated.View>
     );
   };
@@ -203,10 +203,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     textAlign: 'center',
   },
   optTextCorrect: {
-    color: colors.success,
+    color: colors.successText,
   },
   optTextWrong: {
-    color: colors.error,
+    color: colors.errorText,
   },
 
   // Reveal block
@@ -225,8 +225,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   revealLabel: {
     fontFamily: fontFamily.uiLabel,
     fontSize: fontSize.xs,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    letterSpacing: 0,
     color: colors.goldText,
   },
   revealText: {

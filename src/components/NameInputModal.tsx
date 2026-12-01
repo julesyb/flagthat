@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Modal, TouchableOpacity, TextInput, Text, StyleSheet, Keyboard, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { Modal, TextInput, Text, StyleSheet, Keyboard, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import PressableScale from './PressableScale';
 import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
@@ -31,14 +32,13 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <TouchableOpacity
+        <Pressable
           style={styles.overlay}
-          activeOpacity={1}
           onPress={onClose}
           accessibilityRole="button"
           accessibilityLabel={t('common.closeDialog')}
         >
-          <TouchableOpacity activeOpacity={1} style={styles.card} onPress={() => {}}>
+          <Pressable style={styles.card} onPress={() => {}}>
             <Text style={styles.title}>{title}</Text>
             <TextInput
               style={styles.input}
@@ -54,19 +54,18 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
               onSubmitEditing={canSubmit ? () => { Keyboard.dismiss(); handleSubmit(); } : undefined}
               accessibilityLabel={title}
             />
-            <TouchableOpacity
+            <PressableScale
               style={[styles.shareBtn, !canSubmit && styles.shareBtnDisabled]}
               onPress={handleSubmit}
               disabled={!canSubmit}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t('common.share')}
               accessibilityState={{ disabled: !canSubmit }}
             >
               <Text style={styles.shareBtnText}>{t('common.share')}</Text>
-            </TouchableOpacity>
-          </TouchableOpacity>
-        </TouchableOpacity>
+            </PressableScale>
+          </Pressable>
+        </Pressable>
       </KeyboardAvoidingView>
     </Modal>
   );

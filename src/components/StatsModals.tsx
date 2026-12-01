@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Modal, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Modal, StyleSheet, Pressable } from 'react-native';
+import PressableScale from './PressableScale';
 import * as Clipboard from 'expo-clipboard';
 import { ThemeColors, spacing, fontSize, borderRadius, typography } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -53,7 +54,7 @@ export function BadgeDetailModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={onClose}>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
         <View style={styles.modalCard} onStartShouldSetResponder={() => true}>
           {badge && (() => {
             const isEarned = earnedBadges.some((b) => b.id === badge.id);
@@ -89,7 +90,7 @@ export function BadgeDetailModal({
             );
           })()}
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 }
@@ -118,7 +119,7 @@ export function ChallengeDetailModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={onClose}>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
         <View style={[styles.modalCard, { maxHeight: '80%' }]} onStartShouldSetResponder={() => true}>
           <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
           {challenge && (() => {
@@ -145,12 +146,12 @@ export function ChallengeDetailModal({
                   <View style={styles.h2hContainer}>
                     <View style={styles.h2hColumn}>
                       <Text style={styles.h2hName}>{ch.myName || t('challenge.you')}</Text>
-                      <Text style={[styles.h2hScore, won && { color: colors.success }]}>{ch.myScore}/{ch.totalFlags}</Text>
+                      <Text style={[styles.h2hScore, won && { color: colors.successText }]}>{ch.myScore}/{ch.totalFlags}</Text>
                     </View>
                     <Text style={styles.h2hVs}>{t('common.vs')}</Text>
                     <View style={styles.h2hColumn}>
                       <Text style={styles.h2hName}>{ch.displayOpponentName}</Text>
-                      <Text style={[styles.h2hScore, lost && { color: colors.error }]}>{ch.displayOpponentScore}/{ch.totalFlags}</Text>
+                      <Text style={[styles.h2hScore, lost && { color: colors.errorText }]}>{ch.displayOpponentScore}/{ch.totalFlags}</Text>
                     </View>
                   </View>
                 ) : (
@@ -219,9 +220,8 @@ export function ChallengeDetailModal({
                 )}
 
                 {ch.fullCode ? (
-                  <TouchableOpacity
+                  <PressableScale
                     style={[styles.copyCodeBtn, codeCopied && styles.copyCodeBtnCopied]}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={t('challenge.copyCode')}
                     onPress={async () => {
@@ -241,14 +241,14 @@ export function ChallengeDetailModal({
                     <Text style={[styles.copyCodeText, codeCopied && styles.copyCodeTextCopied]}>
                       {codeCopied ? t('challenge.codeCopied') : t('challenge.copyCode')}
                     </Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ) : null}
               </>
             );
           })()}
           </ScrollView>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </Modal>
   );
 }
@@ -407,6 +407,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.successBg,
   },
   copyCodeTextCopied: {
-    color: colors.success,
+    color: colors.successText,
   },
 });

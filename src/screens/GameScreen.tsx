@@ -1,18 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  Animated,
-  Keyboard,
-  ScrollView,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ScrollView, ActivityIndicator } from 'react-native';
+import PressableScale from '../components/PressableScale';
+import AnswerMark from '../components/AnswerMark';
+import ProgressSegments from '../components/ProgressSegments';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ThemeColors, spacing, typography, fontFamily, buildNav, buildButtons, borderRadius, layout } from '../utils/theme';
+import { ThemeColors, spacing, typography, fontFamily, fontSize, buildNav, buildButtons, borderRadius, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
 import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer } from '../utils/gameEngine';
@@ -32,7 +25,7 @@ import GameTopBar from '../components/GameTopBar';
 import LearnCard from '../components/LearnCard';
 import ScreenContainer from '../components/ScreenContainer';
 import { buildChallengeQuestions } from '../utils/challengeCode';
-import { countCorrect, calculateProgress } from '../utils/gameHelpers';
+import { countCorrect } from '../utils/gameHelpers';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
 
@@ -54,7 +47,7 @@ export default function GameScreen({ route, navigation }: Props) {
   const livesRemaining = guessLimit > 0 ? guessLimit - wrongCount : null;
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
   const timeLeft = useCountdown(config.timeLimit || 60, isTimeAttack);
-  const { fadeAnim, streakScale, shakeAnim, animateStreak, animateWrong, animateTransition } = useGameAnimations();
+  const { fadeAnim, streakScale, animateStreak, animateTransition } = useGameAnimations();
 
   // Leave when there is nothing to play, instead of loading forever
   const leave = useCallback(() => {
@@ -146,7 +139,6 @@ export default function GameScreen({ route, navigation }: Props) {
       .filter((p) => p.display.toLowerCase().includes(query) || p.english.toLowerCase().includes(query))
       .slice(0, 5);
   }, [isAutocomplete, textInput, showFeedback, namePairs]);
-  const progress = calculateProgress(currentIndex, questions.length);
 
   const goToNext = useCallback(() => {
     if (autoAdvanceRef.current) {
@@ -197,7 +189,6 @@ export default function GameScreen({ route, navigation }: Props) {
         setCurrentStreak(0);
         wrongCountRef.current += 1;
         setWrongCount(wrongCountRef.current);
-        animateWrong();
       }
 
       const result: GameResult = {
@@ -235,7 +226,7 @@ export default function GameScreen({ route, navigation }: Props) {
         }, feedbackDelay);
       }
     },
-    [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, animateWrong, goToNext, guessLimit],
+    [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, goToNext, guessLimit],
   );
 
   // Keys pick an answer and skip the feedback pause; swipe left skips it too.
@@ -281,9 +272,7 @@ export default function GameScreen({ route, navigation }: Props) {
           <View style={[styles.timerFill, { width: `${(timeLeft / (config.timeLimit || 60)) * 100}%` }]} />
         </View>
       ) : (
-        <View style={styles.progressBar}>
-          <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
-        </View>
+        <ProgressSegments total={questions.length} current={currentIndex} answered={results.map((r) => r.correct)} />
       )}
 
       <ScreenContainer flex game>
@@ -337,7 +326,7 @@ export default function GameScreen({ route, navigation }: Props) {
       <Animated.View
         style={[
           styles.questionContainer,
-          { opacity: fadeAnim, transform: [{ translateX: shakeAnim }] },
+          { opacity: fadeAnim },
         ]}
       >
         <View style={styles.flagContainer}>
@@ -381,34 +370,32 @@ export default function GameScreen({ route, navigation }: Props) {
                 nestedScrollEnabled
               >
                 {suggestions.map((pair) => (
-                  <TouchableOpacity
+                  <PressableScale haptic={false}
                     key={pair.english}
                     style={styles.suggestionItem}
                     onPress={() => handleSelectSuggestion(pair.english)}
-                    activeOpacity={0.7}
                     accessibilityRole="button"
                     accessibilityLabel={pair.display}
                     accessibilityHint={t('a11y.selectAnswer')}
                   >
                     <Text style={styles.suggestionText}>{pair.display}</Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ))}
               </ScrollView>
             )}
-            <TouchableOpacity
+            <PressableScale
               style={[
                 styles.submitButton,
                 textInput.trim().length === 0 && styles.submitButtonDisabled,
               ]}
               onPress={handleSubmitHard}
               disabled={textInput.trim().length === 0 || showFeedback}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={t('common.submit')}
               accessibilityState={{ disabled: textInput.trim().length === 0 || showFeedback }}
             >
               <Text style={styles.submitButtonText}>{t('common.submit')}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           </View>
         ) : (
           <View style={isMapMode ? styles.optionsContainerMap : styles.optionsContainer}>
@@ -435,14 +422,13 @@ export default function GameScreen({ route, navigation }: Props) {
               }
 
               return (
-                <TouchableOpacity
+                <PressableScale haptic={false}
                   key={`${currentIndex}-${index}`}
                   style={optionStyle}
                   onPress={() => handleAnswer(option)}
                   disabled={showFeedback}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel={isMapMode && optionFlag ? optionFlag.name : translateName(option)}
+                  accessibilityLabel={[isMapMode && optionFlag ? optionFlag.name : translateName(option), showFeedback && isCorrect ? t('results.correct') : null, showFeedback && isSelected && !isCorrect ? t('game.yourPick') : null].filter(Boolean).join(', ')}
                   accessibilityState={{ disabled: showFeedback }}
                 >
                   {isMapMode && optionFlag ? (
@@ -464,9 +450,13 @@ export default function GameScreen({ route, navigation }: Props) {
                       </Text>
                     </View>
                   ) : (
-                    <Text style={textStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{translateName(option)}</Text>
+                    <>
+                      <Text style={textStyle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{translateName(option)}</Text>
+                      {showFeedback && isCorrect && <AnswerMark kind="correct" pinned={false} />}
+                      {showFeedback && isSelected && !isCorrect && <AnswerMark kind="wrong" pinned={false} />}
+                    </>
                   )}
-                </TouchableOpacity>
+                </PressableScale>
               );
             })}
           </View>
@@ -521,17 +511,9 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.body,
     color: colors.textSecondary,
   },
-  progressBar: {
-    height: 3,
-    backgroundColor: colors.border,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.ink,
-  },
   timerBar: {
     height: 28,
-    backgroundColor: colors.border,
+    backgroundColor: colors.surface,
     justifyContent: 'center',
     overflow: 'hidden',
   },
@@ -542,15 +524,15 @@ const createStyles = (colors: ThemeColors) => {
     zIndex: 1,
   },
   timerTextUrgent: {
-    color: colors.error,
+    color: colors.errorText,
   },
   timerFill: {
     position: 'absolute',
     left: 0,
     top: 0,
     bottom: 0,
-    backgroundColor: colors.accent,
-    opacity: 0.15,
+    backgroundColor: colors.accentBlock,
+    opacity: 0.25,
     borderRadius: borderRadius.none,
   },
   topBar: {
@@ -570,23 +552,25 @@ const createStyles = (colors: ThemeColors) => {
     alignItems: 'center',
   },
   counter: {
-    ...typography.bodyBold,
+    fontFamily: fontFamily.display,
+    fontSize: fontSize.lg + 2,
     color: colors.text,
+    fontVariant: ['tabular-nums'],
   },
   streakText: {
     ...typography.caption,
-    color: colors.accent,
+    color: colors.accentText,
   },
   score: {
     ...typography.caption,
-    color: colors.success,
+    color: colors.textSecondary,
   },
   quitSpacer: {
     width: 60,
   },
   livesText: {
     ...typography.bodyBold,
-    color: colors.error,
+    color: colors.errorText,
     width: 60,
     textAlign: 'right',
   },
@@ -623,45 +607,45 @@ const createStyles = (colors: ThemeColors) => {
   optionButton: {
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
-    height: 52,
+    minHeight: 52,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.border,
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.md,
   },
   optionButtonMap: {
     padding: spacing.xs,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     backgroundColor: colors.surface,
     borderRadius: borderRadius.md,
   },
   optionCorrect: {
-    backgroundColor: colors.success,
+    backgroundColor: colors.successBg,
     borderColor: colors.success,
   },
   optionWrong: {
-    backgroundColor: colors.error,
+    backgroundColor: colors.errorBg,
     borderColor: colors.error,
   },
   optionCorrectMap: {
     borderColor: colors.success,
-    borderWidth: 3,
     backgroundColor: colors.successBg,
   },
   optionWrongMap: {
     borderColor: colors.error,
-    borderWidth: 3,
     backgroundColor: colors.errorBg,
   },
   optionText: {
     ...typography.bodyBold,
     color: colors.text,
+    flex: 1,
   },
   optionTextFeedback: {
-    color: colors.white,
+    color: colors.text,
   },
   inputContainer: {
     gap: spacing.md,
@@ -715,10 +699,10 @@ const createStyles = (colors: ThemeColors) => {
     opacity: 0,
   },
   mapOptionLabelCorrect: {
-    color: colors.success,
+    color: colors.successText,
   },
   mapOptionLabelWrong: {
-    color: colors.error,
+    color: colors.errorText,
   },
   feedbackContainer: {
     marginTop: spacing.lg,
@@ -730,7 +714,7 @@ const createStyles = (colors: ThemeColors) => {
   },
   feedbackCorrect: {
     ...typography.heading,
-    color: colors.success,
+    color: colors.successText,
   },
   feedbackCountryName: {
     ...typography.bodyBold,
@@ -738,7 +722,7 @@ const createStyles = (colors: ThemeColors) => {
   },
   feedbackWrong: {
     ...typography.heading,
-    color: colors.success,
+    color: colors.successText,
   },
   });
 };

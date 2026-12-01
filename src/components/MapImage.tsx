@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, ScrollView, useWindowDimensions, StyleProp, ViewStyle, ScrollViewInstance } from 'react-native';
+import { StyleSheet, View, Text, ScrollView, useWindowDimensions, StyleProp, ViewStyle, ScrollViewInstance } from 'react-native';
+import PressableScale from './PressableScale';
 import { Image } from 'expo-image';
 import { fontFamily, fontSize, borderRadius, spacing, shadows, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -231,28 +232,26 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
 
       {/* Zoom buttons */}
       <View style={styles.zoomControls}>
-        <TouchableOpacity
+        <PressableScale
           style={[styles.zoomButton, zoom >= MAX_ZOOM && styles.zoomButtonDisabled]}
           onPress={handleZoomIn}
           disabled={zoom >= MAX_ZOOM}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={t('a11y.zoomIn')}
           accessibilityState={{ disabled: zoom >= MAX_ZOOM }}
         >
           <Text style={[styles.zoomText, zoom >= MAX_ZOOM && styles.zoomTextDisabled]}>+</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </PressableScale>
+        <PressableScale
           style={[styles.zoomButton, zoom <= 1 && styles.zoomButtonDisabled]}
           onPress={handleZoomOut}
           disabled={zoom <= 1}
-          activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={t('a11y.zoomOut')}
           accessibilityState={{ disabled: zoom <= 1 }}
         >
           <Text style={[styles.zoomText, zoom <= 1 && styles.zoomTextDisabled]}>-</Text>
-        </TouchableOpacity>
+        </PressableScale>
       </View>
     </View>
   );
