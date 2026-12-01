@@ -19,8 +19,6 @@ export const MAX_CHALLENGE_FLAGS = 30;
 export const MAX_CHALLENGE_NAME_LENGTH = 15;
 export const MAX_HOSTNAME_LENGTH = 50;
 export const SHORT_CODE_LENGTH = 6;
-export const SPEED_FAST_MS = 2000;
-export const SPEED_MEDIUM_MS = 5000;
 
 // ---- Home screen quick-play presets ----
 

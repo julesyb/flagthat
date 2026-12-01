@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Animated, Easing, Share, Platform, Keyboard, Alert } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import { prefersReducedMotion } from '../hooks/useReduceMotion';
@@ -22,7 +22,7 @@ import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, SHARE_GRID_ROW_SIZE, DAILY_QU
 import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getAllEarnedBadges, detectPerGameBadges, buildBadgeContext, BADGES, TIER_COLORS, EarnedBadge, getBadgeName, getBadgeDescription } from '../utils/badges';
-import { getTotalFlagCount, getCategoryCount, getFlagByName } from '../data';
+import { getCategoryCount, getFlagByName } from '../data';
 import { computeLevelProgress } from '../utils/levels';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
@@ -31,6 +31,7 @@ import NameInputModal from '../components/NameInputModal';
 import LevelUpModal from '../components/LevelUpModal';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
 
@@ -278,7 +279,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
     const message = generateChallengeShareCard(
       hostResults,
       name,
-      config.mode,
       link,
     );
     // Save to challenge history
@@ -388,7 +388,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         );
         if (newSkill) {
           setSkillLevelUp(newSkill);
-          Animated.spring(skillBannerAnim, { toValue: 1, friction: 7, tension: 60, useNativeDriver: true }).start();
+          Animated.spring(skillBannerAnim, { toValue: 1, friction: 7, tension: 60, useNativeDriver: NATIVE_DRIVER }).start();
         }
       }
       if (isBaseline) {
@@ -440,7 +440,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
     // Phase 2: Score text (after count-up)
     const revealDelay = 1500;
     Animated.timing(scoreFade, {
-      toValue: 1, duration: 300, delay: revealDelay, useNativeDriver: true,
+      toValue: 1, duration: 300, delay: revealDelay, useNativeDriver: NATIVE_DRIVER,
     }).start();
 
     // Phase 3: Timeline dots (staggered)
@@ -448,26 +448,26 @@ export default function ResultsScreen({ route, navigation }: Props) {
     Animated.stagger(
       60,
       dotAnims.map((a) =>
-        Animated.spring(a, { toValue: 1, friction: 6, tension: 120, delay: dotsDelay, useNativeDriver: true }),
+        Animated.spring(a, { toValue: 1, friction: 6, tension: 120, delay: dotsDelay, useNativeDriver: NATIVE_DRIVER }),
       ),
     ).start();
 
     // Phase 4: Stats
     Animated.timing(statsFade, {
-      toValue: 1, duration: 400, delay: dotsDelay + results.length * 60 + 100, useNativeDriver: true,
+      toValue: 1, duration: 400, delay: dotsDelay + results.length * 60 + 100, useNativeDriver: NATIVE_DRIVER,
     }).start();
 
     // Phase 5: Rest
     const restDelay = dotsDelay + results.length * 60 + 400;
     Animated.timing(restFade, {
-      toValue: 1, duration: 400, delay: restDelay, useNativeDriver: true,
+      toValue: 1, duration: 400, delay: restDelay, useNativeDriver: NATIVE_DRIVER,
     }).start();
 
     // Review items stagger
     Animated.stagger(
       40,
       reviewAnims.map((a) =>
-        Animated.timing(a, { toValue: 1, duration: 200, delay: restDelay + 200, useNativeDriver: true }),
+        Animated.timing(a, { toValue: 1, duration: 200, delay: restDelay + 200, useNativeDriver: NATIVE_DRIVER }),
       ),
     ).start();
 
@@ -480,8 +480,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
       }, revealDelay);
       if (!prefersReducedMotion()) {
         Animated.sequence([
-          Animated.timing(heroPop, { toValue: 1.04, duration: 180, delay: revealDelay, useNativeDriver: true }),
-          Animated.spring(heroPop, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 10 }),
+          Animated.timing(heroPop, { toValue: 1.04, duration: 180, delay: revealDelay, useNativeDriver: NATIVE_DRIVER }),
+          Animated.spring(heroPop, { toValue: 1, useNativeDriver: NATIVE_DRIVER, speed: 14, bounciness: 10 }),
         ]).start();
       }
     } else if (accuracy >= 90) {
@@ -491,8 +491,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
       }, revealDelay);
       if (!prefersReducedMotion()) {
         Animated.sequence([
-          Animated.timing(heroPop, { toValue: 1.025, duration: 160, delay: revealDelay, useNativeDriver: true }),
-          Animated.spring(heroPop, { toValue: 1, useNativeDriver: true, speed: 14, bounciness: 8 }),
+          Animated.timing(heroPop, { toValue: 1.025, duration: 160, delay: revealDelay, useNativeDriver: NATIVE_DRIVER }),
+          Animated.spring(heroPop, { toValue: 1, useNativeDriver: NATIVE_DRIVER, speed: 14, bounciness: 8 }),
         ]).start();
       }
     } else if (accuracy >= 80) {
@@ -587,8 +587,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
         : config.mode === 'easy' && accuracy >= 90
           ? t('results.tryHardMode')
           : t('results.playAgain');
-
-  const dataLoaded = overallStats !== null;
 
   return (
     <SafeAreaView style={styles.container}>

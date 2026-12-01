@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated, Share } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
@@ -16,7 +16,7 @@ import { useNavTabs } from '../hooks/useNavTabs';
 import { t } from '../utils/i18n';
 import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHistoryEntry } from '../utils/storage';
 import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
-import { GameMode } from '../types';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JoinChallenge'>;
 
@@ -81,11 +81,11 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       cardOpacity.setValue(0);
       ctaScale.setValue(0.95);
       Animated.parallel([
-        Animated.spring(cardSlide, { toValue: 0, useNativeDriver: true, tension: 80, friction: 10 }),
-        Animated.timing(cardOpacity, { toValue: 1, duration: 300, useNativeDriver: true }),
+        Animated.spring(cardSlide, { toValue: 0, useNativeDriver: NATIVE_DRIVER, tension: 80, friction: 10 }),
+        Animated.timing(cardOpacity, { toValue: 1, duration: 300, useNativeDriver: NATIVE_DRIVER }),
         Animated.sequence([
           Animated.delay(400),
-          Animated.spring(ctaScale, { toValue: 1, useNativeDriver: true, tension: 120, friction: 8 }),
+          Animated.spring(ctaScale, { toValue: 1, useNativeDriver: NATIVE_DRIVER, tension: 120, friction: 8 }),
         ]),
       ]).start();
     }

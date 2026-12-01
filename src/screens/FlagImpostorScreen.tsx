@@ -7,8 +7,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors, IMPOSTOR_COLORS } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { updateStats, updateFlagResults, recordFlagsShown } from '../utils/storage';
-import { shuffleArray, getStreakFromResults, selectFlagsForGame } from '../utils/gameEngine';
+import { recordFlagsShown } from '../utils/storage';
+import { shuffleArray, selectFlagsForGame } from '../utils/gameEngine';
 import { t } from '../utils/i18n';
 import { flagName } from '../data/countryNames';
 import { RootStackParamList } from '../types/navigation';
@@ -20,6 +20,7 @@ import { CheckIcon, CrossIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FlagImpostor'>;
 
@@ -484,12 +485,12 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     }
 
     fadeAnim.setValue(1);
-    Animated.timing(fadeAnim, { toValue: 0, duration: 120, useNativeDriver: true }).start(() => {
+    Animated.timing(fadeAnim, { toValue: 0, duration: 120, useNativeDriver: NATIVE_DRIVER }).start(() => {
       setRoundIndex((i) => i + 1);
       setPicked(null);
       roundStartTime.current = Date.now();
       advancingRef.current = false;
-      Animated.timing(fadeAnim, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+      Animated.timing(fadeAnim, { toValue: 1, duration: 180, useNativeDriver: NATIVE_DRIVER }).start();
     });
   };
 
@@ -604,17 +605,9 @@ const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);
   return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
   centerInfo: { alignItems: 'center' },
   counter: { fontFamily: fontFamily.display, fontSize: fontSize.lg + 2, fontVariant: ['tabular-nums'], color: colors.text },
   scoreText: { ...typography.caption, color: colors.textSecondary },
-  spacer: { width: 60 },
   livesText: { ...typography.bodyBold, color: colors.errorText, width: 60, textAlign: 'right' },
   content: { padding: spacing.lg, paddingBottom: 120 },
   prompt: { ...typography.headingUpper, color: colors.text, textAlign: 'center', marginBottom: spacing.xs },

@@ -362,7 +362,7 @@ describe('generateQuestions rotation', () => {
     for (let i = 0; i < pool.length; i++) {
       const qs = generateQuestions({
         mode: 'medium',
-        category: 'europe' as any,
+        category: 'europe' as never,
         questionCount: 1,
         displayMode: 'flag',
       });

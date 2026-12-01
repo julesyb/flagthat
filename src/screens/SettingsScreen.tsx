@@ -2,11 +2,9 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch, Platform, Linking, Alert } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types/navigation';
+import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
-import { spacing, typography, fontFamily, fontSize, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, ThemeMode } from '../utils/theme';
+import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors } from '../utils/theme';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
@@ -21,7 +19,6 @@ import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useTheme } from '../contexts/ThemeContext';
 
 export default function SettingsScreen() {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const onNavigate = useNavTabs();
   // Swipe or arrow keys move to the neighbouring tab
   const tabSwipe = useTabGestures('Settings');

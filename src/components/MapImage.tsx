@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { StyleSheet, View, Text, ScrollView, useWindowDimensions, StyleProp, ViewStyle, ScrollViewInstance } from 'react-native';
 import PressableScale from './PressableScale';
 import { Image } from 'expo-image';

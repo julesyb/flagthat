@@ -47,16 +47,18 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/** The bits of a game screen's props the guard reads. */
+type GuardedProps = {
+  route: { params?: { config?: unknown } };
+  navigation: { replace: (name: 'Home') => void };
+};
+
 /**
  * Wraps a game screen to redirect to Home if config param is missing (e.g. corrupted deep link).
- * Uses `any` because React Navigation screen props are contravariant in the route name,
- * making generic HOC typing impractical without type assertions at every call site.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function withConfigGuard(Screen: React.ComponentType<any>) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return function ConfigGuard(props: any) {
-    const config = props.route?.params?.config;
+function withConfigGuard<P extends GuardedProps>(Screen: React.ComponentType<P>) {
+  return function ConfigGuard(props: P) {
+    const config = props.route.params?.config;
     useEffect(() => {
       if (!config) props.navigation.replace('Home');
     }, [config, props.navigation]);

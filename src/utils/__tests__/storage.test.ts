@@ -19,7 +19,7 @@ jest.mock('../../types', () => ({
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getDayStreakInfo, DayStreakInfo } from '../storage';
+import { getDayStreakInfo } from '../storage';
 
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
 
@@ -32,18 +32,16 @@ async function setStreakData(data: { lastDate: string; streak: number; best?: nu
 // The function reads new Date(), so we mock Date to control "today".
 function mockToday(dateStr: string) {
   const fixedDate = new Date(dateStr + 'T12:00:00');
-  jest.spyOn(global, 'Date').mockImplementation((...args: any[]) => {
-    if (args.length === 0) return fixedDate;
-    // @ts-ignore - allow calling new Date with args
-    return new (Function.prototype.bind.apply(OriginalDate, [null, ...args]))();
-  });
+  const fakeDate = (...args: unknown[]): Date =>
+    args.length === 0 ? fixedDate : Reflect.construct(OriginalDate, args);
+  jest.spyOn(global, 'Date').mockImplementation(fakeDate as unknown as () => Date);
 }
 
 const OriginalDate = global.Date;
 
 beforeEach(() => {
   // Clear the mock store between tests
-  (AsyncStorage as any)._clear();
+  (AsyncStorage as unknown as { _clear: () => void })._clear();
   jest.restoreAllMocks();
 });
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import AnswerMark from '../components/AnswerMark';
@@ -20,6 +20,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import { t } from '../utils/i18n';
 import { flagName } from '../data/countryNames';
 import { countCorrect, countWrong, calculateProgress } from '../utils/gameHelpers';
+import { NATIVE_DRIVER } from '../utils/motion';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CapitalConnection'>;
 
@@ -134,13 +135,13 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
 
     if (currentIndex < questions.length - 1 && !isEliminated) {
       fadeAnim.setValue(1);
-      Animated.timing(fadeAnim, { toValue: 0, duration: 100, useNativeDriver: true }).start(() => {
+      Animated.timing(fadeAnim, { toValue: 0, duration: 100, useNativeDriver: NATIVE_DRIVER }).start(() => {
         setResults(newResults);
         setCurrentIndex((i) => i + 1);
         setSelectedAnswer(null);
         setShowFeedback(false);
         questionStartTime.current = Date.now();
-        Animated.timing(fadeAnim, { toValue: 1, duration: 150, useNativeDriver: true }).start();
+        Animated.timing(fadeAnim, { toValue: 1, duration: 150, useNativeDriver: NATIVE_DRIVER }).start();
       });
     } else if (!navigatedRef.current) {
       navigatedRef.current = true;
@@ -311,13 +312,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     height: '100%',
     backgroundColor: colors.ink,
   },
-  topBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
   centerInfo: {
     alignItems: 'center',
   },
@@ -335,7 +329,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     ...typography.caption,
     color: colors.accent,
   },
-  spacer: { width: 60 },
   livesText: { ...typography.bodyBold, color: colors.errorText, width: 60, textAlign: 'right' },
   questionContainer: {
     flex: 1,

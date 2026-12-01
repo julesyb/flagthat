@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Modal, StyleSheet, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
 import * as Clipboard from 'expo-clipboard';

@@ -337,7 +337,6 @@ export function generateShortCode(data: ChallengeData): string {
 export function generateChallengeShareCard(
   results: { correct: boolean; timeMs: number }[],
   hostName: string,
-  mode: GameMode,
   challengeUrl: string,
 ): string {
   const correct = results.filter((r) => r.correct).length;

@@ -5,8 +5,6 @@ import * as Haptics from 'expo-haptics';
 const SOUNDS = {
   correct: require('../../assets/sounds/correct.wav'),
   wrong: require('../../assets/sounds/wrong.wav'),
-  tick: require('../../assets/sounds/tick.wav'),
-  start: require('../../assets/sounds/start.wav'),
   celebration: require('../../assets/sounds/celebration.wav'),
 } as const;
 
@@ -61,13 +59,6 @@ export async function hapticSelect() {
   } catch {}
 }
 
-export async function hapticHeavy() {
-  if (!hapticsEnabled) return;
-  try {
-    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-  } catch {}
-}
-
 // Play a bundled sound asset. Each play gets its own player, released when it finishes.
 async function playSound(source: AudioSource, volume: number = 0.5) {
   if (!soundsEnabled) return;
@@ -93,14 +84,6 @@ export async function playCorrectSound() {
 
 export async function playWrongSound() {
   await playSound(SOUNDS.wrong, 0.3);
-}
-
-export async function playCountdownBeep() {
-  await playSound(SOUNDS.tick, 0.25);
-}
-
-export async function playGameStartSound() {
-  await playSound(SOUNDS.start, 0.35);
 }
 
 export async function playCelebrationSound() {

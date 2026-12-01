@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { fontFamily, fontSize, spacing, borderRadius, typography, ThemeColors } from '../utils/theme';
+import { fontSize, spacing, borderRadius, typography, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 
 interface ConfigRowProps {

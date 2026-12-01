@@ -47,7 +47,7 @@ describe('encodeChallenge', () => {
   });
 
   it('returns null for unsupported mode', () => {
-    expect(encodeChallenge(makeChallengeData({ mode: 'nonexistent' as any }))).toBeNull();
+    expect(encodeChallenge(makeChallengeData({ mode: 'nonexistent' as never }))).toBeNull();
   });
 
   it('returns null when flagIds.length > 30', () => {

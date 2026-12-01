@@ -76,7 +76,7 @@ Output goes to `dist/`, deployed via Vercel.
 App.tsx                  # Root component, font loading, navigation
 src/
   screens/               # All app screens (one per game mode + home, results, stats, browse)
-    HomeScreen.tsx        # Landing page, quick play, flag teaser, stats preview
+    HomeScreen.tsx        # Opens on a flag from your weakest region, then your atlas, Daily, Learn
     GameScreen.tsx        # Main quiz (easy, medium, hard, timed)
     GameSetupScreen.tsx   # Full game configuration
     ResultsScreen.tsx     # Post-game results and grade
@@ -93,17 +93,17 @@ src/
     ChallengeResponseScreen.tsx  # View shared challenge results
   components/            # Shared UI (FlagImage, MapImage, BottomNav, Icons, ErrorBoundary)
   data/                  # Country database (195+ countries), capitals, neighbors, aliases, coordinates
-  hooks/                 # Custom hooks (useGameAnimations)
+  hooks/                 # Shared hooks (animations, countdown, keyboard, swipe, Reduce Motion)
   utils/                 # Game engine, storage, theme, audio/haptic feedback
   types/                 # TypeScript types and navigation params
 assets/
   sounds/                # Audio effects
-  icons/                 # App icons and splash screens
+  flags/                 # Bundled flag images
 ```
 
 ## Design System
 
-Strict and calm: near-black or near-white ground, three greys, thin borders instead of shadows, one accent colour, green and red only for right and wrong. Full rules are in `CLAUDE.md`.
+Strict and calm: near-black or near-white ground, three greys, thin borders instead of shadows, one brand colour (amber) in two steps, green and red only for right and wrong. Full rules are in `CLAUDE.md`.
 
 ### Brand colour
 
@@ -125,7 +125,8 @@ Two font families only:
 
 - No gradients, no drop shadows (one soft shadow under the game flag)
 - Sentence case everywhere, no uppercase labels
-- One accent block per screen at most
+- Primary buttons are full amber; icon tiles and selected states use a pale amber
+- No filled colour cards: the Results score is outlined in amber
 - Right and wrong always show a mark and a word, never colour alone
 - No emoji anywhere in the UI - use SVG icons from Icons.tsx
 - No em dashes in user-facing text - use hyphens or commas

@@ -7,7 +7,7 @@ import { GameResult } from '../../types';
 function makeResult(correct: boolean): GameResult {
   return {
     question: {
-      flag: { id: 'US', name: 'United States', category: 'north-america' } as any,
+      flag: { id: 'US', name: 'United States', category: 'north-america' } as never,
       options: ['United States', 'Canada', 'Mexico', 'Brazil'],
     },
     userAnswer: correct ? 'United States' : 'Canada',

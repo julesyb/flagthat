@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Text, StyleSheet } from 'react-native';
 import PressableScale from './PressableScale';
-import { spacing, fontFamily, fontSize, borderRadius, typography, ThemeColors } from '../utils/theme';
+import { spacing, fontSize, borderRadius, typography, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { hapticTap } from '../utils/feedback';
 

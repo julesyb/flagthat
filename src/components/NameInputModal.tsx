@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { Modal, TextInput, Text, StyleSheet, Keyboard, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
 import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';

@@ -1,4 +1,3 @@
-import React from 'react';
 import Svg, { Path, Circle, Line, Rect, Polyline, Polygon } from 'react-native-svg';
 interface IconProps {
   size?: number;
@@ -22,15 +21,6 @@ export function HomeIcon({ size = 16, color, strokeWidth = 1.5, filled = false }
     <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth={strokeWidth}>
       <Path d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z" />
       <Polyline points="9 21 9 14 15 14 15 21" />
-    </Svg>
-  );
-}
-
-// Flame — streak indicator (based on Material "whatshot" silhouette)
-export function FlameIcon({ size = 16, color }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-      <Path d="M13.5 0.67C13.5 0.67 14.24 3.32 14.24 5.47C14.24 7.53 12.89 9.2 10.83 9.2C8.76 9.2 7.2 7.53 7.2 5.47L7.23 5.11C5.21 7.51 4 10.62 4 14C4 18.42 7.58 22 12 22C16.42 22 20 18.42 20 14C20 8.61 17.41 3.8 13.5 0.67Z" />
     </Svg>
   );
 }
@@ -163,16 +153,6 @@ export function TrophyIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   );
 }
 
-// Eye — impostor/detect icon
-export function EyeIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>
-      <Path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <Circle cx={12} cy={12} r={3} />
-    </Svg>
-  );
-}
-
 // Link — connection/matching icon
 export function LinkIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (
@@ -221,15 +201,6 @@ export function BellIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
       <Path d="M13.7 21a2 2 0 0 1-3.4 0" />
-    </Svg>
-  );
-}
-
-// Heart — support / love icon
-export function HeartIcon({ size = 16, color, strokeWidth = 1.5, filled = false }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth={strokeWidth}>
-      <Path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" />
     </Svg>
   );
 }
@@ -285,13 +256,10 @@ export function BadgeIconView({ icon, size = 18, color }: BadgeIconViewProps) {
     case 'check': return <CheckIcon size={size} color={color} />;
     case 'play': return <PlayIcon size={size} color={color} />;
     case 'lightning': return <LightningIcon size={size} color={color} />;
-    case 'flame': return <FlameIcon size={size} color={color} />;
     case 'calendar': return <CalendarIcon size={size} color={color} />;
     case 'clock': return <ClockIcon size={size} color={color} />;
     case 'crosshair': return <CrosshairIcon size={size} color={color} />;
     case 'link': return <LinkIcon size={size} color={color} />;
-    case 'eye': return <EyeIcon size={size} color={color} />;
-    case 'heart': return <HeartIcon size={size} color={color} filled />;
     case 'compass': return <CompassIcon size={size} color={color} />;
     default: return <FlagIcon size={size} color={color} />;
   }
