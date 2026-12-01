@@ -182,7 +182,8 @@ function getTodayDate(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-const DEFAULT_STATS: UserStats = {
+/** Fresh defaults each call, so nothing can change a shared copy. */
+const defaultStats = (): UserStats => ({
   totalGamesPlayed: 0,
   totalCorrect: 0,
   totalAnswered: 0,
@@ -204,25 +205,26 @@ const DEFAULT_STATS: UserStats = {
     baseline: { correct: 0, total: 0 },
   },
   categoryStats: {},
-};
+});
 
 export async function getStats(): Promise<UserStats> {
   try {
     const json = await AsyncStorage.getItem(STATS_KEY);
     if (json) {
       const parsed = JSON.parse(json);
-      const mergedModeStats = { ...DEFAULT_STATS.modeStats, ...(parsed.modeStats || {}) };
+      const defaults = defaultStats();
+      const mergedModeStats = { ...defaults.modeStats, ...(parsed.modeStats || {}) };
 
       return {
-        ...DEFAULT_STATS,
+        ...defaults,
         ...parsed,
         modeStats: mergedModeStats,
         categoryStats: { ...parsed.categoryStats },
       };
     }
-    return { ...DEFAULT_STATS };
+    return defaultStats();
   } catch {
-    return { ...DEFAULT_STATS };
+    return defaultStats();
   }
 }
 

@@ -48,6 +48,12 @@
           "autoVerify": true,
           "data": [{ "scheme": "https", "host": "flagthat.app", "pathPrefix": "/r/" }],
           "category": ["BROWSABLE", "DEFAULT"]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "flagthat.app", "pathPrefix": "/d/" }],
+          "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
       "versionCode": 1,
@@ -57,7 +63,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "permissions": []
+      "permissions": [],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -68,7 +75,14 @@
       "output": "single"
     },
     "plugins": [
-      "expo-screen-orientation",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Flag That does not use the microphone.",
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
       [
         "expo-notifications",
         {

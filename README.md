@@ -25,7 +25,7 @@ Filter by region (Africa, Asia, Europe, Americas, Oceania) or theme (Famous Flag
 - **React Navigation** (native-stack) for routing
 - **AsyncStorage** for persistent stats
 - **expo-image** for performant flag loading via flagcdn.com
-- **expo-av** / **expo-haptics** / **expo-sensors** for audio, haptics, and accelerometer
+- **expo-audio** / **expo-haptics** for sound and haptics
 - **Vercel** for web deployment
 
 ## Getting Started

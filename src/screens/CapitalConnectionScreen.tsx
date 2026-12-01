@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Animated,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -81,9 +81,7 @@ function generateQuestions(count: number, challengeFlagIds?: string[], difficult
   }
 
   const eligible = countries.filter((c) => countryCapitals[c.id]);
-  const withCities = eligible.filter((c) => countryCities[c.id]?.length >= 3);
-  const pool = withCities.length >= count ? withCities : eligible;
-  const selected = selectFlagsForGame(pool, count, (c) => c.id);
+  const selected = selectFlagsForGame(eligible, count, (c) => c.id);
 
   const questions: QuestionData[] = [];
   for (const flag of selected) {

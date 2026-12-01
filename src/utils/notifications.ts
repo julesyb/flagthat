@@ -93,12 +93,12 @@ async function scheduleDailyReminder(hour: number, minute: number): Promise<void
       title: message.title,
       body: message.body,
       sound: true,
-      ...(Platform.OS === 'android' ? { channelId: DAILY_CHANNEL_ID } : {}),
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
       minute,
+      ...(Platform.OS === 'android' ? { channelId: DAILY_CHANNEL_ID } : {}),
     },
   });
 }

@@ -1,4 +1,4 @@
-import { Audio, AVPlaybackSource } from 'expo-av';
+import { createAudioPlayer, setAudioModeAsync, AudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 
 // Bundled sound assets - loaded once, reused across plays
@@ -52,53 +52,57 @@ export async function hapticHeavy() {
   } catch {}
 }
 
-// Play a bundled sound asset
-async function playSound(source: AVPlaybackSource, volume: number = 0.5) {
+type SoundName = keyof typeof SOUNDS;
+
+// One player per sound, made on first use and kept, so replays start at once.
+const players: Partial<Record<SoundName, AudioPlayer>> = {};
+
+async function playSound(name: SoundName, volume: number = 0.5) {
   if (!soundsEnabled) return;
 
   try {
-    const { sound } = await Audio.Sound.createAsync(source, {
-      shouldPlay: true,
-      volume,
-    });
-
-    sound.setOnPlaybackStatusUpdate((status) => {
-      if ('didJustFinish' in status && status.didJustFinish) {
-        sound.unloadAsync();
-      }
-    });
+    let player = players[name];
+    if (!player) {
+      player = createAudioPlayer(SOUNDS[name]);
+      players[name] = player;
+    } else {
+      // A finished player stays at the end, so rewind before replaying.
+      await player.seekTo(0);
+    }
+    player.volume = volume;
+    player.play();
   } catch {
     // Sound not available on this device
   }
 }
 
 export async function playCorrectSound() {
-  await playSound(SOUNDS.correct, 0.4);
+  await playSound('correct', 0.4);
 }
 
 export async function playWrongSound() {
-  await playSound(SOUNDS.wrong, 0.3);
+  await playSound('wrong', 0.3);
 }
 
 export async function playCountdownBeep() {
-  await playSound(SOUNDS.tick, 0.25);
+  await playSound('tick', 0.25);
 }
 
 export async function playGameStartSound() {
-  await playSound(SOUNDS.start, 0.35);
+  await playSound('start', 0.35);
 }
 
 export async function playCelebrationSound() {
-  await playSound(SOUNDS.celebration, 0.5);
+  await playSound('celebration', 0.5);
 }
 
 // Initialize audio mode
 export async function initAudio() {
   try {
-    await Audio.setAudioModeAsync({
-      playsInSilentModeIOS: true,
-      staysActiveInBackground: false,
-      shouldDuckAndroid: true,
+    await setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: false,
+      interruptionMode: 'mixWithOthers',
     });
   } catch {
     // Audio not available

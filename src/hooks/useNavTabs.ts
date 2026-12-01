@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
 import { TabId, TAB_ORDER } from '../components/BottomNav';
@@ -27,7 +27,8 @@ export function useNavTabs() {
     (tab: TabId) => {
       hapticTap();
       const route = TAB_ROUTES[tab];
-      navigation.navigate(route as never);
+      // pop: go back to the tab if it is already open, so the stack never piles up
+      navigation.dispatch(CommonActions.navigate({ name: route, pop: true }));
     },
     [navigation],
   );

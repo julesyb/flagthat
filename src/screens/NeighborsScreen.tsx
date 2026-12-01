@@ -4,10 +4,10 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Animated,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -38,6 +38,8 @@ const flagById = new Map(countries.map((c) => [c.id, c]));
 interface RoundData {
   country: FlagItem;
   neighborIds: string[];
+  /** Every neighbor, including ones left out of the options for long lists */
+  allNeighborIds: string[];
   options: FlagItem[];
 }
 
@@ -61,6 +63,7 @@ function buildRoundForCountry(code: string): RoundData | null {
   return {
     country,
     neighborIds: cappedNeighborIds,
+    allNeighborIds: neighborIds,
     options: shuffleArray([...neighborFlags, ...distractors]),
   };
 }
@@ -166,7 +169,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
 
     setResults((prev) => [...prev, {
       question: { flag: round.country, options: round.neighborIds },
-      userAnswer: [...selected].join(','),
+      userAnswer: round.options.filter((f) => selected.has(f.id)).map((f) => flagName(f)).join(', '),
       correct: allCorrect,
       timeTaken: Date.now() - roundStartTime.current,
     }]);
@@ -307,11 +310,11 @@ export default function NeighborsScreen({ navigation, route }: Props) {
           {submitted && (
             <View style={styles.mapSection}>
               <Text style={styles.mapLabel}>
-                {round.neighborIds.length === 1 ? t('neighbors.neighborCount', { name: round.country.name, count: round.neighborIds.length }) : t('neighbors.neighborCountPlural', { name: round.country.name, count: round.neighborIds.length })}
+                {round.allNeighborIds.length === 1 ? t('neighbors.neighborCount', { name: flagName(round.country), count: round.allNeighborIds.length }) : t('neighbors.neighborCountPlural', { name: flagName(round.country), count: round.allNeighborIds.length })}
               </Text>
               <MapImage countryCode={round.country.id} size="hero" />
               <View style={styles.neighborList}>
-                {round.neighborIds.map((id) => {
+                {round.allNeighborIds.map((id) => {
                   const f = flagById.get(id);
                   if (!f) return null;
                   return (
