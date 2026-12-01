@@ -1,13 +1,14 @@
 /**
- * Tests for the fact library: the curated trivia pool (Fact of the Day) and
- * the GeoFacts browse/quiz layer built on top of it.
- * Guards the integrity of the curated trivia pool: every fact must have
- * complete, parallel content across all locales and a valid answer.
+ * Tests for the fact library: Fact of the Day, GeoFacts browse, and the quiz
+ * rounds built from curated facts and data-built questions. The pool and its
+ * translations are checked in factText.test.ts.
  */
 import {
-  DAILY_FACTS,
+  FACT_POOL,
   FACT_CATEGORIES,
+  FACT_LEVELS,
   getFactForDate,
+  getDailyFact,
   getFactContent,
   getGeoFacts,
   getGeoFactCount,
@@ -16,199 +17,198 @@ import {
   generateGeoQuiz,
   getGeoQuizBankSize,
 } from '../facts';
+import { GENERATED_QUESTIONS } from '../generatedQuestions';
+import { countryCities } from '../countryCities';
+import { countryNeighbors } from '../countryNeighbors';
 import { getAllFlags } from '../index';
-import type { LocaleCode } from '../../utils/i18n';
+import { setLocale, type LocaleCode } from '../../utils/i18n';
 
 const LOCALES: LocaleCode[] = ['en', 'fr', 'es', 'de', 'pt-BR', 'zh'];
+const flagIds = new Set(getAllFlags().map((f) => f.id));
 
-describe('DAILY_FACTS data integrity', () => {
-  it('has a non-empty pool with unique ids', () => {
-    expect(DAILY_FACTS.length).toBeGreaterThan(0);
-    const ids = DAILY_FACTS.map((f) => f.id);
-    expect(new Set(ids).size).toBe(ids.length);
+afterEach(() => setLocale('en'));
+
+describe('Fact of the Day', () => {
+  it('is the same fact for everyone on a given date', () => {
+    expect(getFactForDate('2026-12-24').id).toBe(getFactForDate('2026-12-24').id);
+    expect(getDailyFact('2026-12-24')).toEqual(getDailyFact('2026-12-24'));
   });
 
-  it.each(DAILY_FACTS.map((f) => [f.id, f] as const))('fact "%s" is well formed', (_id, fact) => {
-    // Every locale present
-    for (const loc of LOCALES) {
-      expect(fact.content[loc]).toBeDefined();
-      const c = fact.content[loc];
-      expect(c.question.trim().length).toBeGreaterThan(0);
-      expect(c.fact.trim().length).toBeGreaterThan(0);
-      // Exactly four options, none empty
-      expect(c.options).toHaveLength(4);
-      for (const opt of c.options) {
-        expect(opt.trim().length).toBeGreaterThan(0);
-      }
+  it('changes from day to day and comes from the pool', () => {
+    const poolIds = new Set(FACT_POOL.map((f) => f.id));
+    const ids = Array.from({ length: 31 }, (_, i) => getFactForDate(`2026-12-${String(i + 1).padStart(2, '0')}`).id);
+    for (const id of ids) expect(poolIds.has(id)).toBe(true);
+    expect(new Set(ids).size).toBeGreaterThan(20);
+  });
+
+  it('leans easy across a year', () => {
+    const counts: Record<string, number> = {};
+    for (let d = 0; d < 365; d++) {
+      const date = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10);
+      const level = getFactForDate(date).level;
+      counts[level] = (counts[level] ?? 0) + 1;
     }
-
-    // Answer index points at a real option
-    expect(fact.answer).toBeGreaterThanOrEqual(0);
-    expect(fact.answer).toBeLessThan(4);
-
-    // No accidental duplicate options within a locale
-    for (const loc of LOCALES) {
-      const opts = fact.content[loc].options;
-      expect(new Set(opts).size).toBe(opts.length);
-    }
+    expect(counts.easy).toBeGreaterThan(counts.hard ?? 0);
+    expect(counts.easy).toBeGreaterThan(100);
   });
 
-  it('references only real flag codes', () => {
-    const flagIds = new Set(getAllFlags().map((f) => f.id.toLowerCase()));
-    for (const fact of DAILY_FACTS) {
-      if (fact.flagId) {
-        expect(flagIds.has(fact.flagId.toLowerCase())).toBe(true);
-      }
-    }
-  });
-
-  it('forbids em dashes and emoji in user-facing text', () => {
-    const emDash = /[—–]/; // em dash / en dash
-    const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
-    for (const fact of DAILY_FACTS) {
-      for (const loc of LOCALES) {
-        const c = fact.content[loc];
-        for (const text of [c.question, c.fact, ...c.options]) {
-          expect(text).not.toMatch(emDash);
-          expect(text).not.toMatch(emoji);
-        }
-      }
-    }
-  });
-});
-
-describe('getFactForDate', () => {
-  it('is deterministic for a given date', () => {
-    const a = getFactForDate('2026-06-19');
-    const b = getFactForDate('2026-06-19');
-    expect(a.id).toBe(b.id);
-  });
-
-  it('varies across nearby dates', () => {
-    const dates = ['2026-06-19', '2026-06-20', '2026-06-21', '2026-06-22', '2026-06-23'];
-    const ids = dates.map((d) => getFactForDate(d).id);
-    // Not all identical — the selection actually rotates day to day
-    expect(new Set(ids).size).toBeGreaterThan(1);
-  });
-
-  it('always returns a fact from the pool', () => {
-    const poolIds = new Set(DAILY_FACTS.map((f) => f.id));
-    for (let i = 1; i <= 60; i++) {
-      const date = `2026-07-${String(i).padStart(2, '0')}`;
-      expect(poolIds.has(getFactForDate(date).id)).toBe(true);
+  it('shuffles the options but keeps the answer pointing at the right one', () => {
+    for (let d = 1; d <= 28; d++) {
+      const date = `2027-02-${String(d).padStart(2, '0')}`;
+      const view = getDailyFact(date);
+      const correct = getFactContent(getFactForDate(date)).options[0];
+      expect(view.options[view.answerIndex]).toBe(correct);
     }
   });
 });
 
 describe('getFactContent', () => {
+  const fact = FACT_POOL.find((f) => f.c) ?? FACT_POOL[0];
+
   it('falls back to English for an unknown locale', () => {
-    const fact = DAILY_FACTS[0];
-    const content = getFactContent(fact, 'xx' as LocaleCode);
-    expect(content).toBe(fact.content.en);
+    expect(getFactContent(fact, 'xx' as LocaleCode).question).toBe(fact.q);
   });
 
-  it('returns the requested locale when available', () => {
-    const fact = DAILY_FACTS[0];
-    expect(getFactContent(fact, 'fr')).toBe(fact.content.fr);
+  it('names country options in the requested language', () => {
+    const china = FACT_POOL.find((f) => f.id === 'pandas');
+    expect(china).toBeDefined();
+    expect(getFactContent(china!, 'en').options[0]).toBe('China');
+    expect(getFactContent(china!, 'fr').options[0]).toBe('Chine');
   });
 });
 
-// ─── GeoFacts: browse fact pool and quiz generation ──────────
-// Browse is a curated feed: one entry per trivia fact, rendered to its
-// localized takeaway sentence and tagged with a category.
-describe('getGeoFacts (browse pool)', () => {
+describe('GeoFacts browse', () => {
   const facts = getGeoFacts();
-  const flagIds = new Set(getAllFlags().map((f) => f.id));
 
-  it('surfaces one entry per curated fact', () => {
-    expect(facts.length).toBe(DAILY_FACTS.length);
+  it('has one card per curated fact, each with text and a known category', () => {
+    expect(facts.length).toBe(FACT_POOL.length);
     expect(getGeoFactCount()).toBe(facts.length);
-  });
-
-  it('has unique ids and renders to non-empty text', () => {
-    const ids = facts.map((f) => f.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const f of facts) {
-      expect(renderGeoFact(f).trim().length).toBeGreaterThan(0);
-    }
-  });
-
-  it('tags every fact with a known category', () => {
     for (const f of facts) {
       expect(FACT_CATEGORIES).toContain(f.category);
-    }
-  });
-
-  it('references only real flag codes (or none)', () => {
-    for (const f of facts) {
+      expect(FACT_LEVELS).toContain(f.level);
+      expect(renderGeoFact(f).trim().length).toBeGreaterThan(0);
       if (f.flagId) expect(flagIds.has(f.flagId)).toBe(true);
     }
   });
 
-  it('returns a stable cached reference', () => {
+  it('returns a stable reference', () => {
     expect(getGeoFacts()).toBe(facts);
   });
 });
 
-describe('generateGeoQuiz', () => {
-  it('exposes a large question bank', () => {
-    expect(getGeoQuizBankSize()).toBeGreaterThanOrEqual(500);
+describe('data-built questions', () => {
+  it('have unique ids', () => {
+    const ids = GENERATED_QUESTIONS.map((q) => q.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('returns the requested number of well-formed questions', () => {
-    const quiz = generateGeoQuiz(10);
-    expect(quiz).toHaveLength(10);
-    for (const q of quiz) {
-      expect(q.options).toHaveLength(4);
-      expect(new Set(q.options).size).toBe(4); // no duplicate options
-      expect(q.answerIndex).toBeGreaterThanOrEqual(0);
-      expect(q.answerIndex).toBeLessThan(4);
+  it.each(LOCALES)('build well formed questions in %s', (locale) => {
+    setLocale(locale);
+    for (const recipe of GENERATED_QUESTIONS) {
+      const q = recipe.build();
       expect(q.prompt.trim().length).toBeGreaterThan(0);
-    }
-  });
-
-  it('does not exceed the bank size when asked for many', () => {
-    const quiz = generateGeoQuiz(100000);
-    expect(quiz.length).toBe(getGeoQuizBankSize());
-  });
-
-  it('varies between sessions', () => {
-    const a = generateGeoQuiz(10).map((q) => q.id);
-    const b = generateGeoQuiz(10).map((q) => q.id);
-    expect(a.join() === b.join()).toBe(false);
-  });
-
-  it('keeps flag-answer questions well formed', () => {
-    const flagIds = new Set(getAllFlags().map((f) => f.id));
-    let sawFlagAnswer = false;
-    // Run many sessions so the random flag/name split is well sampled.
-    for (let s = 0; s < 40; s++) {
-      for (const q of generateGeoQuiz(10)) {
-        if (!q.optionFlags) continue;
-        sawFlagAnswer = true;
-        // Parallel to options, all real codes, and no giveaway prompt flag.
-        expect(q.optionFlags).toHaveLength(q.options.length);
-        for (const code of q.optionFlags) expect(flagIds.has(code)).toBe(true);
-        expect(new Set(q.optionFlags).size).toBe(q.optionFlags.length);
-        expect(q.flagId).toBeUndefined();
+      expect(q.prompt).not.toMatch(/\{\w+\}/); // every placeholder filled
+      expect(q.prompt).not.toMatch(/^geofacts\./); // key resolved
+      expect(q.options).toHaveLength(4);
+      expect(new Set(q.options).size).toBe(4);
+      if (q.countries) {
+        expect(new Set(q.countries).size).toBe(4);
+        for (const id of q.countries) expect(flagIds.has(id)).toBe(true);
       }
     }
-    expect(sawFlagAnswer).toBe(true);
+  });
+
+  it('only offer a neighbour as the right answer to "borders" questions', () => {
+    for (const recipe of GENERATED_QUESTIONS.filter((r) => r.id.startsWith('q-bord-'))) {
+      const country = recipe.id.slice('q-bord-'.length);
+      const neighbours = new Set(countryNeighbors[country]);
+      for (let i = 0; i < 5; i++) {
+        const [right, ...wrong] = recipe.build().countries ?? [];
+        expect(neighbours.has(right)).toBe(true);
+        for (const id of wrong) expect(neighbours.has(id)).toBe(false);
+      }
+    }
+  });
+
+  it('never ask about a city that two countries share', () => {
+    const owners = new Map<string, number>();
+    for (const cities of Object.values(countryCities)) {
+      for (const c of cities) owners.set(c, (owners.get(c) ?? 0) + 1);
+    }
+    for (const recipe of GENERATED_QUESTIONS.filter((r) => r.id.startsWith('q-city-'))) {
+      const [, , country, index] = recipe.id.split('-');
+      expect(owners.get(countryCities[country][Number(index)])).toBe(1);
+    }
+  });
+});
+
+describe('quiz rounds', () => {
+  it('has a bank of over 2,000 questions', () => {
+    expect(getGeoQuizBankSize()).toBeGreaterThanOrEqual(2000);
+  });
+
+  it('returns well formed rounds that open on an easy question', () => {
+    for (let round = 0; round < 30; round++) {
+      const quiz = generateGeoQuiz(10);
+      expect(quiz).toHaveLength(10);
+      expect(quiz[0].level).toBe('easy');
+      expect(new Set(quiz.map((q) => q.id)).size).toBe(10);
+      for (const q of quiz) {
+        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size).toBe(4);
+        expect(q.answerIndex).toBeGreaterThanOrEqual(0);
+        expect(q.answerIndex).toBeLessThan(4);
+        if (q.optionFlags) {
+          expect(q.optionFlags).toHaveLength(4);
+          for (const code of q.optionFlags) expect(flagIds.has(code)).toBe(true);
+          expect(q.flagId).toBeUndefined();
+        }
+      }
+    }
+  });
+
+  it('puts the right answer in every position', () => {
+    const positions = new Set<number>();
+    for (let round = 0; round < 10; round++) generateGeoQuiz(10).forEach((q) => positions.add(q.answerIndex));
+    expect(positions.size).toBe(4);
+  });
+
+  it('mixes curated facts with data-built questions, mostly easy', () => {
+    const levels: Record<string, number> = {};
+    let curated = 0;
+    let total = 0;
+    for (let round = 0; round < 50; round++) {
+      for (const q of generateGeoQuiz(10)) {
+        total++;
+        if (q.id.startsWith('q-tr-')) curated++;
+        levels[q.level] = (levels[q.level] ?? 0) + 1;
+      }
+    }
+    expect(curated / total).toBeGreaterThan(0.4);
+    expect(curated / total).toBeLessThan(0.8);
+    expect(levels.easy).toBeGreaterThan(levels.hard ?? 0);
+    expect(levels.easy).toBeGreaterThan(levels.expert ?? 0);
+  });
+
+  it('does not repeat a curated fact until its level is used up', () => {
+    const seen = new Set<string>();
+    for (let round = 0; round < 6; round++) {
+      for (const q of generateGeoQuiz(10)) {
+        if (!q.id.startsWith('q-tr-')) continue;
+        expect(seen.has(q.id)).toBe(false);
+        seen.add(q.id);
+      }
+    }
   });
 });
 
 describe('getQuizTakeaway', () => {
-  it('returns the curated takeaway for a trivia question', () => {
-    const takeaway = getQuizTakeaway(`q-tr-${DAILY_FACTS[0].id}`);
-    expect(takeaway).toBe(DAILY_FACTS[0].content.en.fact);
+  it('returns the curated takeaway for a fact question', () => {
+    expect(getQuizTakeaway(`q-tr-${FACT_POOL[0].id}`)).toBe(FACT_POOL[0].fact);
   });
 
-  it('returns null for generated capital/region questions', () => {
-    expect(getQuizTakeaway('q-cap-fr')).toBeNull();
-    expect(getQuizTakeaway('q-reg-fr')).toBeNull();
-  });
-
-  it('returns null for an unknown trivia id', () => {
+  it('returns null for unknown ids and for data-built questions with no takeaway', () => {
     expect(getQuizTakeaway('q-tr-not_a_real_fact')).toBeNull();
+    expect(getQuizTakeaway('q-cap-fr')).toBeNull();
   });
 });

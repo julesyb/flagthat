@@ -1,0 +1,1202 @@
+import type { FactText } from '../factPool/types';
+
+// Translations of the fact pool, keyed by fact id. See ../factPool for the English source.
+export const factTextPtBR: Record<string, FactText> = {
+  // ─── flags ───
+  nepal_shape: {
+    q: 'Qual país tem a única bandeira nacional que não é um retângulo?',
+    fact: 'A bandeira do Nepal é formada por dois triângulos, um sobre o outro. Todas as outras bandeiras nacionais são retangulares ou quadradas.',
+  },
+  canada_leaf: {
+    q: 'Qual país tem uma folha de bordo na bandeira?',
+    fact: 'O Canadá adotou a bandeira com a folha de bordo em 1965. Antes, usava uma bandeira vermelha com a Union Jack no canto.',
+  },
+  japan_sun: {
+    q: 'Qual bandeira é um círculo vermelho sobre fundo branco?',
+    fact: 'A bandeira do Japão se chama Hinomaru, o círculo do sol. Bangladesh e Palau também usam um único círculo, em outras cores.',
+  },
+  us_stars: {
+    q: 'Quantas estrelas há na bandeira dos Estados Unidos?',
+    a: ['50', '48', '51', '52'],
+    fact: 'Uma estrela para cada um dos 50 estados. A bandeira atual é de 1960, depois que o Havaí virou estado.',
+  },
+  us_stripes: {
+    q: 'O que representam as 13 listras da bandeira dos Estados Unidos?',
+    a: ['As 13 colônias originais', 'Os 13 primeiros presidentes', 'Os 13 maiores estados', 'Os 13 anos de fundação'],
+    fact: 'As 13 listras representam as 13 colônias britânicas que declararam independência em 1776.',
+  },
+  switzerland_square: {
+    q: 'Qual destes países tem uma bandeira quadrada?',
+    fact: 'Só dois países têm bandeira quadrada: a Suíça e a Cidade do Vaticano.',
+  },
+  bhutan_dragon: {
+    q: 'A bandeira de qual país mostra um dragão?',
+    fact: 'A bandeira do Butão mostra Druk, o dragão do trovão. O nome que o país dá a si mesmo significa Terra do Dragão do Trovão.',
+  },
+  mexico_eagle: {
+    q: 'Qual bandeira mostra uma águia comendo uma serpente sobre um cacto?',
+    fact: 'Segundo uma lenda asteca, o povo deveria construir sua cidade onde visse uma águia comendo uma serpente sobre um cacto. Essa cidade hoje é a Cidade do México.',
+  },
+  italy_tricolour: {
+    q: 'Verde, branco e vermelho em três faixas verticais, sem emblema. Qual país?',
+    fact: 'A bandeira da Itália é verde, branca e vermelha. O México usa as mesmas cores com um emblema, e a Irlanda troca o vermelho por laranja.',
+  },
+  france_tricolour: {
+    q: 'Azul, branco e vermelho em três faixas verticais. Qual país?',
+    fact: 'A tricolor da França vem da Revolução Francesa. Países Baixos, Rússia e Luxemburgo usam as mesmas cores em faixas horizontais.',
+  },
+  germany_colours: {
+    q: 'Qual bandeira tem faixas horizontais preta, vermelha e dourada?',
+    fact: 'A bandeira da Alemanha é preta, vermelha e dourada. A Bélgica usa as mesmas três cores em faixas verticais.',
+  },
+  israel_star: {
+    q: 'Qual bandeira tem uma estrela azul de seis pontas?',
+    fact: 'A bandeira de Israel mostra a Estrela de Davi entre duas faixas azuis. Foi adotada em 1948.',
+  },
+  union_jack_australia: {
+    q: 'Qual destes países ainda tem a Union Jack na bandeira?',
+    fact: 'Além do Reino Unido, quatro países ainda trazem a Union Jack na bandeira: Austrália, Nova Zelândia, Fiji e Tuvalu.',
+  },
+  most_common_colour: {
+    q: 'Qual cor aparece em mais bandeiras nacionais?',
+    a: ['Vermelho', 'Azul', 'Verde', 'Amarelo'],
+    fact: 'O vermelho aparece em cerca de três de cada quatro bandeiras nacionais. Depois vêm o branco e o azul.',
+  },
+  china_stars: {
+    q: 'Quantas estrelas há na bandeira da China?',
+    a: ['Cinco', 'Uma', 'Quatro', 'Sete'],
+    fact: 'A bandeira da China tem uma estrela grande e quatro pequenas. A estrela grande representa o Partido Comunista.',
+  },
+  croatia_checks: {
+    q: 'Qual bandeira tem um escudo quadriculado vermelho e branco?',
+    fact: 'O quadriculado da Croácia tem 25 quadrados vermelhos e brancos. O padrão é um símbolo croata desde a Idade Média.',
+  },
+  cyprus_map: {
+    q: 'Qual destas bandeiras mostra o mapa do próprio país?',
+    fact: 'Chipre e Kosovo são os únicos dois países com o próprio contorno na bandeira. Chipre escolheu um laranja cor de cobre e evitou o azul e o vermelho da Grécia e da Turquia.',
+  },
+  cambodia_temple: {
+    q: 'A bandeira de qual país mostra um templo famoso?',
+    fact: 'A bandeira do Camboja mostra Angkor Wat, o maior monumento religioso do mundo.',
+  },
+  mozambique_rifle: {
+    q: 'Qual bandeira mostra um fuzil AK-47?',
+    fact: 'A bandeira de Moçambique tem um AK-47 cruzado com uma enxada sobre um livro aberto. É a única bandeira nacional com um fuzil de assalto moderno.',
+  },
+  indonesia_monaco: {
+    q: 'A bandeira de qual país é quase idêntica à da Indonésia?',
+    fact: 'Indonésia e Mônaco usam vermelho sobre branco. Só as proporções mudam. A Polônia tem as mesmas duas cores, invertidas.',
+  },
+  denmark_oldest: {
+    q: 'Qual país tem a bandeira nacional mais antiga ainda em uso?',
+    fact: 'A bandeira da Dinamarca, o Dannebrog, é usada desde pelo menos o século XIV. Diz a lenda que ela caiu do céu durante uma batalha em 1219.',
+  },
+  brazil_motto: {
+    q: 'Quais palavras estão escritas na bandeira do Brasil?',
+    a: ['Ordem e Progresso', 'União e Liberdade', 'Deus e Pátria', 'Paz e Justiça'],
+    fact: 'A faixa diz "Ordem e Progresso". As estrelas mostram o céu do Rio de Janeiro em 15 de novembro de 1889.',
+  },
+  brazil_stars: {
+    q: 'O que representam as 27 estrelas da bandeira do Brasil?',
+    a: ['Os estados e o Distrito Federal', 'Os heróis da fundação', 'As maiores cidades', 'Os principais rios'],
+    fact: 'A bandeira do Brasil tem 27 estrelas: uma para cada um dos 26 estados e uma para o Distrito Federal.',
+  },
+  southern_cross: {
+    q: 'Qual grupo de estrelas aparece nas bandeiras da Austrália e da Nova Zelândia?',
+    a: ['O Cruzeiro do Sul', 'A Ursa Maior', 'Órion', 'As Plêiades'],
+    fact: 'O Cruzeiro do Sul aparece em cinco bandeiras nacionais: Austrália, Brasil, Nova Zelândia, Papua-Nova Guiné e Samoa.',
+  },
+  purple_rare: {
+    q: 'Qual cor quase não aparece em bandeiras nacionais?',
+    a: ['Roxo', 'Laranja', 'Preto', 'Azul-claro'],
+    fact: 'O corante roxo já foi caríssimo. Hoje, só Dominica (um papagaio) e Nicarágua (um arco-íris) têm algum roxo.',
+  },
+  lebanon_cedar: {
+    q: 'Qual país tem um cedro na bandeira?',
+    fact: 'O cedro é símbolo do Líbano há milhares de anos. Sua madeira era valorizada em todo o mundo antigo.',
+  },
+  uganda_crane: {
+    q: 'Qual bandeira mostra um grou apoiado em uma perna só?',
+    fact: 'O grou-coroado-cinzento é a ave nacional de Uganda. Na bandeira, ele levanta uma perna para mostrar o país seguindo em frente.',
+  },
+  kenya_shield: {
+    q: 'Qual bandeira mostra um escudo massai e duas lanças?',
+    fact: 'O escudo e as lanças da bandeira do Quênia representam a defesa da liberdade.',
+  },
+  saudi_sword: {
+    q: 'Qual bandeira mostra uma espada abaixo de uma linha de escrita árabe?',
+    fact: 'O texto na bandeira da Arábia Saudita é a declaração de fé islâmica. Por isso, a bandeira nunca é hasteada a meio mastro.',
+  },
+  albania_eagle: {
+    q: 'Qual bandeira é uma águia preta de duas cabeças sobre fundo vermelho?',
+    fact: 'A águia da Albânia vem do estandarte de Skanderbeg, o herói nacional do país no século XV.',
+  },
+  sri_lanka_lion: {
+    q: 'Qual bandeira mostra um leão segurando uma espada?',
+    fact: 'O leão na bandeira do Sri Lanka representa o povo cingalês. As faixas verde e laranja representam as comunidades muçulmana e tâmil.',
+  },
+  south_africa_colours: {
+    q: 'Quantas cores tem a bandeira da África do Sul?',
+    a: ['Seis', 'Três', 'Quatro', 'Cinco'],
+    fact: 'A bandeira da África do Sul tem seis cores: vermelho, branco, azul, verde, amarelo e preto. Foi adotada em 1994.',
+  },
+  no_crescent: {
+    q: 'Qual destas bandeiras não tem lua crescente?',
+    fact: 'A bandeira do Marrocos é uma estrela verde de cinco pontas sobre vermelho. Turquia, Paquistão e Argélia mostram um crescente e uma estrela.',
+  },
+  no_nordic_cross: {
+    q: 'Qual destes países não tem uma cruz na bandeira?',
+    fact: 'Dinamarca, Suécia, Noruega, Finlândia e Islândia usam a cruz nórdica. A bandeira da Estônia tem três faixas: azul, preta e branca.',
+  },
+  ireland_ivory_coast: {
+    q: 'A bandeira de qual país é a da Irlanda espelhada?',
+    fact: 'A Irlanda é verde, branca e laranja. A Costa do Marfim é laranja, branca e verde.',
+  },
+  netherlands_luxembourg: {
+    q: 'Qual bandeira parece a dos Países Baixos com um azul mais claro?',
+    fact: 'A bandeira de Luxemburgo tem as mesmas faixas vermelha, branca e azul dos Países Baixos. O azul é mais claro e a bandeira é mais comprida.',
+  },
+  liberia_star: {
+    q: 'Qual bandeira africana tem listras vermelhas e brancas e uma única estrela branca sobre azul?',
+    fact: 'A Libéria foi fundada por escravos libertos vindos dos Estados Unidos, e sua bandeira segue a americana. A capital, Monróvia, leva o nome do presidente James Monroe.',
+  },
+  sun_of_may: {
+    q: 'Um sol com rosto aparece na bandeira da Argentina e de qual outro país?',
+    fact: 'O Sol de Maio está nas bandeiras da Argentina e do Uruguai. Ele marca a revolução de maio de 1810 contra o domínio espanhol.',
+  },
+  vatican_keys: {
+    q: 'Qual bandeira mostra duas chaves cruzadas?',
+    fact: 'As chaves de ouro e de prata na bandeira da Cidade do Vaticano são as chaves de São Pedro.',
+  },
+  south_korea_symbol: {
+    q: 'O que representa o círculo vermelho e azul da bandeira da Coreia do Sul?',
+    a: ['Yin e yang', 'O sol nascente', 'Uma flor de lótus', 'A lua cheia'],
+    fact: 'O círculo na bandeira da Coreia do Sul é o taegeuk: yin e yang, forças opostas em equilíbrio.',
+  },
+  vexillology: {
+    q: 'Como se chama o estudo das bandeiras?',
+    a: ['Vexilologia', 'Heráldica', 'Numismática', 'Cartografia'],
+    fact: 'Vexilologia é o estudo das bandeiras. A palavra vem de "vexillum", um estandarte levado pelos soldados romanos.',
+  },
+  eu_stars: {
+    q: 'Quantas estrelas há na bandeira da União Europeia?',
+    a: ['12', '15', '27', '50'],
+    fact: 'A bandeira europeia tem 12 estrelas. O número nunca acompanhou o número de países-membros.',
+  },
+  red_cross_swiss: {
+    q: 'O emblema da Cruz Vermelha é a bandeira de qual país com as cores invertidas?',
+    fact: 'A Cruz Vermelha foi fundada em Genebra em 1863. Seu emblema é a bandeira da Suíça invertida: uma cruz vermelha sobre branco.',
+  },
+  georgia_crosses: {
+    q: 'Qual bandeira tem cinco cruzes vermelhas sobre branco?',
+    fact: 'A bandeira da Geórgia tem uma cruz grande e quatro pequenas. O desenho vem da Idade Média e voltou a ser usado em 2004.',
+  },
+  moon_flags: {
+    q: 'Quantas bandeiras dos Estados Unidos foram fincadas na Lua?',
+    a: ['Seis', 'Uma', 'Três', 'Doze'],
+    fact: 'Cada uma das seis missões Apollo deixou uma bandeira na Lua. Décadas de sol provavelmente as desbotaram até ficarem brancas.',
+  },
+  romania_chad: {
+    q: 'A bandeira de qual país é quase idêntica à da Romênia?',
+    fact: 'Chade e Romênia usam faixas verticais azul, amarela e vermelha. O azul do Chade é um pouco mais escuro.',
+  },
+  libya_green: {
+    q: 'Qual país já teve uma bandeira toda verde, sem nada nela?',
+    fact: 'De 1977 a 2011, a bandeira da Líbia era toda verde. Era a única bandeira nacional de uma só cor e sem desenho.',
+  },
+  paraguay_two_sides: {
+    q: 'Qual bandeira tem um emblema diferente na frente e no verso?',
+    fact: 'A bandeira do Paraguai mostra o brasão nacional na frente e o selo do Tesouro no verso.',
+  },
+  philippines_war: {
+    q: 'Qual país hasteia a bandeira de cabeça para baixo em tempo de guerra?',
+    fact: 'Em tempo de paz, a bandeira das Filipinas fica com a faixa azul em cima. Em tempo de guerra, ela é virada e o vermelho fica em cima.',
+  },
+  jamaica_colours: {
+    q: 'Qual é a única bandeira nacional sem vermelho, branco ou azul?',
+    fact: 'A bandeira da Jamaica é verde, dourada e preta. Todas as outras bandeiras nacionais têm pelo menos uma destas cores: vermelho, branco ou azul.',
+  },
+  dominica_parrot: {
+    q: 'Qual bandeira mostra um papagaio roxo?',
+    fact: 'A bandeira da Dominica mostra o papagaio sisserou, que só vive nessa ilha. É uma das poucas bandeiras com roxo.',
+  },
+  kiribati_bird: {
+    q: 'Qual bandeira mostra uma ave voando sobre um sol nascente e ondas do mar?',
+    fact: 'A bandeira de Kiribati mostra uma ave-fragata sobre um sol nascente. As três linhas onduladas representam seus três grupos de ilhas.',
+  },
+  png_bird: {
+    q: 'Qual bandeira mostra uma ave-do-paraíso?',
+    fact: 'A bandeira de Papua-Nova Guiné foi desenhada em 1971 por Susan Karike, uma estudante de 15 anos.',
+  },
+  barbados_trident: {
+    q: 'Qual bandeira mostra a ponta de um tridente?',
+    fact: 'O tridente na bandeira de Barbados tem a haste quebrada. Ele marca a ruptura com o domínio colonial em 1966.',
+  },
+  lesotho_hat: {
+    q: 'Qual bandeira mostra um chapéu de palha tradicional?',
+    fact: 'A bandeira do Lesoto mostra um mokorotlo, o chapéu de palha cônico do povo basoto.',
+  },
+  kazakhstan_eagle: {
+    q: 'Qual bandeira mostra uma águia dourada voando sob um sol?',
+    fact: 'A bandeira do Cazaquistão mostra uma águia-das-estepes sob um sol de 32 raios, sobre um fundo azul-celeste.',
+  },
+  turkmenistan_carpet: {
+    q: 'Qual bandeira tem uma faixa com padrões de tapete em um dos lados?',
+    fact: 'A bandeira do Turcomenistão traz cinco padrões de tapete, um para cada uma de suas principais tribos. É uma das bandeiras nacionais mais detalhadas.',
+  },
+  belize_woodcutters: {
+    q: 'Qual bandeira mostra dois lenhadores ao lado de uma árvore?',
+    fact: 'A bandeira de Belize mostra dois lenhadores e um mogno. O comércio de madeira deu origem à colônia.',
+  },
+  zimbabwe_bird: {
+    q: 'Qual bandeira mostra uma ave esculpida em pedra, encontrada em ruínas antigas?',
+    fact: 'A Ave do Zimbábue é uma escultura em pedra-sabão das ruínas do Grande Zimbábue, uma cidade construída há cerca de 900 anos.',
+  },
+  india_wheel: {
+    q: 'Quantos raios tem a roda no centro da bandeira da Índia?',
+    a: ['24', '8', '12', '36'],
+    fact: 'A roda na bandeira da Índia é o Ashoka Chakra. Ela tem 24 raios.',
+  },
+  greece_stripes: {
+    q: 'Quantas listras tem a bandeira da Grécia?',
+    a: ['Nove', 'Cinco', 'Sete', 'Onze'],
+    fact: 'A bandeira da Grécia tem nove listras. Dizem que elas correspondem às nove sílabas de "Liberdade ou Morte" em grego.',
+  },
+  nz_red_stars: {
+    q: 'Como diferenciar a bandeira da Nova Zelândia da bandeira da Austrália?',
+    a: ['As estrelas são vermelhas', 'Não tem a Union Jack', 'O fundo é verde', 'Tem mais estrelas'],
+    fact: 'A bandeira da Nova Zelândia tem quatro estrelas vermelhas com bordas brancas. A da Austrália tem seis estrelas brancas.',
+  },
+  ethiopia_colours: {
+    q: 'O verde, o amarelo e o vermelho de muitas bandeiras africanas vêm de qual país?',
+    fact: 'A Etiópia resistiu ao domínio colonial, por isso muitos países africanos recém-independentes adotaram seu verde, amarelo e vermelho.',
+  },
+  portugal_sphere: {
+    q: 'O que é o globo dourado na bandeira de Portugal?',
+    a: ['Um instrumento de navegação', 'Uma coroa real', 'O sol', 'Uma bala de canhão'],
+    fact: 'É uma esfera armilar, um instrumento que os navegadores usavam para ler as estrelas. Ela marca a era das grandes navegações de Portugal.',
+  },
+  bangladesh_circle: {
+    q: 'Por que o círculo vermelho da bandeira de Bangladesh fica um pouco fora do centro?',
+    a: ['Para parecer centralizado ao tremular', 'Para marcar a capital', 'Foi um erro de impressão', 'Para seguir o nascer do sol'],
+    fact: 'O círculo da bandeira de Bangladesh fica um pouco mais perto do mastro. Quando a bandeira tremula, ele parece centralizado.',
+  },
+  olympic_colours: {
+    q: 'Por que as cores dos anéis olímpicos foram escolhidas?',
+    a: ['Toda bandeira nacional tinha pelo menos uma', 'Cada cor representa um continente', 'Uma para cada país fundador', 'Uma para cada esporte original'],
+    fact: 'Azul, amarelo, preto, verde e vermelho sobre branco: em 1913, toda bandeira nacional do mundo tinha pelo menos uma dessas cores.',
+  },
+  un_flag_plant: {
+    q: 'Qual planta envolve o mapa-múndi na bandeira das Nações Unidas?',
+    a: ['Ramos de oliveira', 'Folhas de louro', 'Trigo', 'Folhas de palmeira'],
+    fact: 'A bandeira das Nações Unidas mostra um mapa-múndi entre dois ramos de oliveira, símbolo de paz.',
+  },
+  grenada_nutmeg: {
+    q: 'Qual bandeira mostra uma noz-moscada?',
+    fact: 'Granada é conhecida como Ilha das Especiarias e é uma das maiores produtoras de noz-moscada do mundo. Uma noz-moscada fica à esquerda na bandeira.',
+  },
+  kyrgyzstan_yurt: {
+    q: 'O que mostra o símbolo no centro da bandeira do Quirguistão?',
+    a: ['O teto de uma iurta', 'A cúpula de uma mesquita', 'O pico de uma montanha', 'Uma roda de carroça'],
+    fact: 'É um tunduk, a coroa de madeira no alto de uma iurta, vista de dentro. Ele fica dentro de um sol com 40 raios.',
+  },
+  qatar_ratio: {
+    q: 'Qual é a única bandeira nacional mais de duas vezes mais larga do que alta?',
+    fact: 'A bandeira do Catar tem proporção de 11 por 28, a mais comprida de todas as bandeiras nacionais.',
+  },
+  spain_pillars: {
+    q: 'O que representam as duas colunas da bandeira da Espanha?',
+    a: ['As Colunas de Hércules', 'Os portões de Madri', 'Dois reis fundadores', 'Os Pireneus'],
+    fact: 'As colunas são as Colunas de Hércules, o nome antigo dos dois lados do Estreito de Gibraltar.',
+  },
+
+  // ─── records ───
+  largest_country: {
+    q: 'Qual é o maior país do mundo?',
+    fact: 'A Rússia tem cerca de 17 milhões de quilômetros quadrados, quase o dobro do Canadá, o segundo maior.',
+  },
+  smallest_country: {
+    q: 'Qual é o menor país do mundo?',
+    fact: 'A Cidade do Vaticano tem menos de meio quilômetro quadrado. Dá para atravessá-la a pé em cerca de 20 minutos.',
+  },
+  most_people: {
+    q: 'Qual país tem mais habitantes?',
+    fact: 'A Índia passou a China em 2023 e hoje tem mais de 1,4 bilhão de habitantes.',
+  },
+  largest_ocean: {
+    q: 'Qual é o maior oceano?',
+    a: ['Pacífico', 'Atlântico', 'Índico', 'Ártico'],
+    fact: 'O Pacífico cobre cerca de um terço do planeta. É maior do que toda a terra firme do mundo somada.',
+  },
+  highest_mountain: {
+    q: 'Qual é a montanha mais alta do mundo?',
+    a: ['Monte Everest', 'K2', 'Kilimanjaro', 'Denali'],
+    fact: 'O Monte Everest tem 8.849 metros acima do nível do mar, na fronteira entre o Nepal e a China.',
+  },
+  longest_river: {
+    q: 'Qual rio costuma ser apontado como o mais longo do mundo?',
+    a: ['Nilo', 'Amazonas', 'Yangtzé', 'Mississippi'],
+    fact: 'O Nilo tem cerca de 6.650 quilômetros. Algumas medições colocam o Amazonas um pouco à frente.',
+  },
+  largest_continent: {
+    q: 'Qual é o maior continente?',
+    a: ['Ásia', 'África', 'América do Norte', 'Antártida'],
+    fact: 'A Ásia tem cerca de 30% das terras do mundo e cerca de 60% da sua população.',
+  },
+  smallest_continent: {
+    q: 'Qual é o menor continente?',
+    a: ['Austrália', 'Europa', 'Antártida', 'América do Sul'],
+    fact: 'A Austrália é o menor continente. É também o único continente formado por um só país.',
+  },
+  africa_most_countries: {
+    q: 'Qual continente tem mais países?',
+    a: ['África', 'Ásia', 'Europa', 'América do Sul'],
+    fact: 'A África tem 54 países, mais do que qualquer outro continente.',
+  },
+  largest_rainforest: {
+    q: 'Qual é a maior floresta tropical do mundo?',
+    a: ['Amazônia', 'Congo', 'Bornéu', 'Daintree'],
+    fact: 'A Floresta Amazônica cobre cerca de 5,5 milhões de quilômetros quadrados. Cerca de 60% dela fica no Brasil.',
+  },
+  great_barrier_reef: {
+    q: 'O maior recife de coral do mundo fica na costa de qual país?',
+    fact: 'A Grande Barreira de Corais se estende por cerca de 2.300 quilômetros ao longo da costa da Austrália. Ela pode ser vista do espaço.',
+  },
+  tallest_building: {
+    q: 'Qual país tem o prédio mais alto do mundo?',
+    fact: 'O Burj Khalifa, em Dubai, tem 828 metros de altura. É o prédio mais alto do mundo desde 2010.',
+  },
+  largest_island: {
+    q: 'Qual é a maior ilha do mundo?',
+    a: ['Groenlândia', 'Madagáscar', 'Bornéu', 'Grã-Bretanha'],
+    fact: 'A Groenlândia é a maior ilha, com cerca de 2,1 milhões de quilômetros quadrados. A Austrália é maior, mas conta como continente.',
+  },
+  most_visited: {
+    q: 'Qual país recebe mais visitantes estrangeiros por ano?',
+    fact: 'A França recebe cerca de 100 milhões de visitantes estrangeiros por ano, mais do que qualquer outro país.',
+  },
+  coldest_continent: {
+    q: 'Em qual continente foi medida a temperatura mais baixa já registrada?',
+    a: ['Antártida', 'Ásia', 'América do Norte', 'Europa'],
+    fact: 'A Estação Vostok, na Antártida, registrou menos 89,2 graus Celsius em julho de 1983.',
+  },
+  longest_mountain_range: {
+    q: 'Qual é a cordilheira mais longa em terra firme?',
+    a: ['Os Andes', 'O Himalaia', 'As Montanhas Rochosas', 'Os Alpes'],
+    fact: 'Os Andes se estendem por cerca de 7.000 quilômetros pelo lado oeste da América do Sul, passando por sete países.',
+  },
+  everest_border: {
+    q: 'O Monte Everest fica na fronteira do Nepal com qual outro país?',
+    fact: 'O cume do Everest fica na fronteira entre o Nepal e a China. Os alpinistas podem subir por qualquer um dos lados.',
+  },
+  largest_africa: {
+    q: 'Qual é o maior país da África?',
+    fact: 'A Argélia se tornou o maior país da África em 2011, quando o Sudão do Sul se separou do Sudão.',
+  },
+  longest_coastline: {
+    q: 'Qual país tem o litoral mais extenso?',
+    fact: 'O litoral do Canadá tem cerca de 243.000 quilômetros, de longe o mais extenso de todos os países.',
+  },
+  most_lakes: {
+    q: 'Qual país tem mais lagos?',
+    fact: 'O Canadá tem mais lagos do que qualquer outro país. Por algumas contagens, tem mais do que o resto do mundo somado.',
+  },
+  china_one_timezone: {
+    q: 'Quantos fusos horários a China usa?',
+    a: ['Um', 'Três', 'Quatro', 'Cinco'],
+    fact: 'A China é larga o bastante para cinco fusos horários, mas usa um só: o horário de Pequim. No extremo oeste, o sol pode nascer às 10 da manhã.',
+  },
+  russia_timezones: {
+    q: 'Quantos fusos horários tem a Rússia?',
+    a: ['11', '5', '7', '9'],
+    fact: 'A Rússia tem 11 fusos horários. Quando é hora do café da manhã no oeste, já é noite no extremo leste.',
+  },
+  longest_border: {
+    q: 'Quais dois países têm a fronteira mais longa do mundo?',
+    a: ['Canadá e Estados Unidos', 'Rússia e Cazaquistão', 'Argentina e Chile', 'China e Mongólia'],
+    fact: 'A fronteira entre o Canadá e os Estados Unidos tem 8.891 quilômetros, incluindo a fronteira com o Alasca.',
+  },
+  highest_capital: {
+    q: 'Qual país tem a capital mais alta do mundo?',
+    fact: 'La Paz, sede do governo da Bolívia, fica a cerca de 3.640 metros acima do nível do mar. Os visitantes costumam sentir falta de ar.',
+  },
+  lowest_land: {
+    q: "O ponto mais baixo em terra firme fica na margem de qual corpo d'água?",
+    a: ['O Mar Morto', 'O Mar Cáspio', 'O Mar Vermelho', 'O Mar de Aral'],
+    fact: 'A margem do Mar Morto fica cerca de 430 metros abaixo do nível do mar, o ponto mais baixo em terra firme no planeta.',
+  },
+  deepest_ocean: {
+    q: 'Onde fica o ponto mais profundo do oceano?',
+    a: ['A Fossa das Marianas', 'A Fossa de Porto Rico', 'A Fossa de Java', 'A Fossa de Tonga'],
+    fact: 'A Fossa das Marianas, no Pacífico, tem quase 11 quilômetros de profundidade. O Monte Everest caberia lá dentro com 2 quilômetros de folga.',
+  },
+  largest_lake: {
+    q: 'Qual é o maior lago do mundo?',
+    a: ['O Mar Cáspio', 'O Lago Superior', 'O Lago Vitória', 'O Lago Baikal'],
+    fact: 'O Mar Cáspio é um lago, o maior do mundo. Ele é maior do que a Alemanha.',
+  },
+  angel_falls: {
+    q: 'Qual país tem a cachoeira mais alta do mundo?',
+    fact: 'O Salto Ángel, na Venezuela, tem uma queda de 979 metros. Boa parte da água vira névoa antes de chegar ao chão.',
+  },
+  driest_desert: {
+    q: 'O deserto mais seco fora dos polos, o Atacama, fica em qual país?',
+    fact: 'Partes do Deserto do Atacama, no Chile, passaram anos sem chuva mensurável. Agências espaciais testam veículos para Marte ali.',
+  },
+  coldest_town: {
+    q: 'Qual país tem a cidade habitada o ano todo mais fria do mundo?',
+    fact: 'Oymyakon, na Sibéria, já registrou menos 67,7 graus Celsius. Cerca de 500 pessoas vivem lá.',
+  },
+  thin_country: {
+    q: 'Qual país tem mais de 4.000 km de comprimento, mas só cerca de 180 km de largura média?',
+    fact: 'O Chile se estende por cerca de 4.300 quilômetros de norte a sul. Sua largura média é de cerca de 180 quilômetros.',
+  },
+  least_crowded: {
+    q: 'Qual país tem menos habitantes para o seu tamanho?',
+    fact: 'A Mongólia tem cerca de duas pessoas por quilômetro quadrado. Lá há mais cavalos do que pessoas.',
+  },
+  newest_country: {
+    q: 'Qual é o país mais novo do mundo?',
+    fact: 'O Sudão do Sul se tornou independente do Sudão em 9 de julho de 2011.',
+  },
+  largest_caribbean: {
+    q: 'Qual é o maior país do Caribe?',
+    fact: 'Cuba é a maior ilha do Caribe, com cerca de 1.250 quilômetros de uma ponta à outra.',
+  },
+  largest_in_europe: {
+    q: 'Qual é o maior país que fica inteiramente na Europa?',
+    fact: 'A Ucrânia tem cerca de 600.000 quilômetros quadrados, o maior país totalmente dentro da Europa. A Rússia é maior, mas a maior parte dela fica na Ásia.',
+  },
+  smaller_than_central_park: {
+    q: 'Qual país é menor do que o Central Park, em Nova York?',
+    fact: 'Mônaco tem cerca de 2 quilômetros quadrados. O Central Park tem 3,4.',
+  },
+  salt_flat: {
+    q: 'Qual país tem o maior deserto de sal do mundo?',
+    fact: 'O Salar de Uyuni, na Bolívia, cobre mais de 10.000 quilômetros quadrados. Depois da chuva, ele vira um espelho gigante.',
+  },
+  kilimanjaro: {
+    q: 'O Kilimanjaro, a montanha mais alta da África, fica em qual país?',
+    fact: 'O Kilimanjaro, na Tanzânia, tem 5.895 metros de altura. É a montanha mais alta do mundo que não faz parte de uma cordilheira.',
+  },
+  mont_blanc: {
+    q: 'O Mont Blanc, o pico mais alto dos Alpes, fica na fronteira da França com qual país?',
+    fact: 'O Mont Blanc tem cerca de 4.800 metros de altura e fica na fronteira entre a França e a Itália. Um túnel rodoviário passa por baixo dele.',
+  },
+  seventeen_thousand_islands: {
+    q: 'Qual país é formado por mais de 17.000 ilhas?',
+    fact: 'A Indonésia tem mais de 17.000 ilhas. Cerca de 6.000 delas são habitadas.',
+  },
+  lake_victoria: {
+    q: 'Qual é o maior lago da África?',
+    a: ['Lago Vitória', 'Lago Tanganica', 'Lago Malaui', 'Lago Chade'],
+    fact: 'O Lago Vitória é dividido entre Tanzânia, Uganda e Quênia. Tem mais ou menos o tamanho da Irlanda.',
+  },
+  sahara_size: {
+    q: 'O Saara tem mais ou menos o tamanho de qual país?',
+    a: ['Os Estados Unidos', 'A Índia', 'O México', 'A França'],
+    fact: 'O Saara cobre cerca de 9 milhões de quilômetros quadrados, perto do tamanho dos Estados Unidos ou da China.',
+  },
+  krakatoa: {
+    q: 'O som mais alto já registrado veio de um vulcão em qual país?',
+    fact: 'Quando o Krakatoa, na Indonésia, entrou em erupção em 1883, a explosão foi ouvida a cerca de 4.800 quilômetros de distância.',
+  },
+  most_crowded: {
+    q: 'Qual é o país mais densamente povoado do mundo?',
+    fact: 'Mônaco reúne cerca de 38.000 pessoas em 2 quilômetros quadrados.',
+  },
+  longest_place_name: {
+    q: 'Um vilarejo com um nome de 58 letras, que começa com "Llanfair", fica em qual parte do Reino Unido?',
+    a: ['País de Gales', 'Islândia', 'Finlândia', 'Irlanda'],
+    fact: 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch fica no País de Gales. O nome foi alongado na década de 1860 para atrair visitantes.',
+  },
+  largest_desert: {
+    q: 'Qual é o maior deserto do mundo?',
+    a: ['A Antártida', 'O Saara', 'O Gobi', 'O Deserto da Arábia'],
+    fact: 'Um deserto é definido pela pouca chuva ou neve que recebe, não pelo calor. A Antártida é o maior, à frente do Ártico e do Saara.',
+  },
+  most_islands: {
+    q: 'Qual país tem mais ilhas?',
+    fact: 'A Suécia tem cerca de 267.000 ilhas. Menos de 1.000 delas são habitadas.',
+  },
+  france_timezones: {
+    q: 'Qual país abrange mais fusos horários?',
+    fact: 'Contando seus territórios ultramarinos, a França abrange 12 fusos horários, um a mais que a Rússia.',
+  },
+  most_neighbours: {
+    q: 'Quais dois países fazem fronteira com 14 outros cada um, mais do que qualquer outro país?',
+    a: ['China e Rússia', 'Brasil e Alemanha', 'Índia e China', 'Rússia e Brasil'],
+    fact: 'China e Rússia fazem fronteira terrestre com 14 países cada uma.',
+  },
+  largest_landlocked: {
+    q: 'Qual é o maior país sem litoral oceânico?',
+    fact: 'O Cazaquistão é o nono maior país do mundo e o maior sem saída para o mar.',
+  },
+  deepest_lake: {
+    q: 'Qual é o lago mais profundo do mundo?',
+    a: ['Lago Baikal', 'Lago Tanganica', 'Mar Cáspio', 'Lago Superior'],
+    fact: 'O Lago Baikal, na Sibéria, tem 1.642 metros de profundidade. Ele guarda cerca de um quinto da água doce não congelada do mundo.',
+  },
+  hottest_temperature: {
+    q: 'A temperatura do ar mais alta já medida foi registrada em qual país?',
+    fact: 'O Vale da Morte, na Califórnia, chegou a 56,7 graus Celsius em julho de 1913.',
+  },
+  wettest_place: {
+    q: 'O vilarejo com a maior média de chuva já registrada fica em qual país?',
+    fact: 'Mawsynram, no nordeste da Índia, recebe quase 12 metros de chuva por ano, a maior parte nos meses de monção.',
+  },
+  most_languages: {
+    q: 'Qual país tem mais idiomas?',
+    fact: 'Cerca de 840 idiomas são falados em Papua-Nova Guiné, mais do que em qualquer outro país.',
+  },
+  most_pyramids: {
+    q: 'Qual país tem mais pirâmides?',
+    fact: 'O Sudão tem mais de 200 pirâmides, cerca do dobro do Egito. Elas foram construídas pelo reino de Kush.',
+  },
+  oldest_republic: {
+    q: 'Qual país se diz a república mais antiga do mundo?',
+    fact: 'San Marino remonta sua fundação ao ano 301. O país é totalmente cercado pela Itália.',
+  },
+  smallest_africa: {
+    q: 'Qual é o menor país da África?',
+    fact: 'As Seicheles são um grupo de 115 ilhas no Oceano Índico, com cerca de 120.000 habitantes.',
+  },
+  no_rivers: {
+    q: 'Qual destes países não tem rios permanentes?',
+    fact: 'A Arábia Saudita é o maior país sem rios permanentes. Seus leitos de rio só enchem depois da chuva.',
+  },
+  largest_cave: {
+    q: 'Qual país tem a maior caverna do mundo?',
+    fact: 'A caverna Son Doong, no Vietnã, é grande o bastante para abrigar um prédio de 40 andares. Ela tem seu próprio rio e sua própria selva.',
+  },
+  mauna_kea: {
+    q: 'Medida da base ao pico, qual é a montanha mais alta da Terra?',
+    a: ['Mauna Kea', 'Monte Everest', 'Denali', 'Kilimanjaro'],
+    fact: 'O Mauna Kea, no Havaí, se eleva mais de 10.000 metros a partir do fundo do mar. A maior parte dele está submersa.',
+  },
+  aconcagua: {
+    q: 'A montanha mais alta fora da Ásia fica em qual país?',
+    fact: 'O Aconcágua, na Argentina, tem 6.961 metros de altura, o pico mais alto fora da Ásia.',
+  },
+  k2_border: {
+    q: 'O K2, a segunda montanha mais alta, fica na fronteira da China com qual país?',
+    fact: 'O K2 tem 8.611 metros de altura e fica na fronteira entre o Paquistão e a China. É mais difícil de escalar que o Everest.',
+  },
+  danube_countries: {
+    q: 'Qual rio atravessa dez países, mais do que qualquer outro?',
+    a: ['O Danúbio', 'O Nilo', 'O Reno', 'O Amazonas'],
+    fact: 'O Danúbio atravessa dez países e quatro capitais: Viena, Bratislava, Budapeste e Belgrado.',
+  },
+  bangkok_long_name: {
+    q: 'Qual capital tem um nome oficial completo de 168 letras?',
+    a: ['Bangkok', 'Reykjavík', 'Kuala Lumpur', 'Ulan Bator'],
+    fact: 'O nome cerimonial de Bangkok é o nome mais longo entre todas as capitais. Os moradores o encurtam para Krung Thep.',
+  },
+  lowest_country: {
+    q: 'Qual é o país mais baixo do mundo?',
+    fact: 'O ponto natural mais alto das Maldivas fica a cerca de 2,4 metros acima do mar.',
+  },
+  double_landlocked: {
+    q: 'Só dois países são cercados apenas por países sem saída para o mar. Liechtenstein e qual outro?',
+    fact: 'Saindo do Uzbequistão ou de Liechtenstein, é preciso cruzar pelo menos duas fronteiras para chegar a um oceano.',
+  },
+  four_hemispheres: {
+    q: 'Qual é o único país que fica nos quatro hemisférios?',
+    fact: 'As ilhas de Kiribati se espalham dos dois lados do equador e do meridiano de 180 graus, por isso o país fica no norte, no sul, no leste e no oeste.',
+  },
+  chimborazo: {
+    q: 'O pico de montanha mais distante do centro da Terra fica em qual país?',
+    fact: 'A Terra é mais larga na linha do equador, por isso o topo do Chimborazo, no Equador, fica mais longe do centro do planeta que o topo do Everest.',
+  },
+  all_above_1000m: {
+    q: 'Qual é o único país que fica inteiramente acima de 1.000 metros?',
+    fact: 'O ponto mais baixo do Lesoto fica a cerca de 1.400 metros acima do nível do mar. Nenhum outro país tem o ponto mais baixo tão alto.',
+  },
+  lightning_lake: {
+    q: 'O lugar com mais raios na Terra é um lago em qual país?',
+    fact: 'Tempestades se formam sobre o Lago Maracaibo, na Venezuela, na maioria das noites do ano. Os navegantes já usaram os clarões para se orientar.',
+  },
+
+  // ─── nature ───
+  kangaroos: {
+    q: 'Qual país tem mais cangurus do que pessoas?',
+    fact: 'A Austrália tem cerca de 27 milhões de habitantes e, num ano bom, mais de 40 milhões de cangurus.',
+  },
+  pandas: {
+    q: 'Os pandas-gigantes só vivem na natureza em um país. Qual?',
+    fact: 'Menos de 2.000 pandas-gigantes vivem na natureza, todos nas florestas de montanha do centro da China.',
+  },
+  kiwi_bird: {
+    q: 'O kiwi, uma ave que não voa, vem de qual país?',
+    fact: 'O kiwi só vive na Nova Zelândia. Ele põe um dos maiores ovos em relação ao tamanho do corpo entre todas as aves.',
+  },
+  polar_bears: {
+    q: 'Onde vivem os ursos-polares?',
+    a: ['No Ártico', 'Na Antártida', 'Nos dois polos', 'Em nenhum dos polos'],
+    fact: 'Os ursos-polares vivem no Ártico e os pinguins, no sul. Na natureza, eles nunca se encontram.',
+  },
+  dead_sea_float: {
+    q: 'Por que as pessoas flutuam com tanta facilidade no Mar Morto?',
+    a: ['Ele é muito salgado', 'Ele é muito quente', 'Ele é muito raso', 'Ele tem correntes fortes'],
+    fact: 'O Mar Morto é quase dez vezes mais salgado que o oceano. O sal deixa a água densa o bastante para sustentar uma pessoa.',
+  },
+  water_cover: {
+    q: 'Quanto da superfície da Terra é coberto por água?',
+    a: ['Cerca de 70%', 'Cerca de 50%', 'Cerca de 60%', 'Cerca de 90%'],
+    fact: 'A água cobre cerca de 71% da superfície da Terra. Quase toda ela é água salgada.',
+  },
+  midnight_sun: {
+    q: 'Em qual destes países o sol fica no céu a noite toda no verão?',
+    fact: 'Ao norte do Círculo Polar Ártico, o sol não se põe por semanas no verão. No norte da Noruega, isso vai de maio a julho.',
+  },
+  ring_of_fire: {
+    q: 'O Círculo de Fogo é uma cadeia de vulcões ao redor de qual oceano?',
+    a: ['O Pacífico', 'O Atlântico', 'O Índico', 'O Ártico'],
+    fact: 'Cerca de três quartos dos vulcões do mundo e a maioria dos terremotos ficam ao longo do Círculo de Fogo do Pacífico.',
+  },
+  amazon_most_water: {
+    q: 'Qual rio transporta mais água?',
+    a: ['O Amazonas', 'O Nilo', 'O Congo', 'O Mississippi'],
+    fact: 'O Amazonas leva cerca de um quinto de toda a água de rios que chega aos oceanos.',
+  },
+  smallest_ocean: {
+    q: 'Qual é o menor oceano?',
+    a: ['Ártico', 'Índico', 'Atlântico', 'Pacífico'],
+    fact: 'O Oceano Ártico é o menor e o mais raso dos oceanos. Boa parte dele fica coberta de gelo o ano todo.',
+  },
+  gorillas: {
+    q: 'Os gorilas selvagens vivem em qual continente?',
+    a: ['África', 'Ásia', 'América do Sul', 'Austrália'],
+    fact: 'Todos os gorilas selvagens vivem na África central. Os gorilas-das-montanhas só existem em Ruanda, Uganda e na RD do Congo.',
+  },
+  fjords: {
+    q: 'Qual destes países é famoso pelos fiordes?',
+    fact: 'A Noruega tem mais de 1.000 fiordes, braços de mar profundos escavados por geleiras. A palavra fiorde vem do norueguês.',
+  },
+  sheep_nz: {
+    q: 'Qual país tem cerca de cinco ovelhas para cada pessoa?',
+    fact: 'A Nova Zelândia tem cerca de 5 milhões de habitantes e mais de 23 milhões de ovelhas. Nos anos 1980, eram 22 ovelhas por pessoa.',
+  },
+  no_snakes: {
+    q: 'Qual destes países não tem cobras terrestres?',
+    fact: 'A Nova Zelândia não tem nenhuma cobra terrestre. A Irlanda e a Islândia também não.',
+  },
+  lemurs: {
+    q: 'Os lêmures só vivem na natureza em um país. Qual?',
+    fact: 'Todas as mais de 100 espécies de lêmure vivem em Madagáscar. A maior parte da fauna da ilha não existe em nenhum outro lugar.',
+  },
+  komodo: {
+    q: 'O dragão-de-komodo, o maior lagarto do mundo, vive em qual país?',
+    fact: 'Os dragões-de-komodo vivem em algumas ilhas da Indonésia. Eles podem chegar a 3 metros de comprimento.',
+  },
+  tigers: {
+    q: 'Qual país tem mais tigres selvagens?',
+    fact: 'A Índia abriga cerca de três quartos dos tigres selvagens do mundo.',
+  },
+  orangutans: {
+    q: 'Onde vivem os orangotangos selvagens?',
+    a: ['Em Bornéu e Sumatra', 'Em Madagáscar', 'Na Bacia do Congo', 'Na Amazônia'],
+    fact: 'Os orangotangos só vivem nas ilhas de Bornéu e Sumatra. O nome deles significa "pessoa da floresta" em malaio.',
+  },
+  unicorn_scotland: {
+    q: 'Qual nação tem o unicórnio como animal nacional?',
+    a: ['Escócia', 'País de Gales', 'Islândia', 'Irlanda'],
+    fact: 'O unicórnio é símbolo da Escócia desde o século XII. Dois deles sustentam o antigo brasão real escocês.',
+  },
+  nile_direction: {
+    q: 'Em qual direção corre o Nilo?',
+    a: ['Norte', 'Sul', 'Leste', 'Oeste'],
+    fact: 'O Nilo corre para o norte, das terras altas da África Oriental até o Mar Mediterrâneo.',
+  },
+  himalayas_formed: {
+    q: 'O Himalaia se formou quando qual massa de terra se chocou com a Ásia?',
+    a: ['Índia', 'Austrália', 'Arábia', 'África'],
+    fact: 'A Índia começou a empurrar a Ásia há cerca de 50 milhões de anos. Ela ainda se move, e o Himalaia continua subindo.',
+  },
+  fresh_water: {
+    q: 'Quanto da água da Terra é doce?',
+    a: ['Cerca de 3%', 'Cerca de 10%', 'Cerca de 25%', 'Cerca de 50%'],
+    fact: 'Só cerca de 3% da água da Terra é doce, e a maior parte dela está congelada.',
+  },
+  most_forest: {
+    q: 'Qual país tem mais florestas?',
+    fact: 'A Rússia tem cerca de um quinto de todas as florestas do mundo, mais que o Brasil e o Canadá.',
+  },
+  gobi: {
+    q: 'O Deserto de Gobi se estende pela China e por qual outro país?',
+    fact: 'O Gobi cobre o sul da Mongólia e o norte da China. No inverno, a temperatura lá pode cair a menos 40 graus Celsius.',
+  },
+  tsunami_word: {
+    q: 'A palavra tsunami vem de qual idioma?',
+    a: ['Japonês', 'Havaiano', 'Malaio', 'Tailandês'],
+    fact: 'Em japonês, tsunami quer dizer "onda do porto".',
+  },
+  mediterranean_meaning: {
+    q: 'O que significa o nome Mediterrâneo?',
+    a: ['Meio da terra', 'Água quente', 'Grande mar', 'Mar azul'],
+    fact: 'Mediterrâneo vem do latim para "no meio da terra". O mar fica entre a Europa, a África e a Ásia.',
+  },
+  greenland_ice: {
+    q: 'Quanto da Groenlândia é coberto de gelo?',
+    a: ['Cerca de 80%', 'Cerca de 20%', 'Cerca de 50%', 'Toda ela'],
+    fact: 'Cerca de 80% da Groenlândia fica sob o gelo. A Islândia, cujo nome quer dizer "terra do gelo", tem só cerca de 10% coberto de gelo.',
+  },
+  fake_sea: {
+    q: 'Qual destes não é um mar de verdade?',
+    a: ['Mar Roxo', 'Mar Negro', 'Mar Vermelho', 'Mar Amarelo'],
+    fact: 'O Mar Negro, o Mar Vermelho, o Mar Amarelo e o Mar Branco existem. Não existe Mar Roxo.',
+  },
+  geyser_word: {
+    q: 'A palavra gêiser vem de uma fonte termal de qual país?',
+    fact: 'Geysir é uma fonte termal na Islândia. Todos os outros gêiseres do mundo levam o nome dela.',
+  },
+  mosquito_free: {
+    q: 'Qual país não tinha nenhum mosquito até 2025?',
+    fact: 'A Islândia não tinha mosquitos até que alguns foram encontrados lá em 2025. Agora, a Antártida é o único lugar sem eles.',
+  },
+  carbon_negative: {
+    q: 'Qual país absorve mais dióxido de carbono do que emite?',
+    fact: 'As florestas cobrem cerca de 70% do Butão. A Constituição diz que pelo menos 60% do país deve continuar sendo floresta para sempre.',
+  },
+  galapagos_penguin: {
+    q: 'Qual é o único pinguim que vive ao norte do equador?',
+    a: ['Pinguim-de-galápagos', 'Pinguim-imperador', 'Pinguim-rei', 'Pinguim-azul'],
+    fact: 'Alguns pinguins-de-galápagos vivem logo ao norte do equador, na Ilha Isabela. Correntes oceânicas frias mantêm a água fria o bastante.',
+  },
+  wild_camels: {
+    q: 'Qual país tem o maior rebanho de camelos selvagens do mundo?',
+    fact: 'Os camelos foram levados para a Austrália no século XIX e hoje vivem soltos no interior do país. A Austrália até exporta camelos para o Oriente Médio.',
+  },
+  iceland_plates: {
+    q: 'A Islândia fica na divisa entre quais duas placas tectônicas?',
+    a: ['Norte-americana e euroasiática', 'Africana e euroasiática', 'Do Pacífico e norte-americana', 'Euroasiática e arábica'],
+    fact: 'Na Islândia, dá para caminhar entre as placas norte-americana e euroasiática. Elas se afastam cerca de 2 centímetros por ano.',
+  },
+  everest_growth: {
+    q: 'Quanto o Monte Everest cresce por ano?',
+    a: ['Cerca de 4 milímetros', 'Cerca de 4 centímetros', 'Cerca de 40 centímetros', 'Ele está diminuindo'],
+    fact: 'O Everest sobe cerca de 4 milímetros por ano, porque a Índia continua empurrando a Ásia.',
+  },
+  sahara_sand: {
+    q: 'Quanto do Saara é coberto por dunas de areia?',
+    a: ['Cerca de 25%', 'Cerca de 50%', 'Cerca de 75%', 'Quase todo'],
+    fact: 'As dunas de areia cobrem só cerca de um quarto do Saara. A maior parte é rocha e cascalho.',
+  },
+  antarctica_ice_water: {
+    q: 'Quanto da água doce do mundo está congelada na Antártida?',
+    a: ['Cerca de 70%', 'Cerca de 10%', 'Cerca de 30%', 'Cerca de 50%'],
+    fact: 'O manto de gelo da Antártida guarda cerca de 70% da água doce do mundo. Em alguns pontos, o gelo tem mais de 4 quilômetros de espessura.',
+  },
+  kalahari: {
+    q: 'A maior parte do Deserto do Kalahari fica em qual país?',
+    fact: 'O Kalahari cobre cerca de 70% de Botsuana e chega à Namíbia e à África do Sul.',
+  },
+  oldest_desert: {
+    q: 'Qual país abriga o que é considerado o deserto mais antigo do mundo?',
+    fact: 'O Deserto do Namibe, na Namíbia, é seco há pelo menos 55 milhões de anos. Suas dunas estão entre as mais altas do mundo.',
+  },
+  amazon_bridges: {
+    q: 'Quantas pontes cruzam o leito principal do Rio Amazonas?',
+    a: ['Nenhuma', 'Três', 'Doze', 'Mais de cinquenta'],
+    fact: 'Nenhuma ponte cruza o leito principal do Rio Amazonas. Ele corre quase todo por floresta com poucas estradas, e as pessoas atravessam de barco.',
+  },
+  congo_equator: {
+    q: 'Qual grande rio cruza o equador duas vezes?',
+    a: ['O Congo', 'O Nilo', 'O Amazonas', 'O Níger'],
+    fact: 'O Rio Congo faz um grande arco e cruza o equador duas vezes. Ele também é o rio mais profundo do mundo.',
+  },
+  victoria_falls: {
+    q: 'As Cataratas Vitória ficam na fronteira da Zâmbia com qual país?',
+    fact: 'As Cataratas Vitória ficam entre a Zâmbia e o Zimbábue. O nome local, Mosi-oa-Tunya, significa "a fumaça que troveja".',
+  },
+  sargasso: {
+    q: 'Qual mar não tem litoral?',
+    a: ['O Mar dos Sargaços', 'O Mar de Coral', 'O Mar da Arábia', 'O Mar Cáspio'],
+    fact: 'O Mar dos Sargaços fica no meio do Atlântico. Seus limites são correntes oceânicas, não terra.',
+  },
+  okavango: {
+    q: 'O Rio Okavango nunca chega ao mar. Onde ele termina?',
+    a: ['Num deserto', 'No Lago Vitória', 'Numa caverna subterrânea', 'No Nilo'],
+    fact: 'O Okavango se espalha num enorme delta interior em Botsuana e é absorvido pelo Kalahari.',
+  },
+  socotra: {
+    q: 'A ilha de Socotorá, conhecida pelas árvores sangue-de-dragão, pertence a qual país?',
+    fact: 'Socotorá pertence ao Iêmen. Cerca de um terço das suas plantas não cresce em nenhum outro lugar, incluindo uma árvore de seiva vermelho-escura.',
+  },
+  door_to_hell: {
+    q: 'Uma cratera de gás que queima desde os anos 1970, chamada Porta do Inferno, fica em qual país?',
+    fact: 'A cratera de gás de Darvaza, no Turcomenistão, tem cerca de 70 metros de largura e queima há uns 50 anos.',
+  },
+
+  // ─── geography ───
+  istanbul_two_continents: {
+    q: 'Qual cidade fica em dois continentes?',
+    a: ['Istambul', 'Cairo', 'Moscou', 'Atenas'],
+    fact: 'Istambul fica dos dois lados do Bósforo, com uma parte da cidade na Europa e outra na Ásia.',
+  },
+  australia_continent: {
+    q: 'Qual país também é um continente?',
+    fact: 'A Austrália é o único país que ocupa um continente inteiro.',
+  },
+  italy_boot: {
+    q: 'Qual país tem forma de bota?',
+    fact: 'A Itália tem a forma de uma bota de salto alto. A ilha da Sicília fica logo depois da ponta.',
+  },
+  antarctica_no_countries: {
+    q: 'Qual continente não tem países?',
+    a: ['Antártida', 'Austrália', 'Europa', 'América do Sul'],
+    fact: 'A Antártida não tem países nem moradores permanentes. Um tratado de 1959 a reserva para a paz e a ciência.',
+  },
+  panama_canal: {
+    q: 'O Canal do Panamá liga quais dois oceanos?',
+    a: ['Atlântico e Pacífico', 'Atlântico e Índico', 'Pacífico e Índico', 'Ártico e Atlântico'],
+    fact: 'O Canal do Panamá poupa os navios de uma viagem de cerca de 13.000 quilômetros contornando a América do Sul.',
+  },
+  australia_capital: {
+    q: 'Qual é a capital da Austrália?',
+    a: ['Camberra', 'Sydney', 'Melbourne', 'Perth'],
+    fact: 'Camberra foi construída como nova capital porque Sydney e Melbourne não chegavam a um acordo sobre qual das duas deveria ser.',
+  },
+  canada_capital: {
+    q: 'Qual é a capital do Canadá?',
+    a: ['Ottawa', 'Toronto', 'Vancouver', 'Montreal'],
+    fact: 'A rainha Vitória escolheu Ottawa como capital em 1857. Toronto é a maior cidade.',
+  },
+  rome_country_inside: {
+    q: 'Qual cidade tem um país inteiro dentro dela?',
+    a: ['Roma', 'Paris', 'Madri', 'Viena'],
+    fact: 'A Cidade do Vaticano é um país que fica inteiramente dentro da cidade de Roma.',
+  },
+  venice_islands: {
+    q: 'Qual cidade foi construída sobre mais de 100 ilhotas?',
+    a: ['Veneza', 'Amsterdã', 'Lisboa', 'Dubrovnik'],
+    fact: 'Veneza fica sobre 118 ilhotas ligadas por cerca de 400 pontes. Não há ruas para carros.',
+  },
+  haiti_island: {
+    q: 'O Haiti divide uma ilha com qual país?',
+    fact: 'O Haiti e a República Dominicana dividem a ilha de Hispaniola.',
+  },
+  niagara: {
+    q: 'As Cataratas do Niágara ficam na fronteira entre quais dois países?',
+    a: ['Canadá e Estados Unidos', 'Brasil e Argentina', 'Zâmbia e Zimbábue', 'Noruega e Suécia'],
+    fact: 'As Cataratas do Niágara são três cachoeiras na fronteira entre o Canadá e os Estados Unidos. A maior, a Horseshoe Falls, fica quase toda no Canadá.',
+  },
+  machu_picchu: {
+    q: 'Machu Picchu fica em qual país?',
+    fact: 'Machu Picchu foi construída pelos incas no século XV, no alto dos Andes do Peru. O resto do mundo só soube dela em 1911.',
+  },
+  taj_mahal: {
+    q: 'O Taj Mahal fica em qual país?',
+    fact: 'O Taj Mahal, em Agra, na Índia, foi construído pelo imperador Shah Jahan como túmulo para a esposa. A obra levou cerca de 20 anos.',
+  },
+  dubai: {
+    q: 'A cidade de Dubai fica em qual país?',
+    fact: 'Dubai é a maior cidade dos Emirados Árabes Unidos. A capital é Abu Dhabi.',
+  },
+  egypt_continent: {
+    q: 'Em qual continente fica a maior parte do Egito?',
+    a: ['África', 'Ásia', 'Europa', 'América do Sul'],
+    fact: 'O Egito fica no canto nordeste da África. Uma pequena parte dele, a Península do Sinai, fica na Ásia.',
+  },
+  emerald_isle: {
+    q: 'Qual país é conhecido como Ilha Esmeralda?',
+    fact: 'A Irlanda é chamada de Ilha Esmeralda por causa dos campos verdes, resultado do clima ameno e de muita chuva.',
+  },
+  uk_countries: {
+    q: 'Quantos países formam o Reino Unido?',
+    a: ['Quatro', 'Dois', 'Três', 'Cinco'],
+    fact: 'O Reino Unido é formado por Inglaterra, Escócia, País de Gales e Irlanda do Norte.',
+  },
+  bali: {
+    q: 'A ilha de Bali pertence a qual país?',
+    fact: 'Bali é uma das mais de 17.000 ilhas da Indonésia.',
+  },
+  gibraltar_strait: {
+    q: 'Quais dois continentes ficam a apenas 14 km de distância no Estreito de Gibraltar?',
+    a: ['Europa e África', 'Europa e Ásia', 'Ásia e África', 'América do Norte e América do Sul'],
+    fact: 'No Estreito de Gibraltar, a Espanha e o Marrocos ficam a 14 quilômetros um do outro. Num dia claro, dá para ver um a partir do outro.',
+  },
+  no_letter: {
+    q: 'Nenhum país tem nome em inglês começando com qual destas letras?',
+    a: ['X', 'Q', 'Y', 'O'],
+    fact: 'Em inglês, nenhum país começa com X ou W. Qatar, Yemen e Oman têm cada um uma letra só para si.',
+  },
+  christ_redeemer: {
+    q: 'A estátua do Cristo Redentor fica no alto de qual cidade?',
+    a: ['Rio de Janeiro', 'Lisboa', 'Buenos Aires', 'Cidade do México'],
+    fact: 'O Cristo Redentor tem 30 metros de altura e fica num morro acima do Rio de Janeiro. Foi concluído em 1931.',
+  },
+  turkey_capital: {
+    q: 'Qual é a capital da Turquia?',
+    a: ['Ancara', 'Istambul', 'Esmirna', 'Antália'],
+    fact: 'Ancara virou a capital da Turquia em 1923. Istambul é bem maior, mas não é a capital.',
+  },
+  brazil_capital: {
+    q: 'Qual é a capital do Brasil?',
+    a: ['Brasília', 'Rio de Janeiro', 'São Paulo', 'Salvador'],
+    fact: 'Brasília foi construída do zero na década de 1950 e virou a capital em 1960. Vista do alto, ela tem a forma de um avião.',
+  },
+  south_africa_capitals: {
+    q: 'Quantas capitais tem a África do Sul?',
+    a: ['Três', 'Uma', 'Duas', 'Quatro'],
+    fact: 'A África do Sul tem três capitais: Pretória para o governo, Cidade do Cabo para o parlamento e Bloemfontein para os tribunais.',
+  },
+  europe_and_asia: {
+    q: 'Qual destes países fica na Europa e na Ásia?',
+    fact: 'A maior parte da Turquia fica na Ásia. Uma pequena parte, incluindo metade de Istambul, fica na Europa.',
+  },
+  egypt_asia: {
+    q: 'Qual país africano também tem território na Ásia?',
+    fact: 'A Península do Sinai, no Egito, fica a leste do Canal de Suez, na Ásia.',
+  },
+  named_after_equator: {
+    q: 'Qual país tem o nome da linha do equador?',
+    fact: 'Ecuador, o nome do país em espanhol, quer dizer equador. A linha passa logo ao norte da capital, Quito.',
+  },
+  prime_meridian: {
+    q: 'O meridiano principal, zero grau de longitude, passa por qual cidade?',
+    a: ['Londres', 'Paris', 'Lisboa', 'Madri'],
+    fact: 'O meridiano principal passa pelo Observatório Real de Greenwich, em Londres. Os relógios do mundo todo são acertados a partir dele.',
+  },
+  lesotho_surrounded: {
+    q: 'Qual país é totalmente cercado pela África do Sul?',
+    fact: 'O Lesoto fica inteiramente dentro da África do Sul. Só outros dois países ficam dentro de um único vizinho: San Marino e a Cidade do Vaticano.',
+  },
+  south_america_landlocked: {
+    q: 'Quantos países da América do Sul não têm litoral?',
+    a: ['Dois', 'Nenhum', 'Um', 'Quatro'],
+    fact: 'Bolívia e Paraguai são os únicos países sem saída para o mar nas Américas.',
+  },
+  bering_strait: {
+    q: 'No ponto mais próximo, qual é a distância entre a Rússia e os Estados Unidos?',
+    a: ['Cerca de 4 km', 'Cerca de 80 km', 'Cerca de 400 km', 'Cerca de 1.500 km'],
+    fact: 'Duas ilhas no Estreito de Bering, uma russa e uma americana, ficam a menos de 4 quilômetros uma da outra. No relógio, a diferença entre elas é de 21 horas.',
+  },
+  suez_canal: {
+    q: 'O Canal de Suez liga quais dois mares?',
+    a: ['O Mediterrâneo e o Mar Vermelho', 'O Mar Negro e o Mar Cáspio', 'O Mar Vermelho e o Golfo Pérsico', 'O Atlântico e o Mediterrâneo'],
+    fact: 'O Canal de Suez, no Egito, liga o Mediterrâneo ao Mar Vermelho, e assim os navios entre a Europa e a Ásia não precisam contornar a África.',
+  },
+  switzerland_capital: {
+    q: 'Qual cidade é a sede do governo suíço?',
+    a: ['Berna', 'Zurique', 'Genebra', 'Basileia'],
+    fact: 'O governo suíço fica em Berna. Zurique é a maior cidade.',
+  },
+  nz_capital: {
+    q: 'Qual é a capital da Nova Zelândia?',
+    a: ['Wellington', 'Auckland', 'Christchurch', 'Queenstown'],
+    fact: 'Wellington é a capital mais ao sul de todos os países do mundo.',
+  },
+  northernmost_capital: {
+    q: 'Qual é a capital de país mais ao norte do mundo?',
+    a: ['Reykjavík', 'Oslo', 'Helsinque', 'Moscou'],
+    fact: 'Reykjavík, a capital da Islândia, fica logo ao sul do Círculo Polar Ártico.',
+  },
+  stan_meaning: {
+    q: 'O que significa a terminação "-stão" em nomes como Cazaquistão?',
+    a: ['Terra de', 'Povo de', 'Montanha', 'Leste'],
+    fact: 'A terminação "-stão" vem do persa "-stan", que quer dizer "terra de". O Cazaquistão é a terra dos cazaques.',
+  },
+  netherlands_sea_level: {
+    q: 'Quanto dos Países Baixos fica abaixo do nível do mar?',
+    a: ['Cerca de um quarto', 'Cerca de um décimo', 'Cerca da metade', 'Cerca de três quartos'],
+    fact: 'Cerca de um quarto dos Países Baixos fica abaixo do nível do mar. Diques, dunas e bombas mantêm a água do lado de fora.',
+  },
+  easter_island: {
+    q: 'A Ilha de Páscoa e suas cabeças gigantes de pedra pertencem a qual país?',
+    fact: 'A Ilha de Páscoa pertence ao Chile, que fica a cerca de 3.500 quilômetros. Ela tem quase 1.000 estátuas de pedra chamadas moais.',
+  },
+  galapagos: {
+    q: 'As Ilhas Galápagos pertencem a qual país?',
+    fact: 'As Galápagos ficam a cerca de 1.000 quilômetros da costa do Equador. Sua fauna ajudou a formar a teoria da evolução de Charles Darwin.',
+  },
+  greenland_denmark: {
+    q: 'A Groenlândia faz parte de qual reino?',
+    fact: 'A Groenlândia tem governo próprio, mas faz parte do Reino da Dinamarca. Ela tem cerca de 50 vezes o tamanho da Dinamarca.',
+  },
+  canary_islands: {
+    q: 'As Ilhas Canárias pertencem a qual país?',
+    fact: 'As Ilhas Canárias pertencem à Espanha, mas ficam perto da costa do Marrocos. O nome vem de cães, não de pássaros.',
+  },
+  petra: {
+    q: 'Petra, uma cidade esculpida em rocha rosada, fica em qual país?',
+    fact: 'Petra, na Jordânia, foi esculpida no arenito há mais de 2.000 anos. Era a capital dos comerciantes nabateus.',
+  },
+  chichen_itza: {
+    q: 'A pirâmide maia de Chichén Itzá fica em qual país?',
+    fact: 'Chichén Itzá fica na Península de Yucatán, no México. Em cada equinócio, as sombras na pirâmide principal formam a figura de uma serpente.',
+  },
+  transylvania: {
+    q: 'A Transilvânia é uma região de qual país?',
+    fact: 'A Transilvânia fica no centro da Romênia. A história de Drácula foi inspirada em Vlad, o Empalador, um príncipe do século XV.',
+  },
+  serengeti: {
+    q: 'O Serengeti fica principalmente em qual país?',
+    fact: 'Todo ano, mais de um milhão de gnus atravessam o Serengeti, na Tanzânia, em busca de pasto fresco.',
+  },
+  ha_long_bay: {
+    q: 'A Baía de Ha Long, com seus milhares de ilhas de calcário, fica em qual país?',
+    fact: 'A Baía de Ha Long, no Vietnã, tem cerca de 1.600 ilhas. O nome quer dizer "dragão que desce".',
+  },
+  patagonia: {
+    q: 'A Patagônia é dividida entre quais dois países?',
+    a: ['Argentina e Chile', 'Peru e Bolívia', 'Brasil e Uruguai', 'Colômbia e Venezuela'],
+    fact: 'A Patagônia cobre o extremo sul da América do Sul, na Argentina e no Chile. Pouca gente vive lá.',
+  },
+  lake_titicaca: {
+    q: 'O Lago Titicaca é dividido entre o Peru e qual outro país?',
+    fact: 'O Lago Titicaca fica a 3.800 metros de altitude nos Andes, entre o Peru e a Bolívia. É o lago mais alto navegável por grandes embarcações.',
+  },
+  matterhorn: {
+    q: 'O Matterhorn fica na fronteira da Suíça com qual país?',
+    fact: 'O Matterhorn fica na fronteira entre a Suíça e a Itália. Dizem que seu formato inspirou o chocolate Toblerone.',
+  },
+  thousand_lakes: {
+    q: 'Qual país é chamado de Terra dos Mil Lagos?',
+    fact: 'A Finlândia tem cerca de 188.000 lagos, muito mais do que mil.',
+  },
+  fire_and_ice: {
+    q: 'Qual país é conhecido como Terra do Fogo e do Gelo?',
+    fact: 'A Islândia tem geleiras e vulcões ativos. Cerca de um décimo do país é coberto de gelo.',
+  },
+  casablanca: {
+    q: 'A cidade de Casablanca fica em qual país?',
+    fact: 'Casablanca é a maior cidade do Marrocos. A capital é Rabat.',
+  },
+  cliffs_of_moher: {
+    q: 'Os Penhascos de Moher ficam em qual país?',
+    fact: 'Os Penhascos de Moher se estendem por cerca de 14 quilômetros pela costa oeste da Irlanda e chegam a mais de 200 metros acima do Atlântico.',
+  },
+  drives_on_left: {
+    q: 'Em qual destes países se dirige pela esquerda?',
+    fact: 'Cerca de um terço das pessoas do mundo dirige pela esquerda, incluindo no Japão, na Índia, no Reino Unido e na Austrália.',
+  },
+  eternal_city: {
+    q: 'Qual cidade é chamada de Cidade Eterna?',
+    a: ['Roma', 'Atenas', 'Jerusalém', 'Cairo'],
+    fact: 'Roma é chamada de Cidade Eterna desde a Antiguidade. Pela tradição, foi fundada em 753 a.C.',
+  },
+  brazil_no_border: {
+    q: 'O Brasil faz fronteira com todos os países da América do Sul, menos quais dois?',
+    a: ['Chile e Equador', 'Peru e Chile', 'Equador e Bolívia', 'Chile e Uruguai'],
+    fact: 'O Brasil faz fronteira com dez dos outros doze países e territórios da América do Sul. Só o Chile e o Equador não fazem divisa com ele.',
+  },
+  equator_count: {
+    q: 'Por quantos países passa a linha do equador?',
+    a: ['13', '7', '9', '21'],
+    fact: 'O equador passa pelas terras ou águas de 13 países, do Equador a Kiribati.',
+  },
+  equator_and_capricorn: {
+    q: 'Qual é o único país cortado tanto pelo equador quanto pelo Trópico de Capricórnio?',
+    fact: 'O equador corta o norte do Brasil, e o Trópico de Capricórnio passa por São Paulo, mais ao sul.',
+  },
+  first_new_day: {
+    q: 'Qual país é o primeiro a ver cada novo dia?',
+    fact: 'As Ilhas da Linha, em Kiribati, ficam 14 horas à frente do horário de Greenwich, o relógio mais adiantado do mundo.',
+  },
+  three_enclaves: {
+    q: 'Três países ficam inteiramente dentro de outro país. Lesoto, Cidade do Vaticano e qual?',
+    fact: 'San Marino é cercado por todos os lados pela Itália. A Cidade do Vaticano também.',
+  },
+  borneo_three: {
+    q: 'Qual ilha é dividida entre três países?',
+    a: ['Bornéu', 'Nova Guiné', 'Hispaniola', 'Irlanda'],
+    fact: 'Bornéu é dividida entre Indonésia, Malásia e Brunei. É a terceira maior ilha do mundo.',
+  },
+  myanmar_capital: {
+    q: 'Qual é a capital de Mianmar?',
+    a: ['Naypyidaw', 'Yangon', 'Mandalay', 'Bago'],
+    fact: 'Mianmar transferiu a capital de Yangon para a recém-construída Naypyidaw em 2005.',
+  },
+  nigeria_capital: {
+    q: 'Qual é a capital da Nigéria?',
+    a: ['Abuja', 'Lagos', 'Kano', 'Ibadan'],
+    fact: 'Abuja substituiu Lagos como capital da Nigéria em 1991. Ela foi construída no centro do país.',
+  },
+  kazakhstan_capital: {
+    q: 'Qual é a capital do Cazaquistão?',
+    a: ['Astana', 'Almaty', 'Tashkent', 'Bishkek'],
+    fact: 'Astana já mudou de nome várias vezes. Ela se chamou Nur-Sultan de 2019 a 2022.',
+  },
+  river_capitals: {
+    q: 'Quais duas capitais ficam frente a frente, separadas por um rio?',
+    a: ['Kinshasa e Brazzaville', 'Viena e Budapeste', 'Buenos Aires e Santiago', 'Helsinque e Estocolmo'],
+    fact: 'Kinshasa e Brazzaville ficam em margens opostas do Rio Congo, a poucos quilômetros uma da outra.',
+  },
+  monrovia_president: {
+    q: 'A capital de qual país leva o nome de um presidente dos Estados Unidos?',
+    fact: 'Monróvia, a capital da Libéria, leva o nome de James Monroe, o quinto presidente dos Estados Unidos.',
+  },
+  spanish_in_africa: {
+    q: 'Qual é o único país africano que tem o espanhol como língua oficial?',
+    fact: 'A Guiné Equatorial foi colônia espanhola até 1968. O espanhol ainda é sua principal língua oficial.',
+  },
+  dutch_south_america: {
+    q: 'Qual país da América do Sul tem o holandês como língua oficial?',
+    fact: 'O Suriname foi colônia holandesa até 1975. É o menor país da América do Sul.',
+  },
+  english_central_america: {
+    q: 'Qual é o único país da América Central que tem o inglês como língua oficial?',
+    fact: 'Belize foi uma colônia britânica chamada Honduras Britânica até 1973. Tornou-se independente em 1981.',
+  },
+  zanzibar: {
+    q: 'A ilha de Zanzibar faz parte de qual país?',
+    fact: 'O nome Tanzânia une os dois lugares que formaram o país em 1964: Tanganica e Zanzibar.',
+  },
+  timbuktu: {
+    q: 'A cidade de Tombuctu fica em qual país?',
+    fact: 'Tombuctu, no Mali, foi um rico centro de comércio e de saber no século XIV. Suas bibliotecas ainda guardam milhares de manuscritos antigos.',
+  },
+  cappadocia: {
+    q: 'A Capadócia, conhecida pelas torres de rocha e pelos balões de ar quente, fica em qual país?',
+    fact: 'Na Capadócia, no centro da Turquia, as pessoas escavaram casas, igrejas e cidades subterrâneas inteiras na rocha macia.',
+  },
+  borobudur: {
+    q: 'Borobudur, o maior templo budista do mundo, fica em qual país?',
+    fact: 'Borobudur foi construído na ilha de Java, na Indonésia, há cerca de 1.200 anos. Ficou escondido sob cinzas vulcânicas e mata por séculos.',
+  },
+  iguazu: {
+    q: 'As Cataratas do Iguaçu ficam na fronteira do Brasil com qual país?',
+    fact: 'As Cataratas do Iguaçu são uma sequência de cerca de 275 quedas na fronteira entre o Brasil e a Argentina.',
+  },
+  long_white_cloud: {
+    q: 'Qual país é conhecido como Terra da Longa Nuvem Branca?',
+    fact: 'Aotearoa, o nome maori da Nova Zelândia, costuma ser traduzido como "terra da longa nuvem branca".',
+  },
+  plitvice: {
+    q: 'Os Lagos de Plitvice, uma sequência de 16 lagos ligados por cachoeiras, ficam em qual país?',
+    fact: 'Os Lagos de Plitvice, na Croácia, descem um vale em degraus, um após o outro. A cor da água muda com a luz.',
+  },
+  no_capital: {
+    q: 'Qual país não tem capital oficial?',
+    fact: 'Nauru é tão pequeno que nunca definiu uma capital. Os órgãos do governo ficam no distrito de Yaren.',
+  },
+  pacific_sunrise: {
+    q: 'Em qual país dá para ver o sol nascer no Pacífico e se pôr no Atlântico?',
+    fact: 'O Panamá faz uma curva em forma de S, por isso em alguns pontos o Pacífico fica a leste e o lado do Atlântico fica a oeste.',
+  },
+  nepal_time: {
+    q: 'Qual país acerta os relógios 5 horas e 45 minutos à frente de Greenwich?',
+    fact: 'O Nepal é um dos poucos lugares com um fuso de 45 minutos quebrados. Fica 15 minutos à frente da Índia.',
+  },
+  samoa_date_line: {
+    q: 'Qual país pulou o dia 30 de dezembro de 2011 ao mudar de lado na Linha Internacional de Data?',
+    fact: 'Samoa pulou de 29 para 31 de dezembro de 2011 para que sua semana de trabalho coincidisse com a da Austrália e da Nova Zelândia.',
+  },
+  sweden_switch: {
+    q: 'Qual país trocou a mão de direção da esquerda para a direita da noite para o dia em 1967?',
+    fact: 'A Suécia trocou de lado às 5 da manhã de 3 de setembro de 1967, um dia conhecido como Dagen H.',
+  },
+  pearl_of_africa: {
+    q: 'Qual país é chamado de Pérola da África?',
+    fact: 'Winston Churchill chamou Uganda de Pérola da África depois de uma visita em 1907.',
+  },
+  lalibela: {
+    q: 'Onze igrejas escavadas para baixo na rocha maciça ficam na cidade de Lalibela. Qual país?',
+    fact: 'As igrejas de Lalibela, na Etiópia, foram talhadas no chão há cerca de 800 anos. Elas ainda estão em uso.',
+  },
+  pink_lake: {
+    q: 'O Lago Retba, um lago que fica cor-de-rosa, fica em qual país?',
+    fact: 'O Lago Retba, no Senegal, fica cor-de-rosa na estação seca. A cor vem de algas que gostam de sal.',
+  },
+};

@@ -10,7 +10,7 @@ import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/
 import { getGeoFacts, generateGeoQuiz, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory } from '../data/facts';
 import { RootStackParamList } from '../types/navigation';
 import FlagImage from '../components/FlagImage';
-import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon } from '../components/Icons';
+import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs } from '../hooks/useNavTabs';
@@ -34,6 +34,7 @@ const CATEGORY_META: CategoryMeta[] = [
   { id: 'nature', labelKey: 'geofacts.catNature', Icon: CompassIcon },
   { id: 'geography', labelKey: 'geofacts.catGeography', Icon: GlobeIcon },
   { id: 'history', labelKey: 'geofacts.catHistory', Icon: CalendarIcon },
+  { id: 'culture', labelKey: 'geofacts.catCulture', Icon: UsersIcon },
 ];
 
 const CATEGORY_BY_ID = CATEGORY_META.reduce(
