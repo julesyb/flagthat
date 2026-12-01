@@ -36,7 +36,7 @@ App Information. That goes in `eas.json` as `ascAppId`.
 | --- | --- |
 | Subtitle | `Learn every flag in the world` (29/30) |
 | Category | Games |
-| Subcategories | Trivia, Educational |
+| Subcategories | Trivia, Family ("Educational" is not offered under Games) |
 | Secondary category | Education |
 | Content rights | "No, it does not contain, show, or access third-party content" |
 | Age rating | See section 5 |
@@ -223,7 +223,7 @@ One-time setup in the repo, once you have the two IDs:
 2. `npx eas-cli init` (fills `extra.eas.projectId` in `app.json`)
 3. In `eas.json` -> `submit.production.ios` set:
    - `appleTeamId`: `3F3D6DY5HC` (done)
-   - `ascAppId`: the numeric Apple ID from step 1 **YOU**
+   - `ascAppId`: `6825856540` (done)
 4. `public/.well-known/apple-app-site-association` already uses Team ID
    `3F3D6DY5HC` (done). It goes live when this is merged and the site redeploys.
 
