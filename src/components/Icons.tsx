@@ -264,3 +264,52 @@ export function BadgeIconView({ icon, size = 18, color }: BadgeIconViewProps) {
     default: return <FlagIcon size={size} color={color} />;
   }
 }
+
+// Light theme
+export function SunIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Circle cx={12} cy={12} r={4} />
+      <Path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </Svg>
+  );
+}
+
+// Dark theme
+export function MoonIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round">
+      <Path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+    </Svg>
+  );
+}
+
+// Follow the device's setting
+export function DeviceIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Rect x={6} y={2.5} width={12} height={19} rx={2.5} />
+      <Line x1={10.5} y1={18} x2={13.5} y2={18} />
+    </Svg>
+  );
+}
+
+// Map display mode
+export function MapIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinejoin="round">
+      <Polygon points="3,6 9,3.5 15,6 21,3.5 21,18 15,20.5 9,18 3,20.5" />
+      <Line x1={9} y1={3.5} x2={9} y2={18} />
+      <Line x1={15} y1={6} x2={15} y2={20.5} />
+    </Svg>
+  );
+}
+
+// No limit (unlimited lives)
+export function InfinityIcon({ size = 16, color, strokeWidth = 1.75 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z" />
+    </Svg>
+  );
+}

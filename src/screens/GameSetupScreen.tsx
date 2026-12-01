@@ -32,6 +32,8 @@ import {
   LinkIcon,
   CrosshairIcon,
   ChevronRightIcon,
+  InfinityIcon,
+  MapIcon,
 } from '../components/Icons';
 import {
   SETUP_QUESTION_COUNTS,
@@ -274,8 +276,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           {/* Display Mode (flag or map) */}
           {showMapToggle && (
             <ConfigRow label={t('setup.display')}>
-              <SegBtn label={t('setup.displayFlag')} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
-              <SegBtn label={t('setup.displayMap')} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
+              <SegBtn label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
+              <SegBtn label={t('setup.displayMap')} icon={(c, sz) => <MapIcon size={sz} color={c} />} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
             </ConfigRow>
           )}
 
@@ -286,6 +288,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 <SegBtn
                   key={v}
                   label={v === 0 ? t('setup.unlimited') : String(v)}
+                  icon={v === 0 ? (c, sz) => <InfinityIcon size={sz} color={c} /> : undefined}
                   active={guessLimit === v}
                   onPress={() => setGuessLimit(v)}
                   accessibilityLabel={v === 0 ? `${t('setup.lives')}: ${t('setup.unlimited')}` : `${t('setup.lives')}: ${v}`}
@@ -322,7 +325,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 />
               ))}
               <SegBtn
-                label={t('common.all')}
+                label={String(availableFlags)}
                 active={questionCountAll}
                 onPress={() => setQuestionCountAll(true)}
                 accessibilityLabel={t('common.allQuestions')}

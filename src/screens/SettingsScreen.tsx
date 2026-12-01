@@ -10,7 +10,7 @@ import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, g
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
 import { t, setLocale, getLocale, SUPPORTED_LOCALES, LocaleCode } from '../utils/i18n';
-import { ChevronRightIcon, ChevronDownIcon, CheckIcon } from '../components/Icons';
+import { ChevronRightIcon, ChevronDownIcon, CheckIcon, SunIcon, MoonIcon, DeviceIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import PageHeader from '../components/PageHeader';
@@ -18,6 +18,13 @@ import { hasShortcutsToShow } from '../components/ShortcutsHelp';
 import { setShortcutsHelpOpen } from '../utils/shortcutsHelp';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useTheme } from '../contexts/ThemeContext';
+
+/** Light, dark and system read as pictures, the same in every language. */
+const THEME_ICONS: Record<'light' | 'dark' | 'system', (color: string, size: number) => React.ReactNode> = {
+  light: (c, sz) => <SunIcon size={sz} color={c} />,
+  dark: (c, sz) => <MoonIcon size={sz} color={c} />,
+  system: (c, sz) => <DeviceIcon size={sz} color={c} />,
+};
 
 export default function SettingsScreen() {
   const onNavigate = useNavTabs();
@@ -173,6 +180,7 @@ export default function SettingsScreen() {
                 <SegBtn
                   key={mode}
                   label={label}
+                  icon={THEME_ICONS[mode]}
                   active={isActive}
                   onPress={() => setThemeMode(mode)}
                   accessibilityLabel={`${t('settings.theme')}: ${label}`}

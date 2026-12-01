@@ -5,6 +5,8 @@ import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { hapticSelect } from '../utils/feedback';
 
+const ICON_SIZE = 18;
+
 interface SegBtnProps {
   label: string;
   active: boolean;
@@ -18,6 +20,11 @@ interface SegBtnProps {
   sublabel?: string;
   /** Optional trailing glyph, drawn in the label colour. */
   trailing?: (color: string) => ReactNode;
+  /**
+   * Show an icon instead of the word, where the icon says it on its own
+   * (sun/moon, flag/map). The label is still read out by screen readers.
+   */
+  icon?: (color: string, size: number) => ReactNode;
   accessibilityLabel?: string;
 }
 
@@ -27,7 +34,7 @@ interface SegBtnProps {
  * when on, a plain tappable edge with readable grey text when off.
  */
 export default function SegBtn({
-  label, active, onPress, variant = 'segment', sublabel, trailing, accessibilityLabel,
+  label, active, onPress, variant = 'segment', sublabel, trailing, icon, accessibilityLabel,
 }: SegBtnProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -42,10 +49,12 @@ export default function SegBtn({
       accessibilityLabel={accessibilityLabel ?? (sublabel ? `${label}, ${sublabel}` : label)}
       accessibilityState={{ selected: active }}
     >
-      <View style={styles.textGroup}>
-        <Text style={[styles.text, active && styles.textOn]} numberOfLines={1}>{label}</Text>
-        {sublabel ? <Text style={[styles.sub, active && styles.textOn]} numberOfLines={1}>{sublabel}</Text> : null}
-      </View>
+      {icon ? icon(textColor, ICON_SIZE) : (
+        <View style={styles.textGroup}>
+          <Text style={[styles.text, active && styles.textOn]} numberOfLines={1}>{label}</Text>
+          {sublabel ? <Text style={[styles.sub, active && styles.textOn]} numberOfLines={1}>{sublabel}</Text> : null}
+        </View>
+      )}
       {trailing ? trailing(textColor) : null}
     </PressableScale>
   );
