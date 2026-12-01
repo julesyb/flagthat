@@ -1783,7 +1783,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   largest_in_asia: {
     q: 'Qual é o maior país que fica inteiramente na Ásia?',
-    fact: 'A China tem cerca de 9,6 milhões de quilômetros quadrados. A Rússia é maior, mas grande parte da sua população vive na Europa.',
+    fact: 'A China tem cerca de 9,6 milhões de quilômetros quadrados. A Rússia é maior, mas parte dela fica na Europa.',
   },
   longest_river_europe: {
     q: 'Qual é o rio mais longo da Europa?',
@@ -2368,7 +2368,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   portuguese_africa: {
     q: 'Em qual destes países africanos o português é a língua oficial?',
-    fact: 'O português é oficial em cinco países africanos: Angola, Moçambique, Guiné-Bissau, Cabo Verde e São Tomé e Príncipe.',
+    fact: 'O português é oficial em Angola, Moçambique, Guiné-Bissau, Cabo Verde e São Tomé e Príncipe, e desde 2010 também na Guiné Equatorial.',
   },
   french_americas: {
     q: 'Em qual destes países o francês é língua oficial?',

@@ -1769,7 +1769,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   most_people_africa: {
     q: '非洲人口最多的国家是哪个？',
-    fact: '尼日利亚人口超过2.2亿，约占非洲人口的六分之一。',
+    fact: '尼日利亚人口超过2.2亿，约占非洲人口的七分之一。',
   },
   driest_continent: {
     q: '哪个大洲最干旱？',
@@ -1782,7 +1782,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   largest_in_asia: {
     q: '完全位于亚洲的最大国家是哪个？',
-    fact: '中国面积约960万平方公里。俄罗斯更大，但它的很大一部分人口生活在欧洲。',
+    fact: '中国面积约960万平方公里。俄罗斯更大，但它有一部分国土位于欧洲。',
   },
   longest_river_europe: {
     q: '欧洲最长的河流是哪条？',
@@ -1906,7 +1906,7 @@ export const factTextZh: Record<string, FactText> = {
   baobab: {
     q: '马达加斯加以哪种树组成的林荫道闻名？',
     a: ['猴面包树', '红杉', '橡树', '雪松'],
-    fact: '世界上八种猴面包树中，马达加斯加有六种。它们粗大的树干能为旱季储水。',
+    fact: '世界上九种猴面包树中，有六种生长在马达加斯加。它们粗大的树干能为旱季储水。',
   },
   redwoods: {
     q: '世界上最高的树种北美红杉生长在哪个国家？',
@@ -2034,7 +2034,7 @@ export const factTextZh: Record<string, FactText> = {
   forbidden_city: {
     q: '紫禁城在哪座城市？',
     a: ['北京', '上海', '东京', '首尔'],
-    fact: '北京的紫禁城是中国皇帝约500年的居所，有约9000个房间。',
+    fact: '北京的紫禁城是中国皇帝约500年的居所，有8000多个房间。',
   },
   scotland_capital: {
     q: '苏格兰的首府是哪里？',
@@ -2057,7 +2057,7 @@ export const factTextZh: Record<string, FactText> = {
   the_hague: {
     q: '阿姆斯特丹是荷兰首都，但政府设在哪里？',
     a: ['海牙', '鹿特丹', '乌得勒支', '布鲁塞尔'],
-    fact: '荷兰议会和政府设在海牙。联合国的主要法院也在那里。',
+    fact: '荷兰议会和政府设在海牙。联合国的主要司法机关国际法院也设在那里。',
   },
   windy_city: {
     q: '哪座城市的绰号是「风城」？',
@@ -2136,7 +2136,7 @@ export const factTextZh: Record<string, FactText> = {
   un_headquarters: {
     q: '联合国总部在哪座城市？',
     a: ['纽约', '日内瓦', '巴黎', '布鲁塞尔'],
-    fact: '纽约的联合国总部所在的土地被视为国际领土。',
+    fact: '纽约的联合国总部于1952年启用。它的园区享有特殊地位：当地警察未经许可不得进入。',
   },
   gold_coast: {
     q: '哪个国家过去叫黄金海岸？',
@@ -2217,8 +2217,8 @@ export const factTextZh: Record<string, FactText> = {
     fact: '巴埃利亚饭来自西班牙的瓦伦西亚，以烹制它的宽口平底锅命名。',
   },
   world_cup_most: {
-    q: '哪个国家赢得男子足球世界杯的次数最多？',
-    fact: '巴西五次夺得世界杯。德国和意大利各夺冠四次。',
+    q: '哪个国家在1958年至2002年间五次夺得男子足球世界杯？',
+    fact: '巴西在1958年、1962年、1970年、1994年和2002年夺得世界杯。',
   },
   sumo: {
     q: '相扑是哪个国家的国技？',
@@ -2367,7 +2367,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   portuguese_africa: {
     q: '下列哪个非洲国家以葡萄牙语为官方语言？',
-    fact: '葡萄牙语是五个非洲国家的官方语言：安哥拉、莫桑比克、几内亚比绍、佛得角以及圣多美和普林西比。',
+    fact: '葡萄牙语是安哥拉、莫桑比克、几内亚比绍、佛得角以及圣多美和普林西比的官方语言，2010年起也成为赤道几内亚的官方语言。',
   },
   french_americas: {
     q: '下列哪个国家以法语为官方语言之一？',
