@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, borderRadius, buildButtons, typography, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';

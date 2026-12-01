@@ -5,13 +5,13 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
   Animated,
   Keyboard,
   ScrollView,
   ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, buildButtons, borderRadius, buildNav, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -78,7 +78,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   const revealIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const allFlagNames = useMemo(() => getAllFlags().map((f) => f.name).sort(), []);
+  const allFlagNames = useMemo(() => getAllFlags().map((f) => flagName(f)).sort((a, b) => a.localeCompare(b)), []);
   const handleAnswerRef = useRef<(answer: string) => void>(() => {});
 
   const { fadeAnim, streakScale, shakeAnim, animateStreak, animateWrong, animateTransition } = useGameAnimations();
@@ -89,6 +89,12 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
       q = buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || [];
     } else {
       q = generateQuestions(config);
+    }
+    if (q.length === 0) {
+      // Nothing to play (bad link or config): leave instead of loading forever
+      if (navigation.canGoBack()) navigation.goBack();
+      else navigation.replace('Home');
+      return;
     }
     setQuestions(q);
     setQuestionStartTime(Date.now());
@@ -282,7 +288,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   }
 
   const timerFraction = timeRemaining / timeLimit;
-  const isUrgent = timeRemaining <= 10;
+  const isUrgent = timeRemaining <= Math.min(10, timeLimit / 3);
 
   return (
     <SafeAreaView style={styles.container} {...gameSwipe}>

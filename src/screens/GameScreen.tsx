@@ -5,12 +5,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
   Animated,
   Keyboard,
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ThemeColors, spacing, typography, fontFamily, buildNav, buildButtons, borderRadius, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -56,28 +56,32 @@ export default function GameScreen({ route, navigation }: Props) {
   const timeLeft = useCountdown(config.timeLimit || 60, isTimeAttack);
   const { fadeAnim, streakScale, shakeAnim, animateStreak, animateWrong, animateTransition } = useGameAnimations();
 
+  // Leave when there is nothing to play, instead of loading forever
+  const leave = useCallback(() => {
+    if (navigation.canGoBack()) navigation.goBack();
+    else navigation.replace('Home');
+  }, [navigation]);
+
   useEffect(() => {
+    const start = (q: GameQuestion[]) => {
+      if (q.length === 0) {
+        leave();
+        return;
+      }
+      setQuestions(q);
+      setQuestionStartTime(Date.now());
+    };
     if (challenge) {
-      const q = buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || [];
-      setQuestions(q);
-      setQuestionStartTime(Date.now());
+      start(buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || []);
     } else if (config.mode === 'daily') {
-      const q = generateDailyQuestions();
-      setQuestions(q);
-      setQuestionStartTime(Date.now());
+      start(generateDailyQuestions());
     } else if (config.mode === 'practice') {
-      getMissedFlagIds().then((ids) => {
-        const q = generatePracticeQuestions(ids);
-        setQuestions(q);
-        setQuestionStartTime(Date.now());
-      }).catch(() => {});
+      getMissedFlagIds().then((ids) => start(generatePracticeQuestions(ids))).catch(leave);
     } else {
       const timeAttackConfig = isTimeAttack
         ? { ...config, questionCount: UNLIMITED_QUESTIONS }
         : config;
-      const q = generateQuestions(timeAttackConfig);
-      setQuestions(q);
-      setQuestionStartTime(Date.now());
+      start(generateQuestions(timeAttackConfig));
     }
   }, []);
 
@@ -105,13 +109,16 @@ export default function GameScreen({ route, navigation }: Props) {
   useEffect(() => {
     if (isTimeAttack && timeLeft === 0 && !navigatedRef.current) {
       const finalResults = pendingResultsRef.current ?? resultsRef.current;
+      navigatedRef.current = true;
+      if (autoAdvanceRef.current) {
+        clearTimeout(autoAdvanceRef.current);
+        autoAdvanceRef.current = null;
+      }
       if (finalResults.length > 0) {
-        navigatedRef.current = true;
-        if (autoAdvanceRef.current) {
-          clearTimeout(autoAdvanceRef.current);
-          autoAdvanceRef.current = null;
-        }
         navigation.replace('Results', { results: finalResults, config, ...(challenge && { challenge, playerName }) });
+      } else {
+        // Time ran out with nothing answered: no round to score
+        leave();
       }
     }
   }, [timeLeft]);

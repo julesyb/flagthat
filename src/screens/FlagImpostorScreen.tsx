@@ -4,10 +4,10 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Animated,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Rect, Path } from 'react-native-svg';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors, IMPOSTOR_COLORS } from '../utils/theme';
@@ -79,6 +79,8 @@ const REAL_FLAG_COMBOS = new Set([
   // germany (horizontal triband)
   'germany:#000000,#CE1126,#FFCD00',   // Germany
   'germany:#003DA5,#CE1126,#FFFFFF',   // Netherlands, Luxembourg, Croatia
+  'germany:#00A9E0,#CE1126,#FFFFFF',   // Luxembourg (sky blue)
+  'germany:#009739,#FF6600,#FFFFFF',   // India, Niger
   'germany:#009739,#CE1126,#FFFFFF',   // Hungary, Bulgaria, Iran
   'germany:#009739,#CE1126,#FFCD00',   // Lithuania, Bolivia, Ethiopia, Ghana
   'germany:#000000,#CE1126,#FFFFFF',   // Yemen, Egypt, Iraq, Syria
@@ -127,6 +129,12 @@ const REAL_FLAG_COMBOS = new Set([
   'seychelles:#003DA5,#009739,#CE1126', // Seychelles
 ]);
 
+// Near-twin palette colors count as the same color when checking for real flags
+const LOOKALIKE_COLORS: Record<string, string> = {
+  '#D21034': '#CE1126', // crimson reads as red
+  '#007A5E': '#009739', // teal reads as green
+};
+
 interface FakeFlag {
   templateIndex: number;
   colors: string[];
@@ -140,7 +148,7 @@ function generateFakeFlag(): FakeFlag {
     const shuffled = shuffleArray([...IMPOSTOR_COLORS]);
     const flagColors = shuffled.slice(0, template.colorSlots);
 
-    const sortedColors = [...flagColors].sort().join(',');
+    const sortedColors = flagColors.map((c) => LOOKALIKE_COLORS[c] ?? c).sort().join(',');
     const comboKey = `${template.name}:${sortedColors}`;
     if (REAL_FLAG_COMBOS.has(comboKey)) continue;
 
