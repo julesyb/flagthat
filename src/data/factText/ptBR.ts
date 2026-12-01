@@ -1770,7 +1770,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   most_people_africa: {
     q: 'Qual país da África tem mais habitantes?',
-    fact: 'A Nigéria tem mais de 220 milhões de habitantes, cerca de uma em cada seis pessoas da África.',
+    fact: 'A Nigéria tem mais de 220 milhões de habitantes, cerca de uma em cada sete pessoas da África.',
   },
   driest_continent: {
     q: 'Qual é o continente mais seco?',
@@ -1907,7 +1907,7 @@ export const factTextPtBR: Record<string, FactText> = {
   baobab: {
     q: 'Madagáscar é famosa pelas avenidas de qual árvore?',
     a: ['Baobá', 'Sequoia', 'Carvalho', 'Cedro'],
-    fact: 'Madagáscar tem seis das oito espécies de baobá. Seus troncos grossos armazenam água para a estação seca.',
+    fact: 'Seis das nove espécies de baobá crescem em Madagáscar. Seus troncos grossos armazenam água para a estação seca.',
   },
   redwoods: {
     q: 'As árvores mais altas do mundo, as sequoias-costeiras, crescem em qual país?',
@@ -2035,7 +2035,7 @@ export const factTextPtBR: Record<string, FactText> = {
   forbidden_city: {
     q: 'A Cidade Proibida fica em qual cidade?',
     a: ['Pequim', 'Xangai', 'Tóquio', 'Seul'],
-    fact: 'A Cidade Proibida, em Pequim, foi a casa dos imperadores chineses por cerca de 500 anos. Ela tem cerca de 9.000 cômodos.',
+    fact: 'A Cidade Proibida, em Pequim, foi a casa dos imperadores chineses por cerca de 500 anos. Ela tem mais de 8.000 cômodos.',
   },
   scotland_capital: {
     q: 'Qual é a capital da Escócia?',
@@ -2058,7 +2058,7 @@ export const factTextPtBR: Record<string, FactText> = {
   the_hague: {
     q: 'Amsterdã é a capital dos Países Baixos, mas onde fica o governo?',
     a: ['Haia', 'Roterdã', 'Utrecht', 'Bruxelas'],
-    fact: 'O parlamento e o governo holandeses ficam em Haia. Os principais tribunais das Nações Unidas também.',
+    fact: 'O parlamento e o governo holandeses ficam em Haia. Lá também fica a Corte Internacional de Justiça, o principal tribunal das Nações Unidas.',
   },
   windy_city: {
     q: 'Qual cidade tem o apelido de Cidade dos Ventos?',
@@ -2137,7 +2137,7 @@ export const factTextPtBR: Record<string, FactText> = {
   un_headquarters: {
     q: 'A sede das Nações Unidas fica em qual cidade?',
     a: ['Nova York', 'Genebra', 'Paris', 'Bruxelas'],
-    fact: 'A sede das Nações Unidas, em Nova York, fica num terreno considerado território internacional.',
+    fact: 'A sede das Nações Unidas, em Nova York, foi inaugurada em 1952. O terreno tem um status especial: a polícia local não pode entrar sem permissão.',
   },
   gold_coast: {
     q: 'Qual país já se chamou Costa do Ouro?',
@@ -2218,8 +2218,8 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A paella vem de Valência, na Espanha. O nome vem da panela larga e rasa em que ela é feita.',
   },
   world_cup_most: {
-    q: 'Qual país ganhou a Copa do Mundo de futebol masculino mais vezes?',
-    fact: 'O Brasil ganhou a Copa do Mundo cinco vezes. Alemanha e Itália ganharam quatro vezes cada.',
+    q: 'Qual país ganhou a Copa do Mundo de futebol masculino cinco vezes entre 1958 e 2002?',
+    fact: 'O Brasil ganhou a Copa do Mundo em 1958, 1962, 1970, 1994 e 2002.',
   },
   sumo: {
     q: 'O sumô é o esporte nacional de qual país?',
@@ -2295,7 +2295,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   coffee_per_person: {
     q: 'As pessoas de qual país bebem mais café por pessoa?',
-    fact: 'Cada finlandês consome cerca de 12 quilos de café por ano. Lá, os trabalhadores costumam ter pausas para o café garantidas por lei.',
+    fact: 'Cada finlandês consome cerca de 12 quilos de café por ano. A maioria dos locais de trabalho inclui duas pausas para o café no expediente.',
   },
   bollywood: {
     q: 'Os filmes de Bollywood são feitos principalmente em qual cidade?',

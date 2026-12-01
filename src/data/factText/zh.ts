@@ -2294,7 +2294,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   coffee_per_person: {
     q: '哪个国家人均喝咖啡最多？',
-    fact: '芬兰人每人每年喝约12公斤咖啡。那里的上班族常常依法享有咖啡休息时间。',
+    fact: '芬兰人每人每年喝约12公斤咖啡。大多数工作单位每天都安排两次咖啡休息时间。',
   },
   bollywood: {
     q: '宝莱坞电影主要在哪座城市制作？',
