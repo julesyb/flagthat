@@ -9,13 +9,12 @@ import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
 import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
-import { getDailyConfig, getDailyVariant, generateQuestions, getTodayDateString } from '../utils/gameEngine';
+import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, Atlas } from '../utils/atlas';
-import { translateName } from '../data/countryNames';
-import FlagImage from '../components/FlagImage';
+import BrandHero from '../components/BrandHero';
 import { RootStackParamList } from '../types/navigation';
-import { GameMode, CategoryId, GameQuestion } from '../types';
-import { LinkIcon, CalendarIcon, CheckIcon, MapIcon, ChevronRightIcon } from '../components/Icons';
+import { GameMode, CategoryId } from '../types';
+import { LinkIcon, CalendarIcon, CheckIcon, MapIcon, ChevronRightIcon, PlayIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
@@ -32,14 +31,6 @@ import { ROUND_QUESTION_COUNT } from '../utils/config';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
-/** The Home flag: from the player's weakest region, with as many answers as their level gets. */
-function newOpening(atlas: Atlas, difficulty: GameMode): { question: GameQuestion; shownAt: number; category: CategoryId } | null {
-  const category: CategoryId = weakestRegion(atlas) ?? 'all';
-  const optionsMode: GameMode = difficulty === 'easy' ? 'easy' : 'medium';
-  const question = generateQuestions({ mode: optionsMode, category, questionCount: 1, displayMode: 'flag' })[0];
-  return question ? { question, shownAt: Date.now(), category } : null;
-}
-
 export default function HomeScreen({ navigation }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -49,8 +40,10 @@ export default function HomeScreen({ navigation }: Props) {
   const [mode, setMode] = useState<GameMode>('medium');
   const questionCount = ROUND_QUESTION_COUNT;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
-  // The flag Home opens on: from the weakest region, regenerated on every visit
-  const [opening, setOpening] = useState<{ question: GameQuestion; shownAt: number; category: CategoryId } | null>(null);
+  // The round Play starts: the player's weakest region
+  const [roundCategory, setRoundCategory] = useState<CategoryId>('all');
+  // Bumped each time Home shows, so the icon's flags wave again
+  const [waveKey, setWaveKey] = useState(0);
   const [dailyDone, setDailyDone] = useState(false);
   // Today's date drives the Daily; it moves on at midnight and when the app comes back
   const [today, setToday] = useState(getTodayDateString);
@@ -69,7 +62,6 @@ export default function HomeScreen({ navigation }: Props) {
     return t('home.dailyVariant', { mode: modeStr });
   }, [dailyVariant]);
   const autocomplete = true;
-  const atlasRef = useRef<Atlas | null>(null);
   const [dayStreak, setDayStreak] = useState(0);
 
   useEffect(() => {
@@ -86,7 +78,6 @@ export default function HomeScreen({ navigation }: Props) {
       if (state !== 'active') return;
       setToday(getTodayDateString());
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
-      setOpening((current) => current && { ...current, shownAt: Date.now() });
     });
     return () => sub.remove();
   }, []);
@@ -105,16 +96,13 @@ export default function HomeScreen({ navigation }: Props) {
         }
       }).catch(() => {});
       setToday(getTodayDateString());
-      Promise.all([getStats(), getFlagStats(), getBadgeData(), getDayStreakInfo(), getPersistedLevel(), getSkillLevel()]).then(
-        ([s, fs, bd, dsi, pl, skill]) => {
+      Promise.all([getStats(), getFlagStats(), getBadgeData(), getDayStreakInfo(), getPersistedLevel()]).then(
+        ([s, fs, bd, dsi, pl]) => {
           const a = computeAtlas(fs);
           setAtlas(a);
-          atlasRef.current = a;
-          const difficulty = skill ? getDefaultDifficulty(skill) : 'medium';
-          // Keep the flag already showing; only pick one if there is none yet
-          setOpening((current) => current
-            ? { ...current, shownAt: Date.now() }
-            : newOpening(a, difficulty));
+          const category: CategoryId = weakestRegion(a) ?? 'all';
+          setRoundCategory(category);
+          setWaveKey((k) => k + 1);
           setDayStreak(dsi.current);
           const lp = computeLevelProgress({ stats: s, flagStats: fs, badgeData: bd, dayStreakInfo: dsi }, pl);
           persistLevel(lp.currentLevel);
@@ -123,43 +111,19 @@ export default function HomeScreen({ navigation }: Props) {
     }, []),
   );
 
-  const roundCategory: CategoryId = opening?.category ?? 'all';
   const roundConfig = {
     mode, category: roundCategory, questionCount, displayMode: 'flag' as const,
     ...(mode === 'hard' && { autocomplete }),
   };
 
-  // A fresh Home flag, picked while the round is on screen so it never swaps in view
-  const replaceOpening = () => {
-    const a = atlasRef.current;
-    if (a) setOpening(newOpening(a, mode));
-  };
-
   const play = () => {
     hapticTap();
     navigation.navigate('Game', { config: roundConfig });
-    replaceOpening();
-  };
-
-  // Answering the Home flag starts the round with that answer as question 1
-  const pickOpening = (answer: string) => {
-    if (!opening) return;
-    navigation.navigate('Game', {
-      config: roundConfig,
-      opening: { question: opening.question, answer, shownAt: opening.shownAt },
-    });
-    replaceOpening();
   };
 
   // Web: Enter starts a round, same as Play
   useKeyShortcuts((key) => {
     if (key === 'Enter') { play(); return true; }
-    // 1-4 answer the Home flag, the same keys as in a round
-    const n = Number(key);
-    if (opening && n >= 1 && n <= opening.question.options.length) {
-      pickOpening(opening.question.options[n - 1]);
-      return true;
-    }
     return false;
   });
 
@@ -216,8 +180,8 @@ export default function HomeScreen({ navigation }: Props) {
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <ScreenContainer>
         {/* ── HEADER ── */}
-        <View style={styles.header}>
-          <Wordmark />
+        {/* The streak sits top right; the name goes under the big icon */}
+        <View style={[styles.header, styles.headerEnd]}>
           <StreakPill
             days={dayStreak}
             onPress={() => navigation.navigate('Stats')}
@@ -225,43 +189,34 @@ export default function HomeScreen({ navigation }: Props) {
           />
         </View>
 
-        {/* ── THE FLAG IS THE DOOR: answer it and the round carries on ── */}
-        {opening && (
-          <View style={styles.sectionWrap}>
-            <Text style={styles.openingLbl}>{t('home.nameToStart')}</Text>
-            <View style={styles.openingFrame}>
-              <FlagImage countryCode={opening.question.flag.id} size="hero" style={styles.openingFlag} hideLabel />
-            </View>
-            <View style={styles.optsGrid}>
-              {opening.question.options.map((opt) => (
-                <PressableScale
-                  key={opt}
-                  haptic={false}
-                  style={styles.optBtn}
-                  onPress={() => pickOpening(opt)}
-                  accessibilityRole="button"
-                  accessibilityLabel={translateName(opt)}
-                >
-                  <Text style={styles.optText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-                    {translateName(opt)}
-                  </Text>
-                </PressableScale>
-              ))}
-            </View>
-            <View style={styles.roundRow}>
-              <Text style={styles.roundSummary} numberOfLines={1}>{roundSummary}</Text>
-              <PressableScale
-                onPress={() => navigation.navigate('GameSetup')}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel={t('home.change')}
-                accessibilityHint={t('common.seeAllModes')}
-              >
-                <Text style={styles.roundChange}>{t('home.change')}</Text>
-              </PressableScale>
-            </View>
+        {/* ── PLAY: the icon, big and waving, then straight into a round ── */}
+        <BrandHero waveKey={waveKey} />
+        <View style={styles.brandName}>
+          <Wordmark size={34} mark={false} />
+        </View>
+        <View style={styles.sectionWrap}>
+          <PressableScale
+            style={styles.playBtn}
+            onPress={play}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('common.play')}, ${roundSummary}`}
+          >
+            <PlayIcon size={22} color={colors.onButton} />
+            <Text style={styles.playText}>{t('common.play')}</Text>
+          </PressableScale>
+          <View style={styles.roundRow}>
+            <Text style={styles.roundSummary} numberOfLines={1}>{roundSummary}</Text>
+            <PressableScale
+              onPress={() => navigation.navigate('GameSetup')}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={t('home.change')}
+              accessibilityHint={t('common.seeAllModes')}
+            >
+              <Text style={styles.roundChange}>{t('home.change')}</Text>
+            </PressableScale>
           </View>
-        )}
+        </View>
 
         {/* ── DAILY ── */}
         <View style={styles.sectionWrap}>
@@ -368,44 +323,18 @@ const createStyles = (colors: ThemeColors) => {
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
   },
-  // ── Opening flag
-  openingLbl: {
-    ...typography.heading,
-    color: colors.text,
-    marginBottom: spacing.sm,
-  },
-  openingFrame: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
+  headerEnd: { justifyContent: 'flex-end', paddingBottom: 0 },
+  brandName: { alignItems: 'center', marginTop: spacing.xs },
+  // ── Play
+  playBtn: {
+    ...btn.primary,
+    minHeight: 64,
     borderRadius: borderRadius.lg,
-    padding: spacing.sm + spacing.xs,
-    alignItems: 'center',
   },
-  openingFlag: {
-    width: '100%',
-  },
-  optsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  optBtn: {
-    flexBasis: '47%',
-    flexGrow: 1,
-    minHeight: 48,
-    paddingHorizontal: spacing.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineControl,
-    borderRadius: borderRadius.md,
-  },
-  optText: {
-    ...typography.bodyBold,
-    color: colors.text,
+  playText: {
+    ...btn.primaryText,
+    ...typography.heading,
+    color: colors.onButton,
   },
   roundRow: {
     flexDirection: 'row',
