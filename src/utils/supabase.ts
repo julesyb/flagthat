@@ -1,3 +1,4 @@
+import './urlPolyfill';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config';
 

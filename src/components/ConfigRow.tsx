@@ -61,9 +61,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.sm,
   },
+  // Every settings row the same height, with the same room on both sides
   rowCompact: {
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.sm,
+    minHeight: 52,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
   label: {
     ...typography.label,
