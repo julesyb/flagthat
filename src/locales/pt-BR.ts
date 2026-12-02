@@ -87,7 +87,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     flagImpostor: 'Bandeira falsa',
     flagImpostorDesc: 'Encontre a bandeira falsa',
     live: 'Ao vivo',
-    takeTurns: 'Cada um na sua vez',
+    takeTurns: 'No seu tempo',
     stepWho: 'Jogar com',
     stepHow: 'Como',
     stepRules: 'Regras',

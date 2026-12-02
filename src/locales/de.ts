@@ -87,7 +87,7 @@ const de: DeepPartial<TranslationStrings> = {
     flagImpostor: 'Flaggen-Hochstapler',
     flagImpostorDesc: 'Erkenne die falsche Flagge',
     live: 'Live',
-    takeTurns: 'Abwechselnd',
+    takeTurns: 'Wann du willst',
     stepWho: 'Spielen mit',
     stepHow: 'Wie',
     stepRules: 'Regeln',

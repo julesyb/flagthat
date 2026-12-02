@@ -90,7 +90,7 @@ const en = {
     flagImpostor: 'Flag Impostor',
     flagImpostorDesc: 'Spot the fake flag',
     live: 'Live',
-    takeTurns: 'Take turns',
+    takeTurns: 'In your own time',
     stepWho: 'Play with',
     stepHow: 'How',
     stepRules: 'Rules',

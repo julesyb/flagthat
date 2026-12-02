@@ -87,7 +87,7 @@ const fr: DeepPartial<TranslationStrings> = {
     flagImpostor: 'Faux drapeau',
     flagImpostorDesc: 'Rep\u00e9rez le faux drapeau',
     live: 'En direct',
-    takeTurns: 'Chacun son tour',
+    takeTurns: 'À ton rythme',
     stepWho: 'Jouer avec',
     stepHow: 'Comment',
     stepRules: 'Règles',

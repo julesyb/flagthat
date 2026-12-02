@@ -87,7 +87,7 @@ const zh: DeepPartial<TranslationStrings> = {
     flagImpostor: '\u5047\u56fd\u65d7',
     flagImpostorDesc: '\u627e\u51fa\u5047\u56fd\u65d7',
     live: '实时',
-    takeTurns: '轮流',
+    takeTurns: '随时玩',
     stepWho: '和谁玩',
     stepHow: '怎么玩',
     stepRules: '规则',
