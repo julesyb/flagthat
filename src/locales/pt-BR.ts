@@ -65,8 +65,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} bandeiras · {difficulty} · {region}',
     nameToStart: 'Nomeie esta bandeira para começar',
     atlas: 'Seu atlas',
-    atlasHow: 'Acerte uma bandeira 3 vezes seguidas para conhec\u00ea-la. Sem revis\u00e3o, ela se apaga.',
-    atlasFading: '{count} bandeiras para revisar',
     atlasEmpty: 'Responda para preencher seu atlas',
     difficulty: 'Dificuldade',
     hints: 'Dicas',
@@ -162,6 +160,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    seeMap: 'Ver no mapa',
     emptyBody: 'Jogue uma rodada e suas estat\u00edsticas come\u00e7ar\u00e3o a aparecer aqui.',
     percentComplete: '{pct}% completo',
     badges: 'Conquistas',
@@ -479,6 +478,15 @@ const ptBR: DeepPartial<TranslationStrings> = {
     baseline: 'Linha de base',
   },
 
+  atlas: {
+    subtitle: '{pct}% das bandeiras do mundo conhecidas',
+    known: 'Conhecida',
+    learning: 'Aprendendo',
+    notYet: 'Ainda n\u00e3o',
+    fading: 'Para revisar',
+    learningLevel: 'Aprendendo, {level} de {total}',
+    tapHint: 'Toque em um pa\u00eds para ver como voc\u00ea est\u00e1.',
+  },
   categories: {
     all: 'Todas',
     africa: '\u00c1frica',

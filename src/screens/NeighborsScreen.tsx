@@ -10,10 +10,11 @@ import { shuffleArray, selectFlagsForGame } from '../utils/gameEngine';
 import { t } from '../utils/i18n';
 import { flagName } from '../data/countryNames';
 import { RootStackParamList } from '../types/navigation';
-import { FlagItem, GameResult } from '../types';
+import { FlagItem, GameResult, CategoryId } from '../types';
 import { countries } from '../data/countries';
 import { countCorrect, countWrong } from '../utils/gameHelpers';
-import { countryNeighbors, getCountriesWithNeighbors } from '../data/countryNeighbors';
+import { countryNeighbors } from '../data/countryNeighbors';
+import { getNeighborPool } from '../utils/neighborPool';
 import FlagImage from '../components/FlagImage';
 import { CheckIcon, CrossIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
@@ -63,7 +64,7 @@ function buildRoundForCountry(code: string): RoundData | null {
   };
 }
 
-function generateRounds(count: number, challengeFlagIds?: string[]): RoundData[] {
+function generateRounds(count: number, category: CategoryId, challengeFlagIds?: string[]): RoundData[] {
   if (challengeFlagIds) {
     const rounds: RoundData[] = [];
     for (const id of challengeFlagIds) {
@@ -73,9 +74,8 @@ function generateRounds(count: number, challengeFlagIds?: string[]): RoundData[]
     return rounds;
   }
 
-  const eligible = getCountriesWithNeighbors().filter(
-    (code) => countryNeighbors[code].length >= 2 && flagById.has(code),
-  );
+  // Only countries in the chosen region or theme
+  const eligible = getNeighborPool(category);
   if (eligible.length === 0) return [];
 
   const shuffled = selectFlagsForGame(eligible, count, (id) => id);
@@ -92,8 +92,8 @@ export default function NeighborsScreen({ navigation, route }: Props) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { config, challenge, playerName } = route.params;
   const rounds = useMemo(
-    () => generateRounds(config.questionCount, challenge?.flagIds),
-    [config.questionCount, challenge],
+    () => generateRounds(config.questionCount, config.category, challenge?.flagIds),
+    [config.questionCount, config.category, challenge],
   );
   const [roundIndex, setRoundIndex] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());

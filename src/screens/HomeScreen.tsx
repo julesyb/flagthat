@@ -1,24 +1,23 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, StatusBar, Animated, ScrollView, AppState } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, StyleSheet, StatusBar, ScrollView, AppState } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { spacing, borderRadius, typography, buildButtons } from '../utils/theme';
+import { spacing, borderRadius, typography } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
-import { getTotalFlagCount, getCategoryCount } from '../data';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
-import { getStats, getSettings, getMissedFlagIds, getBaselineData, isDailyCompleteToday, BaselineData, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
+import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
 import { getDailyConfig, getDailyVariant, generateQuestions, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, Atlas } from '../utils/atlas';
 import { translateName } from '../data/countryNames';
 import FlagImage from '../components/FlagImage';
 import { RootStackParamList } from '../types/navigation';
-import { GameMode, CategoryId, GameQuestion, BASELINE_REGIONS } from '../types';
-import { ChevronRightIcon, CheckIcon, LinkIcon, CalendarIcon, GlobeIcon, CrosshairIcon, FlagIcon } from '../components/Icons';
+import { GameMode, CategoryId, GameQuestion } from '../types';
+import { LinkIcon, CalendarIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
-import IconTile from '../components/IconTile';
+import ModeRow, { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import FactOfDay from '../components/FactOfDay';
@@ -33,21 +32,6 @@ import { ROUND_QUESTION_COUNT } from '../utils/config';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
-// A single row in the "Game modes" list.
-interface ModeItem {
-  key: string;
-  title: string;
-  tag: string;
-  icon: (color: string, size: number) => React.ReactNode;
-  accent: string;
-  onPress: () => void;
-  titleColor?: string;
-  disabled?: boolean;
-  done?: boolean;
-  a11yLabel: string;
-  a11yHint?: string;
-}
-
 /** The Home flag: from the player's weakest region, with as many answers as their level gets. */
 function newOpening(atlas: Atlas, difficulty: GameMode): { question: GameQuestion; shownAt: number; category: CategoryId } | null {
   const category: CategoryId = weakestRegion(atlas) ?? 'all';
@@ -56,51 +40,17 @@ function newOpening(atlas: Atlas, difficulty: GameMode): { question: GameQuestio
   return question ? { question, shownAt: Date.now(), category } : null;
 }
 
-/**
- * One row in Home's lists (Daily, Learn, Challenge). Declared outside Home so
- * the rows stay mounted when Home redraws.
- */
-function ModeRow({ m }: { m: ModeItem }) {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-  return (
-    <PressableScale
-      style={styles.modeCard}
-      disabled={m.disabled}
-      onPress={m.onPress}
-      accessibilityRole="button"
-      accessibilityLabel={m.a11yLabel}
-      accessibilityHint={m.a11yHint}
-      accessibilityState={{ disabled: !!m.disabled }}
-    >
-      <IconTile muted={m.done}>{m.icon}</IconTile>
-      <View style={styles.modeTextWrap}>
-        <Text style={[styles.modeTitle, m.titleColor ? { color: m.titleColor } : null]} numberOfLines={1}>
-          {m.title}
-        </Text>
-        <Text style={styles.modeTag} numberOfLines={1}>{m.tag}</Text>
-      </View>
-      {/* Done is not right or wrong, so the tick stays neutral */}
-      {m.done
-        ? <CheckIcon size={16} color={colors.textSecondary} />
-        : <ChevronRightIcon size={16} color={colors.textTertiary} />}
-    </PressableScale>
-  );
-}
-
 export default function HomeScreen({ navigation }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
   // Swipe or arrow keys move to the neighbouring tab
   const tabSwipe = useTabGestures('Home');
-  const totalFlags = getTotalFlagCount();
   const [mode, setMode] = useState<GameMode>('medium');
   const questionCount = ROUND_QUESTION_COUNT;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   // The flag Home opens on: from the weakest region, regenerated on every visit
   const [opening, setOpening] = useState<{ question: GameQuestion; shownAt: number; category: CategoryId } | null>(null);
-  const [weakFlagCount, setWeakFlagCount] = useState(0);
   const [dailyDone, setDailyDone] = useState(false);
   // Today's date drives the Daily; it moves on at midnight and when the app comes back
   const [today, setToday] = useState(getTodayDateString);
@@ -120,7 +70,6 @@ export default function HomeScreen({ navigation }: Props) {
   }, [dailyVariant]);
   const autocomplete = true;
   const atlasRef = useRef<Atlas | null>(null);
-  const [baseline, setBaseline] = useState<BaselineData | null>(null);
   const [dayStreak, setDayStreak] = useState(0);
 
   useEffect(() => {
@@ -147,9 +96,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   useFocusEffect(
     useCallback(() => {
-      getMissedFlagIds().then((ids) => setWeakFlagCount(ids.length)).catch(() => {});
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
-      getBaselineData().then(setBaseline).catch(() => {});
       // Sync difficulty when skill level changes (initial load or auto-promotion)
       getSkillLevel().then((skill) => {
         if (skill && skill !== lastSkillRef.current) {
@@ -217,9 +164,6 @@ export default function HomeScreen({ navigation }: Props) {
   });
 
   // The region test card shows until it's done, unless the player chose to skip it
-  const onboardingComplete = baseline ? baseline.completedAt !== null || !!baseline.skipped : true;
-  const onboardingCount = baseline ? BASELINE_REGIONS.filter((r) => baseline.regions[r]).length : 0;
-  const nextRegion = baseline ? BASELINE_REGIONS.find((r) => !baseline.regions[r]) ?? BASELINE_REGIONS[0] : BASELINE_REGIONS[0];
 
   // ── Game modes (data-driven, uniform cards) ──
   const modes: ModeItem[] = [
@@ -228,7 +172,6 @@ export default function HomeScreen({ navigation }: Props) {
       title: t('home.daily'),
       tag: dailyDone ? t('home.comeBackTomorrow') : dailyTagText,
       icon: (c, s) => <CalendarIcon size={s} color={c} />,
-      accent: colors.modeGold,
       titleColor: dailyDone ? colors.textTertiary : undefined,
       disabled: dailyDone,
       done: dailyDone,
@@ -247,39 +190,10 @@ export default function HomeScreen({ navigation }: Props) {
       a11yHint: dailyDone ? undefined : t('a11y.opensMode'),
     },
     {
-      key: 'geofacts',
-      title: t('home.geoFacts'),
-      tag: t('home.geoFactsDesc'),
-      icon: (c, s) => <GlobeIcon size={s} color={c} />,
-      accent: colors.modeBlue,
-      onPress: () => {
-        hapticTap();
-        navigation.navigate('GeoFacts');
-      },
-      a11yLabel: t('a11y.playMode', { mode: t('home.geoFacts') }),
-      a11yHint: t('a11y.opensMode'),
-    },
-    ...(weakFlagCount > 0 ? [{
-      key: 'practiceWeak',
-      title: t('home.practiceWeak'),
-      tag: weakFlagCount === 1 ? t('home.flagsToReview', { count: weakFlagCount }) : t('home.flagsToReviewPlural', { count: weakFlagCount }),
-      icon: (c, s) => <CrosshairIcon size={s} color={c} />,
-      accent: colors.modeRed,
-      onPress: () => {
-        hapticTap();
-        navigation.navigate('Game', {
-          config: { mode: 'practice', category: 'all', questionCount: weakFlagCount, displayMode: 'flag' },
-        });
-      },
-      a11yLabel: t('a11y.playMode', { mode: t('home.practiceWeak') }),
-      a11yHint: t('a11y.opensPractice'),
-    } as ModeItem] : []),
-    {
       key: 'join',
       title: t('challenge.challengeFriend'),
       tag: t('challenge.startTag'),
       icon: (c, s) => <LinkIcon size={s} color={c} />,
-      accent: colors.modeGold,
       onPress: () => {
         hapticTap();
         navigation.navigate('JoinChallenge');
@@ -291,21 +205,6 @@ export default function HomeScreen({ navigation }: Props) {
 
   const dailyItem = modes.find((m) => m.key === 'daily');
   const joinItem = modes.find((m) => m.key === 'join');
-  const browseItem: ModeItem = {
-    key: 'browse',
-    title: t('home.practiceDesc'),
-    tag: `${totalFlags} ${t('home.countries')}`,
-    icon: (c, sz) => <FlagIcon size={sz} color={c} />,
-    accent: colors.modeGold,
-    onPress: () => { hapticTap(); navigation.navigate('Browse'); },
-    a11yLabel: t('home.practiceDesc'),
-    a11yHint: t('a11y.opensMode'),
-  };
-  const learnItems = [
-    ...modes.filter((m) => m.key === 'practiceWeak'),
-    browseItem,
-    ...modes.filter((m) => m.key === 'geofacts'),
-  ];
   const roundSummary = roundCategory === 'all'
     ? t('home.playSummary', { count: questionCount, difficulty: t(`common.${mode}`) })
     : t('home.roundSummary', { count: questionCount, difficulty: t(`common.${mode}`), region: t(`categories.${roundCategory}`) });
@@ -369,7 +268,7 @@ export default function HomeScreen({ navigation }: Props) {
           <View style={styles.sectionWrap}>
             <PressableScale
               style={styles.atlasCard}
-              onPress={() => navigation.navigate('Stats')}
+              onPress={() => navigation.navigate('Atlas')}
               accessibilityRole="button"
               accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}%`}
               accessibilityHint={t('a11y.opensStats')}
@@ -382,13 +281,7 @@ export default function HomeScreen({ navigation }: Props) {
               <View style={styles.atlasMainTrack}>
                 <View style={[styles.atlasFill, { width: `${atlas.overall}%` }]} />
               </View>
-              <Text style={styles.atlasCaption}>
-                {!atlas.started
-                  ? t('home.atlasEmpty')
-                  : atlas.fading > 0
-                    ? t('home.atlasFading', { count: atlas.fading })
-                    : t('home.atlasHow')}
-              </Text>
+              {!atlas.started && <Text style={styles.atlasCaption}>{t('home.atlasEmpty')}</Text>}
               <View style={styles.atlasRegions}>
                 {atlas.regions.map((r) => (
                   <View key={r.id} style={styles.atlasRegion}>
@@ -412,95 +305,10 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         </View>
 
-        {/* ── LEARN ── */}
-        <View style={styles.sectionWrap}>
-          <Text style={styles.sectionLbl}>{t('home.learn')}</Text>
-          <View style={styles.modeList}>
-            {learnItems.map((m) => <ModeRow key={m.key} m={m} />)}
-          </View>
-        </View>
-
         {/* ── FACT OF THE DAY ── */}
         <View style={styles.sectionWrap}>
           <FactOfDay />
         </View>
-
-        {/* ── ONBOARDING PROGRESS (at bottom until complete) ── */}
-        {!onboardingComplete && (
-          <View style={styles.onboardingWrap}>
-            <View style={styles.onboardingTop}>
-              <View style={styles.onboardingTopLeft}>
-                <Text style={styles.onboardingTitle}>{t('onboarding.baselineProgress')}</Text>
-                <Text style={styles.onboardingCount}>
-                  {t('onboarding.regionsComplete', { count: onboardingCount, total: BASELINE_REGIONS.length })}
-                </Text>
-              </View>
-              <PressableScale
-                style={styles.onboardingCta}
-                onPress={() => {
-                  hapticTap();
-                  const count = getCategoryCount(nextRegion as CategoryId);
-                  navigation.navigate('Game', {
-                    config: { mode: 'baseline', category: nextRegion as CategoryId, questionCount: count, displayMode: 'flag' },
-                  });
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={t('a11y.startBaseline', { region: t(`categories.${nextRegion}`) })}
-                accessibilityHint={t('a11y.beginsBaseline')}
-              >
-                <Text style={styles.onboardingCtaText}>{t(`categories.${nextRegion}`)}</Text>
-                <ChevronRightIcon size={14} color={colors.onButton} />
-              </PressableScale>
-            </View>
-            <View style={styles.onboardingBarRow}>
-              <View style={styles.onboardingBar}>
-                <Animated.View
-                  style={[
-                    styles.onboardingBarFill,
-                    { width: `${(onboardingCount / BASELINE_REGIONS.length) * 100}%` },
-                  ]}
-                />
-              </View>
-              <Text style={styles.onboardingMotivation}>{t('onboarding.baselineMotivation')}</Text>
-            </View>
-            {/* Region chips */}
-            <View style={styles.onboardingChips}>
-              {BASELINE_REGIONS.map((r) => {
-                const result = baseline?.regions[r];
-                const isDone = !!result;
-                return (
-                  <PressableScale
-                    key={r}
-                    style={[
-                      styles.onboardingChip,
-                      isDone ? styles.onboardingChipDone : styles.onboardingChipPending,
-                    ]}
-                    disabled={isDone}
-                    onPress={() => {
-                      hapticTap();
-                      const count = getCategoryCount(r as CategoryId);
-                      navigation.navigate('Game', {
-                        config: { mode: 'baseline', category: r as CategoryId, questionCount: count, displayMode: 'flag' },
-                      });
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={isDone ? t('a11y.regionCompleted', { region: t(`categories.${r}`), accuracy: result!.accuracy }) : t('a11y.startBaseline', { region: t(`categories.${r}`) })}
-                    accessibilityState={{ disabled: isDone }}
-                  >
-                    {isDone && <CheckIcon size={10} color={colors.success} />}
-                    <Text style={[
-                      styles.onboardingChipText,
-                      isDone ? styles.onboardingChipTextDone : styles.onboardingChipTextPending,
-                    ]}>
-                      {t(`categories.${r}`)}
-                    </Text>
-                    {isDone && <Text style={styles.onboardingChipPct}>{result!.accuracy}%</Text>}
-                  </PressableScale>
-                );
-              })}
-            </View>
-          </View>
-        )}
 
         <View style={{ height: spacing.md }} />
         </ScreenContainer>
@@ -514,7 +322,6 @@ export default function HomeScreen({ navigation }: Props) {
 
 // ─── Styles ──────────────────────────────────────────────────
 const createStyles = (colors: ThemeColors) => {
-  const btn = buildButtons(colors);
   return StyleSheet.create({
   container: {
     flex: 1,
@@ -536,99 +343,6 @@ const createStyles = (colors: ThemeColors) => {
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
   },
-  // ── Onboarding progress
-  onboardingWrap: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    gap: spacing.sm,
-  },
-  onboardingTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  onboardingTopLeft: {
-    flex: 1,
-  },
-  onboardingTitle: {
-    ...typography.bodyBold,
-    color: colors.ink,
-    marginBottom: spacing.xxs,
-  },
-  onboardingCount: {
-    ...typography.micro,
-    color: colors.textTertiary,
-  },
-  onboardingCta: {
-    ...btn.primary,
-    alignSelf: 'flex-start',
-  },
-  onboardingCtaText: {
-    ...btn.primaryText,
-  },
-  onboardingBarRow: {
-    gap: spacing.xs,
-  },
-  onboardingBar: {
-    height: 6,
-    backgroundColor: colors.rule,
-    borderRadius: borderRadius.full,
-    overflow: 'hidden',
-  },
-  onboardingBarFill: {
-    height: 6,
-    backgroundColor: colors.text,
-    borderRadius: borderRadius.full,
-  },
-  onboardingMotivation: {
-    ...typography.micro,
-    color: colors.textTertiary,
-    fontStyle: 'italic',
-  },
-  onboardingChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  onboardingChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.surfaceSecondary,
-    borderWidth: 1,
-    borderColor: colors.rule,
-    borderRadius: borderRadius.sm,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.sm,
-  },
-  onboardingChipDone: {
-    backgroundColor: colors.successBg,
-    borderColor: colors.success,
-  },
-  onboardingChipPending: {
-    backgroundColor: colors.goldAlpha15,
-    borderColor: colors.goldBright,
-  },
-  onboardingChipText: {
-    ...typography.microMedium,
-    color: colors.textTertiary,
-  },
-  onboardingChipTextDone: {
-    color: colors.successText,
-  },
-  onboardingChipTextPending: {
-    color: colors.goldText,
-  },
-  onboardingChipPct: {
-    ...typography.tag,
-    color: colors.successText,
-  },
-
   // ── Opening flag
   openingLbl: {
     ...typography.heading,
@@ -756,35 +470,8 @@ const createStyles = (colors: ThemeColors) => {
     paddingHorizontal: spacing.md,
     marginTop: spacing.lg,
   },
-  sectionLbl: {
-    ...typography.heading,
-    color: colors.ink,
-  },
   modeList: {
     gap: spacing.sm,
-  },
-  modeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineControl,
-    borderRadius: borderRadius.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-  },
-  modeTextWrap: {
-    flex: 1,
-  },
-  modeTitle: {
-    ...typography.bodyBold,
-    color: colors.ink,
-  },
-  modeTag: {
-    ...typography.caption,
-    color: colors.textTertiary,
-    marginTop: spacing.xxs,
   },
 
 }); };

@@ -65,8 +65,6 @@ const zh: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} 面旗帜 · {difficulty} · {region}',
     nameToStart: '说出这面旗帜的国家即可开始',
     atlas: '你的地图集',
-    atlasHow: '\u8fde\u7eed\u7b54\u5bf9 3 \u6b21\u5c31\u7b97\u8ba4\u8bc6\u4e00\u9762\u56fd\u65d7\u3002\u4e45\u4e0d\u590d\u4e60\u4f1a\u6de1\u5fd8\u3002',
-    atlasFading: '{count} \u9762\u56fd\u65d7\u9700\u8981\u590d\u4e60',
     atlasEmpty: '回答问题来填满你的地图集',
     difficulty: '\u96be\u5ea6',
     hints: '\u63d0\u793a',
@@ -162,6 +160,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    seeMap: '\u5728\u5730\u56fe\u4e0a\u67e5\u770b',
     emptyBody: '\u73a9\u4e00\u8f6e\uff0c\u4f60\u7684\u7edf\u8ba1\u5c31\u4f1a\u51fa\u73b0\u5728\u8fd9\u91cc\u3002',
     percentComplete: '\u5df2\u5b8c\u6210{pct}%',
     badges: '\u6210\u5c31',
@@ -478,6 +477,15 @@ const zh: DeepPartial<TranslationStrings> = {
     baseline: '\u57fa\u7ebf\u6d4b\u8bd5',
   },
 
+  atlas: {
+    subtitle: '\u5df2\u8ba4\u8bc6\u4e16\u754c {pct}% \u7684\u56fd\u65d7',
+    known: '\u5df2\u8ba4\u8bc6',
+    learning: '\u5b66\u4e60\u4e2d',
+    notYet: '\u5c1a\u672a',
+    fading: '\u9700\u8981\u590d\u4e60',
+    learningLevel: '\u5b66\u4e60\u4e2d\uff0c{level}/{total}',
+    tapHint: '\u70b9\u51fb\u4e00\u4e2a\u56fd\u5bb6\uff0c\u770b\u770b\u4f60\u7684\u8fdb\u5ea6\u3002',
+  },
   categories: {
     all: '\u5168\u90e8',
     africa: '\u975e\u6d32',

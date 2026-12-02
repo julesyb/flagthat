@@ -22,6 +22,7 @@ export type RootStackParamList = {
   Stats: { highlightChallenge?: string } | undefined;
   Settings: undefined;
   Browse: { region?: string } | undefined;
+  Atlas: { region?: import('./index').BaselineRegionId } | undefined;
   JoinChallenge: { code?: string } | undefined;
   ChallengeResponse: { code?: string } | undefined;
   DailyShareReceive: { code?: string } | undefined;

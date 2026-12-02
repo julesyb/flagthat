@@ -21,7 +21,9 @@ import { flagName } from '../data/countryNames';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
-import { SearchIcon } from '../components/Icons';
+import { SearchIcon, CrosshairIcon, GlobeIcon } from '../components/Icons';
+import ModeRow, { ModeItem } from '../components/ModeRow';
+import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Browse'>;
@@ -38,7 +40,7 @@ const REGION_KEYS: Record<string, string> = {
 const PRACTICE_MORE = 'Practice More';
 const NUM_COLUMNS = 3;
 
-export default function BrowseScreen({ route }: Props) {
+export default function BrowseScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
@@ -134,6 +136,35 @@ export default function BrowseScreen({ route }: Props) {
     );
   };
 
+  // Study: practise misses first (when there are any), then GeoFacts
+  const studyItems: ModeItem[] = [
+    ...(missedFlagIds.length > 0 ? [{
+      key: 'practiceWeak',
+      title: t('home.practiceWeak'),
+      tag: missedFlagIds.length === 1
+        ? t('home.flagsToReview', { count: missedFlagIds.length })
+        : t('home.flagsToReviewPlural', { count: missedFlagIds.length }),
+      icon: (c: string, sz: number) => <CrosshairIcon size={sz} color={c} />,
+      onPress: () => {
+        hapticTap();
+        navigation.navigate('Game', {
+          config: { mode: 'practice', category: 'all', questionCount: missedFlagIds.length, displayMode: 'flag' },
+        });
+      },
+      a11yLabel: t('a11y.playMode', { mode: t('home.practiceWeak') }),
+      a11yHint: t('a11y.opensPractice'),
+    }] : []),
+    {
+      key: 'geofacts',
+      title: t('home.geoFacts'),
+      tag: t('home.geoFactsDesc'),
+      icon: (c, sz) => <GlobeIcon size={sz} color={c} />,
+      onPress: () => { hapticTap(); navigation.navigate('GeoFacts'); },
+      a11yLabel: t('a11y.playMode', { mode: t('home.geoFacts') }),
+      a11yHint: t('a11y.opensMode'),
+    },
+  ];
+
   return (
     <SafeAreaView style={styles.container} {...tabSwipe}>
       <ScreenContainer flex>
@@ -142,6 +173,10 @@ export default function BrowseScreen({ route }: Props) {
           subtitle={`${allFlags.length} ${t('browse.countriesLabel')}`}
           style={styles.pageHeader}
         />
+
+        <View style={styles.study}>
+          {studyItems.map((m) => <ModeRow key={m.key} m={m} />)}
+        </View>
 
         {/* Search bar */}
         <View style={styles.searchRow}>
@@ -210,6 +245,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   pageHeader: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
+  },
+  study: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    gap: spacing.sm,
   },
   searchRow: {
     paddingHorizontal: spacing.md,

@@ -67,8 +67,6 @@ const en = {
     roundSummary: '{count} flags · {difficulty} · {region}',
     nameToStart: 'Name this flag to start',
     atlas: 'Your atlas',
-    atlasHow: 'Name a flag 3 times in a row to know it. Flags you don\'t come back to fade.',
-    atlasFading: '{count} flags need a refresh',
     atlasEmpty: 'Answer flags to fill in your atlas',
     difficulty: 'Difficulty',
     hints: 'Hints',
@@ -168,6 +166,7 @@ const en = {
 
   // ─── Stats Screen ────────────────────────────────────────
   stats: {
+    seeMap: 'See on map',
     emptyBody: 'Play a round and your stats will start filling in here.',
     accuracy: 'Accuracy',
     percentComplete: '{pct}% complete',
@@ -543,6 +542,15 @@ const en = {
   },
 
   // ─── Categories ─────────────────────────────────────────
+  atlas: {
+    subtitle: '{pct}% of the world\'s flags known',
+    known: 'Known',
+    learning: 'Learning',
+    notYet: 'Not yet',
+    fading: 'Needs a refresh',
+    learningLevel: 'Learning, {level} of {total}',
+    tapHint: 'Tap a country to see where you stand.',
+  },
   categories: {
     all: 'All',
     africa: 'Africa',

@@ -15,6 +15,7 @@ import HomeScreen from './src/screens/HomeScreen';
 import GameSetupScreen from './src/screens/GameSetupScreen';
 import GameScreen from './src/screens/GameScreen';
 import ResultsScreen from './src/screens/ResultsScreen';
+import AtlasScreen from './src/screens/AtlasScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import BrowseScreen from './src/screens/BrowseScreen';
@@ -344,6 +345,13 @@ function AppContent() {
         <Stack.Screen
           name="Browse"
           component={BrowseScreen}
+          options={({ navigation }) => ({
+            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
+          })}
+        />
+        <Stack.Screen
+          name="Atlas"
+          component={AtlasScreen}
           options={({ navigation }) => ({
             headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}

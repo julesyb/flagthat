@@ -65,8 +65,6 @@ const de: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} Flaggen · {difficulty} · {region}',
     nameToStart: 'Benenne diese Flagge, um zu starten',
     atlas: 'Dein Atlas',
-    atlasHow: 'Nenne eine Flagge 3-mal in Folge, um sie zu kennen. Ohne Wiederholung verblasst sie.',
-    atlasFading: '{count} Flaggen zum Auffrischen',
     atlasEmpty: 'Beantworte Flaggen, um deinen Atlas zu füllen',
     difficulty: 'Schwierigkeit',
     hints: 'Hinweise',
@@ -162,6 +160,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    seeMap: 'Auf der Karte',
     emptyBody: 'Spiel eine Runde, dann erscheinen hier deine Statistiken.',
     accuracy: 'Genauigkeit',
     percentComplete: '{pct}% abgeschlossen',
@@ -479,6 +478,15 @@ const de: DeepPartial<TranslationStrings> = {
     baseline: 'Einstufung',
   },
 
+  atlas: {
+    subtitle: '{pct} % der Flaggen der Welt bekannt',
+    known: 'Bekannt',
+    learning: 'Am Lernen',
+    notYet: 'Noch nicht',
+    fading: 'Auffrischen',
+    learningLevel: 'Am Lernen, {level} von {total}',
+    tapHint: 'Tippe auf ein Land, um deinen Stand zu sehen.',
+  },
   categories: {
     all: 'Alle',
     africa: 'Afrika',
