@@ -154,8 +154,9 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     });
   };
 
-  const FLAG_W = 120;
-  const FLAG_H = 80;
+  // Flags fill the card's width; the fake is drawn at the same measured size
+  const [flagW, setFlagW] = useState(0);
+  const FLAG_ASPECT = 3 / 2;
 
   return (
     <SafeAreaView style={styles.container} {...gameSwipe}>
@@ -210,16 +211,21 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
                   accessibilityHint={picked === null ? t('a11y.selectImpostor') : undefined}
                   accessibilityState={{ disabled: picked !== null }}
                 >
-                  {item.isFake ? (
-                    <View style={styles.flagWrapper}>
-                      <FakeFlagSvg flag={item.fakeFlag!} width={FLAG_W} height={FLAG_H} />
-                    </View>
-                  ) : (
-                    <FlagImage countryCode={item.flag!.id} size="medium" hideLabel={picked === null} />
-                  )}
+                  <View
+                    style={styles.flagFrame}
+                    onLayout={item.index === 0 ? (e) => setFlagW(Math.round(e.nativeEvent.layout.width)) : undefined}
+                  >
+                    {item.isFake ? (
+                      flagW > 0 ? <FakeFlagSvg flag={item.fakeFlag!} width={flagW} height={flagW / FLAG_ASPECT} edgeColor={colors.flagEdge} /> : null
+                    ) : (
+                      <FlagImage countryCode={item.flag!.id} size="medium" fill hideLabel={picked === null} />
+                    )}
+                  </View>
 
+                  {/* Space for the name is kept from the start, so cards don't grow on reveal */}
+                  <View style={styles.revealInfo}>
                   {isRevealed && (
-                    <View style={styles.revealInfo}>
+                    <>
                       {item.isFake ? (
                         <Text style={styles.fakeLabel}>{t('impostor.fake')}</Text>
                       ) : (
@@ -228,8 +234,9 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
                           <Text style={styles.realRegion}>{t(`categories.${item.flag!.region.toLowerCase()}`)}</Text>
                         </>
                       )}
-                    </View>
+                    </>
                   )}
+                  </View>
 
                   {isRevealed && item.isFake && (
                     <View style={styles.badge}>
@@ -286,14 +293,9 @@ const createStyles = (colors: ThemeColors) => {
   gridCardFake: { borderColor: colors.accent, backgroundColor: colors.accentBg },
   gridCardCorrect: { borderColor: colors.success, backgroundColor: colors.successBg },
   gridCardWrong: { borderColor: colors.error, backgroundColor: colors.errorBg },
-  flagWrapper: {
-    width: 120,
-    height: 80,
-    overflow: 'hidden',
-    borderRadius: 0,
-    backgroundColor: 'transparent',
-  },
-  revealInfo: { alignItems: 'center', gap: spacing.xxs },
+  flagFrame: { width: '100%', aspectRatio: 3 / 2 },
+  // Two lines (name and region) are always reserved
+  revealInfo: { alignItems: 'center', gap: spacing.xxs, minHeight: spacing.xl + spacing.sm },
   fakeLabel: { ...typography.actionLabel, letterSpacing: 0, color: colors.accent },
   realName: { ...typography.captionStrong, color: colors.ink, textAlign: 'center' },
   realRegion: { ...typography.micro, color: colors.textTertiary },

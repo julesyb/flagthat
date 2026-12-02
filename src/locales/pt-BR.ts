@@ -86,6 +86,9 @@ const ptBR: DeepPartial<TranslationStrings> = {
   setup: {
     flagImpostor: 'Bandeira falsa',
     flagImpostorDesc: 'Encontre a bandeira falsa',
+    onYourOwn: 'Sozinho',
+    withFriends: 'Com amigos',
+    friendsHow: 'Jogue primeiro e depois envie a mesma rodada para amigos.',
     chooseYourGame: 'Escolha seu jogo',
     quiz: 'Quiz',
     quizDesc: 'Quiz cl\u00e1ssico de bandeiras',

@@ -18,7 +18,7 @@ import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import ReminderPrompt from '../components/ReminderPrompt';
 import { useNavTabs } from '../hooks/useNavTabs';
-import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, SHARE_GRID_ROW_SIZE, DAILY_QUESTION_COUNT, GOOD_ACCURACY_PCT } from '../utils/config';
+import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, GOOD_ACCURACY_PCT } from '../utils/config';
 import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getAllEarnedBadges, detectPerGameBadges, buildBadgeContext, BADGES, TIER_COLORS, EarnedBadge, getBadgeName, getBadgeDescription } from '../utils/badges';
@@ -782,25 +782,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Animated.View>
         </View>}
 
-        {/* ── DAILY GRID ── */}
-        {isDaily && (
-          <Animated.View style={[styles.dailyGridCard, { opacity: statsFade }]}>
-            <Text style={styles.dailyGridTitle}>{t('results.shareTitle')}</Text>
-            <View style={styles.dailyGrid}>
-              <View style={styles.dailyGridRow}>
-                {results.slice(0, SHARE_GRID_ROW_SIZE).map((r, i) => (
-                  <View key={i} style={[styles.dailyCell, r.correct ? styles.dailyCellCorrect : styles.dailyCellWrong]} />
-                ))}
-              </View>
-              <View style={styles.dailyGridRow}>
-                {results.slice(SHARE_GRID_ROW_SIZE, DAILY_QUESTION_COUNT).map((r, i) => (
-                  <View key={i} style={[styles.dailyCell, r.correct ? styles.dailyCellCorrect : styles.dailyCellWrong]} />
-                ))}
-              </View>
-            </View>
-          </Animated.View>
-        )}
-
         {/* ── INSIGHT CHIPS (hidden for challenges) ── */}
         {!reviewOnly && !isChallenge && (
           <Animated.View style={[styles.insightRow, { opacity: restFade }]}>
@@ -819,7 +800,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* Daily: just Share. Challenge: Send Results + Challenge Again. Other: Play Again + Share */}
         {isDaily && !isChallenge && (
           <Animated.View style={[styles.buttonRow, { opacity: restFade }]}>
-            <PressableScale style={styles.primaryButton} onPress={handleDailyShareTap} accessibilityRole="button" accessibilityLabel={t('common.share')}>
+            <PressableScale style={[styles.primaryButton, styles.buttonHalf]} onPress={handleDailyShareTap} accessibilityRole="button" accessibilityLabel={t('common.share')}>
               <Text style={styles.primaryButtonText}>{t('common.share')}</Text>
             </PressableScale>
           </Animated.View>
@@ -1092,19 +1073,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
 
   // ── Daily Grid
-  dailyGridCard: {
-    backgroundColor: colors.primaryLight, borderRadius: borderRadius.lg,
-    padding: spacing.lg, alignItems: 'center', marginBottom: spacing.sm,
-  },
-  dailyGridTitle: {
-    ...typography.eyebrow,
-    color: colors.textSecondary, marginBottom: spacing.md,
-  },
-  dailyGrid: { gap: spacing.xs },
-  dailyGridRow: { flexDirection: 'row', gap: spacing.xs },
-  dailyCell: { width: 44, height: 44, borderRadius: borderRadius.sm },
-  dailyCellCorrect: { backgroundColor: colors.success },
-  dailyCellWrong: { backgroundColor: colors.dim },
 
   // ── Insights
   insightRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginBottom: spacing.sm },

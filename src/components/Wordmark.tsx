@@ -9,12 +9,12 @@ const MARK = require('../../assets/mark.png');
  * The app wordmark: icon mark, then "flag" and a quieter "that".
  * The name is a brand mark, so it is the same in every language.
  */
-export default function Wordmark({ size = 26 }: { size?: number }) {
+export default function Wordmark({ size = 26, mark = true }: { size?: number; mark?: boolean }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors, size), [colors, size]);
   return (
     <View style={styles.row} accessible accessibilityRole="header" accessibilityLabel="Flag That">
-      <Image source={MARK} style={styles.mark} />
+      {mark ? <Image source={MARK} style={styles.mark} /> : null}
       <Text style={styles.text}>
         flag<Text style={styles.that}>that</Text>
       </Text>

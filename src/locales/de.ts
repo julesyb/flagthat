@@ -86,6 +86,9 @@ const de: DeepPartial<TranslationStrings> = {
   setup: {
     flagImpostor: 'Flaggen-Hochstapler',
     flagImpostorDesc: 'Erkenne die falsche Flagge',
+    onYourOwn: 'Allein',
+    withFriends: 'Mit Freunden',
+    friendsHow: 'Erst spielen, dann dieselbe Runde an Freunde schicken.',
     chooseYourGame: 'Wähle dein Spiel',
     quiz: 'Quiz',
     quizDesc: 'Klassisches Flaggen-Quiz',

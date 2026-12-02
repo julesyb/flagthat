@@ -128,6 +128,16 @@ export function FlagIcon({ size = 16, color, strokeWidth = 1.5, filled = false }
 }
 
 // Users/Neighbors — people/connection icon
+// One person: playing on your own
+export function UserIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>
+      <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <Circle cx={12} cy={7} r={4} />
+    </Svg>
+  );
+}
+
 export function UsersIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>

@@ -86,6 +86,9 @@ const zh: DeepPartial<TranslationStrings> = {
   setup: {
     flagImpostor: '\u5047\u56fd\u65d7',
     flagImpostorDesc: '\u627e\u51fa\u5047\u56fd\u65d7',
+    onYourOwn: '自己玩',
+    withFriends: '和朋友玩',
+    friendsHow: '先玩一局，再把同一局发给朋友。',
     chooseYourGame: '\u9009\u62e9\u4f60\u7684\u6e38\u620f',
     quiz: '\u7b54\u9898',
     quizDesc: '\u7ecf\u5178\u56fd\u65d7\u7b54\u9898',
