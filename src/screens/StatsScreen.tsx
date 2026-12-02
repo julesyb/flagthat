@@ -819,7 +819,6 @@ const createStyles = (colors: ThemeColors) => {
   heroStatValue: {
     ...typography.statValue,
     color: colors.ink,
-    lineHeight: 26,
     marginBottom: spacing.xxs,
   },
   heroStatLabel: {
@@ -1104,7 +1103,7 @@ const createStyles = (colors: ThemeColors) => {
     textAlign: 'center',
     ...typography.micro,
     fontFamily: fontFamily.uiLabel,
-    lineHeight: 14,
+    lineHeight: 18,
     color: colors.textTertiary,
   },
   heatmapGrid: {

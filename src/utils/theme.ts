@@ -292,14 +292,17 @@ export const typography = {
     letterSpacing: 0,
   },
   // Numbers (Big Shoulders)
+  // A line tall enough for Inter's capitals: any shorter and iOS clips their tops
   statValue: {
     fontSize: fontSize.lg + 8,
+    lineHeight: Math.round((fontSize.lg + 8) * 1.2),
     fontFamily: fontFamily.display,
     letterSpacing: 0,
     fontVariant: ['tabular-nums' as const],
   },
   displayValue: {
     fontSize: fontSize.display,
+    lineHeight: Math.round(fontSize.display * 1.2),
     fontFamily: fontFamily.display,
     letterSpacing: 0,
     fontVariant: ['tabular-nums' as const],

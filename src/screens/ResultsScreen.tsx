@@ -1035,7 +1035,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     fontFamily: fontFamily.display,
     fontSize: fontSize.hero,
     color: colors.text,
-    lineHeight: fontSize.hero,
+    lineHeight: Math.round(fontSize.hero * 1.2),
     fontVariant: ['tabular-nums'],
   },
   heroScoreText: {
@@ -1187,7 +1187,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     fontFamily: fontFamily.display,
     fontSize: fontSize.display,
     color: colors.ink,
-    lineHeight: Math.round(fontSize.display * 1.1),
+    lineHeight: Math.round(fontSize.display * 1.2),
   },
   h2hScoreWinner: { color: colors.accentText },
   h2hScoreSub: {
