@@ -38,6 +38,9 @@ const SIZE_MAP = {
   large: { width: 240, height: 160 },
 };
 
+/** Flags that aren't rectangles get no edge. */
+const UNBOXED_FLAGS = new Set(['np']);
+
 // flagcdn.com serves PNGs at these fixed widths
 const CDN_WIDTHS = [20, 40, 80, 160, 320, 640, 1280, 2560];
 
@@ -154,6 +157,8 @@ function FlagPicture({
   // The flag at its true shape, fitted inside the frame, with a hairline edge
   // so a black or white stripe never melts into a ground of the same colour
   const aspect = getFlagAspect(countryCode);
+  // Nepal's flag isn't a rectangle, so a box round it would show
+  const edged = !UNBOXED_FLAGS.has(countryCode.toLowerCase());
   const fitted: ViewStyle = aspect >= frameAspect
     ? { width: '100%', aspectRatio: aspect }
     : { height: '100%', aspectRatio: aspect };
@@ -182,7 +187,7 @@ function FlagPicture({
           </View>
         )
       )}
-      <View style={[fitted, loaded && styles.edge]}>
+      <View style={[fitted, loaded && edged && styles.edge]}>
         <Image
           source={getFlagSource(countryCode, requestWidth, attempt)}
           style={[imageStyle, styles.fill]}

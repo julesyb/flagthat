@@ -15,7 +15,7 @@ import { translateName } from '../data/countryNames';
 import FlagImage from '../components/FlagImage';
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, CategoryId, GameQuestion } from '../types';
-import { LinkIcon, CalendarIcon, CheckIcon } from '../components/Icons';
+import { LinkIcon, CalendarIcon, CheckIcon, MapIcon, ChevronRightIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
@@ -263,40 +263,6 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         )}
 
-        {/* ── YOUR ATLAS: how much of the world you know ── */}
-        {atlas && (
-          <View style={styles.sectionWrap}>
-            <PressableScale
-              style={styles.atlasCard}
-              onPress={() => navigation.navigate('Atlas')}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}%`}
-              accessibilityHint={t('a11y.opensStats')}
-            >
-              <View style={styles.atlasTop}>
-                <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
-                <Text style={styles.atlasPct}>{atlas.overall}%</Text>
-              </View>
-              {/* One bar for the whole world, 0 to 100% */}
-              <View style={styles.atlasMainTrack}>
-                <View style={[styles.atlasFill, { width: `${atlas.overall}%` }]} />
-              </View>
-              {!atlas.started && <Text style={styles.atlasCaption}>{t('home.atlasEmpty')}</Text>}
-              <View style={styles.atlasRegions}>
-                {atlas.regions.map((r) => (
-                  <View key={r.id} style={styles.atlasRegion}>
-                    <View style={styles.atlasTrack}>
-                      <View style={[styles.atlasFill, { width: `${r.pct}%` }]} />
-                    </View>
-                    <Text style={styles.atlasRegionName} numberOfLines={1}>{t(`categories.${r.id}`)}</Text>
-                    <Text style={styles.atlasRegionPct}>{r.pct}%</Text>
-                  </View>
-                ))}
-              </View>
-            </PressableScale>
-          </View>
-        )}
-
         {/* ── DAILY ── */}
         <View style={styles.sectionWrap}>
           {/* Two full amber buttons side by side: icon and name, nothing more */}
@@ -326,6 +292,47 @@ export default function HomeScreen({ navigation }: Props) {
         <View style={styles.sectionWrap}>
           <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
         </View>
+
+        {/* ── YOUR ATLAS: how much of the world you know ── */}
+        {atlas && (
+          <View style={styles.sectionWrap}>
+            <PressableScale
+              style={styles.atlasCard}
+              onPress={() => navigation.navigate('Atlas')}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}%`}
+              accessibilityHint={t('a11y.opensStats')}
+            >
+              <View style={styles.atlasTop}>
+                <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
+                <Text style={styles.atlasPct}>{atlas.overall}%</Text>
+              </View>
+              {/* One bar for the whole world, 0 to 100% */}
+              <View style={styles.atlasMainTrack}>
+                <View style={[styles.atlasFill, { width: `${atlas.overall}%` }]} />
+              </View>
+              {!atlas.started && <Text style={styles.atlasCaption}>{t('home.atlasEmpty')}</Text>}
+              {/* One row per region: name, bar, percent */}
+              <View style={styles.atlasRegions}>
+                {atlas.regions.map((r) => (
+                  <View key={r.id} style={styles.atlasRegion}>
+                    <Text style={styles.atlasRegionName} numberOfLines={1}>{t(`categories.${r.id}`)}</Text>
+                    <View style={styles.atlasTrack}>
+                      <View style={[styles.atlasFill, { width: `${r.pct}%` }]} />
+                    </View>
+                    <Text style={styles.atlasRegionPct}>{r.pct}%</Text>
+                  </View>
+                ))}
+              </View>
+              {/* Says the card opens the map */}
+              <View style={styles.atlasLink}>
+                <MapIcon size={18} color={colors.accentText} />
+                <Text style={styles.atlasLinkText}>{t('stats.seeMap')}</Text>
+                <ChevronRightIcon size={16} color={colors.accentText} />
+              </View>
+            </PressableScale>
+          </View>
+        )}
 
         <View style={{ height: spacing.md }} />
         </ScreenContainer>
@@ -441,7 +448,7 @@ const createStyles = (colors: ThemeColors) => {
     fontVariant: ['tabular-nums'],
   },
   atlasMainTrack: {
-    height: 10,
+    height: 16,
     borderRadius: borderRadius.full,
     backgroundColor: colors.track,
     overflow: 'hidden',
@@ -452,18 +459,21 @@ const createStyles = (colors: ThemeColors) => {
     flexShrink: 1,
   },
   atlasRegions: {
-    flexDirection: 'row',
     gap: spacing.sm,
+    marginTop: spacing.xs,
   },
   atlasRegion: {
-    // Columns size to their names, so long ones (Amériques) are never cut
-    flexGrow: 1,
-    flexShrink: 0,
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xxs,
+    gap: spacing.md,
+  },
+  atlasRegionName: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    width: 96,
   },
   atlasTrack: {
-    alignSelf: 'stretch',
+    flex: 1,
     height: 6,
     borderRadius: borderRadius.full,
     backgroundColor: colors.track,
@@ -473,14 +483,26 @@ const createStyles = (colors: ThemeColors) => {
     height: '100%',
     backgroundColor: colors.accentMark,
   },
-  atlasRegionName: {
-    ...typography.micro,
-    color: colors.textSecondary,
-  },
   atlasRegionPct: {
     ...typography.captionBold,
     color: colors.text,
     fontVariant: ['tabular-nums'],
+    width: 40,
+    textAlign: 'right',
+  },
+  atlasLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  atlasLinkText: {
+    ...typography.bodyBold,
+    color: colors.accentText,
+    flex: 1,
   },
 
   // ── Game modes
