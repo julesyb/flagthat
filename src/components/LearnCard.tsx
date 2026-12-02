@@ -79,7 +79,7 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
     const at = sentence.indexOf(name);
     return (
       <View style={styles.col}>
-        <Text style={styles.label} numberOfLines={2}>
+        <Text style={styles.label} numberOfLines={3}>
           {at < 0 ? sentence : (
             <>
               {sentence.slice(0, at)}

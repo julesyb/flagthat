@@ -231,7 +231,8 @@ export default function HomeScreen({ navigation }: Props) {
                   accessibilityState={{ disabled: !!m.disabled }}
                 >
                   {m.done ? <CheckIcon size={22} color={glyph} /> : m.icon(glyph, 22)}
-                  <Text style={[styles.actionText, { color: ink }]} numberOfLines={2}>{m.title}</Text>
+                  {/* A long single word (German Herausforderung) shrinks to fit rather than being cut */}
+                  <Text style={[styles.actionText, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>{m.title}</Text>
                 </PressableScale>
               );
             })}

@@ -361,8 +361,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           <ChevronLeftIcon size={20} color={colors.textSecondary} />
           <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
           <View style={styles.pickedText}>
-            <Text style={styles.pickedName} numberOfLines={1}>{modeLabel}</Text>
-            <Text style={styles.pickedDesc} numberOfLines={1}>{t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
+            <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
+            <Text style={styles.pickedDesc} numberOfLines={2}>{t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
           </View>
         </PressableScale>
 

@@ -43,7 +43,7 @@ const de: DeepPartial<TranslationStrings> = {
     modes: 'Spiele',
     stats: 'Stats',
     browse: 'Stöbern',
-    settings: 'Einstellungen',
+    settings: 'Optionen',
   },
 
   app: {

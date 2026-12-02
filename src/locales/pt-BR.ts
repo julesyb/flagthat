@@ -43,7 +43,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     modes: 'Jogos',
     stats: 'Stats',
     browse: 'Explorar',
-    settings: 'Configurações',
+    settings: 'Ajustes',
   },
 
   app: {

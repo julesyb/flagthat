@@ -303,7 +303,9 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                       submitted && showMissed && styles.optionNameMissed,
                       submitted && showWrong && styles.optionNameWrong,
                     ]}
-                    numberOfLines={1}
+                    numberOfLines={3}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
                   >
                     {flagName(flag)}
                   </Text>

@@ -89,7 +89,7 @@ export default function FactOfDay({ onMore }: { onMore?: () => void }) {
         >
           <Text
             style={[styles.optText, showCorrect && styles.optTextCorrect, showWrong && styles.optTextWrong]}
-            numberOfLines={2}
+            numberOfLines={3}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
           >

@@ -104,7 +104,7 @@ function Metric({ label, value, styles }: { label: string; value: string; styles
   return (
     <View style={styles.metric}>
       <Text style={styles.metricValue}>{value}</Text>
-      <Text style={styles.metricLabel} numberOfLines={1}>{label}</Text>
+      <Text style={styles.metricLabel} numberOfLines={2}>{label}</Text>
     </View>
   );
 }

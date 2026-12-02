@@ -145,7 +145,8 @@ export default function BrowseScreen({ navigation, route }: Props) {
             fill
           />
         </View>
-        <Text style={styles.countryName} numberOfLines={1}>
+        {/* Long names (Bosnia and Herzegovina) wrap onto more lines */}
+        <Text style={styles.countryName} numberOfLines={3}>
           {flagName(item)}
         </Text>
       </View>
@@ -180,7 +181,7 @@ export default function BrowseScreen({ navigation, route }: Props) {
       <View style={styles.row}>
         <View style={styles.rowFlag}><FlagImage countryCode={item.id} size="small" fill /></View>
         <View style={styles.rowText}>
-          <Text style={styles.rowName} numberOfLines={1}>{flagName(item)}</Text>
+          <Text style={styles.rowName} numberOfLines={2}>{flagName(item)}</Text>
           {section === 'capitals' ? (
             <Text style={styles.rowMeta} numberOfLines={1}>{capital ? placeName(capital) : '-'}</Text>
           ) : neighbours.length > 0 ? (

@@ -38,10 +38,10 @@ export default function ModeRow({ m }: { m: ModeItem }) {
     >
       <IconTile muted={m.done}>{m.icon}</IconTile>
       <View style={styles.textWrap}>
-        <Text style={[styles.title, m.titleColor ? { color: m.titleColor } : null]} numberOfLines={1}>
+        <Text style={[styles.title, m.titleColor ? { color: m.titleColor } : null]} numberOfLines={2}>
           {m.title}
         </Text>
-        <Text style={styles.tag} numberOfLines={1}>{m.tag}</Text>
+        <Text style={styles.tag} numberOfLines={2}>{m.tag}</Text>
       </View>
       {/* Done is not right or wrong, so the tick stays neutral */}
       {m.done

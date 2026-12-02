@@ -641,7 +641,7 @@ export default function StatsScreen() {
                   <View style={[styles.badgeIconWrap, { backgroundColor: earned ? tierColor + '18' : colors.surfaceSecondary }]}>
                     <BadgeIconView icon={badge.icon} size={14} color={earned ? tierColor : colors.textTertiary} />
                   </View>
-                  <Text style={[styles.badgeName, !earned && styles.badgeNameLocked]} numberOfLines={1}>{getBadgeName(badge)}</Text>
+                  <Text style={[styles.badgeName, !earned && styles.badgeNameLocked]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>{getBadgeName(badge)}</Text>
                   {progress && progress.progress > 0 && (
                     <View style={styles.badgeProgressWrap}>
                       <View style={[styles.badgeProgressFill, { width: `${progress.pct}%` }]} />
@@ -1054,8 +1054,9 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.sm,
     justifyContent: 'center',
   },
+  // Three to a row, so long names (Geschwindigkeitsdämon) have room
   badgeCard: {
-    width: '23%',
+    width: '31%',
     backgroundColor: colors.surface,
     borderRadius: borderRadius.sm,
     borderWidth: 1,
