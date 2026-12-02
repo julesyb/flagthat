@@ -97,8 +97,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Two screens: pick the game, then who, how and the rules. Coming in with a
   // game already chosen (challenge back) starts on the second.
   const [step, setStep] = useState<'game' | 'setup'>(initialMode ? 'setup' : 'game');
-  // The picked game has its own back arrow, so the stack header's goes
-  useEffect(() => { navigation.setOptions({ headerShown: step !== 'setup' }); }, [navigation, step]);
+  // Games is a tab: no stack back arrow (the picked game has its own)
+  useEffect(() => { navigation.setOptions({ headerShown: false }); }, [navigation]);
   useEffect(() => { if (initialMode) setStep('setup'); }, [initialMode]);
   useEffect(() => { if (route.params?.withFriends) setStep('game'); }, [route.params?.withFriends]);
   // Back (arrow, gesture or system) from the second screen returns to the game list

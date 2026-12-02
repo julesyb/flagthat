@@ -160,7 +160,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   // ── Name first ──
   if (!nameDone) {
     return (
-      <Shell styles={styles} onLeave={leave} centered>
+      <Shell styles={styles} onLeave={leave}>
         <View style={styles.nameBlock}>
         <Text style={styles.title}>{t('live.yourName')}</Text>
         <View style={styles.nameForm}>
@@ -423,7 +423,7 @@ const createStyles = (colors: ThemeColors) => {
     },
     inputFocused: { borderColor: colors.accentMark },
     // The name step: title, then the box and Join, with room between them
-    nameBlock: { gap: spacing.xl, width: '100%', maxWidth: 420, alignSelf: 'center', paddingBottom: spacing.xxl },
+    nameBlock: { gap: spacing.xl, width: '100%', maxWidth: 420, alignSelf: 'center', paddingTop: spacing.xxl },
     nameForm: { gap: spacing.md },
     primary: { ...btn.primary },
     primaryText: { ...btn.primaryText },
