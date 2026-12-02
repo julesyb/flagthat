@@ -13,7 +13,8 @@ jest.mock('../gameEngine', () => ({
   shuffleArray: <T>(arr: T[]) => arr,
 }));
 
-import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData } from '../challengeCode';
+import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength } from '../challengeCode';
+import { generateImpostorFlag, mulberry32 } from '../fakeFlags';
 
 function makeChallengeData(overrides: Partial<ChallengeData> = {}): ChallengeData {
   return {
@@ -304,5 +305,35 @@ describe('short code survives the trip through a link', () => {
     expect(decoded.status).toBe('ok');
     if (decoded.status !== 'ok') return;
     expect(generateShortCode(decoded.data)).toBe(generateShortCode(sent));
+  });
+});
+
+describe('Flag Impostor challenges', () => {
+  const flagIds = ['fr', 'de', 'it', 'jp', 'kr', 'cn'];
+  const data: ChallengeData = {
+    hostName: 'Ana', mode: 'impostor', timeLimit: 15, flagIds, seed: 123456789,
+    hostResults: [{ correct: true, timeMs: 2000 }, { correct: false, timeMs: 3000 }],
+  };
+
+  it('carries three real flags per round and the seed', () => {
+    const code = encodeChallenge(data)!;
+    expect(code).toContain('.');
+    const back = decodeChallenge(code);
+    if (back.status !== 'ok') throw new Error('did not decode');
+    expect(back.data.flagIds).toEqual(flagIds);
+    expect(back.data.seed).toBe(123456789);
+    expect(challengeLength(back.data)).toBe(2);
+    expect(back.data.hostResults.map((r) => r.correct)).toEqual([true, false]);
+  });
+
+  it('refuses an impostor link without a seed, and a seed on other modes', () => {
+    expect(encodeChallenge({ ...data, seed: undefined })).toBeNull();
+    const quiz = encodeChallenge({ ...data, mode: 'medium', flagIds: ['fr', 'de'], seed: undefined })!;
+    expect(decodeChallenge(`${quiz.split('~').slice(0, 3).join('~')}~frde.abc~2~20`).status).toBe('invalid');
+  });
+
+  it('the same seed makes the same fakes', () => {
+    const a = mulberry32(42); const b = mulberry32(42);
+    expect(JSON.stringify(generateImpostorFlag(a))).toBe(JSON.stringify(generateImpostorFlag(b)));
   });
 });

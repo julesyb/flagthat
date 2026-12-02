@@ -62,7 +62,7 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
 ];
 
 /** Games a friend can play from a challenge link. */
-const FRIEND_MODES = new Set<SetupMode>(['quiz', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection']);
+const FRIEND_MODES = new Set<SetupMode>(['quiz', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
 /** Games that can be played live, everyone at once. */
 const LIVE_MODES = new Set<SetupMode>(['quiz']);
 

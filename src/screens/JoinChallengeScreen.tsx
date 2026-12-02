@@ -6,7 +6,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { RootStackParamList } from '../types/navigation';
-import { decodeChallenge, buildChallengeQuestions, getScreenForMode, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse } from '../utils/challengeCode';
+import { decodeChallenge, buildChallengeQuestions, getScreenForMode, challengeLength, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse } from '../utils/challengeCode';
 import { hapticTap, hapticWrong, hapticCorrect } from '../utils/feedback';
 import { modeLabelKey } from '../utils/gameEngine';
 import ScreenContainer from '../components/ScreenContainer';
@@ -120,6 +120,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
     }
 
     const challenge = result.data;
+    // Every flag in the link must be one we have (all three per round for Flag Impostor)
     const questions = buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty);
     if (!questions) {
       showError(t('challenge.invalidCode'));
@@ -133,7 +134,8 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       config: {
         mode: challenge.mode,
         category: 'all' as const,
-        questionCount: challenge.flagIds.length,
+        questionCount: challengeLength(challenge),
+        ...(challenge.seed !== undefined && { seed: challenge.seed }),
         timeLimit: challenge.timeLimit,
         ...(challenge.difficulty && { difficulty: challenge.difficulty }),
       },
@@ -236,7 +238,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
               {/* Opponent score hero */}
               <View style={styles.opponentHero}>
                 <Text style={styles.opponentName}>{preview.hostName}</Text>
-                <Text style={styles.opponentScore}>{hostScore}/{preview.flagIds.length}</Text>
+                <Text style={styles.opponentScore}>{hostScore}/{challengeLength(preview)}</Text>
               </View>
 
               {/* Divider with "vs" */}
@@ -254,7 +256,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                 </View>
                 <View style={styles.detailDivider} />
                 <View style={styles.detailItem}>
-                  <Text style={styles.detailValue}>{preview.flagIds.length}</Text>
+                  <Text style={styles.detailValue}>{challengeLength(preview)}</Text>
                   <Text style={styles.detailLabel}>{t('common.flags')}</Text>
                 </View>
                 <View style={styles.detailDivider} />

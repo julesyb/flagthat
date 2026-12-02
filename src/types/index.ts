@@ -50,6 +50,7 @@ export interface GameConfig {
   dailyFlagIds?: string[]; // pre-selected flag IDs for daily flagpuzzle/capitalconnection variants
   dailyDate?: string; // the day this Daily belongs to (YYYY-MM-DD), kept if the round runs past midnight
   hostChallenge?: boolean; // started from Challenge a friend: Results leads with Send challenge
+  seed?: number; // Flag Impostor: makes the fake flags, so a friend can play the same round
 }
 
 export interface GameQuestion {

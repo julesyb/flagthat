@@ -25,7 +25,7 @@ import { getAllEarnedBadges, detectPerGameBadges, buildBadgeContext, BADGES, TIE
 import { getCategoryCount, getFlagByName } from '../data';
 import { flagName, translateName } from '../data/countryNames';
 import { computeLevelProgress } from '../utils/levels';
-import { encodeChallenge, ChallengeData, CHALLENGE_MODES, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
+import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import NameInputModal from '../components/NameInputModal';
@@ -264,7 +264,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   }, [isDaily]);
 
   const doShareChallenge = async (name: string) => {
-    const flagIds = results.map((r) => r.question.flag.id);
+    // Flag Impostor: all three real flags of each round (kept as the options), plus the seed for the fakes
+    const flagIds = config.mode === 'impostor'
+      ? results.flatMap((r) => r.question.options.map((name) => getFlagByName(name)?.id ?? ''))
+      : results.map((r) => r.question.flag.id);
     const hostResults = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
     const challengeData: ChallengeData = {
       hostName: name,
@@ -273,6 +276,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       flagIds,
       hostResults,
       ...(config.difficulty && { difficulty: config.difficulty }),
+      ...(config.seed !== undefined && { seed: config.seed }),
     };
     const code = encodeChallenge(challengeData);
     if (!code) {
@@ -353,7 +357,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const h2h = isChallenge && challenge ? (() => {
     const hostCorrect = challenge.hostResults.filter((r) => r.correct).length;
     const playerCorrect = countCorrect(results);
-    const h2hTotal = challenge.flagIds.length;
+    const h2hTotal = challengeLength(challenge);
     // Compute raw averages in ms for fair comparison (host times have 100ms granularity from encoding)
     const hostAvgMs = challenge.hostResults.length > 0
       ? challenge.hostResults.reduce((s, r) => s + r.timeMs, 0) / challenge.hostResults.length
