@@ -61,6 +61,11 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 ## Key Files
 - `src/utils/theme.ts` — colors, spacing, typography, font families, `buildButtons()`, `buildNav()`, `shadows`, `layout`
 - `src/utils/storage.ts` — all AsyncStorage persistence
+- `src/data/factPool/` - curated geography facts in English, one file per category (`extra.ts` holds a second batch). Each has a level (easy, medium, hard, expert), correct option first, countries as codes in `c`
+- `src/data/factText/` - translations of every curated fact, one file per locale. `factText.test.ts` fails if a fact is missing in any language
+- `src/data/facts.ts` - Fact of the Day, GeoFacts browse and quiz rounds (mostly easy, the odd hard one, no repeats until a level is used up)
+- `src/data/generatedQuestions.ts` - quiz questions built from country data (capitals, borders, cities, regions, landlocked, islands), worded by `geofacts.q*` templates
+- `src/data/placeNames.ts` - local names for capitals and cities (Munich is München in German); Chinese lists every place
 - `src/utils/gameEngine.ts` — question generation, scoring, daily challenge
 - `src/utils/badges.ts` — badge definitions and evaluation engine
 - `src/utils/feedback.ts` — sound and haptics with runtime toggles

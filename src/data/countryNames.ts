@@ -844,7 +844,7 @@ export const countryNamesByLocale: Record<string, LocaleNames> = {
     eg: '埃及',
     gq: '赤道几内亚',
     er: '厄立特里亚',
-    sz: '斯威士兰',
+    sz: '埃斯瓦蒂尼',
     et: '埃塞俄比亚',
     ga: '加蓬',
     gm: '冈比亚',

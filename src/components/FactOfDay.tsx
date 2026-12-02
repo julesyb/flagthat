@@ -5,7 +5,7 @@ import { fontFamily, fontSize, spacing, borderRadius, typography, ThemeColors } 
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { getFactForDate, getFactContent } from '../data/facts';
+import { getDailyFact } from '../data/facts';
 import { getDailyFactState, saveDailyFactAnswer } from '../utils/storage';
 import { GlobeIcon, CheckIcon } from './Icons';
 import FlagImage from './FlagImage';
@@ -22,11 +22,11 @@ export default function FactOfDay() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  const fact = useMemo(() => getFactForDate(), []);
-  const content = useMemo(() => getFactContent(fact), [fact]);
+  // Question, shuffled options and answer, all fixed for the day.
+  const fact = useMemo(() => getDailyFact(), []);
 
   const [picked, setPicked] = useState<number | null>(null);
-  const optAnims = useRef(content.options.map(() => new Animated.Value(0))).current;
+  const optAnims = useRef(fact.options.map(() => new Animated.Value(0))).current;
 
   // Restore today's answer (if any) and pop the options in.
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function FactOfDay() {
   const handlePick = (idx: number) => {
     if (picked !== null) return;
     setPicked(idx);
-    if (idx === fact.answer) {
+    if (idx === fact.answerIndex) {
       hapticCorrect();
     } else {
       hapticWrong();
@@ -66,7 +66,7 @@ export default function FactOfDay() {
   const answered = picked !== null;
 
   const renderOption = (label: string, idx: number) => {
-    const isCorrect = idx === fact.answer;
+    const isCorrect = idx === fact.answerIndex;
     const isSelected = picked === idx;
     const showCorrect = answered && isCorrect;
     const showWrong = isSelected && !isCorrect;
@@ -112,11 +112,11 @@ export default function FactOfDay() {
         </View>
       )}
 
-      <Text style={styles.question}>{content.question}</Text>
+      <Text style={styles.question}>{fact.question}</Text>
 
       <View style={styles.optsGrid}>
-        <View style={styles.optsRow}>{content.options.slice(0, 2).map((opt, i) => renderOption(opt, i))}</View>
-        <View style={styles.optsRow}>{content.options.slice(2, 4).map((opt, i) => renderOption(opt, i + 2))}</View>
+        <View style={styles.optsRow}>{fact.options.slice(0, 2).map((opt, i) => renderOption(opt, i))}</View>
+        <View style={styles.optsRow}>{fact.options.slice(2, 4).map((opt, i) => renderOption(opt, i + 2))}</View>
       </View>
 
       {answered && (
@@ -125,7 +125,7 @@ export default function FactOfDay() {
             <CheckIcon size={12} color={colors.goldText} />
             <Text style={styles.revealLabel}>{t('home.factDidYouKnow')}</Text>
           </View>
-          <Text style={styles.revealText}>{content.fact}</Text>
+          <Text style={styles.revealText}>{fact.fact}</Text>
         </View>
       )}
     </View>
