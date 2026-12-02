@@ -20,6 +20,8 @@ interface SegBtnProps {
   variant?: 'segment' | 'chip' | 'compact';
   /** Optional second line, e.g. a count under a category name. */
   sublabel?: string;
+  /** Optional mark before the label, e.g. a legend swatch. */
+  leading?: ReactNode;
   /** Optional trailing glyph, drawn in the label colour. */
   trailing?: (color: string) => ReactNode;
   /**
@@ -36,7 +38,7 @@ interface SegBtnProps {
  * when on, a plain tappable edge with readable grey text when off.
  */
 export default function SegBtn({
-  label, active, onPress, variant = 'segment', sublabel, trailing, icon, accessibilityLabel,
+  label, active, onPress, variant = 'segment', sublabel, leading, trailing, icon, accessibilityLabel,
 }: SegBtnProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -52,6 +54,7 @@ export default function SegBtn({
       accessibilityLabel={accessibilityLabel ?? (sublabel ? `${label}, ${sublabel}` : label)}
       accessibilityState={{ selected: active }}
     >
+      {leading}
       {icon ? icon(textColor, variant === 'compact' ? ICON_SIZE_COMPACT : ICON_SIZE) : (
         <View style={styles.textGroup}>
           <Text style={[styles.text, variant === 'compact' && styles.textCompact, active && styles.textOn]} numberOfLines={1}>{label}</Text>

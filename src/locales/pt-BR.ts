@@ -504,6 +504,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     fading: 'Para revisar',
     learningLevel: 'Aprendendo, {level} de {total}',
     tapHint: 'Toque em um pa\u00eds para ver como voc\u00ea est\u00e1.',
+    noneYet: 'Nenhum ainda',
   },
   categories: {
     all: 'Todas',

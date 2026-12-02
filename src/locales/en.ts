@@ -604,6 +604,7 @@ const en = {
     fading: 'Needs a refresh',
     learningLevel: 'Learning, {level} of {total}',
     tapHint: 'Tap a country to see where you stand.',
+    noneYet: 'None yet',
   },
   categories: {
     all: 'All',

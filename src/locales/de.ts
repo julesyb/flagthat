@@ -504,6 +504,7 @@ const de: DeepPartial<TranslationStrings> = {
     fading: 'Auffrischen',
     learningLevel: 'Am Lernen, {level} von {total}',
     tapHint: 'Tippe auf ein Land, um deinen Stand zu sehen.',
+    noneYet: 'Noch keine',
   },
   categories: {
     all: 'Alle',

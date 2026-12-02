@@ -503,6 +503,7 @@ const zh: DeepPartial<TranslationStrings> = {
     fading: '\u9700\u8981\u590d\u4e60',
     learningLevel: '\u5b66\u4e60\u4e2d\uff0c{level}/{total}',
     tapHint: '\u70b9\u51fb\u4e00\u4e2a\u56fd\u5bb6\uff0c\u770b\u770b\u4f60\u7684\u8fdb\u5ea6\u3002',
+    noneYet: '暂无',
   },
   categories: {
     all: '\u5168\u90e8',

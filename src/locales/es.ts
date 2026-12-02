@@ -504,6 +504,7 @@ const es: DeepPartial<TranslationStrings> = {
     fading: 'Para repasar',
     learningLevel: 'Aprendiendo, {level} de {total}',
     tapHint: 'Toca un pa\u00eds para ver c\u00f3mo vas.',
+    noneYet: 'Ninguno todavía',
   },
   categories: {
     all: 'Todas',
