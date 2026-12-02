@@ -85,6 +85,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    changeGame: '换一个游戏',
     flagImpostor: '\u5047\u56fd\u65d7',
     flagImpostorDesc: '\u627e\u51fa\u5047\u56fd\u65d7',
     live: '实时',

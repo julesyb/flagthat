@@ -4,6 +4,7 @@ import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { usePreventRemove } from '@react-navigation/native';
 import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import {
@@ -31,6 +32,7 @@ import {
   PuzzleIcon,
   ClockIcon,
   UsersIcon,
+  ChevronLeftIcon,
   UserIcon,
   LinkIcon,
   CrosshairIcon,
@@ -91,6 +93,17 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   useEffect(() => {
     if (route.params?.withFriends !== undefined) setWithFriends(route.params.withFriends);
   }, [route.params?.withFriends]);
+  // Two screens: pick the game, then who, how and the rules. Coming in with a
+  // game already chosen (challenge back) starts on the second.
+  const [step, setStep] = useState<'game' | 'setup'>(initialMode ? 'setup' : 'game');
+  useEffect(() => { if (initialMode) setStep('setup'); }, [initialMode]);
+  useEffect(() => { if (route.params?.withFriends) setStep('game'); }, [route.params?.withFriends]);
+  // Back (arrow, gesture or system) from the second screen returns to the game list
+  usePreventRemove(step === 'setup', ({ data }) => {
+    if (data.action.type === 'GO_BACK' || data.action.type === 'POP') { setStep('game'); return; }
+    // Anything else (a tab, a game starting) carries on
+    navigation.dispatch(data.action);
+  });
   const [setupMode, setSetupMode] = useState<SetupMode>(() => {
     switch (initialMode) {
       case 'easy': case 'medium': case 'hard': return 'quiz';
@@ -258,10 +271,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <ScreenContainer>
-        {/* Screen title */}
+        {step === 'game' ? (<>
+        {/* 1. Pick the game: tapping one moves on */}
         <Text style={styles.screenTitle}>{t('setup.chooseYourGame')}</Text>
-
-        {/* 1. Game (the title asks it): always the full grid */}
         <View style={styles.modeGrid}>
           {SETUP_MODES.map((m) => {
             const isActive = setupMode === m.key;
@@ -270,7 +282,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 key={m.key}
                 style={[styles.modeCard, isActive && styles.modeCardActive]}
                 haptic={false}
-                onPress={() => { hapticSelect(); setSetupMode(m.key); }}
+                onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isActive }}
                 accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
@@ -288,6 +300,22 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             );
           })}
         </View>
+
+        </>) : (<>
+        {/* The picked game stays in view; tap to pick another */}
+        <PressableScale
+          style={styles.picked}
+          onPress={() => { hapticSelect(); setStep('game'); }}
+          accessibilityRole="button"
+          accessibilityLabel={`${modeLabel}, ${t('setup.changeGame')}`}
+        >
+          <ChevronLeftIcon size={20} color={colors.textSecondary} />
+          <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
+          <View style={styles.pickedText}>
+            <Text style={styles.pickedName} numberOfLines={1}>{modeLabel}</Text>
+            <Text style={styles.pickedDesc} numberOfLines={1}>{t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
+          </View>
+        </PressableScale>
 
         {/* 2. Play with: on your own, or friends (games a friend can play) */}
         {canPlayFriends && (
@@ -397,13 +425,15 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           );
         })()}
 
+        </>)}
+
         {/* Bottom spacing for scroll */}
         <View style={{ height: spacing.md }} />
         </ScreenContainer>
       </ScrollView>
 
-      {/* Pinned start button */}
-      <View style={styles.startButtonWrap}>
+      {/* Pinned start button, once a game is picked */}
+      {step === 'setup' && <View style={styles.startButtonWrap}>
         <ScreenContainer>
           <PressableScale
             style={styles.startButton}
@@ -414,7 +444,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <Text style={styles.startButtonText}>{startButtonLabel}</Text>
           </PressableScale>
         </ScreenContainer>
-      </View>
+      </View>}
 
       <BottomNav activeTab="Modes" onNavigate={onNavigate} />
     </SafeAreaView>
@@ -438,6 +468,15 @@ const createStyles = (colors: ThemeColors) => {
   },
 
   // Screen title - prominent heading for the page
+  picked: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  pickedText: { flex: 1 },
+  pickedName: { ...typography.title, color: colors.text },
+  pickedDesc: { ...typography.caption, color: colors.textSecondary },
   screenTitle: {
     ...typography.title,
     color: colors.text,
