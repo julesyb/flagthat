@@ -68,6 +68,7 @@ const fr: DeepPartial<TranslationStrings> = {
     nameToStart: 'Nommez ce drapeau pour commencer',
     atlas: 'Votre atlas',
     atlasEmpty: 'Répondez pour remplir votre atlas',
+    atlasKnown: '{known} sur {total} pays connus',
     difficulty: 'Difficult\u00e9',
     hints: 'Indices',
     timedQuiz: 'Quiz chrono',

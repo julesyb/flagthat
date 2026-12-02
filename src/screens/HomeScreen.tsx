@@ -10,11 +10,12 @@ import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
 import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
-import { computeAtlas, weakestRegion, Atlas } from '../utils/atlas';
+import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
+import AtlasMap from '../components/AtlasMap';
 import BrandHero from '../components/BrandHero';
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, CategoryId } from '../types';
-import { LinkIcon, CalendarIcon, CheckIcon, MapIcon, ChevronRightIcon, PlayIcon } from '../components/Icons';
+import { LinkIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PlayIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
@@ -40,6 +41,7 @@ export default function HomeScreen({ navigation }: Props) {
   const [mode, setMode] = useState<GameMode>('medium');
   const questionCount = ROUND_QUESTION_COUNT;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
+  const [countryStandings, setCountryStandings] = useState<ReturnType<typeof countryStandingsOf>>({});
   // The round Play starts: the player's weakest region
   const [roundCategory, setRoundCategory] = useState<CategoryId>('all');
   // Bumped each time Home shows, so the icon's flags wave again
@@ -100,6 +102,7 @@ export default function HomeScreen({ navigation }: Props) {
         ([s, fs, bd, dsi, pl]) => {
           const a = computeAtlas(fs);
           setAtlas(a);
+          setCountryStandings(countryStandingsOf(fs));
           const category: CategoryId = weakestRegion(a) ?? 'all';
           setRoundCategory(category);
           setWaveKey((k) => k + 1);
@@ -248,28 +251,13 @@ export default function HomeScreen({ navigation }: Props) {
                 <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
                 <Text style={styles.atlasPct}>{atlas.overall}%</Text>
               </View>
-              {/* One bar for the whole world, 0 to 100% */}
-              <View style={styles.atlasMainTrack}>
-                <View style={[styles.atlasFill, { width: `${atlas.overall}%` }]} />
-              </View>
-              {!atlas.started && <Text style={styles.atlasCaption}>{t('home.atlasEmpty')}</Text>}
-              {/* One row per region: name, bar, percent */}
-              <View style={styles.atlasRegions}>
-                {atlas.regions.map((r) => (
-                  <View key={r.id} style={styles.atlasRegion}>
-                    <Text style={styles.atlasRegionName} numberOfLines={1}>{t(`categories.${r.id}`)}</Text>
-                    <View style={styles.atlasTrack}>
-                      <View style={[styles.atlasFill, { width: `${r.pct}%` }]} />
-                    </View>
-                    <Text style={styles.atlasRegionPct}>{r.pct}%</Text>
-                  </View>
-                ))}
-              </View>
-              {/* Says the card opens the map */}
-              <View style={styles.atlasLink}>
-                <MapIcon size={18} color={colors.accentText} />
-                <Text style={styles.atlasLinkText}>{t('stats.seeMap')}</Text>
-                <ChevronRightIcon size={16} color={colors.accentText} />
+              {/* The atlas as a map: known countries in amber, learning in half amber */}
+              <AtlasMap standings={countryStandings} region="all" preview />
+              <View style={styles.atlasFoot}>
+                <Text style={styles.atlasCaption}>
+                  {atlas.started ? t('home.atlasKnown', { known: atlas.mastered, total: atlas.total }) : t('home.atlasEmpty')}
+                </Text>
+                <ChevronRightIcon size={16} color={colors.textTertiary} />
               </View>
             </PressableScale>
           </View>
@@ -345,61 +333,15 @@ const createStyles = (colors: ThemeColors) => {
     color: colors.text,
     fontVariant: ['tabular-nums'],
   },
-  atlasMainTrack: {
-    height: 16,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.track,
-    overflow: 'hidden',
+  atlasFoot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
   atlasCaption: {
     ...typography.caption,
     color: colors.textSecondary,
-    flexShrink: 1,
-  },
-  atlasRegions: {
-    gap: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  atlasRegion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  atlasRegionName: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    width: 96,
-  },
-  atlasTrack: {
-    flex: 1,
-    height: 6,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.track,
-    overflow: 'hidden',
-  },
-  atlasFill: {
-    height: '100%',
-    backgroundColor: colors.accentMark,
-  },
-  atlasRegionPct: {
-    ...typography.captionBold,
-    color: colors.text,
-    fontVariant: ['tabular-nums'],
-    width: 40,
-    textAlign: 'right',
-  },
-  atlasLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: spacing.xs,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-  },
-  atlasLinkText: {
-    ...typography.bodyBold,
-    color: colors.accentText,
     flex: 1,
   },
 

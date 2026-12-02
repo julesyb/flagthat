@@ -68,6 +68,7 @@ const de: DeepPartial<TranslationStrings> = {
     nameToStart: 'Benenne diese Flagge, um zu starten',
     atlas: 'Dein Atlas',
     atlasEmpty: 'Beantworte Flaggen, um deinen Atlas zu füllen',
+    atlasKnown: '{known} von {total} Ländern bekannt',
     difficulty: 'Schwierigkeit',
     hints: 'Hinweise',
     timedQuiz: 'Zeitquiz',

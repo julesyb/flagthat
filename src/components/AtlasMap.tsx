@@ -14,11 +14,19 @@ interface Props {
   standings: Record<string, { standing: CountryStanding }>;
   /** Zoom to one region, or show the whole world. */
   region: BaselineRegionId | 'all';
-  selected: string | null;
-  onSelect: (id: string) => void;
+  selected?: string | null;
+  onSelect?: (id: string) => void;
   /** Countries named by the screen reader label on each shape. */
-  labelFor: (id: string) => string;
+  labelFor?: (id: string) => string;
+  /**
+   * A small picture of the whole world inside a card (Home): no frame, no
+   * taps, cropped to the land so it reads at a glance.
+   */
+  preview?: boolean;
 }
+
+/** The preview's crop: the world without the empty polar strips. */
+const PREVIEW_BOX: Box = { x: 0, y: 30, w: WORLD_VIEWBOX.width, h: 470 };
 
 /** The map frame's shape on screen: taller than the world so regions fill it. */
 const FRAME_ASPECT = 4 / 3;
@@ -50,24 +58,33 @@ function regionView(region: BaselineRegionId | 'all'): Box {
  * flag. Drawn from bundled outlines (Natural Earth), so it works offline and
  * follows the theme.
  */
-export default function AtlasMap({ standings, region, selected, onSelect, labelFor }: Props) {
-  const { colors } = useTheme();
+export default function AtlasMap({ standings, region, selected = null, onSelect, labelFor, preview = false }: Props) {
+  const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const view = useMemo(() => regionView(region), [region]);
+  const view = useMemo(() => (preview ? PREVIEW_BOX : regionView(region)), [region, preview]);
   const learningFill = alpha(colors.accentBlock, 0.45);
+  // On a card the land needs a little more weight to read: the control edge in
+  // dark mode, the hairline grey in light (the light control edge is too dark)
+  const landFill = preview ? (isDark ? colors.lineControl : colors.line) : colors.surfaceSecondary;
+  const ground = preview ? colors.surface : colors.background;
   const fill = (id: string) => {
     const s = standings[id]?.standing ?? 'new';
     if (s === 'known') return colors.accentBlock;
     // A half-strength amber reads as "on the way" in both themes
     if (s === 'learning' || s === 'fading') return learningFill;
-    return colors.surfaceSecondary;
+    return landFill;
   };
   // Lines scale with the zoom so outlines stay hairline-thin
   const stroke = Math.max(0.3, view.w / WORLD_VIEWBOX.width) * 0.8;
   const ids = Object.keys(COUNTRY_SHAPES);
 
   return (
-    <View style={styles.frame}>
+    <View
+      style={preview ? styles.preview : styles.frame}
+      pointerEvents={preview ? 'none' : 'auto'}
+      importantForAccessibility={preview ? 'no-hide-descendants' : 'auto'}
+      accessibilityElementsHidden={preview}
+    >
       <Svg
         width="100%"
         height="100%"
@@ -80,10 +97,10 @@ export default function AtlasMap({ standings, region, selected, onSelect, labelF
               key={id}
               d={COUNTRY_SHAPES[id]}
               fill={fill(id)}
-              stroke={id === selected ? colors.text : colors.background}
+              stroke={id === selected ? colors.text : ground}
               strokeWidth={id === selected ? stroke * 3 : stroke}
-              onPress={() => onSelect(id)}
-              accessibilityLabel={labelFor(id)}
+              onPress={onSelect ? () => onSelect(id) : undefined}
+              accessibilityLabel={labelFor?.(id)}
             />
           ))}
           {Object.entries(COUNTRY_DOTS).map(([id, [x, y]]) => (
@@ -95,8 +112,8 @@ export default function AtlasMap({ standings, region, selected, onSelect, labelF
               fill={fill(id)}
               stroke={id === selected ? colors.text : colors.lineControl}
               strokeWidth={stroke}
-              onPress={() => onSelect(id)}
-              accessibilityLabel={labelFor(id)}
+              onPress={onSelect ? () => onSelect(id) : undefined}
+              accessibilityLabel={labelFor?.(id)}
             />
           ))}
         </G>
@@ -115,5 +132,9 @@ const createStyles = (colors: ThemeColors) =>
       borderColor: colors.line,
       borderRadius: borderRadius.lg,
       overflow: 'hidden',
+    },
+    preview: {
+      width: '100%',
+      aspectRatio: PREVIEW_BOX.w / PREVIEW_BOX.h,
     },
   });

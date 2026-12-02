@@ -70,6 +70,7 @@ const en = {
     nameToStart: 'Name this flag to start',
     atlas: 'Your atlas',
     atlasEmpty: 'Answer flags to fill in your atlas',
+    atlasKnown: '{known} of {total} countries known',
     difficulty: 'Difficulty',
     hints: 'Hints',
     timedQuiz: 'Timed Quiz',

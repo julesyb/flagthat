@@ -68,6 +68,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     nameToStart: 'Nomeie esta bandeira para começar',
     atlas: 'Seu atlas',
     atlasEmpty: 'Responda para preencher seu atlas',
+    atlasKnown: '{known} de {total} países conhecidos',
     difficulty: 'Dificuldade',
     hints: 'Dicas',
     timedQuiz: 'Quiz cronometrado',
