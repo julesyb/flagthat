@@ -39,7 +39,8 @@ export async function hasPlayedLive(): Promise<boolean> {
 export async function recordLiveGame(roundId: string, pin: string, questionCount: number, rows: Standing[]): Promise<void> {
   try { await AsyncStorage.setItem(PLAYED_LIVE_KEY, '1'); } catch { /* ignore */ }
   const players = rows.map((r) => ({
-    player_id: r.player.id,
+    // Room ids are the device id plus a per-screen tag; stats use the device id
+    player_id: r.player.id.split('.')[0],
     name: r.player.name.slice(0, 20),
     points: r.points,
     rank: r.rank,

@@ -67,7 +67,8 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
 /** Every game can be played with friends. */
 const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
 /** Games that can be played live, everyone at once. */
-const LIVE_MODES = new Set<SetupMode>(['quiz', 'capitalconnection', 'facts']);
+/** Every game can be played live. */
+const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
   { key: 'easy', labelKey: 'common.easy' },
@@ -171,7 +172,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const startGame = () => {
     if (isLive) {
-      const liveMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'capitalconnection' ? 'capitalconnection' : difficulty;
+      const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : setupMode;
       navigation.navigate('Live', { host: true, config: { mode: liveMode, category: 'all' } });
       return;
     }

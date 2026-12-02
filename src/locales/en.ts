@@ -430,6 +430,7 @@ const en = {
     rowA11y: '{name}: you {mine}, them {theirs}, {right} right',
   },
   live: {
+    whichBorders: 'Which country borders {country}?',
     you: 'You',
     create: 'Create game',
     join: 'Join',

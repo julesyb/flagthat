@@ -533,6 +533,7 @@ const de: DeepPartial<TranslationStrings> = {
     rowA11y: '{name}: du {mine}, sie {theirs}, {right} richtig',
   },
   live: {
+    whichBorders: 'Welches Land grenzt an {country}?',
     you: 'Du',
     create: 'Spiel erstellen',
     join: 'Beitreten',

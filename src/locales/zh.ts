@@ -532,6 +532,7 @@ const zh: DeepPartial<TranslationStrings> = {
     rowA11y: '{name}：你 {mine}，对方 {theirs}，正确率 {right}',
   },
   live: {
+    whichBorders: '哪个国家与{country}接壤？',
     you: '你',
     create: '创建游戏',
     join: '加入',
