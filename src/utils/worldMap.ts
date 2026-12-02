@@ -43,3 +43,19 @@ export function viewAround(cx: number, cy: number, width: number, aspect: number
 }
 
 export const viewBoxString = (b: Box) => `${b.x} ${b.y} ${b.w} ${b.h}`;
+
+/** How far in the atlas map can zoom past its starting view. */
+export const MAX_ZOOM = 12;
+
+/**
+ * The view after zooming: `zoom` times closer than `base`, centred on (cx, cy),
+ * with the centre kept inside `base` so the map can't be dragged off screen.
+ */
+export function zoomedView(base: Box, zoom: number, cx: number, cy: number): Box {
+  const z = Math.min(MAX_ZOOM, Math.max(1, zoom));
+  const w = base.w / z;
+  const h = base.h / z;
+  const x = Math.min(base.x + base.w - w, Math.max(base.x, cx - w / 2));
+  const y = Math.min(base.y + base.h - h, Math.max(base.y, cy - h / 2));
+  return { x, y, w, h };
+}
