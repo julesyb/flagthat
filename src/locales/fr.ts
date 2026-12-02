@@ -54,6 +54,7 @@ const fr: DeepPartial<TranslationStrings> = {
     dayStreak: 'jours cons\u00e9cutifs',
     countries: 'pays',
     factOfDay: 'Le fait du jour',
+    moreFacts: 'Plus de questions',
     factDidYouKnow: 'Le saviez-vous ?',
     daily: 'D\u00e9fi Quotidien',
     comeBackTomorrow: 'Revenez demain',

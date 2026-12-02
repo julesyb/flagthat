@@ -48,12 +48,12 @@ const FILTERS: { id: string; labelKey: string }[] = [
   ...CATEGORY_META.map((m) => ({ id: m.id, labelKey: m.labelKey })),
 ];
 
-export default function GeoFactsScreen({ navigation }: Props) {
+export default function GeoFactsScreen({ navigation, route }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
 
-  const [tab, setTab] = useState<Tab>('browse');
+  const [tab, setTab] = useState<Tab>(route.params?.tab ?? 'browse');
 
   return (
     <SafeAreaView style={styles.container}>

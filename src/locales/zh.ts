@@ -54,6 +54,7 @@ const zh: DeepPartial<TranslationStrings> = {
     dayStreak: '\u5929\u8fde\u7eed',
     countries: '\u4e2a\u56fd\u5bb6',
     factOfDay: '\u6bcf\u65e5\u51b7\u77e5\u8bc6',
+    moreFacts: '再来几道题',
     factDidYouKnow: '\u4f60\u77e5\u9053\u5417\uff1f',
     daily: '\u6bcf\u65e5\u6311\u6218',
     comeBackTomorrow: '\u660e\u5929\u518d\u6765',

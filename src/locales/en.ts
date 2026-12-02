@@ -56,6 +56,7 @@ const en = {
     dayStreak: 'day streak',
     countries: 'countries',
     factOfDay: 'Fact of the day',
+    moreFacts: 'Test me on more facts',
     factDidYouKnow: 'Did you know?',
     daily: 'Daily Challenge',
     comeBackTomorrow: 'Come back tomorrow',

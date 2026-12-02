@@ -324,7 +324,7 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* ── FACT OF THE DAY ── */}
         <View style={styles.sectionWrap}>
-          <FactOfDay />
+          <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
         </View>
 
         <View style={{ height: spacing.md }} />
