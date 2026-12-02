@@ -114,13 +114,18 @@ None of this lives in the repo; prepare it before submission:
 
 - App name, subtitle, promotional text, full description, keywords.
 - Category (Games -> Trivia/Education) and age rating questionnaire answers.
-- Screenshots: iPhone 6.9" and 6.5" (required), iPad 13" (since
-  `supportsTablet: true`), plus Android phone/tablet screenshots.
+- Screenshots: in `screenshots/ios/`, seven per size in upload order:
+  `iphone` (6.9", 1290x2796, required), `iphone-6.5`, `iphone-6.3`,
+  `iphone-6.1`, `iphone-duo-outer` (1398x2034), `iphone-duo-inner`
+  (2007x2853) and `ipad` (13", 2048x2732, required since `supportsTablet: true`).
 - Support URL and marketing URL (e.g. `https://flagthat.app`). Apple requires a
   reachable support URL.
-- **Privacy nutrition label (Apple) / Data safety form (Google).** The native
-  apps collect no data and store everything locally via AsyncStorage - answer
-  accordingly. Note the app requests notification permission only when the user
+- **Privacy nutrition label (Apple) / Data safety form (Google).** Solo play
+  stores everything locally via AsyncStorage. Live games with friends save a
+  display name and gameplay content (answers, scores, times): declare Name and
+  Gameplay Content, not linked to the user, not used for tracking, for App
+  Functionality. This matches the privacy manifest in `app.json` and
+  `public/privacy.html`. Note the app requests notification permission only when the user
   enables the daily reminder.
 - Confirm `flagthat.app` actually resolves and serves `/privacy` and `/terms`
   in production (Vercel) - Apple and Google both fetch the privacy URL.
