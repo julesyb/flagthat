@@ -230,6 +230,16 @@ export default function HomeScreen({ navigation }: Props) {
               );
             })}
           </View>
+          {/* Every other game: its own full-width button under the pair */}
+          <PressableScale
+            style={styles.pickBtn}
+            onPress={() => { hapticTap(); onNavigate('Modes'); }}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.pickGame')}
+          >
+            <CrosshairIcon size={22} color={colors.accentText} />
+            <Text style={styles.pickText}>{t('home.pickGame')}</Text>
+          </PressableScale>
         </View>
 
         {/* ── YOUR ATLAS: how much of the world you know ── */}
@@ -261,20 +271,6 @@ export default function HomeScreen({ navigation }: Props) {
         {/* ── FACT OF THE DAY ── */}
         <View style={styles.sectionWrap}>
           <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
-        </View>
-
-        {/* ── PICK YOUR GAME: every other game, at the end of the scroll ── */}
-        <View style={styles.sectionWrap}>
-          <PressableScale
-            style={styles.pickBtn}
-            onPress={() => { hapticTap(); onNavigate('Modes'); }}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.pickGame')}
-          >
-            <CrosshairIcon size={22} color={colors.accentText} />
-            <Text style={styles.pickText}>{t('home.pickGame')}</Text>
-            <ChevronRightIcon size={16} color={colors.textTertiary} />
-          </PressableScale>
         </View>
 
         <View style={{ height: spacing.md }} />
@@ -329,11 +325,10 @@ const createStyles = (colors: ThemeColors) => {
     ...btn.secondary,
     borderRadius: borderRadius.lg,
     flexDirection: 'row',
-    justifyContent: 'flex-start',
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    marginTop: spacing.sm,
   },
-  pickText: { ...btn.secondaryText, flex: 1 },
+  pickText: { ...btn.secondaryText },
   // ── Atlas
   atlasCard: {
     backgroundColor: colors.surface,

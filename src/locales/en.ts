@@ -54,7 +54,7 @@ const en = {
   // ─── Home Screen ─────────────────────────────────────────
   home: {
     quickPlay: 'Quick Play',
-    pickGame: 'Pick your game',
+    pickGame: 'Pick a game',
     dayStreak: 'day streak',
     countries: 'countries',
     factOfDay: 'Fact of the day',
