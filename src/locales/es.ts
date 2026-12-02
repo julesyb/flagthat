@@ -68,6 +68,7 @@ const es: DeepPartial<TranslationStrings> = {
     nameToStart: 'Nombra esta bandera para empezar',
     atlas: 'Tu atlas',
     atlasEmpty: 'Responde para completar tu atlas',
+    atlasKnown: '{known} de {total} países conocidos',
     difficulty: 'Dificultad',
     hints: 'Pistas',
     timedQuiz: 'Contrarreloj',

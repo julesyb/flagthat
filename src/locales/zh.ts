@@ -68,6 +68,7 @@ const zh: DeepPartial<TranslationStrings> = {
     nameToStart: '说出这面旗帜的国家即可开始',
     atlas: '你的地图集',
     atlasEmpty: '回答问题来填满你的地图集',
+    atlasKnown: '已认识 {known}/{total} 个国家',
     difficulty: '\u96be\u5ea6',
     hints: '\u63d0\u793a',
     timedQuiz: '\u9650\u65f6\u7b54\u9898',
