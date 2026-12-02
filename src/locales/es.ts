@@ -159,6 +159,7 @@ const es: DeepPartial<TranslationStrings> = {
     avgTime: 'Tiempo med.',
     youSaid: 'Tu respuesta: {answer}',
     skipped: 'Omitida',
+    notReached: 'No alcanzada',
     shareTitle: 'Flag That Desaf\u00edo Diario',
     shareScore: '{correct}/10',
     perfectShareNote: 'Puntuaci\u00f3n perfecta',

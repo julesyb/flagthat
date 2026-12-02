@@ -159,6 +159,7 @@ const de: DeepPartial<TranslationStrings> = {
     avgTime: '\u00d8 Zeit',
     youSaid: 'Deine Antwort: {answer}',
     skipped: '\u00dcbersprungen',
+    notReached: 'Nicht erreicht',
     shareTitle: 'Flag That T\u00e4gliche Herausforderung',
     shareScore: '{correct}/10',
     perfectShareNote: 'Perfekte Punktzahl',

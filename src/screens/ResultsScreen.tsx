@@ -14,7 +14,7 @@ import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } f
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
 import FlagImage, { FlagImageSmall } from '../components/FlagImage';
-import { CheckIcon, CrossIcon, ChevronRightIcon, GlobeIcon, UsersIcon } from '../components/Icons';
+import { CheckIcon, CrossIcon, ChevronRightIcon, GlobeIcon, UsersIcon, DashIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import ReminderPrompt from '../components/ReminderPrompt';
@@ -22,7 +22,7 @@ import { useNavTabs } from '../hooks/useNavTabs';
 import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, GOOD_ACCURACY_PCT } from '../utils/config';
 import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
-import { getCategoryCount, getFlagByName } from '../data';
+import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
 import { computeLevelProgress } from '../utils/levels';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
@@ -168,7 +168,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
-  const { results, config, questionTotal: roundSize, reviewOnly, challenge, playerName } = route.params;
+  const { results, config, questionTotal: roundSize, reviewOnly, challenge, playerName, notReached } = route.params;
+  // Questions left when the lives ran out: shown after the answers, neither right nor wrong
+  const unreached = (notReached ?? []).map((id) => getFlagById(id)).filter((f): f is NonNullable<typeof f> => !!f);
   const isChallenge = !!challenge;
   // A challenge link holds at most MAX_CHALLENGE_FLAGS flags
   const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS;
@@ -905,6 +907,21 @@ export default function ResultsScreen({ route, navigation }: Props) {
           );
         })}
 
+        {/* Ran out of lives: the rest of the round, so you can see what was coming */}
+        {unreached.map((flag, i) => (
+          <Animated.View key={`unreached-${flag.id}`} style={[styles.reviewItem, { opacity: restFade }]}>
+            <Text style={[styles.reviewIndex, styles.reviewIndexUnreached]}>{results.length + i + 1}</Text>
+            <FlagImageSmall countryCode={flag.id} />
+            <View style={styles.reviewContent}>
+              <Text style={styles.reviewName}>{flagName(flag)}</Text>
+              <Text style={styles.reviewUnreached}>{t('results.notReached')}</Text>
+            </View>
+            <View style={styles.reviewRight}>
+              <DashIcon size={18} color={colors.textTertiary} />
+            </View>
+          </Animated.View>
+        ))}
+
         <View style={{ height: spacing.lg }} />
         </ScreenContainer>
       </ScrollView>
@@ -1065,6 +1082,8 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   reviewIndex: { ...typography.captionStrong, minWidth: 18, textAlign: 'center' },
   reviewIndexCorrect: { color: colors.successText },
   reviewIndexWrong: { color: colors.errorText },
+  reviewIndexUnreached: { color: colors.textTertiary },
+  reviewUnreached: { ...typography.micro, color: colors.textSecondary, marginTop: spacing.xxs },
   reviewContent: { flex: 1 },
   reviewName: { ...typography.bodyBold, color: colors.text },
   reviewAnswerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

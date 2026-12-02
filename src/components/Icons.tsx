@@ -107,6 +107,15 @@ export function CrossIcon({ size = 16, color, strokeWidth = 2.5 }: IconProps) {
   );
 }
 
+// Dash - a question that was never reached (neither right nor wrong)
+export function DashIcon({ size = 16, color, strokeWidth = 2.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>
+      <Line x1={7} y1={12} x2={17} y2={12} />
+    </Svg>
+  );
+}
+
 // Clock — time limit / time attack
 export function ClockIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (

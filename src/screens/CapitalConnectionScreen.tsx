@@ -157,9 +157,10 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
       });
     } else if (!navigatedRef.current) {
       navigatedRef.current = true;
-      finish(newResults);
+      // Out of lives: Results also shows the questions that were never reached
+      finish(newResults, undefined, isEliminated ? questions.slice(currentIndex + 1).map((q) => q.flag.id) : undefined);
     }
-  }, [currentIndex, questions, finish, fadeAnim]);
+  }, [currentIndex, questions, finish, fadeAnim, guessLimit]);
 
   const handleAnswer = useCallback((answer: string) => {
     if (showFeedback || !question) return;

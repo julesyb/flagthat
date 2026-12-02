@@ -248,7 +248,8 @@ export default function GameScreen({ route, navigation }: Props) {
         autoAdvanceRef.current = setTimeout(() => {
           if (navigatedRef.current) return;
           navigatedRef.current = true;
-          finish(newResults);
+          // Out of lives: Results also shows the questions that were never reached
+          finish(newResults, undefined, questions.slice(currentIndex + 1).map((q) => q.flag.id));
         }, feedbackDelay);
       } else if (showLearn) {
         // Wait for "Got it" instead of auto-advancing
@@ -259,7 +260,7 @@ export default function GameScreen({ route, navigation }: Props) {
         }, feedbackDelay);
       }
     },
-    [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, goToNext, guessLimit],
+    [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, goToNext, guessLimit, questions, currentIndex],
   );
 
   // Play the answer the player already gave on Home, once the round is ready

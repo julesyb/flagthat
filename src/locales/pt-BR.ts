@@ -159,6 +159,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     avgTime: 'Tempo m\u00e9d.',
     youSaid: 'Sua resposta: {answer}',
     skipped: 'Pulada',
+    notReached: 'Não alcançada',
     shareTitle: 'Flag That Desafio Di\u00e1rio',
     shareScore: '{correct}/10',
     perfectShareNote: 'Pontua\u00e7\u00e3o perfeita',

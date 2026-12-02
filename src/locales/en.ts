@@ -164,6 +164,7 @@ const en = {
     avgTime: 'Avg time',
     youSaid: 'You said: {answer}',
     skipped: 'Skipped',
+    notReached: 'Not reached',
     shareTitle: 'Flag That Daily Challenge',
     shareScore: '{correct}/10',
     perfectShareNote: 'Perfect score',

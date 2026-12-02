@@ -18,7 +18,8 @@ export type RootStackParamList = {
   CapitalConnection: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   GeoFacts: { tab?: 'browse' | 'quiz'; challenge?: ChallengeData; playerName?: string; hostChallenge?: boolean; difficulty?: GeoDifficulty; questionCount?: number; topic?: GeoTopic } | undefined;
   /** questionTotal: how many questions the round really had (a small region can't fill the count asked for). */
-  Results: { results: GameResult[]; config: GameConfig; questionTotal?: number; reviewOnly?: boolean; challenge?: ChallengeData; playerName?: string };
+  /** notReached: flag ids of the questions left when the lives ran out, shown on Results without counting as wrong */
+  Results: { results: GameResult[]; config: GameConfig; questionTotal?: number; reviewOnly?: boolean; challenge?: ChallengeData; playerName?: string; notReached?: string[] };
   Stats: { highlightChallenge?: string } | undefined;
   Settings: undefined;
   Browse: { region?: string } | undefined;
