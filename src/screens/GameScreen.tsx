@@ -592,10 +592,11 @@ const createStyles = (colors: ThemeColors) => {
   livesTextUrgent: {
     color: colors.accent,
   },
+  // The question starts under the top bar (not centred), like every other game
   questionContainer: {
     flex: 1,
     padding: spacing.lg,
-    justifyContent: 'center',
+    paddingTop: spacing.xl,
   },
   flagContainer: {
     alignItems: 'center',
