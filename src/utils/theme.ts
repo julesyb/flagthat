@@ -158,6 +158,15 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
 }
 
 export const darkColors = buildColors(darkPalette, true);
+
+/**
+ * One colour per neighbour on the Neighbours map, so each name in the list can
+ * be found on it. No amber (the country itself), green or red (right and wrong).
+ */
+export const MAP_SERIES = {
+  light: ['#2563EB', '#DB2777', '#0D9488', '#7C3AED', '#475569', '#0891B2', '#8B5E3C', '#EA580C'],
+  dark: ['#60A5FA', '#F472B6', '#2DD4BF', '#A78BFA', '#E2E8F0', '#38BDF8', '#C08457', '#FB923C'],
+};
 export const lightColors = buildColors(lightPalette, false);
 
 /** Color values type - use with useTheme() hook */

@@ -36,6 +36,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - **Icons over words** where the icon says it on its own (sun/moon/device, flag/map, infinity for unlimited, numbers instead of "All"). The word stays as the screen-reader label.
 - Green and red mean right and wrong only. Always with a mark and a word (`AnswerMark`: "Correct" / "Your pick"). Text uses `successText`/`errorText`; fills use `successBg`/`errorBg`.
 - No coloured side bars, no per-mode colours, no colour-coded difficulty.
+- The one place with many colours: the Neighbours answer map, one colour per neighbour (`MAP_SERIES` in `theme.ts`, no amber, green or red) with a matching dot in the list; tapping a name leaves only that country coloured.
 - No emoji anywhere in the UI. Use SVG icons from `src/components/Icons.tsx`.
 - No em dashes in user-facing text. Use hyphens or commas.
 - No circles in procedurally generated fake flags (impostor mode).

@@ -13,6 +13,10 @@ interface MapImageProps {
   size?: 'small' | 'medium' | 'large' | 'hero';
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /** Other countries to colour in, each with its own colour (Neighbours). The view widens to take in the close ones. */
+  highlights?: { id: string; color: string }[];
+  /** One highlighted country to single out; the rest of the highlights go quiet. */
+  focusId?: string | null;
 }
 
 /** Frame shape (width / height) per size. */
@@ -24,6 +28,9 @@ const MIN_SPAN = 15;
 const MAX_SPAN = WORLD_VIEWBOX.width;
 const ZOOM_STEP = 2;
 
+/** Highlights further than this from the country (in map units) don't stretch the view; zoom out to find them. */
+const NEAR = 160;
+
 /** A country this narrow on screen gets a ring so it can be found. */
 const RING_BELOW = 0.04;
 
@@ -33,22 +40,37 @@ const ids = Object.keys(COUNTRY_SHAPES);
  * The country on a map of the world, drawn from bundled outlines (Natural
  * Earth), so it works offline, follows the theme and needs no map service.
  */
-export default function MapImage({ countryCode, size = 'hero', style, accessibilityLabel }: MapImageProps) {
+export default function MapImage({ countryCode, size = 'hero', style, accessibilityLabel, highlights, focusId }: MapImageProps) {
   const { colors, isDark } = useTheme();
   // Land a step off the sea in each theme
   const land = isDark ? colors.lineControl : colors.surfaceSecondary;
   const styles = useMemo(() => createStyles(colors), [colors]);
   const id = countryCode.toLowerCase();
-  const box = boxOf(id);
+  const own = boxOf(id);
   const aspect = ASPECT[size];
   const interactive = size === 'hero' || size === 'large';
+  const colorOf = useMemo(() => new Map((highlights ?? []).map((h) => [h.id.toLowerCase(), h.color])), [highlights]);
 
-  // Start with the country taking about a third of the frame
+  // The country plus its close highlights, so every neighbour starts in view
+  const box = useMemo(() => {
+    if (!own) return null;
+    let minX = own.x, minY = own.y, maxX = own.x + own.w, maxY = own.y + own.h;
+    const cx = own.x + own.w / 2, cy = own.y + own.h / 2;
+    for (const h of colorOf.keys()) {
+      const b = boxOf(h);
+      if (!b || Math.hypot(b.x + b.w / 2 - cx, b.y + b.h / 2 - cy) > NEAR) continue;
+      minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+      maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
+    }
+    return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+  }, [own, colorOf]);
+
+  // Start with the country taking about a third of the frame, or the whole group with a margin
   const startSpan = useMemo(() => {
     if (!box) return MAX_SPAN;
-    const fit = Math.max(box.w, box.h * aspect) * 3.5;
+    const fit = Math.max(box.w, box.h * aspect) * (colorOf.size ? 1.25 : 3.5);
     return Math.min(MAX_SPAN, Math.max(fit, 40));
-  }, [box, aspect]);
+  }, [box, aspect, colorOf]);
   const [span, setSpan] = useState(startSpan);
   useEffect(() => { setSpan(startSpan); }, [startSpan]);
 
@@ -57,7 +79,7 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
     ? { width: '100%' as const, aspectRatio: aspect }
     : { width: FIXED[size], aspectRatio: aspect };
 
-  if (!box) {
+  if (!box || !own) {
     return (
       <View style={[styles.frame, styles.fallback, frameSize, style]} accessible accessibilityRole="image" accessibilityLabel={label}>
         <Text style={styles.fallbackText}>-</Text>
@@ -68,7 +90,17 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
   const view = viewAround(box.x + box.w / 2, box.y + box.h / 2, span, aspect);
   // Outlines stay hairline-thin at every zoom
   const stroke = span / 700;
-  const needsRing = Math.max(box.w, box.h) / span < RING_BELOW;
+  const needsRing = Math.max(own.w, own.h) / span < RING_BELOW;
+  const fillOf = (c: string) => {
+    if (c === id) return colors.accentBlock;
+    const h = colorOf.get(c);
+    return h && (!focusId || focusId.toLowerCase() === c) ? h : land;
+  };
+  // Tiny highlighted countries get a ring in their colour so they can be found
+  const tinyHighlights = [...colorOf.entries()].filter(([c]) => {
+    const b = boxOf(c);
+    return b && (!focusId || focusId.toLowerCase() === c) && Math.max(b.w, b.h) / span < RING_BELOW;
+  });
   const dot = COUNTRY_DOTS[id];
 
   const canZoomIn = span > MIN_SPAN;
@@ -84,7 +116,7 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
             <Path
               key={c}
               d={COUNTRY_SHAPES[c]}
-              fill={c === id ? colors.accentBlock : land}
+              fill={fillOf(c)}
               stroke={c === id ? colors.accentMark : isDark ? colors.surface : colors.line}
               strokeWidth={stroke}
             />
@@ -92,10 +124,16 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
           {dot ? (
             <Circle cx={dot[0]} cy={dot[1]} r={span / 120} fill={colors.accentBlock} />
           ) : null}
+          {tinyHighlights.map(([c, color]) => {
+            const b = boxOf(c)!;
+            return (
+              <Circle key={c} cx={b.x + b.w / 2} cy={b.y + b.h / 2} r={span / 40} fill="none" stroke={color} strokeWidth={stroke * 2.5} />
+            );
+          })}
           {needsRing || dot ? (
             <Circle
-              cx={box.x + box.w / 2}
-              cy={box.y + box.h / 2}
+              cx={own.x + own.w / 2}
+              cy={own.y + own.h / 2}
               r={span / 25}
               fill="none"
               stroke={colors.accentMark}
