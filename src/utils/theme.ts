@@ -377,6 +377,26 @@ export function buildButtons(c: ThemeColors) {
     choiceTextOn: {
       color: c.onAccentSoft,
     },
+    // Small segments inside one thin track (settings rows): no edge of their own
+    choiceCompact: {
+      minHeight: 30,
+      paddingVertical: spacing.xxs,
+      paddingHorizontal: spacing.sm,
+      borderColor: 'transparent',
+      borderRadius: borderRadius.sm,
+    },
+    choiceCompactText: {
+      ...typography.captionBold,
+    },
+    track: {
+      flexDirection: 'row' as const,
+      gap: spacing.xxs,
+      padding: spacing.xxs,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.lineControl,
+      borderRadius: borderRadius.md,
+    },
     // Larger option cards (game modes, theme previews) keep their ground and take an amber outline.
     card: {
       backgroundColor: c.surface,

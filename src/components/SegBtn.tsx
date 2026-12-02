@@ -6,6 +6,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { hapticSelect } from '../utils/feedback';
 
 const ICON_SIZE = 18;
+const ICON_SIZE_COMPACT = 16;
 
 interface SegBtnProps {
   label: string;
@@ -14,8 +15,9 @@ interface SegBtnProps {
   /**
    * `segment` shares a row equally with its siblings (settings rows, difficulty).
    * `chip` sizes to its label and wraps (filters, categories).
+   * `compact` is a small segment inside a `SegTrack` (settings rows).
    */
-  variant?: 'segment' | 'chip';
+  variant?: 'segment' | 'chip' | 'compact';
   /** Optional second line, e.g. a count under a category name. */
   sublabel?: string;
   /** Optional trailing glyph, drawn in the label colour. */
@@ -42,16 +44,17 @@ export default function SegBtn({
 
   return (
     <PressableScale
-      style={[styles.base, variant === 'segment' ? styles.segment : styles.chip, active && styles.on]}
+      style={[styles.base, variant === 'segment' && styles.segment, variant === 'compact' && styles.compact, active && styles.on]}
+      hitSlop={variant === 'compact' ? { top: spacing.xs, bottom: spacing.xs } : undefined}
       haptic={false}
       onPress={() => { hapticSelect(); onPress(); }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (sublabel ? `${label}, ${sublabel}` : label)}
       accessibilityState={{ selected: active }}
     >
-      {icon ? icon(textColor, ICON_SIZE) : (
+      {icon ? icon(textColor, variant === 'compact' ? ICON_SIZE_COMPACT : ICON_SIZE) : (
         <View style={styles.textGroup}>
-          <Text style={[styles.text, active && styles.textOn]} numberOfLines={1}>{label}</Text>
+          <Text style={[styles.text, variant === 'compact' && styles.textCompact, active && styles.textOn]} numberOfLines={1}>{label}</Text>
           {sublabel ? <Text style={[styles.sub, active && styles.textOn]} numberOfLines={1}>{sublabel}</Text> : null}
         </View>
       )}
@@ -65,7 +68,9 @@ const createStyles = (colors: ThemeColors) => {
   return StyleSheet.create({
     base: { ...btn.choice, flexDirection: 'row', gap: spacing.xs },
     segment: { flex: 1 },
-    chip: {},
+    compact: { ...btn.choiceCompact },
+    track: { ...btn.track },
+    textCompact: { ...btn.choiceCompactText },
     on: { ...btn.choiceOn },
     textGroup: { alignItems: 'center' },
     text: { ...btn.choiceText },
@@ -73,3 +78,10 @@ const createStyles = (colors: ThemeColors) => {
     sub: { ...typography.micro, color: colors.textSecondary },
   });
 };
+
+/** The thin track that holds a row of `compact` segments. */
+export function SegTrack({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  return <View style={styles.track}>{children}</View>;
+}
