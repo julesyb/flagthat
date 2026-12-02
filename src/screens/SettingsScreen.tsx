@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, buildButtons } from '../utils/theme';
-import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
+import { forgetLivePlayer } from '../utils/liveStats';
+import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
 import { t, setLocale, getLocale, SUPPORTED_LOCALES, LocaleCode } from '../utils/i18n';
@@ -130,11 +131,17 @@ export default function SettingsScreen() {
 
   const currentLocaleName = SUPPORTED_LOCALES.find((l) => l.code === getLocale())?.name ?? 'English';
 
+  // Reset also takes this player out of saved live games on the server
+  const resetEverything = async () => {
+    try { await forgetLivePlayer(await getPlayerId()); } catch { /* offline: local data still goes */ }
+    await resetStats();
+  };
+
   const handleReset = async () => {
     if (Platform.OS === 'web') {
       const confirmed = window.confirm(t('settings.resetConfirmWeb'));
       if (confirmed) {
-        await resetStats();
+        await resetEverything();
       }
     } else {
       Alert.alert(
@@ -145,7 +152,7 @@ export default function SettingsScreen() {
           {
             text: t('settings.reset'),
             style: 'destructive',
-            onPress: async () => { await resetStats(); },
+            onPress: async () => { await resetEverything(); },
           },
         ],
       );

@@ -243,7 +243,7 @@ const en = {
 
   // ─── Settings Screen ────────────────────────────────────
   settings: {
-    dataLocal: 'Your progress is stored only on this device. Nothing is sent to us. Reset clears it all.',
+    dataLocal: 'Your progress stays on this device. Only live game scores are saved online. Reset clears both.',
     title: 'Settings',
     subtitle: 'Customize your experience',
     skillLevel: 'Skill level',
@@ -410,6 +410,17 @@ const en = {
   },
 
   // ─── Challenge Mode ────────────────────────────────────
+  friends: {
+    title: 'Friends',
+    games: 'Games',
+    avgPlace: 'Avg place',
+    wins: 'Wins',
+    right: 'Right',
+    speedRight: 'Time right',
+    speedWrong: 'Time wrong',
+    record: 'You {mine} - {theirs}',
+    rowA11y: '{name}: you {mine}, them {theirs}, {right} right',
+  },
   live: {
     create: 'Create game',
     join: 'Join',

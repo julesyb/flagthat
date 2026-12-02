@@ -235,7 +235,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Votre progression est enregistr\u00e9e uniquement sur cet appareil. Rien ne nous est envoy\u00e9. R\u00e9initialiser efface tout.',
+    dataLocal: 'Ta progression reste sur cet appareil. Seuls les scores des parties en direct sont enregistrés en ligne. Réinitialiser efface tout.',
     title: 'Paramètres',
     subtitle: 'Personnalisez votre expérience',
     appearance: 'Apparence',
@@ -511,6 +511,17 @@ const fr: DeepPartial<TranslationStrings> = {
     byTheme: 'Par th\u00e8me',
   },
 
+  friends: {
+    title: 'Amis',
+    games: 'Parties',
+    avgPlace: 'Place moy.',
+    wins: 'Victoires',
+    right: 'Justes',
+    speedRight: 'Temps juste',
+    speedWrong: 'Temps faux',
+    record: 'Toi {mine} - {theirs}',
+    rowA11y: '{name} : toi {mine}, eux {theirs}, {right} justes',
+  },
   live: {
     create: 'Créer une partie',
     join: 'Rejoindre',

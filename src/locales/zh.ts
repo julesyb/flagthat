@@ -235,7 +235,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: '\u4f60\u7684\u8fdb\u5ea6\u53ea\u4fdd\u5b58\u5728\u8fd9\u53f0\u8bbe\u5907\u4e0a\uff0c\u4e0d\u4f1a\u53d1\u9001\u7ed9\u6211\u4eec\u3002\u91cd\u7f6e\u4f1a\u6e05\u9664\u5168\u90e8\u6570\u636e\u3002',
+    dataLocal: '你的进度只保存在这台设备上。只有实时游戏的得分会保存在线上。重置会全部清除。',
     title: '设置',
     subtitle: '自定义你的体验',
     appearance: '外观',
@@ -510,6 +510,17 @@ const zh: DeepPartial<TranslationStrings> = {
     byTheme: '\u6309\u4e3b\u9898',
   },
 
+  friends: {
+    title: '好友',
+    games: '局数',
+    avgPlace: '平均名次',
+    wins: '胜场',
+    right: '正确率',
+    speedRight: '答对用时',
+    speedWrong: '答错用时',
+    record: '你 {mine} - {theirs}',
+    rowA11y: '{name}：你 {mine}，对方 {theirs}，正确率 {right}',
+  },
   live: {
     create: '创建游戏',
     join: '加入',

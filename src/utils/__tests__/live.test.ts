@@ -67,6 +67,8 @@ describe('standings', () => {
     expect(rows[0].right).toBe(1);
     expect(rows[0].avgRightMs).toBe(1000);
     expect(rows[1].answered).toBe(2);
+    expect(rows[1].avgWrongMs).toBe(500);
+    expect(rows[0].avgWrongMs).toBeNull();
     expect(rows[1].rank).toBe(2);
   });
 

@@ -109,6 +109,8 @@ export interface Standing {
   answered: number;
   /** Average time to a right answer, ms; null with none right. */
   avgRightMs: number | null;
+  /** Average time to a wrong answer, ms; null with none wrong. */
+  avgWrongMs: number | null;
   rank: number;
 }
 
@@ -118,8 +120,8 @@ export interface Standing {
  */
 export function standings(players: LivePlayer[], answers: LiveAnswer[], questions: LiveQuestion[], upTo = questions.length): Standing[] {
   const seen = new Set<string>();
-  const rows = new Map<string, Standing & { rightMsTotal: number }>();
-  for (const p of players) rows.set(p.id, { player: p, points: 0, right: 0, answered: 0, avgRightMs: null, rank: 0, rightMsTotal: 0 });
+  const rows = new Map<string, Standing & { rightMsTotal: number; wrongMsTotal: number }>();
+  for (const p of players) rows.set(p.id, { player: p, points: 0, right: 0, answered: 0, avgRightMs: null, avgWrongMs: null, rank: 0, rightMsTotal: 0, wrongMsTotal: 0 });
   for (const a of answers) {
     if (a.index < 0 || a.index >= upTo) continue;
     const key = `${a.playerId}:${a.index}`;
@@ -131,10 +133,17 @@ export function standings(players: LivePlayer[], answers: LiveAnswer[], question
     const right = isCorrect(q, a.choice);
     row.answered += 1;
     row.points += pointsFor(right, a.ms);
-    if (right) { row.right += 1; row.rightMsTotal += a.ms; }
+    if (right) { row.right += 1; row.rightMsTotal += a.ms; } else { row.wrongMsTotal += a.ms; }
   }
   const list = [...rows.values()]
-    .map(({ rightMsTotal, ...r }) => ({ ...r, avgRightMs: r.right > 0 ? Math.round(rightMsTotal / r.right) : null }))
+    .map(({ rightMsTotal, wrongMsTotal, ...r }) => {
+      const wrong = r.answered - r.right;
+      return {
+        ...r,
+        avgRightMs: r.right > 0 ? Math.round(rightMsTotal / r.right) : null,
+        avgWrongMs: wrong > 0 ? Math.round(wrongMsTotal / wrong) : null,
+      };
+    })
     .sort((a, b) => b.points - a.points || b.right - a.right || a.player.name.localeCompare(b.player.name));
   // Equal points share a place
   list.forEach((r, i) => { r.rank = i > 0 && list[i - 1].points === r.points ? list[i - 1].rank : i + 1; });

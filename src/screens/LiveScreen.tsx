@@ -17,6 +17,7 @@ import {
   LivePlayer, LIVE_QUESTION_MS, LIVE_ROUND_SIZE,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
+import { recordLiveGame } from '../utils/liveStats';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import ScreenContainer from '../components/ScreenContainer';
 import PressableScale from '../components/PressableScale';
@@ -76,6 +77,14 @@ export default function LiveScreen({ navigation, route }: Props) {
     setPicks((p) => ({ ...p, [index]: choice }));
     answer(index, choice, Math.round(msIn));
   };
+
+  // Each finished round is saved once for the friends board (every phone sends; the first is kept)
+  const saved = useRef<string | null>(null);
+  useEffect(() => {
+    if (!round || phase?.kind !== 'done' || saved.current === round.id) return;
+    saved.current = round.id;
+    recordLiveGame(round.id, pin, round.questions.length, standings(players, answers, round.questions)).catch(() => {});
+  }, [phase?.kind, round, players, answers, pin]);
 
   // The right/wrong haptic fires once, when the answer is shown
   const revealed = useRef(-1);

@@ -235,7 +235,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Seu progresso fica salvo s\u00f3 neste aparelho. Nada \u00e9 enviado para n\u00f3s. Redefinir apaga tudo.',
+    dataLocal: 'Seu progresso fica neste aparelho. Só as pontuações das partidas ao vivo ficam salvas online. Redefinir apaga tudo.',
     title: 'Configurações',
     subtitle: 'Personalize sua experiência',
     appearance: 'Aparência',
@@ -511,6 +511,17 @@ const ptBR: DeepPartial<TranslationStrings> = {
     byTheme: 'Por tema',
   },
 
+  friends: {
+    title: 'Amigos',
+    games: 'Partidas',
+    avgPlace: 'Posição média',
+    wins: 'Vitórias',
+    right: 'Acertos',
+    speedRight: 'Tempo acerto',
+    speedWrong: 'Tempo erro',
+    record: 'Você {mine} - {theirs}',
+    rowA11y: '{name}: você {mine}, eles {theirs}, {right} acertos',
+  },
   live: {
     create: 'Criar partida',
     join: 'Entrar',

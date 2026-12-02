@@ -235,7 +235,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Dein Fortschritt wird nur auf diesem Ger\u00e4t gespeichert. Nichts wird an uns gesendet. Zur\u00fccksetzen l\u00f6scht alles.',
+    dataLocal: 'Dein Fortschritt bleibt auf diesem Gerät. Nur Ergebnisse von Live-Spielen werden online gespeichert. Zurücksetzen löscht beides.',
     title: 'Einstellungen',
     subtitle: 'Passe dein Erlebnis an',
     appearance: 'Erscheinungsbild',
@@ -511,6 +511,17 @@ const de: DeepPartial<TranslationStrings> = {
     byTheme: 'Nach Thema',
   },
 
+  friends: {
+    title: 'Freunde',
+    games: 'Spiele',
+    avgPlace: 'Ø Platz',
+    wins: 'Siege',
+    right: 'Richtig',
+    speedRight: 'Zeit richtig',
+    speedWrong: 'Zeit falsch',
+    record: 'Du {mine} - {theirs}',
+    rowA11y: '{name}: du {mine}, sie {theirs}, {right} richtig',
+  },
   live: {
     create: 'Spiel erstellen',
     join: 'Beitreten',

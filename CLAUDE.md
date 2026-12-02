@@ -65,7 +65,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 ## Architecture
 - React Native / Expo SDK 58 (iOS, Android, Web)
 - Local-first: all data stored via AsyncStorage. Solo play never touches a server
-- Live play only: Supabase Realtime (project knowthat.app, schema `flagthat` for any tables). Broadcast + presence on a channel per PIN; nothing stored. The client (`src/utils/supabase.ts`) is made on first use, so solo play never connects. Any change to what live play sends must update `public/privacy.html`
+- Live play only: Supabase Realtime (project knowthat.app). Broadcast + presence on a channel per PIN. When a round ends every phone saves its final standings through `public.flagthat_record_game` (first one kept); tables sit in the `flagthat` schema and are only reached through the `flagthat_*` functions (record, my summary, board, forget). Schema changes go in `supabase/migrations/`. Reset data calls `flagthat_forget`. The client (`src/utils/supabase.ts`) is made on first use, so solo play never connects. Any change to what live play sends must update `public/privacy.html`
 - Navigation: React Navigation native stack
 - State: local component state + AsyncStorage persistence
 - Theme: 3 modes (light/dark/system) via `ThemeContext` + `useTheme()` hook
@@ -113,6 +113,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/live.ts` - live play: PINs, dealing a round, the shared clock (`phaseAt`), points, standings (unit tested)
 - `src/hooks/useLiveRoom.ts` - one live room: presence (who's in), the host's round, answers, catching up late joiners
 - `src/screens/LiveScreen.tsx` - name, lobby (big PIN, Invite, Start), countdown, flags, reveal with standings, final standings. Link: flagthat.app/l/PIN
+- `src/utils/liveStats.ts` + `src/components/FriendsBoard.tsx` - saved live games and the Friends board on Stats (games, average place, wins, % right, time to right and wrong answers, head to head per friend). Only fetched once the player has played live
 - `src/utils/neighborPool.ts` - which countries a Neighbours round can use per region
 - `src/components/GameTopBar.tsx` — game screen header with score, streak, progress
 - `src/components/PageHeader.tsx` — screen title and subtitle header
