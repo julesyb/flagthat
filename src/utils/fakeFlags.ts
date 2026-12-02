@@ -194,6 +194,39 @@ function blendsIn(shapes: Shape[], i: number): boolean {
   return !shapes.slice(i + 1).some((later) => shapeContains(later, cx, cy));
 }
 
+/** Share of a flag's edge a band may span and still read as a thin line */
+const THIN_BAND = 0.12;
+const EDGE_SAMPLES = 240;
+
+/**
+ * True when a thin band has the same colour on both sides (white, a thin orange
+ * line, white again). Real flags split two colours with a line, never one colour
+ * from itself. Read along the fly edge and the top and bottom edges, where emblems,
+ * cantons and hoist triangles rarely reach.
+ */
+export function hasSplitBand(shapes: Shape[]): boolean {
+  const lines: ((t: number) => [number, number])[] = [
+    (t) => [0.99, t],
+    (t) => [t, 0.01],
+    (t) => [t, 0.99],
+  ];
+  for (const at of lines) {
+    const runs: { fam: string; len: number }[] = [];
+    for (let k = 0; k < EDGE_SAMPLES; k++) {
+      const [x, y] = at((k + 0.5) / EDGE_SAMPLES);
+      const fam = colorFamily(colorAt(shapes, x, y) ?? '#FFFFFF');
+      const last = runs[runs.length - 1];
+      if (last && last.fam === fam) last.len++;
+      else runs.push({ fam, len: 1 });
+    }
+    for (let k = 1; k < runs.length - 1; k++) {
+      const thin = runs[k].len < EDGE_SAMPLES * THIN_BAND;
+      if (thin && runs[k - 1].fam === runs[k + 1].fam && runs[k - 1].len >= runs[k].len && runs[k + 1].len >= runs[k].len) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Elements stand out from what is under them. Stars and small crosses stay on the flag, stand out from what is under them,
  * and do not straddle another element (a star half on a triangle, half on a stripe).
@@ -627,6 +660,9 @@ function isValid(fake: FakeFlag): boolean {
   if (difficulty === 'hard' && specColors(spec).some((c) => !REAL_PALETTE_SET.has(c))) return false;
   if (difficulty === 'obvious' && !specColors(spec).some((c) => FUN_PALETTE.includes(c))) return false;
   if (!isPlausible(spec) || looksLikeRealFlag(spec)) return false;
+  // One colour split by a thin line only where the real flag does it (Denmark, Nauru)
+  const source = FLAG_SPECS.find((f) => f.id === fake.sourceId);
+  if (hasSplitBand(specToShapes(spec)) && !(source && hasSplitBand(specToShapes(source)))) return false;
   const trimmed = withoutWhiteEdges(spec);
   if (!trimmed) return true;
   // Without its white edges it must still read as a flag, and not as a real one
