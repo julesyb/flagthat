@@ -299,9 +299,8 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(CHALLENGE_NAME_KEY);
     await AsyncStorage.removeItem(SKILL_LEVEL_KEY);
     await AsyncStorage.removeItem(PERFECT_STREAK_KEY);
-    await AsyncStorage.removeItem(FLAG_LAST_SHOWN_KEY);
-    await AsyncStorage.removeItem(DAILY_FACT_KEY);
-    cachedLastShown = {};
+    // Kept: which flags were shown lately and today's answered fact, so a fresh
+    // start carries on with new flags instead of the same opening questions
     cachedFlagStats = {};
   } catch {
     // Silently fail

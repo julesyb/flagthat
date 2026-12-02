@@ -74,13 +74,12 @@ export function computeAtlas(stats: FlagStatsLike, now: number = Date.now()): At
  * The region to aim Play at: the one with the lowest mastery. New players
  * (nothing answered yet) get null, so their first round draws from every flag.
  */
-export function weakestRegion(atlas: Atlas): BaselineRegionId | null {
-  if (!atlas.started) return null;
-  let best: RegionProgress | null = null;
-  for (const r of atlas.regions) {
-    if (!best || r.pct < best.pct) best = r;
-  }
-  return best ? best.id : null;
+export function weakestRegion(atlas: Atlas, rand: () => number = Math.random): BaselineRegionId | null {
+  if (!atlas.started || atlas.regions.length === 0) return null;
+  const low = Math.min(...atlas.regions.map((r) => r.pct));
+  // Regions tied for weakest take turns, so a fresh start doesn't always open on the first
+  const tied = atlas.regions.filter((r) => r.pct === low);
+  return tied[Math.floor(rand() * tied.length)].id;
 }
 
 export type CountryStanding = 'known' | 'learning' | 'fading' | 'new';
