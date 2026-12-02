@@ -336,6 +336,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Faits sur les drapeaux et les pays',
     browse: 'Explorer',
@@ -472,6 +473,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Facile',
     medium: 'Moyen',
@@ -523,6 +525,7 @@ const fr: DeepPartial<TranslationStrings> = {
     rowA11y: '{name} : toi {mine}, eux {theirs}, {right} justes',
   },
   live: {
+    you: 'Toi',
     create: 'Créer une partie',
     join: 'Rejoindre',
     yourName: 'Ton prénom',

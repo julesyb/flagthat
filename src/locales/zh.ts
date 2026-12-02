@@ -336,6 +336,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: '国旗与国家冷知识',
     browse: '浏览',
@@ -471,6 +472,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: '\u7b54\u9898',
     easy: '\u7b80\u5355',
     medium: '\u4e2d\u7b49',
@@ -522,6 +524,7 @@ const zh: DeepPartial<TranslationStrings> = {
     rowA11y: '{name}：你 {mine}，对方 {theirs}，正确率 {right}',
   },
   live: {
+    you: '你',
     create: '创建游戏',
     join: '加入',
     yourName: '你的名字',

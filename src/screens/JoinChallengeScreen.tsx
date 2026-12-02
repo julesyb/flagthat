@@ -129,6 +129,12 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
 
     saveChallengeName(name.trim());
 
+    // GeoFacts plays its quiz inside its own screen
+    if (challenge.mode === 'geofacts') {
+      navigation.replace('GeoFacts', { tab: 'quiz', challenge, playerName: name.trim() });
+      return;
+    }
+
     const screen: ChallengeScreenName = getScreenForMode(challenge.mode);
     const gameParams = {
       config: {
@@ -259,11 +265,13 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                   <Text style={styles.detailValue}>{challengeLength(preview)}</Text>
                   <Text style={styles.detailLabel}>{t('common.flags')}</Text>
                 </View>
-                <View style={styles.detailDivider} />
-                <View style={styles.detailItem}>
-                  <Text style={styles.detailValue}>{preview.timeLimit}s</Text>
-                  <Text style={styles.detailLabel}>{t('common.perFlag')}</Text>
-                </View>
+                {preview.timeLimit > 0 && (<>
+                  <View style={styles.detailDivider} />
+                  <View style={styles.detailItem}>
+                    <Text style={styles.detailValue}>{preview.timeLimit}s</Text>
+                    <Text style={styles.detailLabel}>{t('common.perFlag')}</Text>
+                  </View>
+                </>)}
               </View>
 
               {/* Host result dots */}

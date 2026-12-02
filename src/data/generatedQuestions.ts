@@ -1,3 +1,4 @@
+import { random } from '../utils/random';
 import { getAllFlags } from './index';
 import { countryCapitals } from './countryCapitals';
 import { countryCities } from './countryCities';
@@ -97,7 +98,7 @@ const usableCity = (city: string) => !AMBIGUOUS_CITIES.has(city) && cityCount.ge
 function shuffle<T>(array: T[]): T[] {
   const out = [...array];
   for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(random() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;

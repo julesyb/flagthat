@@ -337,3 +337,25 @@ describe('Flag Impostor challenges', () => {
     expect(JSON.stringify(generateImpostorFlag(a))).toBe(JSON.stringify(generateImpostorFlag(b)));
   });
 });
+
+describe('GeoFacts challenges', () => {
+  const data: ChallengeData = {
+    hostName: 'Ana', mode: 'geofacts', timeLimit: 0, flagIds: [], seed: 987654, questionCount: 3,
+    hostResults: [{ correct: true, timeMs: 1000 }, { correct: true, timeMs: 2000 }, { correct: false, timeMs: 3000 }],
+  };
+
+  it('carries the question count and seed, no flags', () => {
+    const code = encodeChallenge(data)!;
+    expect(code).toContain('~q3.');
+    const back = decodeChallenge(code);
+    if (back.status !== 'ok') throw new Error('did not decode');
+    expect(back.data.mode).toBe('geofacts');
+    expect(back.data.seed).toBe(987654);
+    expect(challengeLength(back.data)).toBe(3);
+    expect(back.data.hostResults.map((r) => r.correct)).toEqual([true, true, false]);
+  });
+
+  it('refuses a GeoFacts link without a seed', () => {
+    expect(encodeChallenge({ ...data, seed: undefined })).toBeNull();
+  });
+});

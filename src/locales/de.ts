@@ -336,6 +336,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Fakten \u00fcber Flaggen und L\u00e4nder',
     browse: 'St\u00f6bern',
@@ -472,6 +473,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Leicht',
     medium: 'Mittel',
@@ -523,6 +525,7 @@ const de: DeepPartial<TranslationStrings> = {
     rowA11y: '{name}: du {mine}, sie {theirs}, {right} richtig',
   },
   live: {
+    you: 'Du',
     create: 'Spiel erstellen',
     join: 'Beitreten',
     yourName: 'Dein Name',

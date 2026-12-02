@@ -336,6 +336,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Datos sobre banderas y pa\u00edses',
     browse: 'Explorar',
@@ -472,6 +473,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Fácil',
     medium: 'Medio',
@@ -523,6 +525,7 @@ const es: DeepPartial<TranslationStrings> = {
     rowA11y: '{name}: tú {mine}, ellos {theirs}, {right} aciertos',
   },
   live: {
+    you: 'Tú',
     create: 'Crear partida',
     join: 'Unirse',
     yourName: 'Tu nombre',

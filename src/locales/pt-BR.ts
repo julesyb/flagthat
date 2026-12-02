@@ -336,6 +336,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Curiosidades sobre bandeiras e pa\u00edses',
     browse: 'Explorar',
@@ -472,6 +473,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Fácil',
     medium: 'Médio',
@@ -523,6 +525,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     rowA11y: '{name}: você {mine}, eles {theirs}, {right} acertos',
   },
   live: {
+    you: 'Você',
     create: 'Criar partida',
     join: 'Entrar',
     yourName: 'Seu nome',

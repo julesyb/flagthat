@@ -62,7 +62,8 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
 ];
 
 /** Games a friend can play from a challenge link. */
-const FRIEND_MODES = new Set<SetupMode>(['quiz', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
+/** Every game can be played with friends. */
+const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
 /** Games that can be played live, everyone at once. */
 const LIVE_MODES = new Set<SetupMode>(['quiz']);
 
@@ -169,7 +170,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       return;
     }
     if (isFacts) {
-      navigation.navigate('GeoFacts');
+      // Straight into the quiz; with friends, a round that can be sent on
+      navigation.navigate('GeoFacts', { tab: 'quiz', ...(friends && { hostChallenge: true }) });
       return;
     }
     const effectiveQuestionCount = questionCountAll

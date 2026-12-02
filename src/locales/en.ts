@@ -347,6 +347,7 @@ const en = {
 
   // ─── GeoFacts Screen ────────────────────────────────────
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Flag and country facts',
     browse: 'Browse',
@@ -422,6 +423,7 @@ const en = {
     rowA11y: '{name}: you {mine}, them {theirs}, {right} right',
   },
   live: {
+    you: 'You',
     create: 'Create game',
     join: 'Join',
     yourName: 'Your name',
@@ -567,6 +569,7 @@ const en = {
 
   // ─── Game Modes (for labels) ────────────────────────────
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Easy',
     medium: 'Medium',
