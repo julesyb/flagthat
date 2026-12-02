@@ -494,6 +494,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   atlas: {
+    keepLearning: '继续学习',
     subtitle: '\u5df2\u8ba4\u8bc6\u4e16\u754c {pct}% \u7684\u56fd\u65d7',
     known: '\u5df2\u8ba4\u8bc6',
     learning: '\u5b66\u4e60\u4e2d',

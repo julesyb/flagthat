@@ -592,6 +592,7 @@ const en = {
 
   // ─── Categories ─────────────────────────────────────────
   atlas: {
+    keepLearning: 'Keep learning',
     subtitle: '{pct}% of the world\'s flags known',
     known: 'Known',
     learning: 'Learning',

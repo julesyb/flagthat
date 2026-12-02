@@ -495,6 +495,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   atlas: {
+    keepLearning: 'Continuer à apprendre',
     subtitle: '{pct} % des drapeaux du monde connus',
     known: 'Connu',
     learning: 'En cours',

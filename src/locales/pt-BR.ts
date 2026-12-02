@@ -495,6 +495,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   atlas: {
+    keepLearning: 'Continuar aprendendo',
     subtitle: '{pct}% das bandeiras do mundo conhecidas',
     known: 'Conhecida',
     learning: 'Aprendendo',
