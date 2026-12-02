@@ -141,7 +141,7 @@
     </a>
 
     <h1>Privacy Policy</h1>
-    <p class="effective-date">Effective date: December 1, 2026</p>
+    <p class="effective-date">Effective date: December 2, 2026</p>
 
     <p>
       Flag That is a mobile and web quiz game that tests your knowledge of country flags.
@@ -152,15 +152,17 @@
     <div class="card">
       <div class="card-title">The short version</div>
       <p style="margin-bottom: 0;">
-        Flag That does not collect, store, or transmit any personal data. All game progress
-        is stored locally on your device. We have no servers, no accounts, and no tracking.
+        Your progress stays on your device. There are no accounts and no tracking. When you
+        play a live game with friends, the name you type and your answers pass through our
+        game server to the other players in that game, and are not kept.
       </p>
     </div>
 
     <h2>1. Information We Collect</h2>
     <p>
-      <strong>We do not collect any personal information.</strong> Flag That has no user accounts,
-      no login, no registration, and no server-side data storage.
+      <strong>We do not collect personal information.</strong> Flag That has no user accounts,
+      no login and no registration. Solo play never contacts a server. Live games with friends
+      are the one exception, described in section 3.
     </p>
 
     <h2>2. Data Stored on Your Device</h2>
@@ -188,16 +190,21 @@
 
     <div class="highlight">
       <p>
+        <strong>Live games</strong> - when you create or join a live game, the app connects to
+        <strong>Supabase</strong> (supabase.com), which runs our game server. It carries, to the
+        other players in that game only: the display name you type, a random player id made on
+        your device (not linked to you), and your answers and answer times. This is passed along
+        while the game runs and is not stored. Like any web request, the connection includes your
+        IP address. See <a href="https://supabase.com/privacy">Supabase's privacy policy</a>.
+      </p>
+      <p>
         <strong>Flag images</strong> - included in the app. If one fails to load, your device
         may fetch it from <strong>flagcdn.com</strong>, a public CDN for country flag images.
         That request may include your IP address as part of standard web traffic. We do not
         control flagcdn.com's data practices. See their privacy policy for details.
       </p>
       <p style="margin-bottom: 0;">
-        <strong>Map tiles</strong> - loaded from
-        <strong>basemaps.cartocdn.com</strong> (CartoDB) when using Map Mode.
-        Similar to flag images, these requests may include your IP address.
-        See <a href="https://carto.com/privacy/">CARTO's privacy policy</a> for details.
+        <strong>Maps</strong> - drawn from outlines included in the app. No map service is contacted.
       </p>
     </div>
 
@@ -212,14 +219,16 @@
     <h2>5. Children's Privacy</h2>
     <p>
       Flag That is an educational geography game suitable for all ages. We do not knowingly
-      collect any personal information from anyone, including children under 13. Since the app
-      collects no personal data, it complies with the Children's Online Privacy Protection
-      Act (COPPA) and similar regulations.
+      collect any personal information from anyone, including children under 13. In live games
+      the only thing shared is the display name a player types, which we suggest is a first name
+      or nickname; it is not stored. This keeps Flag That in line with the Children's Online
+      Privacy Protection Act (COPPA) and similar regulations.
     </p>
 
     <h2>6. Data Sharing</h2>
     <p>
-      We do not share any data with third parties because we do not collect any data. The
+      We do not sell or share data. In a live game, your display name and answers are shown to
+      the other players in that game, which is the point of playing together. The
       Share feature in the app generates a text message on your device that you can choose
       to share through your device's native sharing options. We do not see or store shared
       content.
@@ -227,9 +236,9 @@
 
     <h2>7. Data Security</h2>
     <p>
-      All game data is stored locally on your device using standard platform storage mechanisms.
-      There is no cloud storage, no remote database, and no API. Your data is as secure as your
-      device itself.
+      Your game data is stored locally on your device using standard platform storage. Live
+      games travel over an encrypted connection (HTTPS/WSS) and nothing from them is written to
+      a database.
     </p>
 
     <h2>8. Your Rights</h2>
@@ -268,12 +277,12 @@
 
     <div class="card">
       <div class="card-title">Data collected</div>
-      <p style="margin-bottom: 0;">No personal data is collected by this app.</p>
+      <p style="margin-bottom: 0;">No personal data is collected or stored by us. In live games, a display name and answers are passed to the other players in that game and not kept.</p>
     </div>
 
     <div class="card">
       <div class="card-title">Data shared with third parties</div>
-      <p style="margin-bottom: 0;">No data is shared with third parties.</p>
+      <p style="margin-bottom: 0;">No data is sold or shared. Live games run through Supabase, which passes them along and does not keep them.</p>
     </div>
 
     <div class="card">
@@ -289,8 +298,8 @@
     <div class="card">
       <div class="card-title">Security practices</div>
       <ul style="margin-bottom: 0;">
-        <li>No data transmitted to servers</li>
-        <li>No encryption in transit needed (no data leaves device)</li>
+        <li>Solo play sends nothing to any server</li>
+        <li>Live games are encrypted in transit and not stored</li>
         <li>Data can be deleted by the user at any time</li>
       </ul>
     </div>
@@ -298,8 +307,8 @@
     <div class="card">
       <div class="card-title">Network requests</div>
       <p style="margin-bottom: 0;">
-        The app loads map tiles (basemaps.cartocdn.com) and, as a backup, flag images (flagcdn.com).
-        These standard web requests may expose your IP address to those services.
+        Live games connect to our game server (Supabase). As a backup, the app may load a flag image
+        from flagcdn.com. These standard web requests may expose your IP address to those services.
         The website also counts page views with Vercel Web Analytics. The apps make no other network requests.
       </p>
     </div>

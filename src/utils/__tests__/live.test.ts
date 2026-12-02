@@ -1,0 +1,80 @@
+import {
+  generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
+  LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
+  LiveQuestion, LivePlayer, correctName,
+} from '../live';
+
+describe('PINs', () => {
+  it('are the right length and read cleanly', () => {
+    for (let i = 0; i < 200; i++) {
+      const pin = generatePin();
+      expect(pin).toHaveLength(PIN_LENGTH);
+      expect(pin).not.toMatch(/[01OIL]/);
+    }
+  });
+  it('accept typed PINs with spaces and lower case', () => {
+    expect(normalisePin(' ab c2d ')).toBe('ABC2D');
+    expect(normalisePin('ABCD')).toBeNull();
+    expect(normalisePin('ABCD0')).toBeNull();
+  });
+});
+
+describe('points', () => {
+  it('pays more for faster right answers and nothing for wrong ones', () => {
+    expect(pointsFor(true, 0)).toBe(LIVE_MAX_POINTS);
+    expect(pointsFor(true, LIVE_QUESTION_MS)).toBe(LIVE_MAX_POINTS / 2);
+    expect(pointsFor(true, 2000)).toBeGreaterThan(pointsFor(true, 6000));
+    expect(pointsFor(false, 0)).toBe(0);
+  });
+});
+
+describe('phaseAt', () => {
+  const start = 1_000_000;
+  it('counts down, then question, then reveal, then done', () => {
+    expect(phaseAt(start, start, 2).kind).toBe('countdown');
+    const q0 = phaseAt(start + LIVE_COUNTDOWN_MS + 10, start, 2);
+    expect(q0).toMatchObject({ kind: 'question', index: 0 });
+    const r0 = phaseAt(start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + 10, start, 2);
+    expect(r0).toMatchObject({ kind: 'reveal', index: 0 });
+    const q1 = phaseAt(start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + LIVE_REVEAL_MS + 10, start, 2);
+    expect(q1).toMatchObject({ kind: 'question', index: 1 });
+    expect(phaseAt(start + roundLengthMs(2) + 1, start, 2).kind).toBe('done');
+  });
+});
+
+describe('standings', () => {
+  const qs: LiveQuestion[] = dealLiveRound({ mode: 'medium', category: 'all' }, 3);
+  const right = (i: number) => correctName(qs[i])!;
+  const wrong = (i: number) => qs[i].options.find((o) => o !== right(i))!;
+  const players: LivePlayer[] = [
+    { id: 'a', name: 'Ana', host: true },
+    { id: 'b', name: 'Ben', host: false },
+  ];
+
+  it('deals real questions with the answer among the options', () => {
+    expect(qs).toHaveLength(3);
+    qs.forEach((q, i) => expect(q.options).toContain(right(i)));
+  });
+
+  it('ranks by points and counts only the first answer to each flag', () => {
+    const rows = standings(players, [
+      { playerId: 'a', index: 0, choice: right(0), ms: 1000 },
+      { playerId: 'a', index: 0, choice: wrong(0), ms: 2000 }, // ignored
+      { playerId: 'b', index: 0, choice: wrong(0), ms: 500 },
+      { playerId: 'b', index: 1, choice: right(1), ms: 4000 },
+    ], qs);
+    expect(rows[0].player.id).toBe('a');
+    expect(rows[0].right).toBe(1);
+    expect(rows[0].avgRightMs).toBe(1000);
+    expect(rows[1].answered).toBe(2);
+    expect(rows[1].rank).toBe(2);
+  });
+
+  it('shares a place on equal points and leaves out questions not yet revealed', () => {
+    const rows = standings(players, [
+      { playerId: 'a', index: 2, choice: right(2), ms: 0 },
+    ], qs, 2);
+    expect(rows[0].points).toBe(0);
+    expect(rows[1].rank).toBe(1);
+  });
+});
