@@ -520,15 +520,28 @@ export default function StatsScreen() {
                       <Text style={[styles.regionScoreValue, recentPct === null && styles.regionScoreEmpty]}>{recentPct !== null ? `${recentPct}%` : dash}</Text>
                     </View>
                   </View>
-                  <PressableScale
-                    onPress={() => navigation.navigate('Game', {
-                      config: { mode: 'medium', category: id as CategoryId, questionCount: getCategoryCount(id as CategoryId), displayMode: 'flag' },
-                    })}
-                    style={styles.regionRetakeLink}
-                  >
-                    <Text style={styles.regionRetakeLinkText}>{t('stats.takeTest')}</Text>
-                    <ChevronRightIcon size={12} color={colors.accent} />
-                  </PressableScale>
+                  <View style={styles.regionLinks}>
+                    <PressableScale
+                      onPress={() => navigation.navigate('Atlas', { region: id })}
+                      style={styles.regionRetakeLink}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t('stats.seeMap')}: ${t(`categories.${id}`)}`}
+                    >
+                      <Text style={styles.regionRetakeLinkText}>{t('stats.seeMap')}</Text>
+                      <ChevronRightIcon size={12} color={colors.accent} />
+                    </PressableScale>
+                    <PressableScale
+                      onPress={() => navigation.navigate('Game', {
+                        config: { mode: 'medium', category: id as CategoryId, questionCount: getCategoryCount(id as CategoryId), displayMode: 'flag' },
+                      })}
+                      style={styles.regionRetakeLink}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t('stats.takeTest')}: ${t(`categories.${id}`)}`}
+                    >
+                      <Text style={styles.regionRetakeLinkText}>{t('stats.takeTest')}</Text>
+                      <ChevronRightIcon size={12} color={colors.accent} />
+                    </PressableScale>
+                  </View>
                 </View>
               );
             })}
@@ -1165,6 +1178,10 @@ const createStyles = (colors: ThemeColors) => {
   },
 
   // ── Region Score Cards
+  regionLinks: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   regionScoreCard: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.lg,

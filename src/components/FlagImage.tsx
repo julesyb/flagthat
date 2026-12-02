@@ -5,7 +5,7 @@ import { fontFamily, fontSize, borderRadius, spacing, ThemeColors } from '../uti
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap } from '../utils/feedback';
-import { FLAG_ASSETS } from '../data/flagAssets';
+import { FLAG_ASSETS, getFlagAspect } from '../data/flagAssets';
 import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 
@@ -122,6 +122,8 @@ interface FlagPictureProps {
   hideLabel?: boolean;
   labelStyle?: StyleProp<TextStyle>;
   accessibilityLabel: string;
+  /** Width / height of the frame the flag sits in, so the flag can be fitted inside it. */
+  frameAspect: number;
 }
 
 /** Shared flag renderer: placeholder + image with loading/retry handling. */
@@ -136,6 +138,7 @@ function FlagPicture({
   hideLabel,
   labelStyle,
   accessibilityLabel,
+  frameAspect,
 }: FlagPictureProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -148,10 +151,16 @@ function FlagPicture({
 
   const fallbackText = hideLabel ? t('common.tapToRetry') : countryCode.toUpperCase();
   const bundled = !!FLAG_ASSETS[countryCode.toLowerCase()];
+  // The flag at its true shape, fitted inside the frame, with a hairline edge
+  // so a black or white stripe never melts into a ground of the same colour
+  const aspect = getFlagAspect(countryCode);
+  const fitted: ViewStyle = aspect >= frameAspect
+    ? { width: '100%', aspectRatio: aspect }
+    : { height: '100%', aspectRatio: aspect };
 
   return (
     <View
-      style={containerStyle}
+      style={[containerStyle, styles.centre]}
       accessible
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
@@ -173,16 +182,18 @@ function FlagPicture({
           </View>
         )
       )}
-      <Image
-        source={getFlagSource(countryCode, requestWidth, attempt)}
-        style={imageStyle}
-        contentFit="contain"
-        transition={transition}
-        priority={priority}
-        cachePolicy="memory-disk"
-        onLoad={handleLoad}
-        onError={handleError}
-      />
+      <View style={[fitted, loaded && styles.edge]}>
+        <Image
+          source={getFlagSource(countryCode, requestWidth, attempt)}
+          style={[imageStyle, styles.fill]}
+          contentFit="cover"
+          transition={transition}
+          priority={priority}
+          cachePolicy="memory-disk"
+          onLoad={handleLoad}
+          onError={handleError}
+        />
+      </View>
     </View>
   );
 }
@@ -213,6 +224,7 @@ export default function FlagImage({ countryCode, size = 'large', fill, style, ac
       priority={size === 'hero' ? 'high' : undefined}
       hideLabel={hideLabel}
       accessibilityLabel={a11yLabel}
+      frameAspect={size === 'hero' || fill ? 3 / 2 : SIZE_MAP[size].width / SIZE_MAP[size].height}
     />
   );
 }
@@ -231,6 +243,7 @@ export function FlagImageSmall({ countryCode }: { countryCode: string }) {
       transition={150}
       labelStyle={{ fontSize: fontSize.xs }}
       accessibilityLabel={countryLabel(countryCode)}
+      frameAspect={56 / 37}
     />
   );
 }
@@ -242,6 +255,18 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   image: {
     backgroundColor: 'transparent',
+  },
+  centre: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fill: {
+    width: '100%',
+    height: '100%',
+  },
+  edge: {
+    borderWidth: 1,
+    borderColor: colors.flagEdge,
   },
   placeholder: {
     position: 'absolute',
@@ -263,9 +288,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     width: 56,
     height: 37,
     overflow: 'hidden',
-    backgroundColor: colors.surfaceSecondary,
-    borderWidth: 1,
-    borderColor: colors.ruleDark,
   },
   smallImage: {
     width: 56,

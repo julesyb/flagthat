@@ -10,7 +10,8 @@
     "build:web": "npx expo export --platform web",
     "test": "jest",
     "build:ios": "EAS_BUILD_NO_EXPO_GO_WARNING=true npx eas-cli build -p ios --profile production",
-    "brand": "node scripts/generate-brand-assets.js"
+    "brand": "node scripts/generate-brand-assets.js",
+    "map": "node scripts/build-world-map.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -41,10 +42,14 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
     "jest": "^30.3.0",
     "pngjs": "^7.0.0",
+    "topojson-client": "^3.1.0",
     "ts-jest": "^29.4.6",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "world-atlas": "^2.0.2"
   },
   "private": true,
   "overrides": {

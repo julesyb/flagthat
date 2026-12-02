@@ -147,9 +147,8 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     tierGold: '#E9BA4C',  // medal gold, independent of the brand accent
     tierPlatinum: '#9AA4FF',
 
-    // Map
-    mapBackground: p.surface,
-    mapZoomSurface: isDark ? 'rgba(20,20,23,0.92)' : 'rgba(255,255,255,0.92)',
+    // Hairline round every flag, so a black or white stripe still has an edge on a ground of the same colour
+    flagEdge: isDark ? '#3C3C42' : '#D9D9D6',
 
 
     // Accent alpha (rare highlights)

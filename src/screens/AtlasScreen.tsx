@@ -1,0 +1,143 @@
+import { useState, useMemo, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useFocusEffect } from '@react-navigation/native';
+import { useTheme } from '../contexts/ThemeContext';
+import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
+import { RootStackParamList } from '../types/navigation';
+import { BASELINE_REGIONS, BaselineRegionId } from '../types';
+import { getFlagStats } from '../utils/storage';
+import { computeAtlas, standings as getStandings, CountryStanding } from '../utils/atlas';
+import { getFlagById } from '../data';
+import { flagName } from '../data/countryNames';
+import { MASTERED_STREAK } from '../utils/config';
+import { t } from '../utils/i18n';
+import { alpha } from '../utils/color';
+import AtlasMap from '../components/AtlasMap';
+import FlagImage from '../components/FlagImage';
+import SegBtn from '../components/SegBtn';
+import PageHeader from '../components/PageHeader';
+import ScreenContainer from '../components/ScreenContainer';
+import BottomNav from '../components/BottomNav';
+import { useNavTabs } from '../hooks/useNavTabs';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Atlas'>;
+type Standings = Record<string, { standing: CountryStanding; level: number }>;
+
+/**
+ * The atlas as a map of the world: each country tinted by how well the player
+ * knows its flag. Region chips zoom in; tapping a country says where they stand.
+ */
+export default function AtlasScreen({ route }: Props) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const onNavigate = useNavTabs();
+  const [region, setRegion] = useState<BaselineRegionId | 'all'>(route.params?.region ?? 'all');
+  const [standings, setStandings] = useState<Standings>({});
+  const [overall, setOverall] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  useFocusEffect(useCallback(() => {
+    getFlagStats().then((fs) => {
+      setStandings(getStandings(fs));
+      setOverall(computeAtlas(fs).overall);
+    }).catch(() => {});
+  }, []));
+
+  const standingText = (id: string) => {
+    const s = standings[id];
+    if (!s || s.standing === 'new') return t('atlas.notYet');
+    if (s.standing === 'known') return t('atlas.known');
+    if (s.standing === 'fading') return t('atlas.fading');
+    return t('atlas.learningLevel', { level: s.level, total: MASTERED_STREAK });
+  };
+  const labelFor = (id: string) => {
+    const flag = getFlagById(id);
+    return `${flag ? flagName(flag) : id}, ${standingText(id)}`;
+  };
+  const selectedFlag = selected ? getFlagById(selected) : undefined;
+
+  const legend: { key: CountryStanding; label: string; swatch: string }[] = [
+    { key: 'known', label: t('atlas.known'), swatch: colors.accentBlock },
+    { key: 'learning', label: t('atlas.learning'), swatch: alpha(colors.accentBlock, 0.45) },
+    { key: 'new', label: t('atlas.notYet'), swatch: colors.surfaceSecondary },
+  ];
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScreenContainer>
+          <PageHeader title={t('home.atlas')} subtitle={t('atlas.subtitle', { pct: overall })} />
+
+          <View style={styles.chips}>
+            <SegBtn variant="chip" label={t('common.all')} active={region === 'all'} onPress={() => setRegion('all')} />
+            {BASELINE_REGIONS.map((r) => (
+              <SegBtn key={r} variant="chip" label={t(`categories.${r}`)} active={region === r} onPress={() => setRegion(r)} />
+            ))}
+          </View>
+
+          <AtlasMap
+            standings={standings}
+            region={region}
+            selected={selected}
+            onSelect={setSelected}
+            labelFor={labelFor}
+          />
+
+          <View style={styles.legend}>
+            {legend.map((l) => (
+              <View key={l.key} style={styles.legendItem}>
+                <View style={[styles.swatch, { backgroundColor: l.swatch }]} />
+                <Text style={styles.legendText}>{l.label}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* The country tapped, or how to use the map */}
+          <View style={styles.detail} accessibilityLiveRegion="polite">
+            {selectedFlag ? (
+              <>
+                <FlagImage countryCode={selectedFlag.id} size="small" style={styles.detailFlag} />
+                <View style={styles.detailText}>
+                  <Text style={styles.detailName}>{flagName(selectedFlag)}</Text>
+                  <Text style={styles.detailStanding}>{standingText(selectedFlag.id)}</Text>
+                </View>
+              </>
+            ) : (
+              <Text style={styles.hint}>{t('atlas.tapHint')}</Text>
+            )}
+          </View>
+        </ScreenContainer>
+      </ScrollView>
+      <BottomNav activeTab="Stats" onNavigate={onNavigate} />
+    </SafeAreaView>
+  );
+}
+
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.md },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    legend: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
+    legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    swatch: { width: 14, height: 14, borderRadius: borderRadius.xs, borderWidth: 1, borderColor: colors.line },
+    legendText: { ...typography.caption, color: colors.textSecondary },
+    detail: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      minHeight: 64,
+      padding: spacing.md,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: borderRadius.lg,
+    },
+    detailFlag: { width: 56 },
+    detailText: { flex: 1 },
+    detailName: { ...typography.bodyBold, color: colors.text },
+    detailStanding: { ...typography.caption, color: colors.textSecondary },
+    hint: { ...typography.caption, color: colors.textSecondary },
+  });

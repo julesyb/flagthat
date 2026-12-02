@@ -15,6 +15,7 @@ import {
   GameConfig,
 } from '../types';
 import { getCategoryCount, getTotalFlagCount } from '../data';
+import { getNeighborPool, MIN_NEIGHBOR_POOL } from '../utils/neighborPool';
 import { RootStackParamList } from '../types/navigation';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
@@ -186,7 +187,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   };
 
   const filteredCategories = filterType
-    ? CATEGORIES.filter((c) => c.type === filterType)
+    ? CATEGORIES.filter((c) => c.type === filterType && (!isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL))
     : [];
 
   const getTimeLimitOptions = () => {
@@ -194,8 +195,18 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     return TIMEATTACK_TIMES; // Used for both Flash Flag and Timed Quiz
   };
 
+  // Neighbours can only use countries with neighbours, so it counts and offers those
+  const isNeighbors = setupMode === 'neighbors';
+  const poolCount = (id: CategoryId) => (isNeighbors ? getNeighborPool(id).length : getCategoryCount(id));
+
   // Only offer counts the chosen region or theme can fill; "All" covers the rest
-  const availableFlags = getCategoryCount(selectedCategory);
+  const availableFlags = poolCount(selectedCategory);
+  useEffect(() => {
+    // A region kept from another mode may have too few countries with neighbours
+    if (isNeighbors && selectedCategory !== 'all' && getNeighborPool(selectedCategory).length < MIN_NEIGHBOR_POOL) {
+      setSelectedCategory('all');
+    }
+  }, [isNeighbors, selectedCategory]);
   const questionCountOptions = SETUP_QUESTION_COUNTS.filter((n) => n < availableFlags);
   useEffect(() => {
     if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
@@ -370,7 +381,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 key={cat.id}
                 variant="chip"
                 label={t(`categories.${cat.id}`)}
-                sublabel={t('browse.flagCountPlural', { count: getCategoryCount(cat.id) })}
+                sublabel={t('browse.flagCountPlural', { count: poolCount(cat.id) })}
                 active={selectedCategory === cat.id}
                 onPress={() => handleCategorySelect(cat.id)}
               />

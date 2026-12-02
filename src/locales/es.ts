@@ -54,6 +54,7 @@ const es: DeepPartial<TranslationStrings> = {
     dayStreak: 'd\u00edas seguidos',
     countries: 'pa\u00edses',
     factOfDay: 'Dato del d\u00eda',
+    moreFacts: 'Más preguntas',
     factDidYouKnow: '\u00bfSab\u00edas que...?',
     daily: 'Desaf\u00edo Diario',
     comeBackTomorrow: 'Vuelve ma\u00f1ana',
@@ -65,8 +66,6 @@ const es: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} banderas · {difficulty} · {region}',
     nameToStart: 'Nombra esta bandera para empezar',
     atlas: 'Tu atlas',
-    atlasHow: 'Acierta una bandera 3 veces seguidas para dominarla. Si no vuelves a ella, se olvida.',
-    atlasFading: '{count} banderas para repasar',
     atlasEmpty: 'Responde para completar tu atlas',
     difficulty: 'Dificultad',
     hints: 'Pistas',
@@ -162,6 +161,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    seeMap: 'Ver en el mapa',
     emptyBody: 'Juega una ronda y aqu\u00ed empezar\u00e1n a aparecer tus estad\u00edsticas.',
     percentComplete: '{pct}% completado',
     badges: 'Insignias',
@@ -479,6 +479,15 @@ const es: DeepPartial<TranslationStrings> = {
     baseline: 'L\u00ednea base',
   },
 
+  atlas: {
+    subtitle: '{pct} % de las banderas del mundo dominadas',
+    known: 'Dominada',
+    learning: 'Aprendiendo',
+    notYet: 'A\u00fan no',
+    fading: 'Para repasar',
+    learningLevel: 'Aprendiendo, {level} de {total}',
+    tapHint: 'Toca un pa\u00eds para ver c\u00f3mo vas.',
+  },
   categories: {
     all: 'Todas',
     africa: '\u00c1frica',

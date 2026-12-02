@@ -1,11 +1,12 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { StyleSheet, View, Text, ScrollView, useWindowDimensions, StyleProp, ViewStyle, ScrollViewInstance } from 'react-native';
+import { useState, useMemo, useEffect } from 'react';
+import { StyleSheet, View, Text, StyleProp, ViewStyle } from 'react-native';
+import Svg, { Path, Circle } from 'react-native-svg';
 import PressableScale from './PressableScale';
-import { Image } from 'expo-image';
-import { fontFamily, fontSize, borderRadius, spacing, ThemeColors } from '../utils/theme';
+import { fontFamily, fontSize, borderRadius, spacing, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
-import { countryCoordinates } from '../data/countryCoordinates';
+import { COUNTRY_SHAPES, COUNTRY_DOTS, WORLD_VIEWBOX } from '../data/worldShapes';
+import { boxOf, viewAround, viewBoxString } from '../utils/worldMap';
 
 interface MapImageProps {
   countryCode: string;
@@ -14,321 +15,169 @@ interface MapImageProps {
   accessibilityLabel?: string;
 }
 
-// CartoDB Positron no-labels — simple country outlines
-// Use @2x tiles for better quality on retina screens
-const TILE_URL = 'https://basemaps.cartocdn.com/light_nolabels';
-const MAX_ZOOM = 7; // Allow zooming in to see country borders clearly
-const TILE_SIZE = 256;
+/** Frame shape (width / height) per size. */
+const ASPECT = { small: 1, medium: 1, large: 1.4, hero: 1.4 };
+const FIXED = { small: 64, medium: 120, large: 280 };
 
-function latLngToTile(lat: number, lng: number, zoom: number) {
-  const n = Math.pow(2, zoom);
-  const x = Math.floor(((lng + 180) / 360) * n);
-  const latRad = (lat * Math.PI) / 180;
-  const y = Math.floor(
-    ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n,
-  );
-  return { x, y };
-}
+/** How much of the world fits across the frame, in map units (the world is 1000 wide). */
+const MIN_SPAN = 15;
+const MAX_SPAN = WORLD_VIEWBOX.width;
+const ZOOM_STEP = 2;
 
-function getTileGrid(lat: number, lng: number, zoom: number, gridSize: number) {
-  const center = latLngToTile(lat, lng, zoom);
-  const half = Math.floor(gridSize / 2);
-  const n = Math.pow(2, zoom);
-  const tiles: { x: number; y: number; url: string }[] = [];
+/** A country this narrow on screen gets a ring so it can be found. */
+const RING_BELOW = 0.04;
 
-  for (let dy = -half; dy <= half; dy++) {
-    for (let dx = -half; dx <= half; dx++) {
-      const x = ((center.x + dx) % n + n) % n;
-      const y = center.y + dy;
-      if (y >= 0 && y < n) {
-        tiles.push({
-          x: dx + half,
-          y: dy + half,
-          url: `${TILE_URL}/${zoom}/${x}/${y}.png`,
-        });
-      }
-    }
-  }
-  return tiles;
-}
+const ids = Object.keys(COUNTRY_SHAPES);
 
-// Pixel offset to center the country within the tile grid
-function getCenterOffset(lat: number, lng: number, zoom: number, gridSize: number) {
-  const n = Math.pow(2, zoom);
-  const xTile = ((lng + 180) / 360) * n;
-  const latRad = (lat * Math.PI) / 180;
-  const yTile = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
-
-  const fractX = xTile - Math.floor(xTile);
-  const fractY = yTile - Math.floor(yTile);
-
-  const half = Math.floor(gridSize / 2);
-
-  const centerPxX = (half + fractX) * TILE_SIZE;
-  const centerPxY = (half + fractY) * TILE_SIZE;
-
-  return { centerPxX, centerPxY };
-}
-
+/**
+ * The country on a map of the world, drawn from bundled outlines (Natural
+ * Earth), so it works offline, follows the theme and needs no map service.
+ */
 export default function MapImage({ countryCode, size = 'hero', style, accessibilityLabel }: MapImageProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  // Land a step off the sea in each theme
+  const land = isDark ? colors.lineControl : colors.surfaceSecondary;
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { width: screenWidth } = useWindowDimensions();
-  const coord = countryCoordinates[countryCode.toLowerCase()];
-  const [zoomDelta, setZoomDelta] = useState(0);
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const id = countryCode.toLowerCase();
+  const box = boxOf(id);
+  const aspect = ASPECT[size];
+  const interactive = size === 'hero' || size === 'large';
 
-  // Reset zoom when switching to a different country
-  useEffect(() => {
-    setZoomDelta(0);
-  }, [countryCode]);
+  // Start with the country taking about a third of the frame
+  const startSpan = useMemo(() => {
+    if (!box) return MAX_SPAN;
+    const fit = Math.max(box.w, box.h * aspect) * 3.5;
+    return Math.min(MAX_SPAN, Math.max(fit, 40));
+  }, [box, aspect]);
+  const [span, setSpan] = useState(startSpan);
+  useEffect(() => { setSpan(startSpan); }, [startSpan]);
 
-  const isInteractive = size === 'hero' || size === 'large';
+  const label = accessibilityLabel ?? t('a11y.mapImage');
+  const frameSize = size === 'hero'
+    ? { width: '100%' as const, aspectRatio: aspect }
+    : { width: FIXED[size], aspectRatio: aspect };
 
-  const dimensions = useMemo(() => {
-    if (size === 'hero') {
-      return { width: Math.min(screenWidth - 48, 500), height: 340 };
-    }
-    const fixed = { small: { width: 64, height: 64 }, medium: { width: 120, height: 120 }, large: { width: 280, height: 200 } };
-    return fixed[size] || fixed.medium;
-  }, [size, screenWidth]);
-
-  if (!coord) {
+  if (!box) {
     return (
-      <View style={[styles.fallback, dimensions, style]} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel ?? t('a11y.mapImage')}>
+      <View style={[styles.frame, styles.fallback, frameSize, style]} accessible accessibilityRole="image" accessibilityLabel={label}>
         <Text style={styles.fallbackText}>-</Text>
       </View>
     );
   }
 
-  const zoom = Math.min(coord.zoom + zoomDelta, MAX_ZOOM);
-  const gridSize = (() => {
-    if (size === 'small' || size === 'medium') return 3;
-    if (zoom <= 2) return 11;
-    if (zoom <= 4) return 9;
-    if (zoom <= 6) return 7;
-    return 5;
-  })();
-  const totalPx = gridSize * TILE_SIZE;
+  const view = viewAround(box.x + box.w / 2, box.y + box.h / 2, span, aspect);
+  // Outlines stay hairline-thin at every zoom
+  const stroke = span / 700;
+  const needsRing = Math.max(box.w, box.h) / span < RING_BELOW;
+  const dot = COUNTRY_DOTS[id];
 
-  const tiles = useMemo(() => getTileGrid(coord.lat, coord.lng, zoom, gridSize), [coord.lat, coord.lng, zoom, gridSize]);
-  const centerOffset = useMemo(() => getCenterOffset(coord.lat, coord.lng, zoom, gridSize), [coord.lat, coord.lng, zoom, gridSize]);
+  const canZoomIn = span > MIN_SPAN;
+  const canZoomOut = span < MAX_SPAN;
+  const zoomIn = () => setSpan((s) => Math.max(MIN_SPAN, s / ZOOM_STEP));
+  const zoomOut = () => setSpan((s) => Math.min(MAX_SPAN, s * ZOOM_STEP));
 
-  const scrollToCenter = () => {
-    scrollRef.current?.scrollTo({
-      x: centerOffset.centerPxX - dimensions.width / 2,
-      y: centerOffset.centerPxY - dimensions.height / 2,
-      animated: false,
-    });
-  };
-
-  // Re-center when zoom changes
-  useEffect(() => {
-    if (isInteractive) {
-      // Small delay to let new tiles render before scrolling
-      const timer = setTimeout(scrollToCenter, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [zoom, dimensions.width, dimensions.height]);
-
-  // Pin marker position — centered on the country coordinates
-  const PIN_WIDTH = 30;
-  const PIN_HEIGHT = 40;
-  const pinLeft = centerOffset.centerPxX - PIN_WIDTH / 2;
-  const pinTop = centerOffset.centerPxY - PIN_HEIGHT;
-
-  if (!isInteractive) {
-    // Non-interactive: simple clipped view (small/medium sizes)
-    return (
-      <View style={[styles.container, dimensions, style]} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel ?? t('a11y.mapImage')}>
-        <View
-          style={{
-            width: totalPx,
-            height: totalPx,
-            position: 'absolute',
-            left: dimensions.width / 2 - centerOffset.centerPxX,
-            top: dimensions.height / 2 - centerOffset.centerPxY,
-          }}
-        >
-          {tiles.map((tile) => (
-            <Image
-              key={`${zoom}-${tile.x}-${tile.y}`}
-              source={{ uri: tile.url }}
-              style={{
-                position: 'absolute',
-                left: tile.x * TILE_SIZE,
-                top: tile.y * TILE_SIZE,
-                width: TILE_SIZE,
-                height: TILE_SIZE,
-              }}
-              contentFit="cover"
-              cachePolicy="disk"
-            />
-          ))}
-          {/* Pin marker on the country */}
-          <View style={[styles.pinMarker, { left: pinLeft, top: pinTop, width: PIN_WIDTH, height: PIN_HEIGHT }]} pointerEvents="none">
-            <View style={styles.pinHead} />
-            <View style={styles.pinPoint} />
-          </View>
-        </View>
-      </View>
-    );
-  }
-
-  const handleZoomIn = () => {
-    setZoomDelta((d) => {
-      const newZoom = coord.zoom + d + 1;
-      return newZoom <= MAX_ZOOM ? d + 1 : d;
-    });
-  };
-
-  const handleZoomOut = () => {
-    setZoomDelta((d) => {
-      const newZoom = coord.zoom + d - 1;
-      return newZoom >= 1 ? d - 1 : d;
-    });
-  };
-
-  // Interactive: ScrollView with pinch-to-zoom + pan
   return (
-    <View style={[styles.container, dimensions, style]} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel ?? t('a11y.mapImage')}>
-      <ScrollView
-        ref={scrollRef}
-        style={dimensions}
-        contentOffset={{
-          x: centerOffset.centerPxX - dimensions.width / 2,
-          y: centerOffset.centerPxY - dimensions.height / 2,
-        }}
-        minimumZoomScale={1}
-        maximumZoomScale={3}
-        bouncesZoom
-        showsHorizontalScrollIndicator={false}
-        showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-      >
-        <View style={{ width: totalPx, height: totalPx }}>
-          {tiles.map((tile) => (
-            <Image
-              key={`${zoom}-${tile.x}-${tile.y}`}
-              source={{ uri: tile.url }}
-              style={{
-                position: 'absolute',
-                left: tile.x * TILE_SIZE,
-                top: tile.y * TILE_SIZE,
-                width: TILE_SIZE,
-                height: TILE_SIZE,
-              }}
-              contentFit="cover"
-              cachePolicy="disk"
+    <View style={[styles.frame, frameSize, style]}>
+      <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
+        <Svg width="100%" height="100%" viewBox={viewBoxString(view)} preserveAspectRatio="xMidYMid slice">
+          {ids.map((c) => (
+            <Path
+              key={c}
+              d={COUNTRY_SHAPES[c]}
+              fill={c === id ? colors.accentBlock : land}
+              stroke={c === id ? colors.accentMark : isDark ? colors.surface : colors.line}
+              strokeWidth={stroke}
             />
           ))}
-          {/* Pin marker on the country — inside ScrollView so it stays on location */}
-          <View style={[styles.pinMarker, { left: pinLeft, top: pinTop, width: PIN_WIDTH, height: PIN_HEIGHT }]} pointerEvents="none">
-            <View style={styles.pinHead} />
-            <View style={styles.pinPoint} />
-          </View>
-        </View>
-      </ScrollView>
-
-      {/* Zoom buttons */}
-      <View style={styles.zoomControls}>
-        <PressableScale
-          style={[styles.zoomButton, zoom >= MAX_ZOOM && styles.zoomButtonDisabled]}
-          onPress={handleZoomIn}
-          disabled={zoom >= MAX_ZOOM}
-          accessibilityRole="button"
-          accessibilityLabel={t('a11y.zoomIn')}
-          accessibilityState={{ disabled: zoom >= MAX_ZOOM }}
-        >
-          <Text style={[styles.zoomText, zoom >= MAX_ZOOM && styles.zoomTextDisabled]}>+</Text>
-        </PressableScale>
-        <PressableScale
-          style={[styles.zoomButton, zoom <= 1 && styles.zoomButtonDisabled]}
-          onPress={handleZoomOut}
-          disabled={zoom <= 1}
-          accessibilityRole="button"
-          accessibilityLabel={t('a11y.zoomOut')}
-          accessibilityState={{ disabled: zoom <= 1 }}
-        >
-          <Text style={[styles.zoomText, zoom <= 1 && styles.zoomTextDisabled]}>-</Text>
-        </PressableScale>
+          {dot ? (
+            <Circle cx={dot[0]} cy={dot[1]} r={span / 120} fill={colors.accentBlock} />
+          ) : null}
+          {needsRing || dot ? (
+            <Circle
+              cx={box.x + box.w / 2}
+              cy={box.y + box.h / 2}
+              r={span / 25}
+              fill="none"
+              stroke={colors.accentMark}
+              strokeWidth={stroke * 2.5}
+            />
+          ) : null}
+        </Svg>
       </View>
+
+      {interactive ? (
+        <View style={styles.zoomControls}>
+          <ZoomButton label="+" a11y={t('a11y.zoomIn')} enabled={canZoomIn} onPress={zoomIn} styles={styles} />
+          <ZoomButton label="-" a11y={t('a11y.zoomOut')} enabled={canZoomOut} onPress={zoomOut} styles={styles} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  container: {
-    overflow: 'hidden',
-    backgroundColor: colors.mapBackground,
-    borderWidth: 1,
-    borderColor: colors.ruleDark,
-    borderRadius: borderRadius.sm,
-  },
-  fallback: {
-    backgroundColor: colors.border,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.ruleDark,
-    borderRadius: borderRadius.sm,
-  },
-  fallbackText: {
-    fontSize: fontSize.body,
-    color: colors.textTertiary,
-  },
-  pinMarker: {
-    position: 'absolute',
-    alignItems: 'center',
-    zIndex: 10,
-  },
-  pinHead: {
-    width: 26,
-    height: 26,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.accent,
-    borderWidth: 3,
-    borderColor: colors.white,
-  },
-  pinPoint: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 8,
-    borderRightWidth: 8,
-    borderTopWidth: 12,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: colors.accent,
-    marginTop: -2,
-  },
-  zoomControls: {
-    position: 'absolute',
-    bottom: 10,
-    right: 10,
-    gap: spacing.sm,
-  },
-  zoomButton: {
-    width: 36,
-    height: 36,
-    backgroundColor: colors.mapZoomSurface,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.ruleDark,
-    borderRadius: borderRadius.sm,
-  },
-  zoomText: {
-    fontFamily: fontFamily.uiLabel,
-    fontSize: fontSize.lg,
-    color: colors.ink,
-    lineHeight: 22,
-  },
-  zoomButtonDisabled: {
-    backgroundColor: colors.surfaceSecondary,
-    borderColor: colors.line,
-  },
-  zoomTextDisabled: {
-    color: colors.textSecondary,
-  },
-});
+function ZoomButton({ label, a11y, enabled, onPress, styles }: {
+  label: string; a11y: string; enabled: boolean; onPress: () => void; styles: ReturnType<typeof createStyles>;
+}) {
+  return (
+    <PressableScale
+      style={[styles.zoomButton, !enabled && styles.zoomButtonDisabled]}
+      onPress={onPress}
+      disabled={!enabled}
+      accessibilityRole="button"
+      accessibilityLabel={a11y}
+      accessibilityState={{ disabled: !enabled }}
+    >
+      <Text style={[styles.zoomText, !enabled && styles.zoomTextDisabled]}>{label}</Text>
+    </PressableScale>
+  );
+}
 
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
+    frame: {
+      overflow: 'hidden',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: borderRadius.md,
+    },
+    fallback: {
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    fallbackText: {
+      fontSize: fontSize.body,
+      color: colors.textTertiary,
+    },
+    zoomControls: {
+      position: 'absolute',
+      bottom: spacing.sm,
+      right: spacing.sm,
+      gap: spacing.sm,
+    },
+    zoomButton: {
+      ...btn.secondary,
+      width: 40,
+      height: 40,
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+    },
+    zoomText: {
+      fontFamily: fontFamily.uiLabel,
+      fontSize: fontSize.lg,
+      color: colors.text,
+      lineHeight: 22,
+    },
+    zoomButtonDisabled: {
+      ...btn.disabled,
+      width: 40,
+      height: 40,
+      paddingHorizontal: 0,
+      paddingVertical: 0,
+    },
+    zoomTextDisabled: {
+      color: btn.disabledText.color,
+    },
+  });
+};

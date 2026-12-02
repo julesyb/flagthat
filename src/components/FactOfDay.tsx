@@ -7,7 +7,8 @@ import { t } from '../utils/i18n';
 import { hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
 import { getDailyFact } from '../data/facts';
 import { getDailyFactState, saveDailyFactAnswer } from '../utils/storage';
-import { GlobeIcon, CheckIcon } from './Icons';
+import { GlobeIcon, CheckIcon, ChevronRightIcon } from './Icons';
+import { buildButtons } from '../utils/theme';
 import FlagImage from './FlagImage';
 import { NATIVE_DRIVER } from '../utils/motion';
 
@@ -18,7 +19,7 @@ import { NATIVE_DRIVER } from '../utils/motion';
  * answer and an interesting takeaway once the player picks an option, and
  * remembers their answer for the rest of the day.
  */
-export default function FactOfDay() {
+export default function FactOfDay({ onMore }: { onMore?: () => void }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -128,11 +129,31 @@ export default function FactOfDay() {
           <Text style={styles.revealText}>{fact.fact}</Text>
         </View>
       )}
+
+      {/* Once answered, point to where the next fact is */}
+      {answered && onMore && (
+        <PressableScale
+          style={styles.more}
+          onPress={onMore}
+          accessibilityRole="button"
+          accessibilityLabel={t('home.moreFacts')}
+        >
+          <Text style={styles.moreText}>{t('home.moreFacts')}</Text>
+          <ChevronRightIcon size={16} color={colors.onButton} />
+        </PressableScale>
+      )}
     </View>
   );
 }
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
+  more: {
+    ...buildButtons(colors).primary,
+    marginTop: spacing.md,
+  },
+  moreText: {
+    ...buildButtons(colors).primaryText,
+  },
   card: {
     backgroundColor: colors.surface,
     borderWidth: 1,

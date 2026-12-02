@@ -82,3 +82,23 @@ export function weakestRegion(atlas: Atlas): BaselineRegionId | null {
   }
   return best ? best.id : null;
 }
+
+export type CountryStanding = 'known' | 'learning' | 'fading' | 'new';
+
+/**
+ * Where the player stands on each country, for the atlas map: known (level 3),
+ * fading (was known, has slipped), learning (1 or 2), or new.
+ */
+export function standings(stats: FlagStatsLike, now: number = Date.now()): Record<string, { standing: CountryStanding; level: number }> {
+  const out: Record<string, { standing: CountryStanding; level: number }> = {};
+  for (const f of getFlagsForCategory('all')) {
+    const s = stats[f.id];
+    const level = flagLevel(s, now);
+    const standing: CountryStanding = level >= MASTERED_STREAK ? 'known'
+      : s && s.rightStreak >= MASTERED_STREAK ? 'fading'
+      : level > 0 ? 'learning'
+      : 'new';
+    out[f.id] = { standing, level };
+  }
+  return out;
+}

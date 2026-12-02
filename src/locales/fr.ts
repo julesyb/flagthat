@@ -54,6 +54,7 @@ const fr: DeepPartial<TranslationStrings> = {
     dayStreak: 'jours cons\u00e9cutifs',
     countries: 'pays',
     factOfDay: 'Le fait du jour',
+    moreFacts: 'Plus de questions',
     factDidYouKnow: 'Le saviez-vous ?',
     daily: 'D\u00e9fi Quotidien',
     comeBackTomorrow: 'Revenez demain',
@@ -65,8 +66,6 @@ const fr: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} drapeaux · {difficulty} · {region}',
     nameToStart: 'Nommez ce drapeau pour commencer',
     atlas: 'Votre atlas',
-    atlasHow: 'Nommez un drapeau 3 fois de suite pour le conna\u00eetre. Sans r\u00e9vision, il s\u2019efface.',
-    atlasFading: '{count} drapeaux \u00e0 r\u00e9viser',
     atlasEmpty: 'Répondez pour remplir votre atlas',
     difficulty: 'Difficult\u00e9',
     hints: 'Indices',
@@ -162,6 +161,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    seeMap: 'Voir sur la carte',
     emptyBody: 'Jouez une partie et vos statistiques appara\u00eetront ici.',
     percentComplete: '{pct}% termin\u00e9',
     badges: 'Badges',
@@ -479,6 +479,15 @@ const fr: DeepPartial<TranslationStrings> = {
     baseline: 'Test initial',
   },
 
+  atlas: {
+    subtitle: '{pct} % des drapeaux du monde connus',
+    known: 'Connu',
+    learning: 'En cours',
+    notYet: 'Pas encore',
+    fading: '\u00c0 r\u00e9viser',
+    learningLevel: 'En cours, {level} sur {total}',
+    tapHint: 'Touchez un pays pour voir o\u00f9 vous en \u00eates.',
+  },
   categories: {
     all: 'Tous',
     africa: 'Afrique',
