@@ -19,6 +19,7 @@ const de: DeepPartial<TranslationStrings> = {
     easy: 'Leicht',
     medium: 'Mittel',
     hard: 'Schwer',
+    mixed: 'Gemischt',
     all: 'Alle',
     new: 'Neu',
     review: '\u00dcberpr\u00fcfen',

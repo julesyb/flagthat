@@ -3,6 +3,7 @@ import { getFlagsForCategory, getAllFlags } from '../data';
 import { countryAliases, twinPairs } from '../data/countryAliases';
 import { translateName } from '../data/countryNames';
 import { countryCapitals } from '../data/countryCapitals';
+import { placeName } from '../data/placeNames';
 import { APP_DOMAIN, DAILY_QUESTION_COUNT, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUNT, STANDARD_CHOICE_COUNT } from './config';
 import {
   getFlagLastShownSync,
@@ -456,6 +457,22 @@ export function checkAnswer(userAnswer: string, correctName: string): boolean {
   const typed = stripAccents(normalizedAnswer);
   if (isOtherCountryName(typed, correctName)) return false;
   const targets = [normalizedCorrect, normalize(translated)].map(stripAccents);
+  return targets.some((target) => editDistance(typed, target) <= allowedSlips(target));
+}
+
+/**
+ * A typed place, such as a capital: its English or local name, with the same
+ * small slips forgiven as country names, but never another capital's name.
+ */
+export function checkPlaceAnswer(userAnswer: string, english: string): boolean {
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’.]/g, '').replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  const typed = plain(userAnswer);
+  if (!typed) return false;
+  const targets = [plain(english), plain(placeName(english))];
+  if (targets.includes(typed)) return true;
+  const isOther = Object.values(countryCapitals).some((c) => c !== english && (plain(c) === typed || plain(placeName(c)) === typed));
+  if (isOther) return false;
   return targets.some((target) => editDistance(typed, target) <= allowedSlips(target));
 }
 

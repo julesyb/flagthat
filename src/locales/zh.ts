@@ -19,6 +19,7 @@ const zh: DeepPartial<TranslationStrings> = {
     easy: '\u7b80\u5355',
     medium: '\u4e2d\u7b49',
     hard: '\u56f0\u96be',
+    mixed: '混合',
     all: '\u5168\u90e8',
     new: '\u65b0',
     review: '\u56de\u987e',

@@ -93,3 +93,10 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'short_names', label: 'Short Names', description: '5 letters or less', type: 'theme', icon: 'SN' },
 ];
 
+
+/**
+ * How a GeoFacts round is answered: Easy picks from two, Medium from four,
+ * Hard types every answer, Mixed types about half of them.
+ */
+export type GeoDifficulty = 'easy' | 'medium' | 'hard' | 'mixed';
+export const GEO_DIFFICULTIES: readonly GeoDifficulty[] = ['easy', 'medium', 'hard', 'mixed'];

@@ -18,6 +18,7 @@ const en = {
     easy: 'Easy',
     medium: 'Medium',
     hard: 'Hard',
+    mixed: 'Mixed',
     all: 'All',
     new: 'New',
     review: 'Review',

@@ -14,8 +14,11 @@ import {
   CategoryType,
   CATEGORIES,
   GameConfig,
+  GeoDifficulty,
+  GEO_DIFFICULTIES,
 } from '../types';
 import { getCategoryCount } from '../data';
+import { getGeoQuizBankSize } from '../data/facts';
 import { getNeighborPool, MIN_NEIGHBOR_POOL } from '../utils/neighborPool';
 import { RootStackParamList } from '../types/navigation';
 import BottomNav from '../components/BottomNav';
@@ -43,6 +46,7 @@ import {
   DEFAULT_GUESS_LIMIT,
   MAX_LIVES,
   UNLIMITED_QUESTIONS,
+  MAX_CHALLENGE_FLAGS,
 } from '../utils/config';
 import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds, parseWholeNumber } from '../utils/live';
 import NumberBox from '../components/NumberBox';
@@ -68,6 +72,10 @@ const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeatt
 /** Games that can be played live, everyone at once. */
 /** Every game can be played live. */
 const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
+
+const GEO_DIFFICULTY_LABELS: Record<GeoDifficulty, string> = {
+  easy: 'common.easy', medium: 'common.medium', hard: 'common.hard', mixed: 'common.mixed',
+};
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
   { key: 'easy', labelKey: 'common.easy' },
@@ -125,6 +133,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Default is always 10 cards.
   // Typed like the live rules: questions start at 10, lives at 3 (or none with the ∞ button)
   const [questionText, setQuestionText] = useState('10');
+  // GeoFacts: two options, four, typed, or half typed
+  const [geoDifficulty, setGeoDifficulty] = useState<GeoDifficulty>('medium');
   // Live: how many questions, typed; 10 to start
   const [liveCountText, setLiveCountText] = useState(String(LIVE_ROUND_SIZE));
   // Live: seconds per question, typed; 15 to start
@@ -184,7 +194,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
     if (isFacts) {
       // Straight into the quiz; with friends, a round that can be sent on
-      navigation.navigate('GeoFacts', { tab: 'quiz', ...(friends && { hostChallenge: true }) });
+      navigation.navigate('GeoFacts', { tab: 'quiz', difficulty: geoDifficulty, questionCount: soloQuestions ?? 10, ...(friends && { hostChallenge: true }) });
       return;
     }
     const effectiveQuestionCount = soloQuestions ?? Math.min(10, availableFlags);
@@ -248,7 +258,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
   }, [isNeighbors, selectedCategory]);
   // Solo: typed questions (1 up to what the region or theme has) and lives (1 to 99)
-  const soloQuestions = parseWholeNumber(questionText, 1, availableFlags);
+  // GeoFacts has its own bank (Hard only the questions that can be typed); a challenge link holds up to 30
+  const soloMax = isFacts ? (withFriends ? MAX_CHALLENGE_FLAGS : getGeoQuizBankSize(geoDifficulty)) : availableFlags;
+  const soloQuestions = parseWholeNumber(questionText, 1, soloMax);
   const soloLives = parseWholeNumber(livesText, 1, MAX_LIVES);
   // Live: never more questions than the picked region can deal (Impostor uses three flags a round)
   const liveMaxCount = isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
@@ -261,7 +273,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const canPlayLive = LIVE_MODES.has(setupMode);
   const friends = withFriends && canPlayFriends;
   const isLive = friends && live && canPlayLive;
-  const showQuestionCount = !isTimeAttack && !isFlagPuzzle && !isFacts && filterType !== 'theme';
+  const showQuestionCount = isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme');
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
   // A live game needs a time per question in range
@@ -376,8 +388,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
 
         {/* One compact card: a row per setting. Live games pick difficulty, length and region. */}
-        {(!isFacts || isLive) && (() => {
+        {(() => {
           const rows: { key: string; label: string; node: React.ReactNode }[] = [];
+          if (!isLive && isFacts) rows.push({ key: 'geoDifficulty', label: t('home.difficulty'), node: <SegTrack>{GEO_DIFFICULTIES.map((d) => (
+            <SegBtn variant="compact" key={d} label={t(GEO_DIFFICULTY_LABELS[d])} active={geoDifficulty === d} onPress={() => setGeoDifficulty(d)} />
+          ))}</SegTrack> });
           if ((showDifficulty && !isLive) || (isLive && isQuiz)) rows.push({ key: 'difficulty', label: t('home.difficulty'), node: <SegTrack>{DIFFICULTIES.map((d) => (
             <SegBtn variant="compact" key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
           ))}</SegTrack> });
@@ -426,7 +441,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               onChange={setQuestionText}
               invalid={soloQuestions === null}
               accessibilityLabel={t('setup.questions')}
-              accessibilityHint={t('setup.questionsRange', { max: availableFlags })}
+              accessibilityHint={t('setup.questionsRange', { max: soloMax })}
             />
           ) });
           // Live: how long everyone has to answer each question, and how many questions, both typed
@@ -471,7 +486,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               )}
               {!isLive && showsSoloQuestions && soloQuestions === null && (
                 <Text style={styles.ruleError} accessibilityLiveRegion="polite">
-                  {t('setup.questionsRange', { max: availableFlags })}
+                  {t('setup.questionsRange', { max: soloMax })}
                 </Text>
               )}
               {!isLive && showGuessLimit && !livesUnlimited && soloLives === null && (

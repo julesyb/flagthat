@@ -1,5 +1,5 @@
 import { getAllFlags } from '../data';
-import { FlagItem, GameQuestion, GameMode } from '../types';
+import { FlagItem, GameQuestion, GameMode, GeoDifficulty, GEO_DIFFICULTIES } from '../types';
 import { shuffleArray } from './gameEngine';
 import { twinPairs } from '../data/countryAliases';
 import { APP_DOMAIN, MAX_CHALLENGE_FLAGS, MAX_CHALLENGE_NAME_LENGTH, MAX_HOSTNAME_LENGTH, SHORT_CODE_LENGTH, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUNT, STANDARD_CHOICE_COUNT } from './config';
@@ -41,6 +41,8 @@ export interface ChallengeData {
   seed?: number;
   /** GeoFacts: how many questions (its link carries no flags). */
   questionCount?: number;
+  /** GeoFacts: two options, four, typed, or half typed. */
+  geoDifficulty?: GeoDifficulty;
 }
 
 export type DecodeResult =
@@ -87,6 +89,8 @@ export function encodeChallenge(data: ChallengeData): string | null {
   const totalDeci = Math.round(data.hostResults.reduce((s, r) => s + r.timeMs, 0) / 100);
 
   const base = `${name}~${modeIdx}~${data.timeLimit}~${flags}~${correctHex}~${totalDeci}`;
+  // GeoFacts keeps its own difficulty in the same place
+  if (data.mode === 'geofacts' && data.geoDifficulty) return `${base}~${GEO_DIFFICULTIES.indexOf(data.geoDifficulty)}`;
   if (data.difficulty) {
     const diffIdx = data.difficulty === 'easy' ? 0 : data.difficulty === 'hard' ? 2 : 1;
     return `${base}~${diffIdx}`;
@@ -188,9 +192,11 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   });
 
   const diffMap: Record<number, 'easy' | 'medium' | 'hard'> = { 0: 'easy', 1: 'medium', 2: 'hard' };
-  const difficulty = diffIdxStr !== undefined ? diffMap[parseInt(diffIdxStr, 10)] : undefined;
+  const diffIdx = diffIdxStr !== undefined ? parseInt(diffIdxStr, 10) : NaN;
+  const geoDifficulty = mode === 'geofacts' ? GEO_DIFFICULTIES[diffIdx] : undefined;
+  const difficulty = mode === 'geofacts' ? undefined : diffMap[diffIdx];
 
-  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }), ...(seed !== undefined && { seed }), ...(questionCount !== undefined && { questionCount }) };
+  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }), ...(geoDifficulty && { geoDifficulty }), ...(seed !== undefined && { seed }), ...(questionCount !== undefined && { questionCount }) };
 }
 
 // Transitional: decode FT3- base64 codes from earlier builds

@@ -19,6 +19,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     easy: 'F\u00e1cil',
     medium: 'M\u00e9dio',
     hard: 'Dif\u00edcil',
+    mixed: 'Misto',
     all: 'Tudo',
     new: 'Novo',
     review: 'Revisar',

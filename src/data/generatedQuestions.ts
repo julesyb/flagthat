@@ -22,6 +22,11 @@ import type { FlagItem } from '../types';
 export interface QuestionRecipe {
   id: string;
   level: FactLevel;
+  /**
+   * Set when the question has one clear answer that can be typed (Hard
+   * GeoFacts): a country (the first of `countries`) or a place (`typedAnswer`).
+   */
+  typed?: 'country' | 'place';
   build: () => BuiltQuestion;
 }
 
@@ -35,6 +40,8 @@ export interface BuiltQuestion {
   flagId?: string;
   /** Takeaway shown after answering, when there is one. */
   fact?: string;
+  /** The English name of a typed place answer (a capital). */
+  typedAnswer?: string;
 }
 
 const flags = getAllFlags();
@@ -170,6 +177,7 @@ function capitals(): QuestionRecipe[] {
     if (!CURATED_CAPITAL.has(f.id)) out.push({
       id: `q-cap-${f.id}`,
       level,
+      typed: 'place',
       build: () => {
         // Wrong answers: capitals of nearby countries, so the region gives nothing away.
         const near = nearby(f.id, NO_CAPITAL, 3, (x) => Boolean(countryCapitals[x.id])).map((id) => countryCapitals[id]);
@@ -177,12 +185,14 @@ function capitals(): QuestionRecipe[] {
           prompt: t('geofacts.qCapital', { country: name(f.id) }),
           options: distinctPlaces(capital, [...near, ...shuffle(allCapitals)]),
           flagId: f.id,
+          typedAnswer: capital,
         };
       },
     });
     out.push({
       id: `q-rcap-${f.id}`,
       level,
+      typed: 'country',
       build: () => countryQuestion(
         t('geofacts.qReverseCapital', { capital: placeName(capital) }),
         [f.id, ...nearby(f.id, new Set(), 3)],
@@ -256,6 +266,7 @@ function cities(): QuestionRecipe[] {
     out.push({
       id: `q-city-${country}-${index}`,
       level,
+      typed: 'country',
       build: () => countryQuestion(t('geofacts.qCityCountry', { city: placeName(city) }), [country, ...nearby(country, new Set(), 3)]),
     });
   }

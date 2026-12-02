@@ -6,7 +6,7 @@ import { FACT_POOL, FACT_CATEGORIES, FACT_LEVELS } from './factPool';
 import type { Fact, FactCategory, FactLevel } from './factPool';
 import { FACT_TEXT } from './factText';
 import { getLocale, type LocaleCode } from '../utils/i18n';
-import type { FlagItem } from '../types';
+import type { FlagItem, GeoDifficulty } from '../types';
 
 // ─── Fact library ────────────────────────────────────────────
 // Everything the app does with the curated fact pool (./factPool, translated
@@ -199,6 +199,13 @@ export function renderGeoFact(fact: GeoFact): string {
 
 // ─── GeoFacts quiz ───────────────────────────────────────────
 
+/** A typed answer: a country (checked like a typed flag answer) or a place such as a capital. */
+export interface TypedAnswer {
+  kind: 'country' | 'place';
+  /** The English name; the player may type it in English or their language. */
+  answer: string;
+}
+
 export interface GeoQuizQuestion {
   id: string;
   flagId?: string;
@@ -224,6 +231,16 @@ export interface GeoQuizQuestion {
   laterFlagId?: string;
   /** Index of the correct option within `options`. */
   answerIndex: number;
+  /** Set when this question is typed rather than picked. The options stay, to show the answer. */
+  typed?: TypedAnswer;
+}
+
+// A curated fact can be typed when its answer is a country and the question
+// names it alone. "Which of these..." and "...does not..." need their options.
+const NEEDS_OPTIONS = /\b(these|following|not)\b/i;
+function factTyped(fact: Fact): TypedAnswer | undefined {
+  const name = fact.c && !NEEDS_OPTIONS.test(fact.q) ? flagsById.get(fact.c[0])?.name : undefined;
+  return name ? { kind: 'country', answer: name } : undefined;
 }
 
 const TRIVIA_PREFIX = 'q-tr-';
@@ -256,6 +273,7 @@ function factQuestion(fact: Fact): GeoQuizQuestion {
     optionCountries: fact.c ? order.map((i) => fact.c![i]) : undefined,
     laterFlagId: fact.flag ?? fact.c?.[0],
     answerIndex: order.indexOf(0),
+    typed: factTyped(fact),
   };
 }
 
@@ -264,6 +282,9 @@ function recipeQuestion(recipe: QuestionRecipe): GeoQuizQuestion {
   const built = recipe.build();
   const order = shuffle([0, 1, 2, 3]);
   if (built.fact) builtFacts.set(recipe.id, built.fact);
+  const country = recipe.typed === 'country' && built.countries ? flagsById.get(built.countries[0])?.name : undefined;
+  const typed: TypedAnswer | undefined = country ? { kind: 'country', answer: country }
+    : recipe.typed === 'place' && built.typedAnswer ? { kind: 'place', answer: built.typedAnswer } : undefined;
   return {
     id: recipe.id,
     flagId: built.flagId,
@@ -275,14 +296,19 @@ function recipeQuestion(recipe: QuestionRecipe): GeoQuizQuestion {
     optionCountries: built.countries ? order.map((i) => built.countries![i]) : undefined,
     laterFlagId: built.flagId ?? built.countries?.[0],
     answerIndex: order.indexOf(0),
+    typed,
   };
 }
 
 // Takeaways of data-built questions, kept from the moment they were built.
 const builtFacts = new Map<string, string>();
 
-/** Every question the quiz can ask: curated facts plus data-built ones. */
-export function getGeoQuizBankSize(): number {
+const TYPED_FACTS = FACT_POOL.filter((f) => factTyped(f));
+const TYPED_RECIPES = GENERATED_QUESTIONS.filter((r) => r.typed);
+
+/** Every question the quiz can ask at a difficulty: Hard only has the ones that can be typed. */
+export function getGeoQuizBankSize(difficulty: GeoDifficulty = 'medium'): number {
+  if (difficulty === 'hard') return TYPED_FACTS.length + TYPED_RECIPES.length;
   return FACT_POOL.length + GENERATED_QUESTIONS.length;
 }
 
@@ -331,13 +357,19 @@ function makeDrawer<T extends Drawable>(items: T[]) {
   };
 }
 
-function makeDrawers() {
+function makePool(facts: Fact[], recipes: QuestionRecipe[]) {
   return {
-    drawFacts: makeDrawer(FACT_POOL),
+    drawFacts: makeDrawer(facts),
     // Used only when a round happens to draw no easy question to open on.
-    drawEasyFact: makeDrawer(FACT_POOL.filter((f) => f.level === 'easy')),
-    drawRecipes: makeDrawer(GENERATED_QUESTIONS),
+    drawEasyFact: makeDrawer(facts.filter((f) => f.level === 'easy')),
+    drawRecipes: makeDrawer(recipes),
   };
+}
+type Pool = ReturnType<typeof makePool>;
+
+/** Every question, and the ones that can be typed (Hard and Mixed). */
+function makeDrawers() {
+  return { all: makePool(FACT_POOL, GENERATED_QUESTIONS), typed: makePool(TYPED_FACTS, TYPED_RECIPES) };
 }
 // Solo rounds share these, so questions don't repeat until a level is used up
 const soloDrawers = makeDrawers();
@@ -346,40 +378,83 @@ const soloDrawers = makeDrawers();
  * The same round on every phone for a given seed (GeoFacts challenges): fresh
  * draws, every random choice from the seed. Needs the same app version.
  */
-export function generateSeededGeoQuiz(count: number, seed: number): GeoQuizQuestion[] {
-  return withSeed(seed, () => generateGeoQuiz(count, makeDrawers()));
+export function generateSeededGeoQuiz(count: number, seed: number, difficulty: GeoDifficulty = 'medium'): GeoQuizQuestion[] {
+  return withSeed(seed, () => generateGeoQuiz(count, makeDrawers(), difficulty));
+}
+
+/** Puts an easy question first, so a round opens gently. */
+function openEasy(questions: GeoQuizQuestion[]): GeoQuizQuestion[] {
+  const opener = questions.findIndex((q) => q.level === 'easy');
+  if (opener > 0) [questions[0], questions[opener]] = [questions[opener], questions[0]];
+  return questions;
 }
 
 /**
- * A fresh set of quiz questions for one round. About three in five are
- * curated facts, the rest data-built questions (capitals, borders, cities and
- * so on). Both are drawn half easy, a third medium, with a hard or expert one
- * now and then. A round opens on an easy question.
- *
- * Flag-answerable facts are randomly split: some show the four countries as
- * flags (you must know the fact and the flag), the rest as names.
+ * Draws one round's questions from a pool: about three in five curated facts,
+ * the rest data-built (capitals, borders, cities and so on), opening on an
+ * easy one.
  */
-export function generateGeoQuiz(count = 10, drawers = soloDrawers): GeoQuizQuestion[] {
-  const { drawFacts, drawEasyFact, drawRecipes } = drawers;
-  const size = Math.min(count, getGeoQuizBankSize());
+function drawRound(size: number, pool: Pool): GeoQuizQuestion[] {
+  const { drawFacts, drawEasyFact, drawRecipes } = pool;
   const facts = drawFacts(Math.round(size * CURATED_RATIO));
   const recipes = drawRecipes(size - facts.length);
   // Top up with curated facts if the data-built ones run short.
   const extra = drawFacts(size - facts.length - recipes.length);
 
-  const questions = shuffle([...facts, ...extra].map(factQuestion).concat(recipes.map(recipeQuestion)));
-  const opener = questions.findIndex((q) => q.level === 'easy');
-  if (opener > 0) [questions[0], questions[opener]] = [questions[opener], questions[0]];
-  if (opener < 0 && questions.length > 0) {
+  const questions = openEasy(shuffle([...facts, ...extra].map(factQuestion).concat(recipes.map(recipeQuestion))));
+  if (questions.length > 0 && questions[0].level !== 'easy') {
     const easy = drawEasyFact(1)[0];
     if (easy && !questions.some((q) => q.id === `${TRIVIA_PREFIX}${easy.id}`)) questions[0] = factQuestion(easy);
   }
+  return questions;
+}
 
-  return questions.map((q) => {
-    if (!q.optionFlags) return q;
+/** The right answer and one other, in random order (Easy). */
+function twoOptions(q: GeoQuizQuestion): GeoQuizQuestion {
+  const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answerIndex);
+  const other = wrong[Math.floor(random() * wrong.length)];
+  const keep = random() < 0.5 ? [q.answerIndex, other] : [other, q.answerIndex];
+  const take = <T>(arr: T[] | undefined) => arr && keep.map((i) => arr[i]);
+  return {
+    ...q,
+    options: keep.map((i) => q.options[i]),
+    optionFlags: take(q.optionFlags),
+    optionCountries: take(q.optionCountries),
+    answerIndex: keep.indexOf(q.answerIndex),
+  };
+}
+
+/**
+ * A fresh set of quiz questions for one round, drawn half easy, a third
+ * medium, with a hard or expert one now and then. A round opens on an easy
+ * question.
+ *
+ * Easy cuts every question to two options. Hard draws only questions with one
+ * clear answer to type (a country or a capital). Mixed types about half.
+ * Picked questions about countries are randomly split: some show the
+ * countries as flags (you must know the fact and the flag), the rest as names.
+ */
+export function generateGeoQuiz(count = 10, drawers = soloDrawers, difficulty: GeoDifficulty = 'medium'): GeoQuizQuestion[] {
+  const size = Math.min(count, getGeoQuizBankSize(difficulty));
+  let typed: GeoQuizQuestion[] = [];
+  let picked: GeoQuizQuestion[] = [];
+  if (difficulty === 'hard') {
+    typed = drawRound(size, drawers.typed);
+  } else if (difficulty === 'mixed') {
+    typed = drawRound(Math.ceil(size / 2), drawers.typed);
+    const ids = new Set(typed.map((q) => q.id));
+    picked = drawRound(size, drawers.all).filter((q) => !ids.has(q.id)).slice(0, size - typed.length);
+  } else {
+    picked = drawRound(size, drawers.all);
+  }
+
+  const asTyped = typed.map((q) => ({ ...q, optionFlags: undefined }));
+  const asPicked = picked.map((q): GeoQuizQuestion => {
+    const plain = { ...q, typed: undefined };
     // Roll per question: flag-answer (hide any prompt flag) or name-answer.
-    return random() < FLAG_ANSWER_RATIO
-      ? { ...q, flagId: undefined }
-      : { ...q, optionFlags: undefined };
+    const rolled = !plain.optionFlags ? plain
+      : random() < FLAG_ANSWER_RATIO ? { ...plain, flagId: undefined } : { ...plain, optionFlags: undefined };
+    return difficulty === 'easy' ? twoOptions(rolled) : rolled;
   });
+  return difficulty === 'mixed' ? openEasy(shuffle([...asTyped, ...asPicked])) : [...asTyped, ...asPicked];
 }

@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput, Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import BackBar from '../components/BackBar';
 import SegBtn from '../components/SegBtn';
@@ -19,6 +19,11 @@ import ScreenContainer from '../components/ScreenContainer';
 import GameTopBar from '../components/GameTopBar';
 import ProgressSegments from '../components/ProgressSegments';
 import AnswerMark from '../components/AnswerMark';
+import AnswerSuggestions from '../components/AnswerSuggestions';
+import { checkAnswer, checkPlaceAnswer, suggestCountries } from '../utils/gameEngine';
+import { getAllFlags } from '../data';
+import { translateName } from '../data/countryNames';
+import { GeoDifficulty } from '../types';
 import IconTile from '../components/IconTile';
 import { confirmAction } from '../utils/confirm';
 import { useNavTabs } from '../hooks/useNavTabs';
@@ -80,6 +85,8 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
           challenge={route.params?.challenge}
           playerName={route.params?.playerName}
           hostChallenge={route.params?.hostChallenge}
+          difficulty={route.params?.difficulty ?? 'medium'}
+          count={route.params?.questionCount ?? GEO_QUIZ_COUNT}
           onExit={() => (navigation.canGoBack() ? navigation.goBack() : navigation.replace('Home'))}
         />
       </SafeAreaView>
@@ -193,31 +200,39 @@ export function BrowseView({ colors }: { colors: ThemeColors }) {
 // ─── Quiz view ───────────────────────────────────────────────
 // Opens straight on the first question. With friends, the round comes from a
 // seed so the same ten questions can be sent as a challenge.
-function QuizView({ colors, navigation, challenge, playerName, hostChallenge, onExit }: {
+function QuizView({ colors, navigation, challenge, playerName, hostChallenge, difficulty, count, onExit }: {
   colors: ThemeColors;
   navigation: Props['navigation'];
   challenge?: ChallengeData;
   playerName?: string;
   hostChallenge?: boolean;
+  difficulty: GeoDifficulty;
+  count: number;
   onExit: () => void;
 }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const seeded = !!challenge || !!hostChallenge;
+  // A friend's challenge is played at the difficulty it was sent with
+  const roundDifficulty: GeoDifficulty = challenge ? challenge.geoDifficulty ?? 'medium' : difficulty;
   const deal = (): { seed: number | null; questions: GeoQuizQuestion[] } => {
     if (challenge?.seed !== undefined) {
-      return { seed: challenge.seed, questions: generateSeededGeoQuiz(challengeLength(challenge), challenge.seed) };
+      return { seed: challenge.seed, questions: generateSeededGeoQuiz(challengeLength(challenge), challenge.seed, roundDifficulty) };
     }
     if (seeded) {
       const seed = Math.floor(Math.random() * 2 ** 31);
-      return { seed, questions: generateSeededGeoQuiz(GEO_QUIZ_COUNT, seed) };
+      return { seed, questions: generateSeededGeoQuiz(count, seed, roundDifficulty) };
     }
-    return { seed: null, questions: generateGeoQuiz(GEO_QUIZ_COUNT) };
+    return { seed: null, questions: generateGeoQuiz(count, undefined, roundDifficulty) };
   };
   const [round, setRound] = useState(deal);
   const questions = round.questions;
   const [phase, setPhase] = useState<QuizPhase>('playing');
   const [index, setIndex] = useState(0);
+  // The option picked, or for a typed answer the right one (or -1 when it was wrong)
   const [picked, setPicked] = useState<number | null>(null);
+  const [typedText, setTypedText] = useState('');
+  // Every country, for suggestions while typing a country's name
+  const namePairs = useMemo(() => getAllFlags().map((f) => ({ english: f.name, display: translateName(f.name) })), []);
   const [answers, setAnswers] = useState<{ correct: boolean; timeMs: number }[]>([]);
   const shownAt = useRef(Date.now());
   const score = answers.filter((a) => a.correct).length;
@@ -229,6 +244,7 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
     setRound(deal());
     setIndex(0);
     setPicked(null);
+    setTypedText('');
     setAnswers([]);
     shownAt.current = Date.now();
     setPhase('playing');
@@ -250,11 +266,8 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
     onExit();
   };
 
-  const pick = (i: number) => {
-    if (picked !== null) return;
+  const record = (i: number, correct: boolean) => {
     setPicked(i);
-    const q = questions[index];
-    const correct = i === q.answerIndex;
     setAnswers((a) => [...a, { correct, timeMs: Date.now() - shownAt.current }]);
     if (correct) {
       hapticCorrect();
@@ -264,6 +277,21 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
     }
   };
 
+  const pick = (i: number) => {
+    if (picked !== null) return;
+    record(i, i === questions[index].answerIndex);
+  };
+
+  // A typed answer: a country's name forgives slips like the flag quiz; a capital the same
+  const submitTyped = (text = typedText) => {
+    const q = questions[index];
+    if (picked !== null || !q.typed || !text.trim()) return;
+    Keyboard.dismiss();
+    setTypedText(text);
+    const correct = q.typed.kind === 'country' ? checkAnswer(text, q.typed.answer) : checkPlaceAnswer(text, q.typed.answer);
+    record(correct ? q.answerIndex : -1, correct);
+  };
+
   const next = () => {
     hapticTap();
     if (index + 1 >= questions.length) {
@@ -271,6 +299,7 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
     } else {
       setIndex((n) => n + 1);
       setPicked(null);
+      setTypedText('');
       shownAt.current = Date.now();
     }
   };
@@ -282,7 +311,7 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
     saveChallengeName(host);
     const data: ChallengeData = {
       hostName: host, mode: 'geofacts', timeLimit: 0, flagIds: [],
-      hostResults: answers, seed: round.seed, questionCount: questions.length,
+      hostResults: answers, seed: round.seed, questionCount: questions.length, geoDifficulty: roundDifficulty,
     };
     const code = encodeChallenge(data);
     if (!code) return;
@@ -292,7 +321,7 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
   // Keys pick an answer; Enter moves on, or plays again. Swipe left moves on.
   const playing = phase === 'playing';
   const quizSwipe = useGameControls({
-    optionCount: playing ? questions[index]?.options.length ?? 0 : 0,
+    optionCount: playing && !questions[index]?.typed ? questions[index]?.options.length ?? 0 : 0,
     canPick: playing && picked === null,
     onPick: pick,
     canContinue: !playing || picked !== null,
@@ -380,7 +409,8 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
     const laterFlag = q.laterFlagId && q.laterFlagId !== q.flagId && !q.optionCountries?.includes(q.laterFlagId)
       ? q.laterFlagId : undefined;
     return (
-      <ScrollView contentContainerStyle={styles.quizContent} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.quizContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* Every question has a picture: the country's flag, or the topic */}
         {!flagGrid && (
           <View style={styles.visual}>
@@ -396,10 +426,10 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
 
         <Text style={styles.prompt}>{q.prompt}</Text>
 
-        {flagGrid ? (
+        {q.typed ? renderTyped(q) : flagGrid ? (
           <View style={styles.optsGrid}>
             <View style={styles.optsRow}>{q.options.slice(0, 2).map((opt, i) => renderFlagOpt(q, opt, i))}</View>
-            <View style={styles.optsRow}>{q.options.slice(2, 4).map((opt, i) => renderFlagOpt(q, opt, i + 2))}</View>
+            {q.options.length > 2 && <View style={styles.optsRow}>{q.options.slice(2, 4).map((opt, i) => renderFlagOpt(q, opt, i + 2))}</View>}
           </View>
         ) : (
           <View style={styles.optsList}>{q.options.map((opt, i) => renderOpt(q, opt, i))}</View>
@@ -423,6 +453,60 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
           </PressableScale>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
+    );
+  }
+
+  // Typed: a box (with country suggestions above it) until answered, then the
+  // answer as a Correct row, and what was typed as Your pick when it was wrong
+  function renderTyped(q: GeoQuizQuestion) {
+    if (picked !== null) {
+      return (
+        <View style={styles.optsList}>
+          {renderOpt(q, q.options[q.answerIndex], q.answerIndex)}
+          {picked === -1 && (
+            <View style={[styles.optRow, styles.optWrong]} accessibilityLabel={`${typedText}, ${t('game.yourPick')}`}>
+              <Text style={styles.optRowText}>{typedText}</Text>
+              <AnswerMark kind="wrong" pinned={false} />
+            </View>
+          )}
+        </View>
+      );
+    }
+    const empty = !typedText.trim();
+    const suggestions = q.typed?.kind === 'country' ? suggestCountries(typedText, namePairs) : [];
+    return (
+      <View style={styles.typedBox}>
+        <AnswerSuggestions
+          items={suggestions.map((pair) => ({ key: pair.english, label: pair.display }))}
+          onPick={(english) => submitTyped(translateName(english))}
+        />
+        <TextInput
+          style={styles.typedInput}
+          value={typedText}
+          onChangeText={setTypedText}
+          placeholder={t('game.typePlaceholder')}
+          placeholderTextColor={colors.textTertiary}
+          autoCapitalize="words"
+          autoCorrect={false}
+          spellCheck={false}
+          autoComplete="off"
+          textContentType="none"
+          returnKeyType="done"
+          onSubmitEditing={() => submitTyped()}
+          accessibilityLabel={t('game.typePlaceholder')}
+        />
+        <PressableScale
+          style={[styles.primaryBtn, empty && styles.primaryBtnOff]}
+          onPress={() => submitTyped()}
+          disabled={empty}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.submit')}
+          accessibilityState={{ disabled: empty }}
+        >
+          <Text style={[styles.primaryBtnText, empty && styles.primaryBtnTextOff]}>{t('common.submit')}</Text>
+        </PressableScale>
+      </View>
     );
   }
 
@@ -582,6 +666,20 @@ const createStyles = (colors: ThemeColors) => {
 
     // Quiz
     quizWrap: { flex: 1 },
+    kbArea: { flex: 1 },
+    typedBox: { gap: spacing.md },
+    typedInput: {
+      outlineWidth: 0,
+      outlineStyle: 'solid', // no browser focus ring; the caret shows focus
+      backgroundColor: colors.surface,
+      padding: spacing.lg,
+      ...typography.body,
+      color: colors.text,
+      borderWidth: 1,
+      borderColor: colors.lineControl,
+      borderRadius: borderRadius.md,
+      textAlign: 'center',
+    },
     centerInfo: { alignItems: 'center' },
     counter: {
       fontFamily: fontFamily.display,

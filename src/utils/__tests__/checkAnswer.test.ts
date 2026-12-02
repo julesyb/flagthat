@@ -1,4 +1,5 @@
-import { checkAnswer, editDistance, suggestCountries } from '../gameEngine';
+import { checkAnswer, checkPlaceAnswer, editDistance, suggestCountries } from '../gameEngine';
+import { setLocale } from '../i18n';
 import { getAllFlags } from '../../data';
 
 describe('checkAnswer forgives small spelling slips', () => {
@@ -72,5 +73,24 @@ describe('suggestCountries', () => {
   });
   it('returns nothing for empty input', () => {
     expect(suggestCountries('  ', choices)).toEqual([]);
+  });
+});
+
+describe('checkPlaceAnswer', () => {
+  afterEach(() => setLocale('en'));
+  it('takes the capital, with small slips and any case or accents', () => {
+    expect(checkPlaceAnswer('Canberra', 'Canberra')).toBe(true);
+    expect(checkPlaceAnswer('canbera', 'Canberra')).toBe(true);
+    expect(checkPlaceAnswer('bogota', 'Bogotá')).toBe(true);
+  });
+  it('never takes another capital or an empty box', () => {
+    expect(checkPlaceAnswer('Sydney', 'Canberra')).toBe(false);
+    expect(checkPlaceAnswer('Vienna', 'Vilnius')).toBe(false);
+    expect(checkPlaceAnswer('  ', 'Paris')).toBe(false);
+  });
+  it('takes the local name too', () => {
+    setLocale('de');
+    expect(checkPlaceAnswer('Wien', 'Vienna')).toBe(true);
+    expect(checkPlaceAnswer('Vienna', 'Vienna')).toBe(true);
   });
 });
