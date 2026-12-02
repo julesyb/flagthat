@@ -45,9 +45,14 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
   const meName = me?.name;
   const meHost = me?.host;
 
+  // The name can arrive after joining: someone still typing it shows as joining
+  const selfRef = useRef<LivePlayer | null>(null);
+  selfRef.current = meId ? { id: meId, name: meName ?? '', host: !!meHost } : null;
+  const subscribed = useRef(false);
+
   useEffect(() => {
-    if (!meId || !meName) return;
-    const self: LivePlayer = { id: meId, name: meName, host: !!meHost };
+    if (!meId) return;
+    const self: LivePlayer = { id: meId, name: selfRef.current?.name ?? '', host: !!meHost };
     const channel = supabase().channel(`flagthat-live-${pin}`, {
       config: { broadcast: { self: true }, presence: { key: meId } },
     });
@@ -100,7 +105,8 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       .subscribe(async (s) => {
         if (s === 'SUBSCRIBED') {
           setStatus('joined');
-          await channel.track(self);
+          subscribed.current = true;
+          await channel.track(selfRef.current ?? self);
         } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') {
           setStatus('error');
         }
@@ -114,12 +120,20 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     }, HOST_WAIT_MS);
 
     return () => {
+      subscribed.current = false;
       if (hostTimer) clearTimeout(hostTimer);
       channel.untrack().catch(() => {});
       supabase().removeChannel(channel).catch(() => {});
       channelRef.current = null;
     };
-  }, [pin, meId, meName, meHost]);
+  }, [pin, meId, meHost]);
+
+  // A name typed after joining updates presence without leaving the room
+  useEffect(() => {
+    const channel = channelRef.current;
+    if (!channel || !subscribed.current || !meId) return;
+    channel.track({ id: meId, name: meName ?? '', host: !!meHost }).catch(() => {});
+  }, [meId, meName, meHost]);
 
   /** Host: deal a round to everyone in the room. */
   const startRound = useCallback((questions: LiveQuestion[]) => {

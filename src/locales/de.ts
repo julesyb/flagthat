@@ -544,6 +544,8 @@ const de: DeepPartial<TranslationStrings> = {
     offline: 'Spiel nicht erreichbar. Prüfe deine Verbindung.',
     noGame: 'Kein Spiel mit dieser PIN',
     waiting: 'Warte auf den Gastgeber',
+    joining: 'Kommt dazu',
+    waitingPlayers: 'Warten, bis alle da sind',
     start: 'Starten',
     again: 'Nochmal spielen',
     invite: 'Einladen',

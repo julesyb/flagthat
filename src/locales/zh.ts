@@ -543,6 +543,8 @@ const zh: DeepPartial<TranslationStrings> = {
     offline: '无法连接游戏，请检查网络。',
     noGame: '没有这个房间码的游戏',
     waiting: '等待房主开始',
+    joining: '正在加入',
+    waitingPlayers: '等待所有人加入',
     start: '开始',
     again: '再来一局',
     invite: '邀请',

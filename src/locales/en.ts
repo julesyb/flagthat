@@ -441,6 +441,8 @@ const en = {
     offline: 'Can\'t reach the game. Check your connection.',
     noGame: 'No game with that PIN',
     waiting: 'Waiting for the host',
+    joining: 'Joining',
+    waitingPlayers: 'Waiting for everyone to join',
     start: 'Start',
     again: 'Play again',
     invite: 'Invite',

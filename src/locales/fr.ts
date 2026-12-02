@@ -544,6 +544,8 @@ const fr: DeepPartial<TranslationStrings> = {
     offline: 'Impossible de joindre la partie. Vérifie ta connexion.',
     noGame: 'Aucune partie avec ce code',
     waiting: 'En attente de l\'hôte',
+    joining: 'Arrive',
+    waitingPlayers: 'En attente de tous les joueurs',
     start: 'Lancer',
     again: 'Rejouer',
     invite: 'Inviter',

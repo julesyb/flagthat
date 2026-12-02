@@ -15,7 +15,7 @@ import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
   generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
-  LivePlayer, LIVE_QUESTION_MS, LIVE_ROUND_SIZE,
+  LivePlayer, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
 import { recordLiveGame } from '../utils/liveStats';
@@ -62,9 +62,15 @@ export default function LiveScreen({ navigation, route }: Props) {
     getPlayerId().then((id) => setPlayerId(`${id}.${Math.random().toString(36).slice(2, 8)}`)).catch(() => {});
     getChallengeName().then((n) => { if (n.trim()) { setName(n.trim()); setNameDone(true); } }).catch(() => {});
   }, []);
-  const me: LivePlayer | null = playerId && nameDone ? { id: playerId, name, host: isHost } : null;
+  // In the room from the start; the name follows once typed
+  const me: LivePlayer | null = playerId ? { id: playerId, name: nameDone ? name : '', host: isHost } : null;
 
-  const { status, players, round, answers, noHost, startRound, answer } = useLiveRoom(pin, me);
+  const { status, players: everyone, round, answers, noHost, startRound, answer } = useLiveRoom(pin, me);
+  // Players with a name are in; the rest are still joining
+  const players = useMemo(() => everyone.filter((p) => !!p.name), [everyone]);
+  const joining = everyone.length - players.length;
+  // The host starts once everyone is in and there is someone to play
+  const canStart = players.length >= LIVE_MIN_PLAYERS && joining === 0;
 
   // One clock for the round, ticking only while a round runs
   const [now, setNow] = useState(Date.now());
@@ -163,9 +169,9 @@ export default function LiveScreen({ navigation, route }: Props) {
 
   const roster = (
     <View style={styles.roster} accessibilityLabel={t('live.players', { count: players.length })}>
-      {players.map((p) => (
+      {everyone.map((p) => (
         <View key={p.id} style={[styles.player, p.id === playerId && styles.playerMe]}>
-          <Text style={styles.playerName} numberOfLines={1}>{p.name}</Text>
+          <Text style={[styles.playerName, !p.name && styles.playerJoining]} numberOfLines={1}>{p.name || t('live.joining')}</Text>
         </View>
       ))}
     </View>
@@ -176,8 +182,9 @@ export default function LiveScreen({ navigation, route }: Props) {
     const final = round ? standings(players, answers, round.questions) : null;
     const hostFooter = isHost ? (
       <View style={styles.actions}>
-        <PressableScale style={styles.primary} onPress={deal} accessibilityRole="button" accessibilityLabel={final ? t('live.again') : t('live.start')}>
-          <Text style={styles.primaryText}>{final ? t('live.again') : t('live.start')}</Text>
+        {!canStart && <Text style={styles.note}>{t('live.waitingPlayers')}</Text>}
+        <PressableScale style={[styles.primary, !canStart && styles.disabled]} disabled={!canStart} onPress={deal} accessibilityRole="button" accessibilityLabel={final ? t('live.again') : t('live.start')} accessibilityState={{ disabled: !canStart }}>
+          <Text style={[styles.primaryText, !canStart && styles.disabledText]}>{final ? t('live.again') : t('live.start')}</Text>
         </PressableScale>
         <PressableScale style={styles.secondary} onPress={invite} accessibilityRole="button" accessibilityLabel={t('live.invite')}>
           <Text style={styles.secondaryText}>{t('live.invite')}</Text>
@@ -206,7 +213,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           <View style={styles.playersBlock}>
             <View style={styles.countRow}>
               <UsersIcon size={18} color={colors.textSecondary} />
-              <Text style={styles.count}>{players.length}</Text>
+              <Text style={styles.count}>{everyone.length}</Text>
             </View>
             {roster}
             {!isHost && <Text style={styles.note}>{t('live.waiting')}</Text>}
@@ -402,6 +409,7 @@ const createStyles = (colors: ThemeColors) => {
     },
     playerMe: { borderColor: colors.accentMark },
     playerName: { ...typography.bodyBold, color: colors.text, maxWidth: 160 },
+    playerJoining: { ...typography.body, color: colors.textTertiary },
     timer: { height: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.track, overflow: 'hidden' },
     timerFill: { height: '100%', backgroundColor: colors.accentMark },
     flagFrame: {

@@ -115,7 +115,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/components/ModeRow.tsx` - icon tile + title + line + chevron row (Daily, Challenge, Browse study)
 - `src/utils/live.ts` - live play: PINs, dealing a round, the shared clock (`phaseAt`), points, standings (unit tested)
 - `src/hooks/useLiveRoom.ts` - one live room: presence (who's in), the host's round, answers, catching up late joiners
-- `src/screens/LiveScreen.tsx` - name, lobby (big PIN, Invite, Start), countdown, flags, reveal with standings, final standings. Link: flagthat.app/l/PIN
+- `src/screens/LiveScreen.tsx` - name, lobby (big PIN, Invite, Start), countdown, flags, reveal with standings, final standings. Link: flagthat.app/l/PIN. Players are in the room while still typing their name (shown as Joining); Start waits until everyone is in and there are at least `LIVE_MIN_PLAYERS`
 - `src/utils/liveStats.ts` + `src/components/FriendsBoard.tsx` - saved live games and the Friends board on Stats (games, average place, wins, % right, time to right and wrong answers, head to head per friend). Only fetched once the player has played live
 - `src/utils/neighborPool.ts` - which countries a Neighbours round can use per region
 - `src/components/GameTopBar.tsx` — game screen header with score, streak, progress

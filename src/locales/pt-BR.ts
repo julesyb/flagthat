@@ -544,6 +544,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
     offline: 'Não foi possível conectar à partida. Verifique sua conexão.',
     noGame: 'Nenhuma partida com esse PIN',
     waiting: 'Esperando o anfitrião',
+    joining: 'Entrando',
+    waitingPlayers: 'Esperando todos entrarem',
     start: 'Começar',
     again: 'Jogar de novo',
     invite: 'Convidar',
