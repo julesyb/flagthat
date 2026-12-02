@@ -1,0 +1,369 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useTheme } from '../contexts/ThemeContext';
+import { spacing, typography, borderRadius, buildButtons, ThemeColors, fontFamily, fontSize } from '../utils/theme';
+import { RootStackParamList } from '../types/navigation';
+import { t } from '../utils/i18n';
+import { APP_URL } from '../utils/config';
+import { getChallengeName, saveChallengeName, getPlayerId } from '../utils/storage';
+import { shareMessage } from '../utils/share';
+import { confirmAction } from '../utils/confirm';
+import { hapticCorrect, hapticWrong, hapticTap } from '../utils/feedback';
+import { translateName } from '../data/countryNames';
+import {
+  generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor,
+  LivePlayer, LIVE_QUESTION_MS, LIVE_ROUND_SIZE,
+} from '../utils/live';
+import { useLiveRoom } from '../hooks/useLiveRoom';
+import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
+import ScreenContainer from '../components/ScreenContainer';
+import PressableScale from '../components/PressableScale';
+import FlagImage from '../components/FlagImage';
+import AnswerMark from '../components/AnswerMark';
+import ProgressSegments from '../components/ProgressSegments';
+import { CrossIcon, UsersIcon } from '../components/Icons';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
+
+const NAME_MAX = 20;
+const TICK_MS = 100;
+/** Standings rows shown mid-round. */
+const REVEAL_ROWS = 5;
+/** Standings show after every this many flags (and at the end), not after each one. */
+const STANDINGS_EVERY = 5;
+
+/**
+ * Live play: friends in one room answer the same flags at the same moment.
+ * Lobby (the PIN, who's in), then the round, then standings. Nothing is saved.
+ */
+export default function LiveScreen({ navigation, route }: Props) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const isHost = !!route.params?.host;
+  const [pin] = useState(() => route.params?.pin ?? generatePin());
+  const config = route.params?.config ?? { mode: 'medium' as const, category: 'all' as const };
+
+  // Who I am in the room: a saved name, or one typed here first
+  const [playerId, setPlayerId] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [nameDone, setNameDone] = useState(false);
+  useEffect(() => {
+    getPlayerId().then(setPlayerId).catch(() => {});
+    getChallengeName().then((n) => { if (n.trim()) { setName(n.trim()); setNameDone(true); } }).catch(() => {});
+  }, []);
+  const me: LivePlayer | null = playerId && nameDone ? { id: playerId, name, host: isHost } : null;
+
+  const { status, players, round, answers, noHost, startRound, answer } = useLiveRoom(pin, me);
+
+  // One clock for the round, ticking only while a round runs
+  const [now, setNow] = useState(Date.now());
+  const running = !!round;
+  useEffect(() => {
+    if (!running) return;
+    const id = setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => clearInterval(id);
+  }, [running]);
+  const phase = round ? phaseAt(now, round.startedAt, round.questions.length) : null;
+
+  // My pick for each flag of this round
+  const [picks, setPicks] = useState<Record<number, string>>({});
+  useEffect(() => { setPicks({}); }, [round?.id]);
+
+  const pick = (index: number, choice: string, msIn: number) => {
+    if (picks[index] !== undefined) return;
+    setPicks((p) => ({ ...p, [index]: choice }));
+    answer(index, choice, Math.round(msIn));
+  };
+
+  // The right/wrong haptic fires once, when the answer is shown
+  const revealed = useRef(-1);
+  useEffect(() => {
+    if (!round || phase?.kind !== 'reveal' || revealed.current === phase.index) return;
+    revealed.current = phase.index;
+    const mine = picks[phase.index];
+    if (mine === undefined) return;
+    if (isCorrect(round.questions[phase.index], mine)) hapticCorrect(); else hapticWrong();
+  }, [phase, picks, round]);
+
+  // Number keys answer, like solo rounds
+  useKeyShortcuts((key) => {
+    if (!round || phase?.kind !== 'question') return false;
+    const n = Number(key);
+    const q = round.questions[phase.index];
+    if (n >= 1 && n <= q.options.length) { pick(phase.index, q.options[n - 1], phase.msIn); return true; }
+    return false;
+  });
+
+  const leave = async () => {
+    const inRound = phase && phase.kind !== 'done';
+    if (inRound) {
+      const ok = await confirmAction({ title: t('live.leaveTitle'), message: t('live.leaveBody'), confirmLabel: t('game.leave'), cancelLabel: t('common.cancel'), destructive: true });
+      if (!ok) return;
+    }
+    if (navigation.canGoBack()) navigation.goBack(); else navigation.replace('Home');
+  };
+
+  const invite = () => {
+    hapticTap();
+    shareMessage(t('live.inviteMessage', { pin, link: `${APP_URL}/l/${pin}` }));
+  };
+
+  const saveName = () => {
+    const n = name.trim().slice(0, NAME_MAX);
+    if (!n) return;
+    setName(n);
+    saveChallengeName(n);
+    setNameDone(true);
+  };
+
+  const deal = () => { hapticTap(); startRound(dealLiveRound(config, LIVE_ROUND_SIZE)); };
+
+  // ── Name first ──
+  if (!nameDone) {
+    return (
+      <Shell styles={styles} onLeave={leave}>
+        <Text style={styles.title}>{t('live.yourName')}</Text>
+        <TextInput
+          style={styles.input}
+          value={name}
+          onChangeText={setName}
+          maxLength={NAME_MAX}
+          autoFocus
+          returnKeyType="go"
+          onSubmitEditing={saveName}
+          placeholder={t('live.namePlaceholder')}
+          placeholderTextColor={colors.textTertiary}
+          accessibilityLabel={t('live.yourName')}
+        />
+        <PressableScale style={[styles.primary, !name.trim() && styles.disabled]} disabled={!name.trim()} onPress={saveName} accessibilityRole="button" accessibilityLabel={t('live.join')}>
+          <Text style={[styles.primaryText, !name.trim() && styles.disabledText]}>{t('live.join')}</Text>
+        </PressableScale>
+      </Shell>
+    );
+  }
+
+  const roster = (
+    <View style={styles.roster} accessibilityLabel={t('live.players', { count: players.length })}>
+      {players.map((p) => (
+        <View key={p.id} style={[styles.player, p.id === playerId && styles.playerMe]}>
+          <Text style={styles.playerName} numberOfLines={1}>{p.name}</Text>
+        </View>
+      ))}
+    </View>
+  );
+
+  // ── Lobby: before the first round, or after one ends ──
+  if (!round || !phase || phase.kind === 'done') {
+    const final = round ? standings(players, answers, round.questions) : null;
+    const hostFooter = isHost ? (
+      <View style={styles.actions}>
+        <PressableScale style={styles.primary} onPress={deal} accessibilityRole="button" accessibilityLabel={final ? t('live.again') : t('live.start')}>
+          <Text style={styles.primaryText}>{final ? t('live.again') : t('live.start')}</Text>
+        </PressableScale>
+        <PressableScale style={styles.secondary} onPress={invite} accessibilityRole="button" accessibilityLabel={t('live.invite')}>
+          <Text style={styles.secondaryText}>{t('live.invite')}</Text>
+        </PressableScale>
+      </View>
+    ) : undefined;
+    return (
+      <Shell styles={styles} onLeave={leave} footer={hostFooter} centered={!final}>
+        {final ? (
+          <>
+            <Text style={styles.title}>{t('live.standings')}</Text>
+            <StandingsList rows={final} meId={playerId} styles={styles} />
+          </>
+        ) : (
+          <View style={styles.pinBlock}>
+            <Text style={styles.pinLabel}>{t('live.pin')}</Text>
+            <Text style={styles.pin} accessibilityLabel={pin.split('').join(' ')}>{pin}</Text>
+          </View>
+        )}
+
+        {status === 'error' ? (
+          <Text style={styles.note}>{t('live.offline')}</Text>
+        ) : noHost && !isHost ? (
+          <Text style={styles.note}>{t('live.noGame')}</Text>
+        ) : !final && (
+          <View style={styles.playersBlock}>
+            <View style={styles.countRow}>
+              <UsersIcon size={18} color={colors.textSecondary} />
+              <Text style={styles.count}>{players.length}</Text>
+            </View>
+            {roster}
+            {!isHost && <Text style={styles.note}>{t('live.waiting')}</Text>}
+          </View>
+        )}
+        {final && !isHost && <Text style={styles.note}>{t('live.waiting')}</Text>}
+      </Shell>
+    );
+  }
+
+  // ── 3, 2, 1 ──
+  if (phase.kind === 'countdown') {
+    return (
+      <Shell styles={styles} onLeave={leave} centered>
+        <Text style={styles.countdown} accessibilityLiveRegion="polite">{Math.ceil(phase.msLeft / 1000)}</Text>
+      </Shell>
+    );
+  }
+
+  // ── A flag, then its answer and the standings ──
+  const index = phase.index;
+  const q = round.questions[index];
+  const answerName = correctName(q);
+  const showAnswer = phase.kind === 'reveal';
+  const mine = picks[index];
+  const done = round.questions.map((qq, i) => (i < index || (i === index && showAnswer)) && picks[i] !== undefined && isCorrect(qq, picks[i]));
+  const answeredCount = answers.filter((a) => a.index === index).length;
+  const pct = phase.kind === 'question' ? phase.msLeft / LIVE_QUESTION_MS : 0;
+  const checkIn = showAnswer && ((index + 1) % STANDINGS_EVERY === 0 || index === round.questions.length - 1);
+  const rows = checkIn ? standings(players, answers, round.questions, index + 1) : [];
+
+  return (
+    <Shell styles={styles} onLeave={leave}>
+      <ProgressSegments total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />
+      <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
+
+      <View style={styles.flagFrame}>
+        <FlagImage countryCode={q.flagId} size="hero" hideLabel transition={0} />
+      </View>
+
+      <View style={styles.options}>
+        {q.options.map((opt) => {
+          const chosen = mine === opt;
+          const right = showAnswer && opt === answerName;
+          const wrong = showAnswer && chosen && opt !== answerName;
+          return (
+            <PressableScale
+              key={opt}
+              haptic={false}
+              style={[styles.option, chosen && !showAnswer && styles.optionPicked, right && styles.optionRight, wrong && styles.optionWrong]}
+              disabled={showAnswer || mine !== undefined}
+              onPress={() => phase.kind === 'question' && pick(index, opt, phase.msIn)}
+              accessibilityRole="button"
+              accessibilityLabel={translateName(opt)}
+              accessibilityState={{ selected: chosen, disabled: showAnswer || mine !== undefined }}
+            >
+              <Text style={styles.optionText} numberOfLines={1}>{translateName(opt)}</Text>
+              {right ? <AnswerMark kind="correct" /> : wrong ? <AnswerMark kind="wrong" /> : null}
+            </PressableScale>
+          );
+        })}
+      </View>
+
+      {showAnswer ? (
+        <>
+          {mine !== undefined && isCorrect(q, mine) && (
+            <Text style={styles.gain}>+{pointsFor(true, answers.find((a) => a.playerId === playerId && a.index === index)?.ms ?? LIVE_QUESTION_MS)}</Text>
+          )}
+          {checkIn && <StandingsList rows={rows.slice(0, REVEAL_ROWS)} meId={playerId} styles={styles} />}
+        </>
+      ) : (
+        <Text style={styles.note}>{t('live.answered', { count: answeredCount, total: players.length })}</Text>
+      )}
+    </Shell>
+  );
+}
+
+function Shell({ children, styles, onLeave, centered, footer }: {
+  children: React.ReactNode; styles: ReturnType<typeof createStyles>; onLeave: () => void; centered?: boolean; footer?: React.ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.top}>
+        <PressableScale onPress={onLeave} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('game.leave')}>
+          <CrossIcon size={22} color={colors.textSecondary} />
+        </PressableScale>
+      </View>
+      <ScrollView contentContainerStyle={[styles.content, centered && styles.centered]} keyboardShouldPersistTaps="handled">
+        <ScreenContainer>{children}</ScreenContainer>
+      </ScrollView>
+      {footer ? <View style={styles.footer}><ScreenContainer>{footer}</ScreenContainer></View> : null}
+    </SafeAreaView>
+  );
+}
+
+function StandingsList({ rows, meId, styles }: {
+  rows: ReturnType<typeof standings>; meId: string | null; styles: ReturnType<typeof createStyles>;
+}) {
+  return (
+    <View style={styles.standings}>
+      {rows.map((r) => (
+        <View key={r.player.id} style={[styles.standRow, r.player.id === meId && styles.standRowMe]}>
+          <Text style={styles.standRank}>{r.rank}</Text>
+          <Text style={styles.standName} numberOfLines={1}>{r.player.name}</Text>
+          <Text style={styles.standPoints}>{r.points}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, alignItems: 'flex-start' },
+    content: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
+    footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.lg, borderTopWidth: 1, borderTopColor: colors.line },
+    pinBlock: { alignItems: 'center', gap: spacing.xs },
+    playersBlock: { alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
+    centered: { flexGrow: 1, justifyContent: 'center' },
+    title: { ...typography.title, color: colors.text, textAlign: 'center' },
+    pinLabel: { ...typography.bodyBold, color: colors.textSecondary, textAlign: 'center' },
+    pin: { fontFamily: fontFamily.display, fontSize: fontSize.hero, letterSpacing: spacing.sm, color: colors.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
+    countdown: { fontFamily: fontFamily.display, fontSize: fontSize.hero * 1.5, color: colors.text, textAlign: 'center' },
+    input: {
+      ...typography.body, color: colors.text, textAlign: 'center',
+      minHeight: 56, paddingHorizontal: spacing.md,
+      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md,
+    },
+    primary: { ...btn.primary },
+    primaryText: { ...btn.primaryText },
+    secondary: { ...btn.secondary },
+    secondaryText: { ...btn.secondaryText },
+    disabled: { ...btn.disabled },
+    disabledText: { ...btn.disabledText },
+    actions: { gap: spacing.sm },
+    note: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },
+    countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+    count: { ...typography.bodyBold, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
+    roster: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center' },
+    player: {
+      paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
+      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.full,
+    },
+    playerMe: { borderColor: colors.accentMark },
+    playerName: { ...typography.bodyBold, color: colors.text, maxWidth: 160 },
+    timer: { height: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.track, overflow: 'hidden' },
+    timerFill: { height: '100%', backgroundColor: colors.accentMark },
+    flagFrame: {
+      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.lg,
+      padding: spacing.sm, alignItems: 'center',
+    },
+    options: { gap: spacing.xs },
+    option: {
+      backgroundColor: colors.surface, paddingHorizontal: spacing.md, minHeight: 52,
+      flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+      borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md,
+    },
+    optionPicked: { borderColor: colors.accentMark },
+    optionRight: { backgroundColor: colors.successBg, borderColor: colors.success },
+    optionWrong: { backgroundColor: colors.errorBg, borderColor: colors.error },
+    optionText: { ...typography.bodyBold, color: colors.text, flex: 1 },
+    gain: { ...typography.heading, color: colors.successText, textAlign: 'center' },
+    standings: { gap: spacing.xs },
+    standRow: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+      paddingHorizontal: spacing.md, minHeight: 48,
+      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.md,
+    },
+    standRowMe: { borderColor: colors.accentMark },
+    standRank: { ...typography.bodyBold, color: colors.textSecondary, width: spacing.lg, fontVariant: ['tabular-nums'] },
+    standName: { ...typography.bodyBold, color: colors.text, flex: 1 },
+    standPoints: { fontFamily: fontFamily.uiLabel, fontSize: fontSize.body, color: colors.text, fontVariant: ['tabular-nums'] },
+  });
+};

@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';
-import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
@@ -18,6 +17,7 @@ import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHist
 import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
+import { normalisePin } from '../utils/live';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JoinChallenge'>;
 
@@ -164,6 +164,13 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
     await shareMessage(message);
   };
 
+  // A five-letter PIN joins a live game; anything longer is a challenge code
+  const livePin = normalisePin(code);
+  const joinLive = () => {
+    if (!livePin) return;
+    navigation.navigate('Live', { pin: livePin });
+  };
+
   const hostScore = preview
     ? preview.hostResults.filter((r) => r.correct).length
     : 0;
@@ -176,48 +183,44 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <ScreenContainer>
-          {/* ── EMPTY STATE: No code entered ── */}
+          {/* ── JOIN: one box takes a live PIN or a challenge code ── */}
           {!preview && (
             <View style={styles.emptyState}>
-              <View style={styles.iconCircle}>
-                <IconTile size="lg">{(c, sz) => <LinkIcon size={sz} color={c} />}</IconTile>
-              </View>
-              <Text style={styles.title}>{t('challenge.challengeFriend')}</Text>
-              <Text style={styles.subtitle}>{t('challenge.startSubtitle')}</Text>
-              <PressableScale
-                style={styles.startButton}
-                onPress={() => navigation.navigate('GameSetup', { withFriends: true })}
-                accessibilityRole="button"
-                accessibilityLabel={t('challenge.startChallenge')}
-              >
-                <Text style={styles.startButtonText}>{t('challenge.startChallenge')}</Text>
-              </PressableScale>
-
-              {/* Joining a friend's challenge */}
-              <Text style={styles.haveCode}>{t('challenge.haveCode')}</Text>
-              <Text style={styles.subtitle}>{t('challenge.joinSubtitle')}</Text>
+              <Text style={styles.title}>{t('challenge.joinGame')}</Text>
 
               <TextInput
                 style={styles.codeInput}
                 value={code}
                 onChangeText={setCode}
-                placeholder={t('challenge.codePlaceholder')}
+                placeholder={t('challenge.pinOrCode')}
                 placeholderTextColor={colors.textTertiary}
-                autoCapitalize="none"
+                autoCapitalize="characters"
                 autoCorrect={false}
-                returnKeyType="next"
+                returnKeyType="go"
+                onSubmitEditing={() => { if (livePin) joinLive(); }}
                 multiline={false}
-                accessibilityLabel={t('challenge.codePlaceholder')}
+                accessibilityLabel={t('challenge.pinOrCode')}
               />
 
-              {code.trim().length > 0 && decoded?.status === 'invalid' && (
-                <Text style={styles.error}>{t('challenge.invalidCode')}</Text>
+              {livePin ? (
+                <PressableScale
+                  style={styles.startButton}
+                  onPress={joinLive}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('live.join')}
+                >
+                  <Text style={styles.startButtonText}>{t('live.join')}</Text>
+                </PressableScale>
+              ) : (
+                <>
+                  {code.trim().length > 0 && decoded?.status === 'invalid' && (
+                    <Text style={styles.error}>{t('challenge.invalidCode')}</Text>
+                  )}
+                  {decoded?.status === 'unsupported' && (
+                    <Text style={styles.error}>{t('challenge.unsupportedCode')}</Text>
+                  )}
+                </>
               )}
-              {decoded?.status === 'unsupported' && (
-                <Text style={styles.error}>{t('challenge.unsupportedCode')}</Text>
-              )}
-
-              <Text style={styles.hint}>{t('challenge.codeHint')}</Text>
             </View>
           )}
 

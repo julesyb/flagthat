@@ -26,6 +26,7 @@ import CapitalConnectionScreen from './src/screens/CapitalConnectionScreen';
 import GeoFactsScreen from './src/screens/GeoFactsScreen';
 import OnboardingScreen from './src/screens/OnboardingScreen';
 import JoinChallengeScreen from './src/screens/JoinChallengeScreen';
+import LiveScreen from './src/screens/LiveScreen';
 import ChallengeResponseScreen from './src/screens/ChallengeResponseScreen';
 import DailyShareReceiveScreen from './src/screens/DailyShareReceiveScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
@@ -88,6 +89,8 @@ const linking = {
     screens: {
       // React Navigation already URL-decodes params. Decoding again throws on a stray "%".
       JoinChallenge: { path: 'c/:code' },
+      // A live room: flagthat.app/l/PIN joins it
+      Live: { path: 'l/:pin', parse: { host: () => undefined, config: () => undefined }, stringify: { host: () => '', config: () => '' } },
       ChallengeResponse: { path: 'r/:code' },
       DailyShareReceive: { path: 'd/:code' },
       Game: { path: 'Game', ...gameScreenConfig },
@@ -300,6 +303,11 @@ function AppContent() {
           options={({ navigation }) => ({
             headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
           })}
+        />
+        <Stack.Screen
+          name="Live"
+          component={LiveScreen}
+          options={{ headerShown: false, gestureEnabled: false }}
         />
         <Stack.Screen
           name="JoinChallenge"

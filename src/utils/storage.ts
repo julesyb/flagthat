@@ -23,6 +23,7 @@ const SKILL_LEVEL_KEY = '@flagsareus_skill_level';
 const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
 const DAILY_FACT_KEY = '@flagsareus_daily_fact';
+const PLAYER_ID_KEY = '@flagsareus_player_id';
 
 // ─── Challenge Name ─────────────────────────────────────────
 export async function getChallengeName(): Promise<string> {
@@ -36,6 +37,18 @@ export async function saveChallengeName(name: string): Promise<void> {
   try {
     await AsyncStorage.setItem(CHALLENGE_NAME_KEY, name);
   } catch { /* ignore */ }
+}
+
+// ─── Player id (live play) ─────────────────────────────────
+/** A random id for this install, so a live room can tell players apart. Not tied to any person. */
+export async function getPlayerId(): Promise<string> {
+  try {
+    const val = await AsyncStorage.getItem(PLAYER_ID_KEY);
+    if (val) return val;
+  } catch { /* fall through */ }
+  const id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  try { await AsyncStorage.setItem(PLAYER_ID_KEY, id); } catch { /* ignore */ }
+  return id;
 }
 
 // ─── Badge Tracking Data ───────────────────────────────────

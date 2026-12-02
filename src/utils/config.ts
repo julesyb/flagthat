@@ -2,6 +2,11 @@
 export const APP_DOMAIN = 'flagthat.app';
 export const APP_URL = `https://${APP_DOMAIN}`;
 
+// Live play runs on Supabase Realtime (project knowthat.app, schema flagthat).
+// The publishable key is meant to ship in apps; access is limited by the project's rules.
+export const SUPABASE_URL = 'https://uhdnpoiyupiytqweuifp.supabase.co';
+export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_eIpEyO337oxP5CZUkYT-qg_LscwSW-R';
+
 // ---- Game constants ----
 export const MS_PER_DAY = 86400000;
 export const DAILY_QUESTION_COUNT = 10;

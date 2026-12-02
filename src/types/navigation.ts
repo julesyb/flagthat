@@ -24,6 +24,8 @@ export type RootStackParamList = {
   Browse: { region?: string } | undefined;
   Atlas: { region?: import('./index').BaselineRegionId } | undefined;
   JoinChallenge: { code?: string } | undefined;
+  /** A live room. The host comes with the round's settings; guests with a PIN. */
+  Live: { pin?: string; host?: boolean; config?: Pick<import('./index').GameConfig, 'mode' | 'category'> } | undefined;
   ChallengeResponse: { code?: string } | undefined;
   DailyShareReceive: { code?: string } | undefined;
 };

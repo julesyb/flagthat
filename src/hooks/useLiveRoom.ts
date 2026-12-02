@@ -1,0 +1,148 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { supabase } from '../utils/supabase';
+import { LiveAnswer, LivePlayer, LiveQuestion, roundLengthMs } from '../utils/live';
+
+/** Seconds a guest waits for a host before the PIN is called out as empty. */
+const HOST_WAIT_MS = 6000;
+
+interface RoundState {
+  id: string;
+  questions: LiveQuestion[];
+  /** When the round started, on this phone's clock. */
+  startedAt: number;
+}
+
+interface RoundMessage {
+  id: string;
+  questions: LiveQuestion[];
+  /** How long ago the round started, so late joiners land on the same flag. */
+  elapsedMs: number;
+  answers: LiveAnswer[];
+}
+
+export type LiveStatus = 'connecting' | 'joined' | 'error';
+
+/**
+ * One live room: a Realtime channel named after the PIN. Presence says who is
+ * in; the host broadcasts each round; everyone broadcasts their answers. No
+ * data is stored: when the last player leaves, the room is gone.
+ */
+export function useLiveRoom(pin: string, me: LivePlayer | null) {
+  const [status, setStatus] = useState<LiveStatus>('connecting');
+  const [players, setPlayers] = useState<LivePlayer[]>([]);
+  const [round, setRound] = useState<RoundState | null>(null);
+  const [answers, setAnswers] = useState<LiveAnswer[]>([]);
+  const [noHost, setNoHost] = useState(false);
+  const channelRef = useRef<RealtimeChannel | null>(null);
+  // Latest values for the presence handler, which is set up once
+  const roundRef = useRef<RoundState | null>(null);
+  const answersRef = useRef<LiveAnswer[]>([]);
+  roundRef.current = round;
+  answersRef.current = answers;
+
+  const meId = me?.id;
+  const meName = me?.name;
+  const meHost = me?.host;
+
+  useEffect(() => {
+    if (!meId || !meName) return;
+    const self: LivePlayer = { id: meId, name: meName, host: !!meHost };
+    const channel = supabase().channel(`flagthat-live-${pin}`, {
+      config: { broadcast: { self: true }, presence: { key: meId } },
+    });
+    channelRef.current = channel;
+
+    const syncPlayers = () => {
+      const state = channel.presenceState<LivePlayer>();
+      const list = Object.values(state)
+        .map((metas) => metas[0])
+        .filter((p): p is LivePlayer & { presence_ref: string } => !!p && typeof p.id === 'string')
+        .map(({ id, name, host }) => ({ id, name, host }));
+      setPlayers(list);
+      if (list.some((p) => p.host)) setNoHost(false);
+    };
+
+    const applyRound = (msg: RoundMessage) => {
+      const next = { id: msg.id, questions: msg.questions, startedAt: Date.now() - msg.elapsedMs };
+      setRound((cur) => (cur && cur.id === msg.id ? cur : next));
+      setAnswers((cur) => {
+        // A new round clears old answers; a resync merges what was missed
+        const base = roundRef.current && roundRef.current.id === msg.id ? cur : [];
+        const keys = new Set(base.map((a) => `${a.playerId}:${a.index}`));
+        return [...base, ...msg.answers.filter((a) => !keys.has(`${a.playerId}:${a.index}`))];
+      });
+    };
+
+    channel
+      .on('presence', { event: 'sync' }, syncPlayers)
+      .on('presence', { event: 'join' }, () => {
+        syncPlayers();
+        // The host brings anyone who joins mid-round up to date
+        const r = roundRef.current;
+        if (self.host && r && Date.now() - r.startedAt < roundLengthMs(r.questions.length)) {
+          channel.send({
+            type: 'broadcast',
+            event: 'round',
+            payload: { id: r.id, questions: r.questions, elapsedMs: Date.now() - r.startedAt, answers: answersRef.current } satisfies RoundMessage,
+          });
+        }
+      })
+      .on('presence', { event: 'leave' }, syncPlayers)
+      .on('broadcast', { event: 'round' }, ({ payload }) => applyRound(payload as RoundMessage))
+      .on('broadcast', { event: 'answer' }, ({ payload }) => {
+        const a = payload as LiveAnswer & { roundId: string };
+        if (!roundRef.current || a.roundId !== roundRef.current.id) return;
+        setAnswers((cur) => (cur.some((x) => x.playerId === a.playerId && x.index === a.index)
+          ? cur
+          : [...cur, { playerId: a.playerId, index: a.index, choice: a.choice, ms: a.ms }]));
+      })
+      .subscribe(async (s) => {
+        if (s === 'SUBSCRIBED') {
+          setStatus('joined');
+          await channel.track(self);
+        } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') {
+          setStatus('error');
+        }
+      });
+
+    // A guest with no host in the room after a few seconds has the wrong PIN
+    const hostTimer = self.host ? undefined : setTimeout(() => {
+      const state = channel.presenceState<LivePlayer>();
+      const hasHost = Object.values(state).some((metas) => metas[0]?.host);
+      if (!hasHost) setNoHost(true);
+    }, HOST_WAIT_MS);
+
+    return () => {
+      if (hostTimer) clearTimeout(hostTimer);
+      channel.untrack().catch(() => {});
+      supabase().removeChannel(channel).catch(() => {});
+      channelRef.current = null;
+    };
+  }, [pin, meId, meName, meHost]);
+
+  /** Host: deal a round to everyone in the room. */
+  const startRound = useCallback((questions: LiveQuestion[]) => {
+    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    setAnswers([]);
+    setRound({ id, questions, startedAt: Date.now() });
+    channelRef.current?.send({
+      type: 'broadcast',
+      event: 'round',
+      payload: { id, questions, elapsedMs: 0, answers: [] } satisfies RoundMessage,
+    });
+  }, []);
+
+  /** Send this player's answer to the current flag. */
+  const answer = useCallback((index: number, choice: string, ms: number) => {
+    const r = roundRef.current;
+    if (!r || !meId) return;
+    channelRef.current?.send({
+      type: 'broadcast',
+      event: 'answer',
+      payload: { roundId: r.id, playerId: meId, index, choice, ms },
+    });
+  }, [meId]);
+
+  return { status, players, round, answers, noHost, startRound, answer };
+}

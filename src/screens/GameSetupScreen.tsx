@@ -14,7 +14,7 @@ import {
   CATEGORIES,
   GameConfig,
 } from '../types';
-import { getCategoryCount, getTotalFlagCount } from '../data';
+import { getCategoryCount } from '../data';
 import { getNeighborPool, MIN_NEIGHBOR_POOL } from '../utils/neighborPool';
 import { RootStackParamList } from '../types/navigation';
 import BottomNav from '../components/BottomNav';
@@ -63,6 +63,8 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
 
 /** Games a friend can play from a challenge link. */
 const FRIEND_MODES = new Set<SetupMode>(['quiz', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection']);
+/** Games that can be played live, everyone at once. */
+const LIVE_MODES = new Set<SetupMode>(['quiz']);
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
   { key: 'easy', labelKey: 'common.easy' },
@@ -83,6 +85,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [displayMode, setDisplayMode] = useState<DisplayMode>('flag');
   // Playing with friends is playing on your own, then sending the same round to them
   const [withFriends, setWithFriends] = useState(!!route.params?.withFriends);
+  // With friends: everyone at once (live), or the same round sent to play later
+  const [live, setLive] = useState(true);
   useEffect(() => {
     if (route.params?.withFriends !== undefined) setWithFriends(route.params.withFriends);
   }, [route.params?.withFriends]);
@@ -113,7 +117,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
 
-  const totalFlags = getTotalFlagCount();
   const isFacts = setupMode === 'facts';
   const isFlagPuzzle = setupMode === 'flagpuzzle';
   const isTimeAttack = setupMode === 'timeattack';
@@ -161,6 +164,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   };
 
   const startGame = () => {
+    if (isLive) {
+      navigation.navigate('Live', { host: true, config: { mode: difficulty, category: 'all' } });
+      return;
+    }
     if (isFacts) {
       navigation.navigate('GeoFacts');
       return;
@@ -179,7 +186,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       ...(showGuessLimit && guessLimit > 0 && { guessLimit }),
       ...((isTimeAttack || isCapitalConnection) && { difficulty }),
       // Results then leads with Send challenge
-      ...(withFriends && { hostChallenge: true }),
+      ...(friends && { hostChallenge: true }),
     };
 
     if (isTimeAttack) {
@@ -223,18 +230,17 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
   }, [availableFlags, questionCount, questionCountAll]);
 
+  // The same questions every time: game, who, how, rules. Where you came from only preselects.
+  const canPlayFriends = FRIEND_MODES.has(setupMode);
+  const canPlayLive = LIVE_MODES.has(setupMode);
+  const friends = withFriends && canPlayFriends;
+  const isLive = friends && live && canPlayLive;
   const showQuestionCount = !isTimeAttack && !isFlagPuzzle && !isFacts && filterType !== 'theme';
 
-  // With friends, only games a friend can play from a link
-  const visibleModes = withFriends
-    ? SETUP_MODES.filter((m) => FRIEND_MODES.has(m.key))
-    : SETUP_MODES;
-  useEffect(() => {
-    if (withFriends && !FRIEND_MODES.has(setupMode)) setSetupMode('quiz');
-  }, [withFriends, setupMode]);
-
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
-  const startButtonLabel = withFriends
+  const startButtonLabel = isLive
+    ? t('live.create')
+    : friends
     ? t('challenge.startChallenge')
     : isQuiz
       ? t('setup.startQuiz')
@@ -251,38 +257,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {/* Screen title */}
         <Text style={styles.screenTitle}>{t('setup.chooseYourGame')}</Text>
 
-        {/* Who you play: on your own, or the same round sent to friends */}
-        <View style={styles.whoRow}>
-          <SegBtn
-            label={t('setup.onYourOwn')}
-            active={!withFriends}
-            onPress={() => setWithFriends(false)}
-            trailing={(c) => <UserIcon size={18} color={c} />}
-          />
-          <SegBtn
-            label={t('setup.withFriends')}
-            active={withFriends}
-            onPress={() => setWithFriends(true)}
-            trailing={(c) => <UsersIcon size={18} color={c} />}
-          />
-        </View>
-        {withFriends && (
-          <View style={styles.friendsNote}>
-            <Text style={styles.friendsNoteText}>{t('setup.friendsHow')}</Text>
-            <PressableScale
-              onPress={() => navigation.navigate('JoinChallenge')}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('challenge.haveCode')}
-            >
-              <Text style={styles.friendsLink}>{t('challenge.haveCode')}</Text>
-            </PressableScale>
-          </View>
-        )}
-
-        {/* Game Mode Grid */}
+        {/* 1. Game (the title asks it): always the full grid */}
         <View style={styles.modeGrid}>
-          {visibleModes.map((m) => {
+          {SETUP_MODES.map((m) => {
             const isActive = setupMode === m.key;
             return (
               <PressableScale
@@ -308,6 +285,54 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           })}
         </View>
 
+        {/* 2. Play with: on your own, or friends (games a friend can play) */}
+        {canPlayFriends && (
+          <>
+            <Text style={styles.stepLabel}>{t('setup.stepWho')}</Text>
+            <View style={styles.whoRow}>
+              <SegBtn
+                label={t('setup.onYourOwn')}
+                active={!friends}
+                onPress={() => setWithFriends(false)}
+                trailing={(c) => <UserIcon size={18} color={c} />}
+              />
+              <SegBtn
+                label={t('setup.withFriends')}
+                active={friends}
+                onPress={() => setWithFriends(true)}
+                trailing={(c) => <UsersIcon size={18} color={c} />}
+              />
+            </View>
+          </>
+        )}
+
+        {/* 3. How: everyone at once, or the same round played in turn */}
+        {friends && (
+          <>
+            <View style={styles.stepRow}>
+              <Text style={[styles.stepLabel, styles.stepLabelInRow]}>{t('setup.stepHow')}</Text>
+              <PressableScale
+                onPress={() => navigation.navigate('JoinChallenge')}
+                hitSlop={12}
+                accessibilityRole="button"
+                accessibilityLabel={t('challenge.haveCode')}
+              >
+                <Text style={styles.friendsLink}>{t('challenge.haveCode')}</Text>
+              </PressableScale>
+            </View>
+            <View style={styles.whoRow}>
+              {canPlayLive && (
+                <SegBtn label={t('setup.live')} active={isLive} onPress={() => setLive(true)} />
+              )}
+              <SegBtn label={t('setup.takeTurns')} active={!isLive} onPress={() => setLive(false)} />
+            </View>
+          </>
+        )}
+
+        {/* 4. Rules */}
+        {!isFacts && <Text style={styles.stepLabel}>{t('setup.stepRules')}</Text>}
+
+
         {/* Difficulty hero section */}
         {showDifficulty && (
           <View style={styles.diffSection}>
@@ -326,7 +351,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         )}
 
         {/* Options card */}
-        {!isFacts && (
+        {!isFacts && !isLive && (
         <>
         {!showDifficulty && <View style={styles.configCardSpacing} />}
         <ConfigCard>
@@ -403,7 +428,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {/* Filter */}
         {!isImpostor && (<>
         <Text style={styles.sectionLabel}>{t('setup.filter')}</Text>
-        <Text style={styles.filterHint}>{t('setup.filterDesc', { count: totalFlags })}</Text>
 
         <View style={styles.filterTypeRow}>
           {(['region', 'theme'] as CategoryType[]).map((type) => {
@@ -492,20 +516,23 @@ const createStyles = (colors: ThemeColors) => {
   whoRow: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginBottom: spacing.md,
   },
-  friendsNote: {
+  stepLabel: {
+    ...typography.heading,
+    color: colors.text,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  stepRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: spacing.md,
-    marginTop: -spacing.xs,
-    marginBottom: spacing.md,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
   },
-  friendsNoteText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    flexShrink: 1,
+  stepLabelInRow: {
+    marginTop: 0,
+    marginBottom: 0,
   },
   friendsLink: {
     ...typography.captionBold,
@@ -520,7 +547,6 @@ const createStyles = (colors: ThemeColors) => {
 
   // Difficulty hero section
   diffSection: {
-    marginTop: spacing.lg,
     marginBottom: spacing.md,
   },
   diffLabel: {
@@ -541,11 +567,6 @@ const createStyles = (colors: ThemeColors) => {
     marginTop: spacing.lg,
   },
 
-  filterHint: {
-    ...typography.caption,
-    color: colors.textTertiary,
-    marginBottom: spacing.md,
-  },
 
   // Mode grid - 2 column, hero element
   modeGrid: {
