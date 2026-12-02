@@ -533,6 +533,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     rowA11y: '{name}: você {mine}, eles {theirs}, {right} acertos',
   },
   live: {
+    whichBorders: 'Qual país faz fronteira com {country}?',
     you: 'Você',
     create: 'Criar partida',
     join: 'Entrar',

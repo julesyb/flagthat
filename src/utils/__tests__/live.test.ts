@@ -1,7 +1,9 @@
+import { countryNeighbors } from '../../data/countryNeighbors';
+import { getFlagByName } from '../../data';
 import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName, factQuestion,
+  LiveQuestion, LivePlayer, correctName, factQuestion, impostorLayout,
 } from '../live';
 
 describe('PINs', () => {
@@ -100,5 +102,29 @@ describe('live rounds for other games', () => {
       expect(String(built.answerIndex)).toBe(q.answer);
       expect(q.factIndex).toBe(i);
     });
+  });
+});
+
+describe('live Neighbors and Flag Impostor', () => {
+  it('Neighbors: the answer borders the country and the decoys do not', () => {
+    const qs = dealLiveRound({ mode: 'neighbors', category: 'all' }, 6);
+    expect(qs).toHaveLength(6);
+    for (const q of qs) {
+      const borders: string[] = countryNeighbors[q.flagId!];
+      expect(q.options).toHaveLength(4);
+      for (const name of q.options) {
+        const id = getFlagByName(name)!.id;
+        expect(borders.includes(id)).toBe(name === q.answer);
+      }
+    }
+  });
+
+  it('Flag Impostor: four slots, the answer is where the seed puts the fake', () => {
+    const qs = dealLiveRound({ mode: 'impostor', category: 'all' }, 5);
+    expect(qs).toHaveLength(5);
+    for (const q of qs) {
+      expect(q.realFlags).toHaveLength(3);
+      expect(q.answer).toBe(String(impostorLayout(q.fakeSeed!).fakeIndex));
+    }
   });
 });

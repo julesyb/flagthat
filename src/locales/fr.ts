@@ -533,6 +533,7 @@ const fr: DeepPartial<TranslationStrings> = {
     rowA11y: '{name} : toi {mine}, eux {theirs}, {right} justes',
   },
   live: {
+    whichBorders: 'Quel pays a une frontière avec {country} ?',
     you: 'Toi',
     create: 'Créer une partie',
     join: 'Rejoindre',

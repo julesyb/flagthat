@@ -14,7 +14,7 @@ import { hapticCorrect, hapticWrong, hapticTap } from '../utils/feedback';
 import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
-  generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion,
+  generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
   LivePlayer, LIVE_QUESTION_MS, LIVE_ROUND_SIZE,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
@@ -23,6 +23,9 @@ import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import ScreenContainer from '../components/ScreenContainer';
 import PressableScale from '../components/PressableScale';
 import FlagImage from '../components/FlagImage';
+import FakeFlagSvg from '../components/FakeFlagSvg';
+import { getFlagById } from '../data';
+import { flagName } from '../data/countryNames';
 import AnswerMark from '../components/AnswerMark';
 import ProgressSegments from '../components/ProgressSegments';
 import { CrossIcon, UsersIcon } from '../components/Icons';
@@ -30,6 +33,8 @@ import { CrossIcon, UsersIcon } from '../components/Icons';
 type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
 
 const NAME_MAX = 20;
+/** Flag width in a Flag Impostor tile; the fake is drawn at the same size. */
+const IMPOSTOR_FLAG_W = 136;
 const TICK_MS = 100;
 /** Standings rows shown mid-round. */
 const REVEAL_ROWS = 5;
@@ -52,7 +57,9 @@ export default function LiveScreen({ navigation, route }: Props) {
   const [name, setName] = useState('');
   const [nameDone, setNameDone] = useState(false);
   useEffect(() => {
-    getPlayerId().then(setPlayerId).catch(() => {});
+    // The device id plus one for this screen, so two tabs (or two phones sharing
+    // storage) are two players in the room. Saved stats use the device id alone.
+    getPlayerId().then((id) => setPlayerId(`${id}.${Math.random().toString(36).slice(2, 8)}`)).catch(() => {});
     getChallengeName().then((n) => { if (n.trim()) { setName(n.trim()); setNameDone(true); } }).catch(() => {});
   }, []);
   const me: LivePlayer | null = playerId && nameDone ? { id: playerId, name, host: isHost } : null;
@@ -232,7 +239,13 @@ export default function LiveScreen({ navigation, route }: Props) {
   const rows = checkIn ? standings(players, answers, round.questions, index + 1) : [];
   // What this question looks like on this phone: GeoFacts are rebuilt here, in this phone's language
   const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
-  const flagToShow = fact ? fact.flagId : q.flagId;
+  const impostor = q.kind === 'impostor' && q.fakeSeed !== undefined ? impostorLayout(q.fakeSeed) : undefined;
+  const flagToShow = impostor ? undefined : fact ? fact.flagId : q.flagId;
+  const promptText = fact
+    ? fact.prompt
+    : q.kind === 'neighbor' && q.flagId
+      ? t('live.whichBorders', { country: flagName(getFlagById(q.flagId)!) })
+      : q.kind === 'impostor' ? t('impostor.spotImpostor') : undefined;
   const labelOf = (opt: string, i: number) =>
     fact ? fact.options[i] ?? '' : q.kind === 'capital' ? placeName(opt) : translateName(opt);
 
@@ -241,13 +254,39 @@ export default function LiveScreen({ navigation, route }: Props) {
       <ProgressSegments total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />
       <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
 
-      {fact && <Text style={styles.prompt}>{fact.prompt}</Text>}
+      {promptText ? <Text style={styles.prompt}>{promptText}</Text> : null}
       {flagToShow ? (
         <View style={styles.flagFrame}>
           <FlagImage countryCode={flagToShow} size={fact ? 'medium' : 'hero'} hideLabel transition={0} />
         </View>
       ) : null}
 
+      {impostor && q.realFlags ? (
+        <View style={styles.impostorGrid}>
+          {q.options.map((opt, i) => {
+            const realIndex = i < impostor.fakeIndex ? i : i - 1;
+            const chosen = mine === opt;
+            const right = showAnswer && opt === answerName;
+            const wrong = showAnswer && chosen && opt !== answerName;
+            return (
+              <PressableScale
+                key={opt}
+                haptic={false}
+                style={[styles.impostorTile, chosen && !showAnswer && styles.optionPicked, right && styles.optionRight, wrong && styles.optionWrong]}
+                disabled={showAnswer || mine !== undefined}
+                onPress={() => phase.kind === 'question' && pick(index, opt, phase.msIn)}
+                accessibilityRole="button"
+                accessibilityLabel={t('a11y.flagOption', { number: i + 1 })}
+                accessibilityState={{ selected: chosen, disabled: showAnswer || mine !== undefined }}
+              >
+                {i === impostor.fakeIndex
+                  ? <FakeFlagSvg flag={impostor.fake} width={IMPOSTOR_FLAG_W} height={IMPOSTOR_FLAG_W / 1.5} edgeColor={colors.flagEdge} />
+                  : <View style={styles.impostorFlag}><FlagImage countryCode={q.realFlags![realIndex]} size="medium" fill hideLabel transition={0} /></View>}
+              </PressableScale>
+            );
+          })}
+        </View>
+      ) : (
       <View style={styles.options}>
         {q.options.map((opt, i) => {
           const chosen = mine === opt;
@@ -276,6 +315,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           );
         })}
       </View>
+      )}
 
       {showAnswer ? (
         <>
@@ -371,6 +411,12 @@ const createStyles = (colors: ThemeColors) => {
     options: { gap: spacing.xs },
     prompt: { ...typography.heading, color: colors.text },
     optionFlag: { width: spacing.xxl, height: spacing.xl },
+    impostorGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center' },
+    impostorTile: {
+      width: '47%', alignItems: 'center', padding: spacing.sm,
+      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md,
+    },
+    impostorFlag: { width: IMPOSTOR_FLAG_W, height: IMPOSTOR_FLAG_W / 1.5 },
     option: {
       backgroundColor: colors.surface, paddingHorizontal: spacing.md, minHeight: 52,
       flexDirection: 'row', alignItems: 'center', gap: spacing.sm,

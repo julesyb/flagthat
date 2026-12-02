@@ -1,6 +1,9 @@
-import { GameConfig } from '../types';
-import { generateQuestions } from './gameEngine';
-import { getFlagById, getFlagByName } from '../data';
+import { GameConfig, BASELINE_REGIONS } from '../types';
+import { generateQuestions, shuffleArray } from './gameEngine';
+import { getFlagById, getFlagByName, getAllFlags } from '../data';
+import { countryNeighbors } from '../data/countryNeighbors';
+import { getNeighborPool } from './neighborPool';
+import { FakeFlag, generateImpostorFlag, mulberry32 } from './fakeFlags';
 import { countryCapitals } from '../data/countryCapitals';
 import { generateSeededGeoQuiz, GeoQuizQuestion } from '../data/facts';
 
@@ -51,7 +54,10 @@ export interface LiveQuestion {
   options: string[];
   /** The right option; flag rounds leave it out (it is the flag's country). */
   answer?: string;
-  kind?: 'capital' | 'fact';
+  kind?: 'capital' | 'fact' | 'neighbor' | 'impostor';
+  /** Flag Impostor: the three real flags and the seed that makes the fake. */
+  realFlags?: string[];
+  fakeSeed?: number;
   /** GeoFacts: the round's seed, size and this question's place in it. */
   factSeed?: number;
   factCount?: number;
@@ -83,6 +89,8 @@ export function factQuestion(q: LiveQuestion): GeoQuizQuestion | undefined {
 
 /** The host deals a round: flags, capitals or GeoFacts, by the game picked. */
 export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, count = LIVE_ROUND_SIZE): LiveQuestion[] {
+  if (config.mode === 'neighbors') return dealNeighbors(count);
+  if (config.mode === 'impostor') return dealImpostor(count);
   if (config.mode === 'geofacts') {
     const seed = Math.floor(Math.random() * 2 ** 31);
     return generateSeededGeoQuiz(count, seed).map((q, i) => ({
@@ -90,7 +98,8 @@ export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, cou
       options: q.options.map((_, j) => String(j)), answer: String(q.answerIndex),
     }));
   }
-  const mode = config.mode === 'capitalconnection' ? 'medium' : config.mode;
+  // Timed Quiz and Flag Puzzle run as quick flag rounds; their clock is the room's
+  const mode = ['capitalconnection', 'timeattack', 'flagpuzzle'].includes(config.mode) ? 'medium' : config.mode;
   const flagRound = generateQuestions({ mode, category: config.category, questionCount: count * 2, displayMode: 'flag' });
   if (config.mode === 'capitalconnection') {
     // The same flags, answered with capitals; skip any with a country that has none
@@ -101,6 +110,43 @@ export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, cou
       .map((q) => ({ kind: 'capital' as const, flagId: q.flag.id, options: q.options.map(capitalOf), answer: capitalOf(q.flag.name) }));
   }
   return flagRound.slice(0, count).map((q) => ({ flagId: q.flag.id, options: q.options }));
+}
+
+/** "Which country borders X?": one real neighbour, three from nearby that aren't. */
+function dealNeighbors(count: number): LiveQuestion[] {
+  const all = getAllFlags();
+  const byId = new Map(all.map((f) => [f.id, f]));
+  const pool = shuffleArray(getNeighborPool('all')).slice(0, count);
+  return pool.map((id) => {
+    const country = byId.get(id)!;
+    const borders = new Set(countryNeighbors[id] ?? []);
+    const answer = byId.get(shuffleArray([...borders].filter((n) => byId.has(n)))[0])!;
+    const region = BASELINE_REGIONS.find((r) => country.tags.includes(r));
+    const notBorders = all.filter((f) => f.id !== id && !borders.has(f.id));
+    const near = shuffleArray(notBorders.filter((f) => !!region && f.tags.includes(region)));
+    const far = shuffleArray(notBorders.filter((f) => !(region && f.tags.includes(region))));
+    const decoys = [...near, ...far].slice(0, 3);
+    return { kind: 'neighbor' as const, flagId: id, options: shuffleArray([answer, ...decoys]).map((f) => f.name), answer: answer.name };
+  });
+}
+
+/** Four flags, one fake. The fake is rebuilt from its seed on every phone. */
+function dealImpostor(count: number): LiveQuestion[] {
+  const real = shuffleArray(getAllFlags()).slice(0, count * 3).map((f) => f.id);
+  return Array.from({ length: Math.floor(real.length / 3) }, (_, i) => {
+    const seed = Math.floor(Math.random() * 2 ** 31);
+    return {
+      kind: 'impostor' as const, realFlags: real.slice(i * 3, i * 3 + 3), fakeSeed: seed,
+      options: ['0', '1', '2', '3'], answer: String(impostorLayout(seed).fakeIndex),
+    };
+  });
+}
+
+/** The fake flag and where it sits, from the seed. */
+export function impostorLayout(seed: number): { fake: FakeFlag; fakeIndex: number } {
+  const rng = mulberry32(seed);
+  const fake = generateImpostorFlag(rng);
+  return { fake, fakeIndex: Math.floor(rng() * 4) };
 }
 
 export function correctName(q: LiveQuestion): string | undefined {
