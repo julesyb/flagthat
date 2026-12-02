@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import BackBar from '../components/BackBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, borderRadius, buildButtons, typography, ThemeColors } from '../utils/theme';
@@ -65,6 +66,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <ScreenContainer>
+          <BackBar />
           {result.status === 'loading' && (
             <View style={styles.centered}>
               <Text style={styles.subtitle}>{t('common.loading')}</Text>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import BackBar from '../components/BackBar';
 import SegBtn from '../components/SegBtn';
 import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -63,9 +64,10 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
 
-  const [tab, setTab] = useState<Tab>(route.params?.tab ?? 'browse');
-  // The quiz brings its own top bar, so the stack header (back arrow) goes
-  useEffect(() => { navigation.setOptions({ headerShown: tab !== 'quiz' }); }, [navigation, tab]);
+  // The quiz is its own screen (opened with tab: 'quiz'), so the stack header is
+  // hidden from the start in App.tsx. Changing headerShown after a screen is up
+  // doesn't take on iOS, which left the header over the quiz's top bar.
+  const tab: Tab = route.params?.tab ?? 'browse';
 
   // The quiz is a game: its own top bar, no title, tabs or bottom nav
   if (tab === 'quiz') {
@@ -78,7 +80,7 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
           challenge={route.params?.challenge}
           playerName={route.params?.playerName}
           hostChallenge={route.params?.hostChallenge}
-          onExit={() => (route.params?.tab === 'quiz' ? navigation.goBack() : setTab('browse'))}
+          onExit={() => (navigation.canGoBack() ? navigation.goBack() : navigation.replace('Home'))}
         />
       </SafeAreaView>
     );
@@ -90,11 +92,12 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
 
       <View style={styles.header}>
         <ScreenContainer>
+          <BackBar />
           <Text style={styles.title}>{t('geofacts.title')}</Text>
           <Text style={styles.subtitle}>{t('geofacts.subtitle')}</Text>
           <View style={styles.toggleRow}>
-            <SegBtn label={t('geofacts.browse')} active onPress={() => setTab('browse')} />
-            <SegBtn label={t('geofacts.quiz')} active={false} onPress={() => setTab('quiz')} />
+            <SegBtn label={t('geofacts.browse')} active onPress={() => {}} />
+            <SegBtn label={t('geofacts.quiz')} active={false} onPress={() => navigation.push('GeoFacts', { tab: 'quiz' })} />
           </View>
         </ScreenContainer>
       </View>

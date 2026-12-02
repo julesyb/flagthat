@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Animated, Easing, Platform, Keyboard, Alert } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import BackBar from '../components/BackBar';
 import { prefersReducedMotion } from '../hooks/useReduceMotion';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -608,6 +609,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenContainer>
+        {/* Back from Results goes Home, never into the finished round */}
+        <BackBar onPress={() => navigation.navigate('Home', undefined, { pop: true })} />
 
         {/* Perfect banner removed */}
 

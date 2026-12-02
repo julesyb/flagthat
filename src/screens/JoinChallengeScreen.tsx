@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import BackBar from '../components/BackBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
@@ -191,6 +192,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
         showsVerticalScrollIndicator={false}
       >
         <ScreenContainer>
+          <BackBar />
           {/* ── JOIN: one box takes a live PIN or a challenge code ── */}
           {!preview && (
             <View style={styles.emptyState}>
