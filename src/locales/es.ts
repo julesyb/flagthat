@@ -453,7 +453,7 @@ const es: DeepPartial<TranslationStrings> = {
 
   modes: {
     geofacts: 'GeoFacts',
-    quiz: 'Quiz',
+    quiz: 'Quiz clásico',
     easy: 'Fácil',
     medium: 'Medio',
     hard: 'Difícil',

@@ -210,11 +210,12 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     const config: GameConfig = {
       mode: resolvedMode,
       category: selectedCategory,
-      questionCount: isTimeAttack ? UNLIMITED_QUESTIONS : effectiveQuestionCount,
+    // A Timed Quiz sent as a challenge stops at what a link can carry
+    questionCount: isTimeAttack ? (friends ? MAX_CHALLENGE_FLAGS : UNLIMITED_QUESTIONS) : effectiveQuestionCount,
       ...(showMapToggle && { displayMode }),
       ...(hasTimeLimit && { timeLimit }),
       ...(difficulty === 'hard' && isQuiz && { autocomplete }),
-      ...(showGuessLimit && !livesUnlimited && soloLives && { guessLimit: soloLives }),
+      ...(usesLives && !livesUnlimited && soloLives && { guessLimit: soloLives }),
       ...((isTimeAttack || isCapitalConnection) && { difficulty }),
       // Results then leads with Send challenge
       ...(friends && { hostChallenge: true }),
@@ -291,6 +292,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const canPlayLive = LIVE_MODES.has(setupMode);
   const friends = withFriends && canPlayFriends;
   const isLive = friends && live && canPlayLive;
+  // A challenge is always the whole round, so the friend plays every question you did
+  const usesLives = showGuessLimit && !friends;
   const showQuestionCount = isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme');
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
@@ -298,7 +301,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const showsSoloQuestions = showQuestionCount || (hasTimeLimit && isFlagPuzzle);
   const canStart = isLive
     ? liveQuestionMs !== null && liveQuestions !== null
-    : (!showsSoloQuestions || soloQuestions !== null) && (!showGuessLimit || livesUnlimited || soloLives !== null);
+    : (!showsSoloQuestions || soloQuestions !== null) && (!usesLives || livesUnlimited || soloLives !== null);
   const startButtonLabel = isLive
     ? t('live.create')
     : friends
@@ -422,7 +425,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <SegBtn variant="compact" label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
             <SegBtn variant="compact" label={t('setup.displayMap')} icon={(c, sz) => <MapIcon size={sz} color={c} />} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
           </SegTrack>) });
-          if (!isLive && showGuessLimit) rows.push({ key: 'lives', label: t('setup.lives'), node: (
+          if (!isLive && usesLives) rows.push({ key: 'lives', label: t('setup.lives'), node: (
             <View style={styles.livesRow}>
               <NumberBox
                 value={livesUnlimited ? '' : livesText}
@@ -513,7 +516,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                   {t('setup.questionsRange', { max: soloMax })}
                 </Text>
               )}
-              {!isLive && showGuessLimit && !livesUnlimited && soloLives === null && (
+              {!isLive && usesLives && !livesUnlimited && soloLives === null && (
                 <Text style={styles.ruleError} accessibilityLiveRegion="polite">
                   {t('setup.livesRange', { max: MAX_LIVES })}
                 </Text>

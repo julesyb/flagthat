@@ -4,7 +4,7 @@ import { FLAG_SPECS, FlagSpec } from '../../data/flagSpecs';
 import { countries } from '../../data/countries';
 import {
   DIFFICULTY_MIX, FALLBACK_FAKE, FUN_PALETTE, FakeDifficulty, FakeFlag, MIN_DIFFERENCE, REAL_PALETTE,
-  closestRealFlag, generateFakeFlag, generateImpostorFlag, isPlausible, looksLikeRealFlag, mulberry32, pickDifficulty,
+  closestRealFlag, generateFakeFlag, hasSplitBand, generateImpostorFlag, isPlausible, looksLikeRealFlag, mulberry32, pickDifficulty,
 } from '../fakeFlags';
 import { GRID_CELLS, colorFamily, specColors, specToShapes } from '../flagGeometry';
 
@@ -137,6 +137,28 @@ describe('generateFakeFlag', () => {
       expect(FLAG_SPECS.some((s) => s.id === f.sourceId)).toBe(true);
     }
     expect(isPlausible(FALLBACK_FAKE.spec)).toBe(true);
+  });
+
+  it('rejects a star whose points run into a band of its own colour', () => {
+    // Vanuatu with a yellow star in the black triangle, its tips on the yellow arm
+    const vu = byId('vu');
+    const touching: FlagSpec = { ...vu, elements: [...vu.elements, { kind: 'star', cx: 0.3, cy: 0.5, r: 0.12, points: 5, color: '#FDCE12' }] };
+    expect(isPlausible(touching)).toBe(false);
+    // The same star well inside the triangle stands out
+    const inside: FlagSpec = { ...vu, elements: [...vu.elements, { kind: 'star', cx: 0.12, cy: 0.5, r: 0.08, points: 5, color: '#FDCE12' }] };
+    expect(isPlausible(inside)).toBe(true);
+  });
+
+  it('never splits one colour with a thin line unless the real flag does', () => {
+    // Green, white, a thin orange line, white again: no designer would draw it
+    const split: FlagSpec = { id: 'x', ratio: 2, field: { dir: 'h', colors: ['#078930', '#FFFFFF', '#E87511', '#FFFFFF'], weights: [3, 3, 0.4, 3] }, elements: [] };
+    expect(hasSplitBand(specToShapes(split))).toBe(true);
+    // Real flags that do it keep it (Nauru's yellow line, Denmark's cross)
+    expect(hasSplitBand(specToShapes(byId('nr')))).toBe(true);
+    expect(hasSplitBand(specToShapes(byId('dk')))).toBe(true);
+    for (const f of fakes) {
+      if (hasSplitBand(specToShapes(f.spec))) expect(hasSplitBand(specToShapes(byId(f.sourceId)))).toBe(true);
+    }
   });
 
   it('honours an explicit difficulty', () => {

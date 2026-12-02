@@ -23,7 +23,16 @@
           "UIInterfaceOrientationPortraitUpsideDown",
           "UIInterfaceOrientationLandscapeLeft",
           "UIInterfaceOrientationLandscapeRight"
-        ]
+        ],
+        "CFBundleLocalizations": [
+          "en",
+          "fr",
+          "es",
+          "de",
+          "pt-BR",
+          "zh-Hans"
+        ],
+        "CFBundleDevelopmentRegion": "en"
       },
       "privacyManifests": {
         "NSPrivacyCollectedDataTypes": [

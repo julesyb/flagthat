@@ -1,4 +1,4 @@
-import { Platform, NativeModules } from 'react-native';
+import { getLocales } from 'expo-localization';
 import { getSettings } from './storage';
 import en from '../locales/en';
 import fr from '../locales/fr';
@@ -61,17 +61,8 @@ function getDeviceLocale(): LocaleCode {
   let deviceLang = 'en';
 
   try {
-    if (Platform.OS === 'ios') {
-      deviceLang =
-        NativeModules.SettingsManager?.settings?.AppleLocale ||
-        NativeModules.SettingsManager?.settings?.AppleLanguages?.[0] ||
-        'en';
-    } else if (Platform.OS === 'android') {
-      deviceLang = NativeModules.I18nManager?.localeIdentifier || 'en';
-    } else {
-      // Web
-      deviceLang = typeof navigator !== 'undefined' ? navigator.language : 'en';
-    }
+    // The phone's language, or the one picked for Flag That alone in iOS Settings
+    deviceLang = getLocales()[0]?.languageTag || 'en';
   } catch {
     deviceLang = 'en';
   }

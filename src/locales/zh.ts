@@ -452,7 +452,7 @@ const zh: DeepPartial<TranslationStrings> = {
 
   modes: {
     geofacts: 'GeoFacts',
-    quiz: '\u7b54\u9898',
+    quiz: '经典答题',
     easy: '\u7b80\u5355',
     medium: '\u4e2d\u7b49',
     hard: '\u56f0\u96be',

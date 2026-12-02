@@ -552,7 +552,7 @@ const en = {
   // ─── Game Modes (for labels) ────────────────────────────
   modes: {
     geofacts: 'GeoFacts',
-    quiz: 'Quiz',
+    quiz: 'Classic Quiz',
     easy: 'Easy',
     medium: 'Medium',
     hard: 'Hard',
@@ -560,7 +560,7 @@ const en = {
     timeattack: 'Timed Quiz',
     neighbors: 'Neighbors',
     impostor: 'Flag Impostor',
-    capitalconnection: 'Capital Connection',
+    capitalconnection: 'Capital Quiz',
     daily: 'Daily',
     practice: 'Practice',
     baseline: 'Baseline',
