@@ -130,9 +130,10 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   game: {
-    leaveTitle: 'Quitter cette partie ?',
-    leaveDiscard: 'Vos r\u00e9ponses ne seront pas enregistr\u00e9es.',
     leaveScored: 'Cette partie sera not\u00e9e en l\u2019\u00e9tat et vous ne pourrez pas la rejouer.',
+    endTitle: 'Terminer cette manche ?',
+    endSaved: 'Vos réponses jusqu’ici sont enregistrées et comptées.',
+    endRound: 'Terminer',
     leave: 'Quitter',
     questionOf: '{current} / {total}',
     correctCount: '{count} correct',

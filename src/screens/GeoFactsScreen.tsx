@@ -232,16 +232,17 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, on
   };
 
   // Leaving mid-round asks first; a finished round just goes
+  // Leaving with answers ends the round and shows the score so far
   const leave = async () => {
     if (phase === 'playing' && answers.length > 0) {
       const ok = await confirmAction({
-        title: t('game.leaveTitle'),
-        message: t('game.leaveDiscard'),
-        confirmLabel: t('game.leave'),
+        title: t('game.endTitle'),
+        message: t('game.endSaved'),
+        confirmLabel: t('game.endRound'),
         cancelLabel: t('common.cancel'),
-        destructive: true,
       });
-      if (!ok) return;
+      if (ok) setPhase('done');
+      return;
     }
     onExit();
   };
