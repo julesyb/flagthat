@@ -295,9 +295,8 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
 
         {showFeedback && (
           <View style={styles.feedbackContainer}>
-            {selectedAnswer === question.correctCapital ? (
-              <Text style={styles.feedbackCorrect}>{t('common.correct')}</Text>
-            ) : (
+            {/* A right answer is marked in its row; a wrong one also names the capital */}
+            {selectedAnswer !== question.correctCapital && (
               <Text style={styles.feedbackWrong}>{question.correctCapital}</Text>
             )}
           </View>
@@ -388,10 +387,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   feedbackContainer: {
     marginTop: spacing.lg,
     alignItems: 'center',
-  },
-  feedbackCorrect: {
-    ...typography.heading,
-    color: colors.successText,
   },
   feedbackWrong: {
     ...typography.heading,

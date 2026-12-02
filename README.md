@@ -116,10 +116,7 @@ The app derives every accent shade from it and `npm test` checks that every colo
 
 ### Typography
 
-Two font families only:
-
-- **Big Shoulders** - headings, big numbers, the wordmark (20px and up)
-- **Atkinson Hyperlegible** - everything else
+One font family: **Inter** (the face Linear uses), bold for titles and numbers, semibold for labels, regular for reading.
 
 ### Rules
 

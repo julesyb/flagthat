@@ -49,6 +49,7 @@ export interface GameConfig {
   difficulty?: 'easy' | 'medium' | 'hard'; // difficulty for modes that support it (timeattack, capitalconnection)
   dailyFlagIds?: string[]; // pre-selected flag IDs for daily flagpuzzle/capitalconnection variants
   dailyDate?: string; // the day this Daily belongs to (YYYY-MM-DD), kept if the round runs past midnight
+  hostChallenge?: boolean; // started from Challenge a friend: Results leads with Send challenge
 }
 
 export interface GameQuestion {

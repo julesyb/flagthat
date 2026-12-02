@@ -495,7 +495,10 @@ export default function GameScreen({ route, navigation }: Props) {
           <View style={styles.feedbackContainer}>
             {lastAnswerCorrect ? (
               <View style={styles.feedbackCorrectContainer}>
-                <Text style={styles.feedbackCorrect} accessibilityLiveRegion="polite">{t('common.correct')}</Text>
+                {/* Typed answers have no row to mark, so they get the word; choices are marked in the row */}
+                {typing && (
+                  <Text style={styles.feedbackCorrect} accessibilityLiveRegion="polite">{t('common.correct')}</Text>
+                )}
                 {isMapMode && (
                   <Text style={styles.feedbackCountryName}>{flagName(currentQuestion.flag)}</Text>
                 )}

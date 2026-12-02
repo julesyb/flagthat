@@ -5,9 +5,8 @@
 // thin borders instead of shadows, one accent (amber), and
 // green/red reserved for right and wrong answers.
 //
-// Typography: two families only.
-//   Big Shoulders - headings, big numbers, the wordmark (20px and up)
-//   Atkinson Hyperlegible - everything else
+// Typography: one family, Inter. Bold for titles and numbers, semibold for
+// labels, regular and medium for reading.
 //
 // Rules:
 // - No gradients, no drop shadows (one soft shadow under the game flag only).
@@ -40,17 +39,19 @@ const darkPalette = {
   surface: '#141417',
   surface2: '#1B1B1F',        // key chips and quiet fills only; not for text3
   line: 'rgba(255,255,255,0.08)', // decorative hairlines
-  lineControl: '#626267',     // edges of anything tappable (3:1)
+  lineControl: '#3C3C42',     // edges of anything tappable: quiet; rows always carry a label too
   track: '#646469',           // empty progress segments and bars (3:1 on bg and surface)
   text1: '#F2F3F5',
-  text2: '#9A9CA5',
-  text3: '#7E8086',
+  text2: '#C2C4CB',           // secondary copy: easy to read, not shouting (9:1+)
+  text3: '#A2A4AC',           // labels and meta (6.5:1+)
   button: ACCENT,                      // primary buttons: the full brand colour
   onButton: inkOn(ACCENT),
   buttonEdge: ensureContrast(ACCENT, '#0B0B0D', 3),
-  accentSoft: shift(ACCENT, 0.55),     // pale amber: icon tiles, selected chips and tabs
-  onAccentSoft: inkOn(shift(ACCENT, 0.55)),
-  accentSoftEdge: shift(ACCENT, 0.55),
+  // Soft amber in the dark is a deep amber tint with amber ink: it marks a
+  // tile or a selection without glaring the way pale yellow does on black.
+  accentSoft: shift(ACCENT, -0.74),
+  onAccentSoft: ensureContrast(ACCENT, shift(ACCENT, -0.74), 4.5),
+  accentSoftEdge: shift(ACCENT, -0.55),
   accentText: ensureContrast(ACCENT, '#141417', 4.5),  // accent as text on bg/surface
   accentMark: ensureContrast(ACCENT, '#141417', 3),    // small marks (streak dot, tab marker)
   ok: '#22C55E',
@@ -196,25 +197,24 @@ export const borderRadius = {
 };
 
 // Font family names - must match the keys loaded in App.tsx.
-// Two families only:
-//   Big Shoulders - headings and numbers, 20px and up
-//   Atkinson Hyperlegible - everything else (400 regular, 700 bold)
+// One family, Inter (the face Linear uses): bold for titles and numbers,
+// semibold for labels, regular and medium for reading.
 export const fontFamily = {
-  display: 'BigShoulders_800ExtraBold',
-  displayItalic: 'BigShoulders_800ExtraBold',
-  uiLabel: 'AtkinsonHyperlegible_700Bold',
-  uiLabelMedium: 'AtkinsonHyperlegible_700Bold',
-  body: 'AtkinsonHyperlegible_400Regular',
-  bodyMedium: 'AtkinsonHyperlegible_400Regular',
-  bodyBold: 'AtkinsonHyperlegible_700Bold',
+  display: 'Inter_700Bold',
+  displayItalic: 'Inter_700Bold',
+  uiLabel: 'Inter_600SemiBold',
+  uiLabelMedium: 'Inter_500Medium',
+  body: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+  bodyBold: 'Inter_600SemiBold',
 };
 
 // ---- Type scale - single source of truth for every font size ----
-// Text sizes (Atkinson) stay small and calm; display sizes (Big Shoulders,
-// a condensed face) run larger so they read at the same visual weight.
+// Text sizes stay calm but never tiny (13 is the smallest); only the numbers a
+// screen is about go big.
 export const fontSize = {
-  xs: 12,         // labels, tab bar, chips
-  sm: 13,         // captions, meta, segment buttons
+  xs: 13,         // labels, tab bar, chips
+  sm: 14,         // captions, meta, segment buttons
   body: 16,       // body text, options, row titles
   lg: 20,         // buttons labels are 16; this is section titles and stat values
   title: 28,      // screen titles: quiet, the content is the hero
@@ -232,7 +232,7 @@ export const typography = {
     fontFamily: fontFamily.display,
     letterSpacing: 0,
   },
-  // Section headings (Atkinson Bold 20)
+  // Section headings (Inter semibold 20)
   heading: {
     fontSize: fontSize.lg,
     fontFamily: fontFamily.uiLabel,

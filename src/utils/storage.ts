@@ -468,7 +468,8 @@ async function appendDailyLog(date: string, score: number, results: GameResult[]
 // Once rightStreak reaches MASTERED_STREAK, the flag is considered "learned"
 // and drops out of Practice More. Getting it wrong again resets the streak.
 export interface FlagStats {
-  [flagId: string]: { wrong: number; right: number; rightStreak: number; totalTimeRight?: number; totalTimeWrong?: number };
+  /** lastRightAt: when it was last named correctly (ms). Knowing a flag fades without it. */
+  [flagId: string]: { wrong: number; right: number; rightStreak: number; totalTimeRight?: number; totalTimeWrong?: number; lastRightAt?: number };
 }
 
 let cachedFlagStats: FlagStats | null = null;
@@ -483,6 +484,10 @@ export async function getFlagStats(): Promise<FlagStats> {
       for (const id of Object.keys(parsed)) {
         if (parsed[id].rightStreak === undefined) {
           parsed[id].rightStreak = 0;
+        }
+        // Flags learned before fading existed start their 30 days from today
+        if (parsed[id].lastRightAt === undefined && parsed[id].right > 0) {
+          parsed[id].lastRightAt = Date.now();
         }
       }
       cachedFlagStats = parsed;
@@ -520,6 +525,7 @@ export async function updateFlagResults(results: GameResult[]): Promise<void> {
       if (r.correct) {
         stats[id].right += 1;
         stats[id].rightStreak += 1;
+        stats[id].lastRightAt = Date.now();
         stats[id].totalTimeRight = (stats[id].totalTimeRight || 0) + r.timeTaken;
       } else {
         stats[id].wrong += 1;

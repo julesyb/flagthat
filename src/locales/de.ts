@@ -65,7 +65,8 @@ const de: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} Flaggen · {difficulty} · {region}',
     nameToStart: 'Benenne diese Flagge, um zu starten',
     atlas: 'Dein Atlas',
-    atlasMastered: 'der Flaggen der Welt gemeistert',
+    atlasHow: 'Nenne eine Flagge 3-mal in Folge, um sie zu kennen. Ohne Wiederholung verblasst sie.',
+    atlasFading: '{count} Flaggen zum Auffrischen',
     atlasEmpty: 'Beantworte Flaggen, um deinen Atlas zu füllen',
     difficulty: 'Schwierigkeit',
     hints: 'Hinweise',
@@ -227,6 +228,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Dein Fortschritt wird nur auf diesem Ger\u00e4t gespeichert. Nichts wird an uns gesendet. Zur\u00fccksetzen l\u00f6scht alles.',
     title: 'Einstellungen',
     subtitle: 'Passe dein Erlebnis an',
     appearance: 'Erscheinungsbild',
@@ -362,7 +364,7 @@ const de: DeepPartial<TranslationStrings> = {
     qCountryCity: 'Welche dieser Städte liegt in {country}?',
     qLandlocked: 'Welches dieser Länder ist ein Binnenstaat?',
     qIsland: 'Welches dieser Länder ist ein Inselstaat?',
-    tNeighbours: 'Nachbarländer: {list}.',
+    tNeighbours: '{country} grenzt an {list}.',
     tLandlocked: '{country} hat keine Küste an einem Meer oder Ozean.',
     listSep: ', ',
   },
@@ -494,6 +496,11 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Spiel 10 Flaggen und schick sie an Freunde',
+    startSubtitle: 'Spiel 10 Flaggen und schick sie an Freunde. Sie spielen dieselben Flaggen und ihr vergleicht eure Punkte.',
+    startChallenge: 'Herausforderung starten',
+    haveCode: 'Hast du einen Code?',
+    sendChallenge: 'Herausforderung senden',
     yourOwn: 'Das ist deine eigene Herausforderung. Schick den Link einem Freund zum Spielen.',
     joinTitle: 'Herausforderung',
     joinSubtitle: 'F\u00fcge einen Challenge-Code ein und spiele dieselben Flaggen.',

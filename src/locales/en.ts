@@ -67,7 +67,8 @@ const en = {
     roundSummary: '{count} flags · {difficulty} · {region}',
     nameToStart: 'Name this flag to start',
     atlas: 'Your atlas',
-    atlasMastered: 'of the world\'s flags mastered',
+    atlasHow: 'Name a flag 3 times in a row to know it. Flags you don\'t come back to fade.',
+    atlasFading: '{count} flags need a refresh',
     atlasEmpty: 'Answer flags to fill in your atlas',
     difficulty: 'Difficulty',
     hints: 'Hints',
@@ -235,6 +236,7 @@ const en = {
 
   // ─── Settings Screen ────────────────────────────────────
   settings: {
+    dataLocal: 'Your progress is stored only on this device. Nothing is sent to us. Reset clears it all.',
     title: 'Settings',
     subtitle: 'Customize your experience',
     skillLevel: 'Skill level',
@@ -402,6 +404,11 @@ const en = {
 
   // ─── Challenge Mode ────────────────────────────────────
   challenge: {
+    startTag: 'Play 10 flags, then send them to friends',
+    startSubtitle: 'Play 10 flags, then send them to friends. They play the same flags and you compare scores.',
+    startChallenge: 'Start a challenge',
+    haveCode: 'Have a code?',
+    sendChallenge: 'Send challenge',
     yourOwn: 'This is your own challenge. Send the link to a friend to play it.',
     joinTitle: 'Challenge',
     joinSubtitle: 'Paste a challenge code and play the same flags.',

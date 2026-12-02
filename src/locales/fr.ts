@@ -65,7 +65,8 @@ const fr: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} drapeaux · {difficulty} · {region}',
     nameToStart: 'Nommez ce drapeau pour commencer',
     atlas: 'Votre atlas',
-    atlasMastered: 'des drapeaux du monde maîtrisés',
+    atlasHow: 'Nommez un drapeau 3 fois de suite pour le conna\u00eetre. Sans r\u00e9vision, il s\u2019efface.',
+    atlasFading: '{count} drapeaux \u00e0 r\u00e9viser',
     atlasEmpty: 'Répondez pour remplir votre atlas',
     difficulty: 'Difficult\u00e9',
     hints: 'Indices',
@@ -227,6 +228,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Votre progression est enregistr\u00e9e uniquement sur cet appareil. Rien ne nous est envoy\u00e9. R\u00e9initialiser efface tout.',
     title: 'Paramètres',
     subtitle: 'Personnalisez votre expérience',
     appearance: 'Apparence',
@@ -362,7 +364,7 @@ const fr: DeepPartial<TranslationStrings> = {
     qCountryCity: 'Laquelle de ces villes se trouve dans ce pays : {country} ?',
     qLandlocked: "Lequel de ces pays n'a pas d'accès à la mer ?",
     qIsland: 'Lequel de ces pays est un État insulaire ?',
-    tNeighbours: 'Pays voisins : {list}.',
+    tNeighbours: '{country} a pour voisins {list}.',
     tLandlocked: "{country} n'a aucun accès à la mer ni à l'océan.",
     listSep: ', ',
   },
@@ -494,6 +496,11 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis',
+    startSubtitle: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis. Ils jouent les m\u00eames drapeaux et vous comparez vos scores.',
+    startChallenge: 'Lancer un d\u00e9fi',
+    haveCode: 'Vous avez un code ?',
+    sendChallenge: 'Envoyer le d\u00e9fi',
     yourOwn: 'C\u2019est votre propre d\u00e9fi. Envoyez le lien \u00e0 un ami pour qu\u2019il le joue.',
     joinTitle: 'D\u00e9fi',
     joinSubtitle: 'Colle un code de d\u00e9fi et joue les m\u00eames drapeaux.',

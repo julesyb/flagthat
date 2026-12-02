@@ -10,6 +10,8 @@ export const SHARE_GRID_ROW_SIZE = 5;
 export const EASY_CHOICE_COUNT = 2;
 export const STANDARD_CHOICE_COUNT = 4;
 export const MASTERED_STREAK = 3;
+/** Each stretch this long without a right answer takes a flag down one level (3 known, 0 forgotten). */
+export const FADE_STEP_MS = 14 * 24 * 60 * 60 * 1000;
 export const UNLOCK_THRESHOLD = 3;
 export const MAX_GAME_HISTORY = 50;
 export const MAX_CHALLENGE_HISTORY = 10;
@@ -23,6 +25,8 @@ export const SHORT_CODE_LENGTH = 6;
 // ---- Home screen quick-play presets ----
 
 // ---- GameSetup screen presets ----
+/** A standard round: Home's round and a new friend challenge. */
+export const ROUND_QUESTION_COUNT = 10;
 export const SETUP_QUESTION_COUNTS = [10, 20, 50, 100] as const;
 export const FLAGPUZZLE_TIMES = [15, 30, 60] as const;
 export const TIMEATTACK_TIMES = [30, 60, 90, 120] as const;

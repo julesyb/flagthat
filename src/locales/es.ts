@@ -65,7 +65,8 @@ const es: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} banderas · {difficulty} · {region}',
     nameToStart: 'Nombra esta bandera para empezar',
     atlas: 'Tu atlas',
-    atlasMastered: 'de las banderas del mundo dominadas',
+    atlasHow: 'Acierta una bandera 3 veces seguidas para dominarla. Si no vuelves a ella, se olvida.',
+    atlasFading: '{count} banderas para repasar',
     atlasEmpty: 'Responde para completar tu atlas',
     difficulty: 'Dificultad',
     hints: 'Pistas',
@@ -227,6 +228,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Tu progreso se guarda solo en este dispositivo. No nos llega nada. Restablecer lo borra todo.',
     title: 'Ajustes',
     subtitle: 'Personaliza tu experiencia',
     appearance: 'Apariencia',
@@ -362,7 +364,7 @@ const es: DeepPartial<TranslationStrings> = {
     qCountryCity: '¿Cuál de estas ciudades está en {country}?',
     qLandlocked: '¿Cuál de estos países no tiene salida al mar?',
     qIsland: '¿Cuál de estos países es un país insular?',
-    tNeighbours: 'Países vecinos: {list}.',
+    tNeighbours: '{country} limita con {list}.',
     tLandlocked: '{country} no tiene costa en ningún mar ni océano.',
     listSep: ', ',
   },
@@ -494,6 +496,11 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Juega 10 banderas y env\u00edaselas a tus amigos',
+    startSubtitle: 'Juega 10 banderas y env\u00edaselas a tus amigos. Juegan las mismas banderas y compar\u00e1is puntuaciones.',
+    startChallenge: 'Crear un desaf\u00edo',
+    haveCode: '\u00bfTienes un c\u00f3digo?',
+    sendChallenge: 'Enviar desaf\u00edo',
     yourOwn: 'Este es tu propio desaf\u00edo. Env\u00eda el enlace a un amigo para que lo juegue.',
     joinTitle: 'Desaf\u00edo',
     joinSubtitle: 'Pega un c\u00f3digo de desaf\u00edo y juega las mismas banderas.',

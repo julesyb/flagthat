@@ -65,7 +65,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} bandeiras · {difficulty} · {region}',
     nameToStart: 'Nomeie esta bandeira para começar',
     atlas: 'Seu atlas',
-    atlasMastered: 'das bandeiras do mundo dominadas',
+    atlasHow: 'Acerte uma bandeira 3 vezes seguidas para conhec\u00ea-la. Sem revis\u00e3o, ela se apaga.',
+    atlasFading: '{count} bandeiras para revisar',
     atlasEmpty: 'Responda para preencher seu atlas',
     difficulty: 'Dificuldade',
     hints: 'Dicas',
@@ -227,6 +228,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Seu progresso fica salvo s\u00f3 neste aparelho. Nada \u00e9 enviado para n\u00f3s. Redefinir apaga tudo.',
     title: 'Configurações',
     subtitle: 'Personalize sua experiência',
     appearance: 'Aparência',
@@ -362,7 +364,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     qCountryCity: 'Qual destas cidades fica em {country}?',
     qLandlocked: 'Qual destes países não tem saída para o mar?',
     qIsland: 'Qual destes países é um país insular?',
-    tNeighbours: 'Países vizinhos: {list}.',
+    tNeighbours: '{country} faz fronteira com {list}.',
     tLandlocked: '{country} não tem litoral em nenhum mar ou oceano.',
     listSep: ', ',
   },
@@ -494,6 +496,11 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Jogue 10 bandeiras e envie para amigos',
+    startSubtitle: 'Jogue 10 bandeiras e envie para amigos. Eles jogam as mesmas bandeiras e voc\u00eas comparam a pontua\u00e7\u00e3o.',
+    startChallenge: 'Criar um desafio',
+    haveCode: 'Tem um c\u00f3digo?',
+    sendChallenge: 'Enviar desafio',
     yourOwn: 'Este \u00e9 o seu pr\u00f3prio desafio. Envie o link para um amigo jogar.',
     joinTitle: 'Desafio',
     joinSubtitle: 'Cole um c\u00f3digo de desafio e jogue as mesmas bandeiras.',

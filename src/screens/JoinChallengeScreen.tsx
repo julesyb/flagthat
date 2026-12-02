@@ -18,6 +18,7 @@ import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHist
 import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
+import { ROUND_QUESTION_COUNT } from '../utils/config';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JoinChallenge'>;
 
@@ -182,7 +183,21 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
               <View style={styles.iconCircle}>
                 <IconTile size="lg">{(c, sz) => <LinkIcon size={sz} color={c} />}</IconTile>
               </View>
-              <Text style={styles.title}>{t('challenge.joinTitle')}</Text>
+              <Text style={styles.title}>{t('challenge.challengeFriend')}</Text>
+              <Text style={styles.subtitle}>{t('challenge.startSubtitle')}</Text>
+              <PressableScale
+                style={styles.startButton}
+                onPress={() => navigation.navigate('Game', {
+                  config: { mode: 'medium', category: 'all', questionCount: ROUND_QUESTION_COUNT, displayMode: 'flag', hostChallenge: true },
+                })}
+                accessibilityRole="button"
+                accessibilityLabel={t('challenge.startChallenge')}
+              >
+                <Text style={styles.startButtonText}>{t('challenge.startChallenge')}</Text>
+              </PressableScale>
+
+              {/* Joining a friend's challenge */}
+              <Text style={styles.haveCode}>{t('challenge.haveCode')}</Text>
               <Text style={styles.subtitle}>{t('challenge.joinSubtitle')}</Text>
 
               <TextInput
@@ -566,6 +581,19 @@ const createStyles = (colors: ThemeColors) => {
     color: colors.textSecondary,
     textAlign: 'center',
     marginTop: spacing.md,
+  },
+  startButton: {
+    ...btn.primary,
+    alignSelf: 'stretch',
+  },
+  startButtonText: {
+    ...btn.primaryText,
+  },
+  haveCode: {
+    ...typography.heading,
+    color: colors.text,
+    marginTop: spacing.xl,
+    marginBottom: spacing.xs,
   },
   playButton: {
     ...btn.primary,

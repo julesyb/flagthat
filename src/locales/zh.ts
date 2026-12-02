@@ -65,7 +65,8 @@ const zh: DeepPartial<TranslationStrings> = {
     roundSummary: '{count} 面旗帜 · {difficulty} · {region}',
     nameToStart: '说出这面旗帜的国家即可开始',
     atlas: '你的地图集',
-    atlasMastered: '的世界旗帜已掌握',
+    atlasHow: '\u8fde\u7eed\u7b54\u5bf9 3 \u6b21\u5c31\u7b97\u8ba4\u8bc6\u4e00\u9762\u56fd\u65d7\u3002\u4e45\u4e0d\u590d\u4e60\u4f1a\u6de1\u5fd8\u3002',
+    atlasFading: '{count} \u9762\u56fd\u65d7\u9700\u8981\u590d\u4e60',
     atlasEmpty: '回答问题来填满你的地图集',
     difficulty: '\u96be\u5ea6',
     hints: '\u63d0\u793a',
@@ -227,6 +228,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: '\u4f60\u7684\u8fdb\u5ea6\u53ea\u4fdd\u5b58\u5728\u8fd9\u53f0\u8bbe\u5907\u4e0a\uff0c\u4e0d\u4f1a\u53d1\u9001\u7ed9\u6211\u4eec\u3002\u91cd\u7f6e\u4f1a\u6e05\u9664\u5168\u90e8\u6570\u636e\u3002',
     title: '设置',
     subtitle: '自定义你的体验',
     appearance: '外观',
@@ -493,6 +495,11 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: '\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb',
+    startSubtitle: '\u5148\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb\u3002\u4ed6\u4eec\u73a9\u540c\u6837\u7684\u56fd\u65d7\uff0c\u4f60\u4eec\u6bd4\u8f83\u5206\u6570\u3002',
+    startChallenge: '\u53d1\u8d77\u6311\u6218',
+    haveCode: '\u6709\u6311\u6218\u7801\uff1f',
+    sendChallenge: '\u53d1\u9001\u6311\u6218',
     yourOwn: '\u8fd9\u662f\u4f60\u81ea\u5df1\u7684\u6311\u6218\u3002\u628a\u94fe\u63a5\u53d1\u7ed9\u670b\u53cb\u6765\u73a9\u3002',
     joinTitle: '\u6311\u6218',
     joinSubtitle: '\u7c98\u8d34\u6311\u6218\u7801\uff0c\u73a9\u76f8\u540c\u7684\u56fd\u65d7\u3002',

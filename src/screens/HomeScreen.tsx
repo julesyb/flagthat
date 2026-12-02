@@ -4,7 +4,7 @@ import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons } from '../utils/theme';
+import { spacing, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { getTotalFlagCount, getCategoryCount } from '../data';
@@ -27,9 +27,9 @@ import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { computeLevelProgress } from '../utils/levels';
 import { t } from '../utils/i18n';
+import { ROUND_QUESTION_COUNT } from '../utils/config';
 
 // Quick play length. All modes and lengths live in the Modes tab.
-const HOME_QUESTION_COUNT = 10;
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
@@ -96,7 +96,7 @@ export default function HomeScreen({ navigation }: Props) {
   const tabSwipe = useTabGestures('Home');
   const totalFlags = getTotalFlagCount();
   const [mode, setMode] = useState<GameMode>('medium');
-  const questionCount = HOME_QUESTION_COUNT;
+  const questionCount = ROUND_QUESTION_COUNT;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   // The flag Home opens on: from the weakest region, regenerated on every visit
   const [opening, setOpening] = useState<{ question: GameQuestion; shownAt: number; category: CategoryId } | null>(null);
@@ -276,16 +276,16 @@ export default function HomeScreen({ navigation }: Props) {
     } as ModeItem] : []),
     {
       key: 'join',
-      title: t('challenge.joinTitle'),
-      tag: t('challenge.codeHint'),
+      title: t('challenge.challengeFriend'),
+      tag: t('challenge.startTag'),
       icon: (c, s) => <LinkIcon size={s} color={c} />,
       accent: colors.modeGold,
       onPress: () => {
         hapticTap();
         navigation.navigate('JoinChallenge');
       },
-      a11yLabel: t('challenge.joinTitle'),
-      a11yHint: t('challenge.codeHint'),
+      a11yLabel: t('challenge.challengeFriend'),
+      a11yHint: t('challenge.startTag'),
     },
   ];
 
@@ -371,16 +371,24 @@ export default function HomeScreen({ navigation }: Props) {
               style={styles.atlasCard}
               onPress={() => navigation.navigate('Stats')}
               accessibilityRole="button"
-              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}% ${t('home.atlasMastered')}`}
+              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}%`}
               accessibilityHint={t('a11y.opensStats')}
             >
-              <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
               <View style={styles.atlasTop}>
+                <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
                 <Text style={styles.atlasPct}>{atlas.overall}%</Text>
-                <Text style={styles.atlasCaption}>
-                  {atlas.started ? t('home.atlasMastered') : t('home.atlasEmpty')}
-                </Text>
               </View>
+              {/* One bar for the whole world, 0 to 100% */}
+              <View style={styles.atlasMainTrack}>
+                <View style={[styles.atlasFill, { width: `${atlas.overall}%` }]} />
+              </View>
+              <Text style={styles.atlasCaption}>
+                {!atlas.started
+                  ? t('home.atlasEmpty')
+                  : atlas.fading > 0
+                    ? t('home.atlasFading', { count: atlas.fading })
+                    : t('home.atlasHow')}
+              </Text>
               <View style={styles.atlasRegions}>
                 {atlas.regions.map((r) => (
                   <View key={r.id} style={styles.atlasRegion}>
@@ -398,7 +406,10 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* ── DAILY ── */}
         <View style={styles.sectionWrap}>
-          {dailyItem && <ModeRow m={dailyItem} />}
+          <View style={styles.modeList}>
+            {dailyItem && <ModeRow m={dailyItem} />}
+            {joinItem && <ModeRow m={joinItem} />}
+          </View>
         </View>
 
         {/* ── LEARN ── */}
@@ -407,11 +418,6 @@ export default function HomeScreen({ navigation }: Props) {
           <View style={styles.modeList}>
             {learnItems.map((m) => <ModeRow key={m.key} m={m} />)}
           </View>
-        </View>
-
-        {/* ── PLAY A FRIEND'S CHALLENGE ── */}
-        <View style={styles.sectionWrap}>
-          {joinItem && <ModeRow m={joinItem} />}
         </View>
 
         {/* ── FACT OF THE DAY ── */}
@@ -625,8 +631,8 @@ const createStyles = (colors: ThemeColors) => {
 
   // ── Opening flag
   openingLbl: {
-    ...typography.captionBold,
-    color: colors.textSecondary,
+    ...typography.heading,
+    color: colors.text,
     marginBottom: spacing.sm,
   },
   openingFrame: {
@@ -689,20 +695,24 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.sm,
   },
   atlasLbl: {
-    ...typography.captionBold,
-    color: colors.textSecondary,
+    ...typography.bodyBold,
+    color: colors.text,
   },
   atlasTop: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: spacing.sm,
+    justifyContent: 'space-between',
   },
   atlasPct: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.display,
-    lineHeight: Math.round(fontSize.display * 1.05),
+    ...typography.heading,
     color: colors.text,
     fontVariant: ['tabular-nums'],
+  },
+  atlasMainTrack: {
+    height: 10,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.track,
+    overflow: 'hidden',
   },
   atlasCaption: {
     ...typography.caption,
@@ -714,7 +724,9 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.sm,
   },
   atlasRegion: {
-    flex: 1,
+    // Columns size to their names, so long ones (Amériques) are never cut
+    flexGrow: 1,
+    flexShrink: 0,
     alignItems: 'center',
     gap: spacing.xxs,
   },
@@ -734,7 +746,7 @@ const createStyles = (colors: ThemeColors) => {
     color: colors.textSecondary,
   },
   atlasRegionPct: {
-    ...typography.microBold,
+    ...typography.captionBold,
     color: colors.text,
     fontVariant: ['tabular-nums'],
   },

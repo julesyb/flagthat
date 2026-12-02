@@ -10,20 +10,19 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/__tests__/color.test.ts` fails if any colour pair drops below AA in either theme. Never hard-code a hex in a screen.
 
 ### Typography
-- **Two families only.**
-  - `Big Shoulders` (800) - screen titles, big numbers, the wordmark. 20px and up only.
-  - `Atkinson Hyperlegible` (400, 700) - everything else.
+- **One family: Inter** (the face Linear uses). Bold (700) for screen titles, big numbers and the wordmark; semibold (600) for labels and emphasis; regular and medium (400, 500) for reading. Always through `fontFamily` tokens.
+- Smallest text is 13px (`fontSize.xs`); captions and meta are 14px.
 - Sentence case everywhere (proper names like Daily Challenge or Timed Quiz keep their capitals). No uppercase labels, no wide letter-spacing.
 - Modest titles: screen titles are 28px. Hierarchy comes from weight, contrast and space, not size. Only numbers that are the point of a screen go big (Results score).
 - Wordmark: the `Wordmark` component (icon mark, "flag", "that" in `textTertiary`). Never inside the app icon.
 
 ### Visual Rules
 - No gradients, no drop shadows (`shadows.flag` under the game flag is the only one).
-- Borders are 1px. `line` for decoration, `lineControl` for anything tappable (3:1).
+- Borders are 1px. `line` for decoration, `lineControl` for anything tappable. In dark mode `lineControl` is kept quiet on purpose; every tappable also carries its own label.
 - No large amber slabs. The Results score sits on the normal card with a 1px amber outline (`accentMark`), number in `text` at hero size (64). Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
-- Icons for modes, sections and actions sit in an `IconTile`: pale amber tile, near-black glyph. `muted` for done or unavailable items.
+- Icons for modes, sections and actions sit in an `IconTile`: soft amber tile (pale amber with near-black glyph in light mode, deep amber tint with amber glyph in dark mode). `muted` for done or unavailable items.
 - Primary buttons are full amber (`btn.primary`: `button` fill, `onButton` text, `buttonEdge` edge). Everything else is `btn.secondary`.
-- Pale amber (`accentSoft`, `onAccentSoft`, `accentSoftEdge`) is for icon tiles, fact tiles and selected chips, segments and tabs. Both shades are derived from `brand.json`.
+- Soft amber (`accentSoft`, `onAccentSoft`, `accentSoftEdge`) is for icon tiles, fact tiles and selected chips, segments and tabs: pale amber in light mode, a deep amber tint in dark mode (pale yellow glares on black). Both are derived from `brand.json`.
 - **One control system.** `buildButtons(colors)` defines every control: `primary`, `secondary`, `disabled`/`disabledText`, `choice`/`choiceOn`/`choiceText`/`choiceTextOn` (small selectable controls) and `card`/`cardOn` (option cards: amber outline when selected). Never hand-build a button, chip or selected state, and never fade a control with opacity: disabled things use `btn.disabled` and stay readable.
 - **`SegBtn` is the one selectable control** (segments and chips, `variant="chip"`, optional `sublabel`, `trailing`, `icon`). Lists of options with a tick (language) are the one exception.
 - **Icons over words** where the icon says it on its own (sun/moon/device, flag/map, infinity for unlimited, numbers instead of "All"). The word stays as the screen-reader label.
@@ -40,10 +39,11 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 
 ### Component Patterns
 - **Press feedback**: every tappable uses `PressableScale` (native-driver spring + light haptic, respects Reduce Motion). Answer buttons pass `haptic={false}` because the answer fires its own correct/wrong haptic.
-- **Home**: opens on a real flag from the player's weakest region (`src/utils/atlas.ts`). Answering it starts a 10-flag round with that answer as question 1 (Game `opening` param). Then "Your atlas" (percent mastered, a bar per region), Daily Challenge, Learn (practise misses, browse, GeoFacts), Challenge. All other modes live in the Modes tab.
+- **Home**: opens on a real flag from the player's weakest region (`src/utils/atlas.ts`). Answering it starts a 10-flag round with that answer as question 1 (Game `opening` param). Then "Your atlas" (percent mastered, a bar per region), Daily Challenge and Challenge a friend, then Learn (practise misses, browse, GeoFacts). All other modes live in the Modes tab.
 - **Icons**: `IconTile` around every mode/section icon.
 - **Streak**: `StreakPill` - accent dot, number, "day streak".
-- **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`.
+- **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`. The row's mark is the one "Correct"; only typed answers, which have no row, get a line below.
+- **Challenge a friend**: one page to start a challenge (10 flags, then Results leads with Send challenge) or join one with a code. Share on Results sends the challenge link wherever the round can be challenged.
 - **Progress**: `ProgressSegments` - one segment per question (empty, current, right, wrong).
 - **Leaving a game**: every game screen uses `useGameExit` (`src/hooks/useGameExit.ts`) for both finishing (`finish(results)`) and leaving (`exit`). It asks before throwing away answers, scores Daily and friend challenges as they stand, and catches system back. Pass `questionTotal` so Results scores out of the round's real size.
 - **Questions**: `confirmAction` (`src/utils/confirm.ts`) for any yes/no; `shareMessage` (`src/utils/share.ts`) for any share (copies the link where there is no share sheet).
