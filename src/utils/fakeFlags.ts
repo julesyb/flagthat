@@ -215,6 +215,8 @@ export function isPlausible(spec: FlagSpec): boolean {
     for (const [x, y] of ring) {
       if (x < -0.001 || x > 1.001 || y < -0.001 || y > 1.001) return false;
       const j = topShapeAt(shapes, x, y, i);
+      // Every point stands out too: a yellow star whose tips run into a yellow band melts into it
+      if (j >= 0 && colorFamily(shapes[j].color) === colorFamily(s.color)) return false;
       if (j !== under && j >= fieldCount && !shapeContains(shapes[j], cx, cy)) return false;
     }
   }

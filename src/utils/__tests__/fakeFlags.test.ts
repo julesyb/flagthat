@@ -139,6 +139,16 @@ describe('generateFakeFlag', () => {
     expect(isPlausible(FALLBACK_FAKE.spec)).toBe(true);
   });
 
+  it('rejects a star whose points run into a band of its own colour', () => {
+    // Vanuatu with a yellow star in the black triangle, its tips on the yellow arm
+    const vu = byId('vu');
+    const touching: FlagSpec = { ...vu, elements: [...vu.elements, { kind: 'star', cx: 0.3, cy: 0.5, r: 0.12, points: 5, color: '#FDCE12' }] };
+    expect(isPlausible(touching)).toBe(false);
+    // The same star well inside the triangle stands out
+    const inside: FlagSpec = { ...vu, elements: [...vu.elements, { kind: 'star', cx: 0.12, cy: 0.5, r: 0.08, points: 5, color: '#FDCE12' }] };
+    expect(isPlausible(inside)).toBe(true);
+  });
+
   it('honours an explicit difficulty', () => {
     const rng = mulberry32(7);
     for (const d of ['hard', 'medium', 'obvious'] as const) {
