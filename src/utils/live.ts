@@ -20,13 +20,18 @@ export const LIVE_QUESTION_MS = 15_000;
 export const LIVE_SECONDS_MIN = 3;
 export const LIVE_SECONDS_MAX = 200;
 
-/** A typed time per question in ms, or null when it isn't a whole number in range. */
-export function parseLiveSeconds(input: string): number | null {
+/** A typed whole number from min to max, or null when it isn't one. */
+export function parseWholeNumber(input: string, min: number, max: number): number | null {
   const text = input.trim();
   if (!/^\d+$/.test(text)) return null;
   const n = Number(text);
-  if (n < LIVE_SECONDS_MIN || n > LIVE_SECONDS_MAX) return null;
-  return n * 1000;
+  return n >= min && n <= max ? n : null;
+}
+
+/** A typed time per question in ms, or null when it isn't a whole number in range. */
+export function parseLiveSeconds(input: string): number | null {
+  const n = parseWholeNumber(input, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX);
+  return n === null ? null : n * 1000;
 }
 /** Time the answer and standings show before the next flag. */
 export const LIVE_REVEAL_MS = 4_000;

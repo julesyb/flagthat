@@ -127,6 +127,7 @@ const en = {
     timePerQuestion: 'Time per question',
     secondsUnit: 'sec',
     secondsRange: 'Enter {min} to {max} seconds',
+    questionsRange: 'Enter 1 to {max} questions',
     questions: 'Questions',
     startQuiz: 'Start quiz',
     startMode: 'Start {mode}',

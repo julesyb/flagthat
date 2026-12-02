@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePreventRemove } from '@react-navigation/native';
-import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
+import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   GameMode,
@@ -41,14 +41,14 @@ import {
 } from '../components/Icons';
 import {
   SETUP_QUESTION_COUNTS,
-  LIVE_QUESTION_COUNTS,
   FLAGPUZZLE_TIMES,
   TIMEATTACK_TIMES,
   DEFAULT_GUESS_LIMIT,
   GUESS_LIMIT_OPTIONS,
   UNLIMITED_QUESTIONS,
 } from '../utils/config';
-import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds } from '../utils/live';
+import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds, parseWholeNumber } from '../utils/live';
+import NumberBox from '../components/NumberBox';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
@@ -129,7 +129,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   // Default is always 10 cards.
   const [questionCount, setQuestionCount] = useState(10);
-  const [liveCount, setLiveCount] = useState<number>(LIVE_ROUND_SIZE);
+  // Live: how many questions, typed; 10 to start
+  const [liveCountText, setLiveCountText] = useState(String(LIVE_ROUND_SIZE));
   // Live: seconds per question, typed; 15 to start
   const [liveSecondsText, setLiveSecondsText] = useState(String(LIVE_QUESTION_MS / 1000));
   const [questionCountAll, setQuestionCountAll] = useState(false);
@@ -182,7 +183,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : setupMode;
       // Live rounds use the region (where the game has one) and a short question count
       const category = isImpostor || isFacts ? 'all' : selectedCategory;
-      navigation.navigate('Live', { host: true, config: { mode: liveMode, category, questionCount: liveQuestions, questionMs: liveQuestionMs ?? LIVE_QUESTION_MS } });
+      navigation.navigate('Live', { host: true, config: { mode: liveMode, category, questionCount: liveQuestions ?? LIVE_ROUND_SIZE, questionMs: liveQuestionMs ?? LIVE_QUESTION_MS } });
       return;
     }
     if (isFacts) {
@@ -255,10 +256,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const questionCountOptions = SETUP_QUESTION_COUNTS.filter((n) => n < availableFlags);
   // Live: never more questions than the picked region can deal (Impostor uses three flags a round)
   const liveMaxCount = isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
-  const liveCountOptions = LIVE_QUESTION_COUNTS.filter((n) => n <= liveMaxCount);
   // The pick, or the most the region allows when the pick no longer fits
   const liveQuestionMs = parseLiveSeconds(liveSecondsText);
-  const liveQuestions = liveCount <= liveMaxCount ? liveCount : (liveCountOptions[liveCountOptions.length - 1] ?? liveMaxCount);
+  const liveQuestions = parseWholeNumber(liveCountText, 1, liveMaxCount);
   useEffect(() => {
     if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
   }, [availableFlags, questionCount, questionCountAll]);
@@ -272,7 +272,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
   // A live game needs a time per question in range
-  const canStart = !isLive || liveQuestionMs !== null;
+  const canStart = !isLive || (liveQuestionMs !== null && liveQuestions !== null);
   const startButtonLabel = isLive
     ? t('live.create')
     : friends
@@ -428,33 +428,26 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             ))}
             <SegBtn variant="compact" label={String(availableFlags)} active={questionCountAll} onPress={() => setQuestionCountAll(true)} accessibilityLabel={t('common.allQuestions')} />
           </SegTrack>) });
-          // Live: how long everyone has to answer each question, typed in seconds
+          // Live: how long everyone has to answer each question, and how many questions, both typed
           if (isLive) rows.push({ key: 'liveTime', label: t('setup.timePerQuestion'), node: (
-            <View style={styles.secondsBox}>
-              <TextInput
-                style={[styles.secondsInput, liveQuestionMs === null && styles.secondsInputBad]}
-                value={liveSecondsText}
-                onChangeText={(v) => setLiveSecondsText(v.replace(/[^0-9]/g, '').slice(0, 3))}
-                keyboardType="number-pad"
-                inputMode="numeric"
-                maxLength={3}
-                selectTextOnFocus
-                accessibilityLabel={t('setup.timePerQuestion')}
-                accessibilityHint={t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
-              />
-              <Text style={styles.secondsUnit}>{t('setup.secondsUnit')}</Text>
-            </View>
-          ) });
-          // Live: how many questions, everyone plays the same number
-          if (isLive && liveCountOptions.length > 0) rows.push({ key: 'liveQuestions', label: t('setup.questions'), node: <SegTrack>{liveCountOptions.map((n) => (
-            <SegBtn variant="compact"
-              key={n}
-              label={String(n)}
-              active={liveQuestions === n}
-              onPress={() => setLiveCount(n)}
-              accessibilityLabel={t('common.nQuestions', { n })}
+            <NumberBox
+              value={liveSecondsText}
+              onChange={setLiveSecondsText}
+              invalid={liveQuestionMs === null}
+              unit={t('setup.secondsUnit')}
+              accessibilityLabel={t('setup.timePerQuestion')}
+              accessibilityHint={t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
             />
-          ))}</SegTrack> });
+          ) });
+          if (isLive) rows.push({ key: 'liveQuestions', label: t('setup.questions'), node: (
+            <NumberBox
+              value={liveCountText}
+              onChange={setLiveCountText}
+              invalid={liveQuestions === null}
+              accessibilityLabel={t('setup.questions')}
+              accessibilityHint={t('setup.questionsRange', { max: liveMaxCount })}
+            />
+          ) });
           if (!isImpostor && !isFacts) rows.push({ key: 'filter', label: t('setup.filter'), node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
@@ -471,8 +464,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 ))}
               </ConfigCard>
               {isLive && liveQuestionMs === null && (
-                <Text style={styles.secondsError} accessibilityLiveRegion="polite">
+                <Text style={styles.ruleError} accessibilityLiveRegion="polite">
                   {t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
+                </Text>
+              )}
+              {isLive && liveQuestions === null && (
+                <Text style={styles.ruleError} accessibilityLiveRegion="polite">
+                  {t('setup.questionsRange', { max: liveMaxCount })}
                 </Text>
               )}
             </>
@@ -622,20 +620,5 @@ const createStyles = (colors: ThemeColors) => {
   },
   startButtonOff: { ...btn.disabled },
   startButtonTextOff: { ...btn.disabledText },
-  secondsBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  secondsInput: {
-    ...typography.captionBold,
-    color: colors.text,
-    textAlign: 'center',
-    width: 56,
-    minHeight: 32,
-    paddingVertical: spacing.xxs,
-    borderWidth: 1,
-    borderColor: colors.lineControl,
-    borderRadius: borderRadius.md,
-    backgroundColor: colors.surface,
-  },
-  secondsInputBad: { borderColor: colors.error },
-  secondsUnit: { ...typography.caption, color: colors.textSecondary },
-  secondsError: { ...typography.caption, color: colors.errorText, marginTop: spacing.xs },
+  ruleError: { ...typography.caption, color: colors.errorText, marginTop: spacing.xs },
 }); };
