@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import { Standing } from './live';
+import { hasPostedDaily, clearPostedDaily } from './dailyBoard';
 
 /*
  * Finished live games, saved for the friends board. Only players who have
@@ -85,9 +86,10 @@ export async function fetchFriendsBoard(playerId: string): Promise<FriendRow[]> 
   }));
 }
 
-/** Reset data: take this player out of every saved live game. */
+/** Reset data: take this player out of every saved live game and every daily board. */
 export async function forgetLivePlayer(playerId: string): Promise<void> {
-  if (!(await hasPlayedLive())) return;
+  if (!(await hasPlayedLive()) && !(await hasPostedDaily())) return;
   await supabase().rpc('flagthat_forget', { p_player_id: playerId });
   try { await AsyncStorage.removeItem(PLAYED_LIVE_KEY); } catch { /* ignore */ }
+  await clearPostedDaily();
 }

@@ -28,6 +28,7 @@ import { computeLevelProgress } from '../utils/levels';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard from '../components/DailyLeaderboard';
+import DailyBoard from '../components/DailyBoard';
 import NameInputModal from '../components/NameInputModal';
 import LevelUpModal from '../components/LevelUpModal';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
@@ -816,6 +817,17 @@ export default function ResultsScreen({ route, navigation }: Props) {
             </>
           )}
         </Animated.View>
+        )}
+
+        {/* ── TODAY'S BOARD: everyone who posted today's Daily ── */}
+        {isDaily && !isChallenge && (
+          <Animated.View style={{ opacity: restFade }}>
+            <DailyBoard
+              day={config.dailyDate ?? getTodayDateString()}
+              correct={correct}
+              timeMs={results.reduce((sum, r) => sum + r.timeTaken, 0)}
+            />
+          </Animated.View>
         )}
 
         {/* ── DAILY LEADERBOARD ── */}
