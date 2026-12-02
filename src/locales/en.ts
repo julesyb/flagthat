@@ -39,7 +39,7 @@ const en = {
   // ─── Bottom Nav ──────────────────────────────────────────
   nav: {
     home: 'Home',
-    modes: 'Modes',
+    modes: 'Games',
     stats: 'Stats',
     browse: 'Browse',
     settings: 'Settings',
@@ -53,6 +53,7 @@ const en = {
 
   // ─── Home Screen ─────────────────────────────────────────
   home: {
+    quickPlay: 'Quick Play',
     dayStreak: 'day streak',
     countries: 'countries',
     factOfDay: 'Fact of the day',

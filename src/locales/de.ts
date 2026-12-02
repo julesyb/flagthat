@@ -39,7 +39,7 @@ const de: DeepPartial<TranslationStrings> = {
 
   nav: {
     home: 'Start',
-    modes: 'Modi',
+    modes: 'Spiele',
     stats: 'Stats',
     browse: 'Stöbern',
     settings: 'Einstellungen',
@@ -51,6 +51,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   home: {
+    quickPlay: 'Schnelles Spiel',
     dayStreak: 'Tage in Folge',
     countries: 'L\u00e4nder',
     factOfDay: 'Fakt des Tages',
