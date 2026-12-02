@@ -85,7 +85,6 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/data/generatedQuestions.ts` - quiz questions built from country data (capitals, borders, cities, regions, landlocked, islands), worded by `geofacts.q*` templates
 - `src/data/placeNames.ts` - local names for capitals and cities (Munich is München in German); Chinese lists every place
 - `src/utils/gameEngine.ts` — question generation, scoring, daily challenge
-- `src/utils/badges.ts` — badge definitions and evaluation engine
 - `src/utils/feedback.ts` — sound and haptics with runtime toggles
 - `src/utils/i18n.ts` — translation system, `t(key)` with interpolation
 - `src/utils/useLayout.ts` — responsive breakpoints hook

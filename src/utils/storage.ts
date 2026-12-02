@@ -11,7 +11,8 @@ const DAY_STREAK_KEY = '@flagsareus_day_streak';
 const DAILY_CHALLENGE_KEY = '@flagsareus_daily_challenge';
 const DAILY_LOG_KEY = '@flagsareus_daily_log';
 const SETTINGS_KEY = '@flagsareus_settings';
-const BADGE_DATA_KEY = '@flagsareus_badge_data';
+// Badges were removed; Reset data still clears what older versions saved
+const LEGACY_BADGE_DATA_KEY = '@flagsareus_badge_data';
 const GAME_HISTORY_KEY = '@flagsareus_game_history';
 const BASELINE_KEY = '@flagsareus_baseline';
 const CHALLENGE_NAME_KEY = '@flagsareus_challenge_name';
@@ -49,97 +50,6 @@ export async function getPlayerId(): Promise<string> {
   const id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   try { await AsyncStorage.setItem(PLAYER_ID_KEY, id); } catch { /* ignore */ }
   return id;
-}
-
-// ─── Badge Tracking Data ───────────────────────────────────
-export interface BadgeData {
-  dailyChallengesCompleted: number;
-  hasShared: boolean;
-  earnedBadgeIds: string[];
-}
-
-const DEFAULT_BADGE_DATA: BadgeData = {
-  dailyChallengesCompleted: 0,
-  hasShared: false,
-  earnedBadgeIds: [],
-};
-
-// Migrate legacy per-badge sticky flags into earnedBadgeIds
-const LEGACY_FLAG_MAP: Record<string, string> = {
-  lastGamePerfect10: 'perfect_10',
-  lastGameSRank: 's_rank',
-  earnedPracticePerfect: 'practice_perfect',
-  earnedQuickDraw: 'quick_draw',
-  earnedRegionAce: 'region_ace',
-};
-
-function migrateBadgeData(raw: Record<string, unknown>): { data: BadgeData; needsSave: boolean } {
-  const data: BadgeData = {
-    dailyChallengesCompleted: (raw.dailyChallengesCompleted as number) || 0,
-    hasShared: (raw.hasShared as boolean) || false,
-    earnedBadgeIds: (raw.earnedBadgeIds as string[]) || [],
-  };
-  const ids = new Set(data.earnedBadgeIds);
-  let needsSave = false;
-  for (const [flag, badgeId] of Object.entries(LEGACY_FLAG_MAP)) {
-    if (raw[flag] && !ids.has(badgeId)) {
-      ids.add(badgeId);
-      needsSave = true;
-    }
-  }
-  if (needsSave) data.earnedBadgeIds = [...ids];
-  return { data, needsSave };
-}
-
-export async function getBadgeData(): Promise<BadgeData> {
-  try {
-    const json = await AsyncStorage.getItem(BADGE_DATA_KEY);
-    if (json) {
-      const { data, needsSave } = migrateBadgeData(JSON.parse(json));
-      if (needsSave) await AsyncStorage.setItem(BADGE_DATA_KEY, JSON.stringify(data));
-      return data;
-    }
-    return { ...DEFAULT_BADGE_DATA };
-  } catch {
-    return { ...DEFAULT_BADGE_DATA };
-  }
-}
-
-export async function saveBadgeData(data: BadgeData): Promise<void> {
-  try {
-    await AsyncStorage.setItem(BADGE_DATA_KEY, JSON.stringify(data));
-  } catch {
-    // Silently fail
-  }
-}
-
-export async function markShared(): Promise<void> {
-  try {
-    const data = await getBadgeData();
-    data.hasShared = true;
-    await saveBadgeData(data);
-  } catch { /* ignore */ }
-}
-
-export async function incrementDailyChallenges(): Promise<void> {
-  try {
-    const data = await getBadgeData();
-    data.dailyChallengesCompleted += 1;
-    await saveBadgeData(data);
-  } catch { /* ignore */ }
-}
-
-export async function persistEarnedBadges(badgeIds: string[]): Promise<void> {
-  const data = await getBadgeData();
-  const ids = new Set(data.earnedBadgeIds);
-  let changed = false;
-  for (const id of badgeIds) {
-    if (!ids.has(id)) { ids.add(id); changed = true; }
-  }
-  if (changed) {
-    data.earnedBadgeIds = [...ids];
-    await saveBadgeData(data);
-  }
 }
 
 // ─── App Settings ──────────────────────────────────────────
@@ -287,7 +197,7 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(STATS_KEY);
     await AsyncStorage.removeItem(FLAG_STATS_KEY);
     await AsyncStorage.removeItem(DAY_STREAK_KEY);
-    await AsyncStorage.removeItem(BADGE_DATA_KEY);
+    await AsyncStorage.removeItem(LEGACY_BADGE_DATA_KEY);
     await AsyncStorage.removeItem(DAILY_CHALLENGE_KEY);
     await AsyncStorage.removeItem(DAILY_LOG_KEY);
     await AsyncStorage.removeItem(GAME_HISTORY_KEY);

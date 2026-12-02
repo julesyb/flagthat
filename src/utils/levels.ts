@@ -1,5 +1,5 @@
 import { UserStats, GameMode, CategoryId } from '../types';
-import { FlagStats, BadgeData, DayStreakInfo } from './storage';
+import { FlagStats, DayStreakInfo } from './storage';
 import { getTotalFlagCount } from '../data';
 import { t } from './i18n';
 
@@ -25,7 +25,6 @@ export type LevelRequirement =
   | { type: 'category_accuracy'; category: CategoryId; pct: number; minTotal: number } // N% accuracy in category
   | { type: 'day_streak'; days: number }                     // Achieve a day streak of N
   | { type: 'best_time_attack'; score: number }              // Score N+ in timed quiz
-  | { type: 'badges_earned'; count: number }                 // Earn N badges
   | { type: 'avg_speed'; ms: number; minCorrect: number };   // Average answer speed under N ms
 
 // ─── Level definition ─────────────────────────────────────────
@@ -55,7 +54,6 @@ const PLAYABLE_MODES: GameMode[] = [
 export interface LevelContext {
   stats: UserStats;
   flagStats: FlagStats;
-  badgeData: BadgeData;
   dayStreakInfo: DayStreakInfo;
 }
 
@@ -156,9 +154,6 @@ export function evaluateRequirement(
     case 'best_time_attack': {
       return { progress: ctx.stats.bestTimeAttackScore || 0, target: req.score };
     }
-    case 'badges_earned': {
-      return { progress: ctx.badgeData.earnedBadgeIds.length, target: req.count };
-    }
     case 'avg_speed': {
       if (ctx.stats.totalCorrectCount < req.minCorrect) {
         return { progress: ctx.stats.totalCorrectCount, target: req.minCorrect };
@@ -210,8 +205,6 @@ export function describeRequirement(req: LevelRequirement): string {
       return t('stats.reqDayStreak', { days: req.days });
     case 'best_time_attack':
       return t('stats.reqTimeAttack', { score: req.score });
-    case 'badges_earned':
-      return t('stats.reqBadges', { count: req.count });
     case 'avg_speed':
       return t('stats.reqAvgSpeed', { seconds: (req.ms / 1000).toFixed(1) });
   }

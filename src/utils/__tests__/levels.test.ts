@@ -48,7 +48,6 @@ function makeContext(overrides: Partial<LevelContext['stats']> = {}): LevelConte
       ...overrides,
     },
     flagStats: {},
-    badgeData: { dailyChallengesCompleted: 0, hasShared: false, earnedBadgeIds: [] },
     dayStreakInfo: { current: 0, best: 0 },
   };
 }

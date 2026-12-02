@@ -141,7 +141,7 @@ LEARN AS YOU GO
 - Your atlas fills in on a world map as you learn each country.
 
 TRACK YOUR PROGRESS
-- Day streaks, accuracy, levels and badges.
+- Day streaks, accuracy and levels.
 - See which countries you know, are still learning, or haven't met yet.
 - Head-to-head stats against the friends you play live.
 

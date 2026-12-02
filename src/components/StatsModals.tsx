@@ -6,21 +6,10 @@ import { ThemeColors, spacing, fontSize, borderRadius, typography } from '../uti
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { ChallengeHistoryEntry } from '../utils/storage';
-import {
-  getBadgeProgress,
-  getBadgeName,
-  getBadgeDescription,
-  TIER_COLORS,
-  Badge,
-  BadgeCheckContext,
-  deriveFromContext,
-} from '../utils/badges';
-import { BadgeIconView, CheckIcon, CrossIcon, CopyIcon } from './Icons';
+import { CheckIcon, CrossIcon, CopyIcon } from './Icons';
 import { hapticTap } from '../utils/feedback';
 import { decodeChallenge } from '../utils/challengeCode';
 import { modeLabelKey } from '../utils/gameEngine';
-
-type DerivedCtx = ReturnType<typeof deriveFromContext>;
 
 // A challenge history row augmented with the opponent display fields the stats
 // screen resolves before handing it to the head-to-head modal.
@@ -30,68 +19,6 @@ export type ChallengeDisplayRow = ChallengeHistoryEntry & {
   displayOpponentResults?: boolean[];
 };
 
-/** Badge detail popover: icon, name, description, and earned/progress/locked state. */
-export function BadgeDetailModal({
-  badge,
-  onClose,
-  earnedBadges,
-  badgeCtx,
-  derived,
-}: {
-  badge: Badge | null;
-  onClose: () => void;
-  earnedBadges: Badge[];
-  badgeCtx: BadgeCheckContext | null;
-  derived: DerivedCtx | null;
-}) {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
-
-  return (
-    <Modal
-      visible={badge !== null}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <View style={styles.modalCard} onStartShouldSetResponder={() => true}>
-          {badge && (() => {
-            const isEarned = earnedBadges.some((b) => b.id === badge.id);
-            const tierColor = TIER_COLORS[badge.tier];
-            const bp = !isEarned && badgeCtx && derived ? getBadgeProgress(badge, badgeCtx, derived) : null;
-            const inProgress = bp && bp.progress > 0;
-            return (
-              <>
-                <View style={[styles.modalBadgeIcon, { backgroundColor: tierColor + '18' }]}>
-                  <BadgeIconView icon={badge.icon} size={28} color={isEarned ? tierColor : colors.textTertiary} />
-                </View>
-                <Text style={styles.modalBadgeName}>{getBadgeName(badge)}</Text>
-                <Text style={styles.modalBadgeDesc}>{getBadgeDescription(badge)}</Text>
-                <View style={[styles.modalStatusPill, isEarned && styles.modalStatusPillOn]}>
-                  <Text style={[styles.modalStatusText, isEarned && styles.modalStatusTextOn]}>
-                    {isEarned
-                      ? t('stats.badgeDetailEarned')
-                      : inProgress
-                      ? t('stats.badgeDetailProgress', { progress: bp!.progress, target: bp!.target })
-                      : t('stats.badgeDetailLocked')}
-                  </Text>
-                </View>
-                {inProgress && (
-                  <View style={styles.modalProgressWrap}>
-                    <View style={[styles.modalProgressFill, { width: `${bp!.pct}%` }]} />
-                  </View>
-                )}
-              </>
-            );
-          })()}
-        </View>
-      </Pressable>
-    </Modal>
-  );
-}
-
-/** Head-to-head challenge detail popover with per-question results and code copy. */
 export function ChallengeDetailModal({
   challenge,
   onClose,
@@ -268,26 +195,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...typography.caption,
     color: colors.textTertiary,
     textAlign: 'center',
-  },
-  modalBadgeIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: borderRadius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  modalBadgeName: {
-    ...typography.bodyBold,
-    color: colors.ink,
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-  },
-  modalBadgeDesc: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
   },
   modalStatusPill: {
     borderRadius: borderRadius.full,

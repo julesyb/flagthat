@@ -9,12 +9,12 @@ import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, 
 import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
-import { updateStats, updateFlagResults, saveDailyChallenge, incrementDailyChallenges, markShared, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, getBadgeData, persistEarnedBadges, getMissedFlagIds, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS } from '../utils/storage';
 import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
 import FlagImage, { FlagImageSmall } from '../components/FlagImage';
-import { CheckIcon, CrossIcon, ChevronRightIcon, GlobeIcon, UsersIcon, BadgeIconView } from '../components/Icons';
+import { CheckIcon, CrossIcon, ChevronRightIcon, GlobeIcon, UsersIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import ReminderPrompt from '../components/ReminderPrompt';
@@ -22,7 +22,6 @@ import { useNavTabs } from '../hooks/useNavTabs';
 import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, GOOD_ACCURACY_PCT } from '../utils/config';
 import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
-import { getAllEarnedBadges, detectPerGameBadges, buildBadgeContext, BADGES, TIER_COLORS, EarnedBadge, getBadgeName, getBadgeDescription } from '../utils/badges';
 import { getCategoryCount, getFlagByName } from '../data';
 import { flagName, translateName } from '../data/countryNames';
 import { computeLevelProgress } from '../utils/levels';
@@ -43,23 +42,18 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
 
 interface PreGameSnapshot {
   preSeen: number;
-  preBadgeIds: Set<string>;
   wasNewBestStreak: boolean;
 }
 
 async function snapshotPreGameState(streak: number): Promise<PreGameSnapshot> {
-  const [preStats, preFlagStats, preDayStreakInfo, preBadgeData, preMissed] = await Promise.all([
-    getStats(), getFlagStats(), getDayStreakInfo(), getBadgeData(), getMissedFlagIds(),
-  ]);
-  const preCtx = buildBadgeContext(preStats, preFlagStats, preDayStreakInfo, preBadgeData, preMissed.length);
-  const preBadgeIds = new Set(getAllEarnedBadges(preCtx, preBadgeData.earnedBadgeIds).map((b) => b.id));
+  const [preStats, preFlagStats] = await Promise.all([getStats(), getFlagStats()]);
 
   const wasNewBestStreak = streak > preStats.bestStreak;
 
   // Count now: the flag stats object is shared and gets updated in place on save.
   const preSeen = Object.values(preFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
 
-  return { preSeen, preBadgeIds, wasNewBestStreak };
+  return { preSeen, wasNewBestStreak };
 }
 
 async function persistGameData(
@@ -100,7 +94,6 @@ async function persistGameData(
   }
   if (isDaily) {
     await saveDailyChallenge(results, config.dailyDate);
-    await incrementDailyChallenges();
     // Auto-add user's score to leaderboard if they have a saved name
     const savedName = await getChallengeName();
     if (savedName) {
@@ -139,24 +132,13 @@ interface PostGameResult {
   postStats: UserStats;
   postFlagStats: Awaited<ReturnType<typeof getFlagStats>>;
   postDayStreakCount: number;
-  postBadges: EarnedBadge[];
   levelUp: number | null;
 }
 
-async function evaluatePostGameProgression(
-  results: import('../types').GameResult[],
-  correct: number,
-  questionTotal: number,
-  reviewOnly: boolean,
-): Promise<PostGameResult> {
-  const [postStats, postFlagStats, postDayStreakInfo, postBadgeData, postMissed] = await Promise.all([
-    getStats(), getFlagStats(), getDayStreakInfo(), getBadgeData(), getMissedFlagIds(),
+async function evaluatePostGameProgression(reviewOnly: boolean): Promise<PostGameResult> {
+  const [postStats, postFlagStats, postDayStreakInfo] = await Promise.all([
+    getStats(), getFlagStats(), getDayStreakInfo(),
   ]);
-  const postCtx = buildBadgeContext(postStats, postFlagStats, postDayStreakInfo, postBadgeData, postMissed.length);
-  const perGameIds = !reviewOnly ? detectPerGameBadges(results, correct, questionTotal) : [];
-  const allPersistedIds = [...postBadgeData.earnedBadgeIds, ...perGameIds];
-  const postBadges = getAllEarnedBadges(postCtx, allPersistedIds);
-  await persistEarnedBadges(postBadges.map((b) => b.id));
 
   // Level-up detection
   let levelUp: number | null = null;
@@ -165,7 +147,6 @@ async function evaluatePostGameProgression(
     const levelCtx = {
       stats: postStats,
       flagStats: postFlagStats,
-      badgeData: { ...postBadgeData, earnedBadgeIds: postBadges.map((b) => b.id) },
       dayStreakInfo: postDayStreakInfo,
     };
     const lp = computeLevelProgress(levelCtx, prePersisted);
@@ -179,7 +160,6 @@ async function evaluatePostGameProgression(
     postStats,
     postFlagStats,
     postDayStreakCount: postDayStreakInfo.current,
-    postBadges,
     levelUp,
   };
 }
@@ -233,8 +213,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Progress data
   const [overallStats, setOverallStats] = useState<UserStats | null>(null);
   const [dayStreakCount, setDayStreakCount] = useState(0);
-  const [newBadges, setNewBadges] = useState<EarnedBadge[]>([]);
-  const [totalBadgesEarned, setTotalBadgesEarned] = useState(0);
   const [isNewBestStreak, setIsNewBestStreak] = useState(false);
   const [newCountriesCount, setNewCountriesCount] = useState(0);
   const [levelUpTo, setLevelUpTo] = useState<number | null>(null);
@@ -382,7 +360,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   useEffect(() => {
     // ── Data processing ──
     async function processResults() {
-      const { preSeen, preBadgeIds, wasNewBestStreak } =
+      const { preSeen, wasNewBestStreak } =
         await snapshotPreGameState(streak);
 
       if (!reviewOnly) {
@@ -402,15 +380,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
         setNextBaselineRegion(BASELINE_REGIONS.find((r) => !baseline?.regions[r]) ?? null);
       }
 
-      const { postStats, postFlagStats, postDayStreakCount, postBadges, levelUp } =
-        await evaluatePostGameProgression(results, correct, questionTotal, !!reviewOnly);
+      const { postStats, postFlagStats, postDayStreakCount, levelUp } =
+        await evaluatePostGameProgression(!!reviewOnly);
 
       // ── Update component state ──
       setOverallStats(postStats);
       setDayStreakCount(postDayStreakCount);
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
-      setNewBadges(postBadges.filter((b) => !preBadgeIds.has(b.id)));
-      setTotalBadgesEarned(postBadges.length);
       setIsNewBestStreak(wasNewBestStreak && !reviewOnly);
       setNewCountriesCount(reviewOnly ? 0 : seen - preSeen);
       if (levelUp !== null) {
@@ -514,11 +490,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const handleShare = async () => {
     if (canChallenge && !reviewOnly) {
       handleChallengeTap();
-      markShared();
       return;
     }
     const message = generateShareGrid(results, modeLabel);
-    if (await shareMessage(message) !== 'cancelled') markShared();
+    await shareMessage(message);
   };
 
   const doDailyShare = async (name: string) => {
@@ -540,7 +515,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
     // Persist name before sharing so it's remembered even if share is cancelled
     saveChallengeName(name.trim());
-    if (await shareMessage(message) !== 'cancelled') markShared();
+    await shareMessage(message);
   };
 
   const handleDailyShareTap = () => {
@@ -853,35 +828,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Animated.View>
         )}
 
-        {/* ── NEWLY EARNED BADGES (hidden for challenges and daily) ── */}
-        {newBadges.length > 0 && !isChallenge && !isDaily && (
-          <Animated.View style={[styles.badgesSection, { opacity: restFade }]}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('results.badgesUnlocked')}</Text>
-              <Text style={styles.sectionMeta}>
-                {t('stats.badgesEarned', { earned: totalBadgesEarned, total: BADGES.length })}
-              </Text>
-            </View>
-            {newBadges.map((badge) => {
-              const tierColor = TIER_COLORS[badge.tier];
-              return (
-                <View key={badge.id} style={styles.badgeRow}>
-                  <View style={[styles.badgeIconWrap, { backgroundColor: tierColor + '18' }]}>
-                    <BadgeIconView icon={badge.icon} color={tierColor} />
-                  </View>
-                  <View style={styles.badgeContent}>
-                    <Text style={styles.badgeName}>{getBadgeName(badge)}</Text>
-                    <Text style={styles.badgeDesc}>{getBadgeDescription(badge)}</Text>
-                  </View>
-                  <View style={[styles.badgeTierPill, { backgroundColor: tierColor + '18' }]}>
-                    <Text style={[styles.badgeTierText, { color: tierColor }]}>{badge.tier}</Text>
-                  </View>
-                </View>
-              );
-            })}
-          </Animated.View>
-        )}
-
         {/* ── REVIEW ── */}
         <Animated.View style={{ opacity: restFade }}>
           <View style={styles.sectionHeader}>
@@ -1097,20 +1043,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   secondaryButtonText: { ...btn.secondaryText, textAlign: 'center' },
   primaryButton: { ...btn.primary, paddingHorizontal: spacing.md },
   primaryButtonText: { ...btn.primaryText, textAlign: 'center' },
-
-  // ── Badges
-  badgesSection: { marginBottom: spacing.md },
-  badgeRow: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
-    borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border,
-    padding: spacing.md, marginBottom: spacing.sm, gap: spacing.sm + spacing.xs,
-  },
-  badgeIconWrap: { width: 36, height: 36, borderRadius: borderRadius.md, justifyContent: 'center', alignItems: 'center' },
-  badgeContent: { flex: 1 },
-  badgeName: { ...typography.captionStrong, color: colors.ink, marginBottom: spacing.xxs },
-  badgeDesc: { ...typography.micro, color: colors.textSecondary },
-  badgeTierPill: { borderRadius: borderRadius.full, paddingVertical: spacing.xs, paddingHorizontal: spacing.sm + spacing.xs },
-  badgeTierText: { ...typography.eyebrow },
 
   // ── Sections
   sectionHeader: {

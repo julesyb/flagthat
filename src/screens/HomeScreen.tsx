@@ -8,7 +8,7 @@ import { spacing, borderRadius, typography, buildButtons } from '../utils/theme'
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
-import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
+import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
 import AtlasMap from '../components/AtlasMap';
@@ -104,8 +104,8 @@ export default function HomeScreen({ navigation }: Props) {
         }
       }).catch(() => {});
       setToday(getTodayDateString());
-      Promise.all([getStats(), getFlagStats(), getBadgeData(), getDayStreakInfo(), getPersistedLevel()]).then(
-        ([s, fs, bd, dsi, pl]) => {
+      Promise.all([getStats(), getFlagStats(), getDayStreakInfo(), getPersistedLevel()]).then(
+        ([s, fs, dsi, pl]) => {
           const a = computeAtlas(fs);
           setAtlas(a);
           setCountryStandings(countryStandingsOf(fs));
@@ -113,7 +113,7 @@ export default function HomeScreen({ navigation }: Props) {
           setRoundCategory(category);
           setWaveKey((k) => k + 1);
           setDayStreak(dsi.current);
-          const lp = computeLevelProgress({ stats: s, flagStats: fs, badgeData: bd, dayStreakInfo: dsi }, pl);
+          const lp = computeLevelProgress({ stats: s, flagStats: fs, dayStreakInfo: dsi }, pl);
           persistLevel(lp.currentLevel);
         },
       ).catch(() => {});
