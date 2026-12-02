@@ -24,7 +24,6 @@ import NeighborsScreen from './src/screens/NeighborsScreen';
 import FlagImpostorScreen from './src/screens/FlagImpostorScreen';
 import CapitalConnectionScreen from './src/screens/CapitalConnectionScreen';
 import GeoFactsScreen from './src/screens/GeoFactsScreen';
-import OnboardingScreen from './src/screens/OnboardingScreen';
 import JoinChallengeScreen from './src/screens/JoinChallengeScreen';
 import LiveScreen from './src/screens/LiveScreen';
 import ChallengeResponseScreen from './src/screens/ChallengeResponseScreen';
@@ -43,7 +42,7 @@ import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
 import { initLocale, onLocaleChange, t } from './src/utils/i18n';
-import { hasCompletedOnboarding, primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
+import { primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
 import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -205,7 +204,6 @@ const GuardedResults = withConfigGuard(ResultsScreen);
 
 function AppContent() {
   const [localeReady, setLocaleReady] = useState(false);
-  const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList>('Home');
   const screenOptions = useScreenOptions();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   useGlobalShortcuts(navigationRef);
@@ -225,17 +223,15 @@ function AppContent() {
     }
     // Everything the first screen needs, read together
     Promise.all([
-      hasCompletedOnboarding(),
       getSettings(),
       initLocale(),
       primeFlagLastShownCache(),
       primeFlagStatsCache(),
     ])
-      .then(([onboarded, settings]) => {
+      .then(([settings]) => {
         // Apply saved toggles here so they hold even when a link skips Home
         setSoundsEnabled(settings.soundEnabled);
         setHapticsEnabled(settings.hapticsEnabled);
-        setInitialRoute(onboarded ? 'Home' : 'Onboarding');
         setLocaleReady(true);
         syncNotificationSchedule();
       })
@@ -254,12 +250,7 @@ function AppContent() {
   return (
     <>
     <NavigationContainer key={localeKey} ref={navigationRef} linking={linking} initialState={resumeState}>
-      <Stack.Navigator screenOptions={screenOptions} initialRouteName={initialRoute}>
-        <Stack.Screen
-          name="Onboarding"
-          component={OnboardingScreen}
-          options={{ headerShown: false }}
-        />
+      <Stack.Navigator screenOptions={screenOptions} initialRouteName="Home">
         <Stack.Screen
           name="Home"
           component={HomeScreen}

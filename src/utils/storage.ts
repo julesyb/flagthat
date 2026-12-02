@@ -690,23 +690,6 @@ export async function saveBaselineResult(
   return data;
 }
 
-export async function hasCompletedOnboarding(): Promise<boolean> {
-  const data = await getBaselineData();
-  if (!data) return false;
-  return data.completedAt !== null || data.skipped === true;
-}
-
-export async function skipOnboarding(): Promise<void> {
-  const existing = await getBaselineData();
-  const data: BaselineData = existing ?? {
-    regions: {},
-    startedAt: new Date().toISOString(),
-    completedAt: null,
-  };
-  data.skipped = true;
-  await AsyncStorage.setItem(BASELINE_KEY, JSON.stringify(data));
-}
-
 // ─── Challenge History ────────────────────────────────────
 export interface ChallengeOpponent {
   name: string;
