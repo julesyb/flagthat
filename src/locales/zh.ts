@@ -130,9 +130,10 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   game: {
-    leaveTitle: '\u9000\u51fa\u672c\u8f6e\uff1f',
-    leaveDiscard: '\u76ee\u524d\u7684\u7b54\u9898\u4e0d\u4f1a\u4fdd\u5b58\u3002',
     leaveScored: '\u672c\u8f6e\u5c06\u6309\u5f53\u524d\u6210\u7ee9\u8ba1\u5206\uff0c\u4e14\u65e0\u6cd5\u91cd\u73a9\u3002',
+    endTitle: '结束本轮？',
+    endSaved: '目前的答案会保存并计分。',
+    endRound: '结束',
     leave: '\u9000\u51fa',
     questionOf: '{current} / {total}',
     correctCount: '{count}\u9898\u6b63\u786e',

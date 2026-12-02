@@ -130,9 +130,10 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   game: {
-    leaveTitle: 'Sair desta rodada?',
-    leaveDiscard: 'Suas respostas at\u00e9 agora n\u00e3o ser\u00e3o salvas.',
     leaveScored: 'Esta rodada ser\u00e1 pontuada como est\u00e1 e voc\u00ea n\u00e3o poder\u00e1 jog\u00e1-la de novo.',
+    endTitle: 'Encerrar esta rodada?',
+    endSaved: 'Suas respostas até agora são salvas e pontuadas.',
+    endRound: 'Encerrar',
     leave: 'Sair',
     questionOf: '{current} / {total}',
     correctCount: '{count} corretas',

@@ -26,8 +26,9 @@ interface Options {
  * One way out of every game, whatever the mode or however the player leaves
  * (the X, Esc, Android back, browser back):
  * - no answers yet: leave straight away
- * - otherwise ask first. Daily and friend challenges are scored as they stand
- *   (so they can't be previewed and replayed); everything else is discarded.
+ * - otherwise ask first, then score the round as it stands and show Results.
+ *   Practice rounds are scored out of the questions answered; Daily and friend
+ *   challenges out of the whole round (so they can't be previewed and replayed).
  * Finishing normally goes through `finish`, which never asks.
  */
 export function useGameExit({ navigation, config, challenge, playerName, getResults, questionTotal, onLeave }: Options) {
@@ -35,11 +36,11 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
   const askingRef = useRef(false);
   const scoredOnLeave = config.mode === 'daily' || !!challenge;
 
-  const finish = useCallback((results: GameResult[]) => {
+  const finish = useCallback((results: GameResult[], total: number | undefined = questionTotal) => {
     allowRef.current = true;
     onLeave?.();
     navigation.replace('Results', {
-      results, config, ...(questionTotal ? { questionTotal } : null), ...(challenge && { challenge, playerName }),
+      results, config, ...(total ? { questionTotal: total } : null), ...(challenge && { challenge, playerName }),
     });
   }, [navigation, config, challenge, playerName, questionTotal, onLeave]);
 
@@ -51,22 +52,21 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
     else navigation.replace('Home');
   }, [navigation, onLeave]);
 
-  const askToLeave = useCallback(async (proceed: () => void) => {
+  // Leaving with answers ends the round: what was played is saved and scored
+  const askToLeave = useCallback(async () => {
     if (askingRef.current) return;
     askingRef.current = true;
     const ok = await confirmAction({
-      title: t('game.leaveTitle'),
-      message: scoredOnLeave ? t('game.leaveScored') : t('game.leaveDiscard'),
-      confirmLabel: t('game.leave'),
+      title: t('game.endTitle'),
+      message: scoredOnLeave ? t('game.leaveScored') : t('game.endSaved'),
+      confirmLabel: t('game.endRound'),
       cancelLabel: t('common.cancel'),
-      destructive: true,
     });
     askingRef.current = false;
     if (!ok) return;
     const results = getResults();
-    if (scoredOnLeave) finish(results);
-    else proceed();
-  }, [scoredOnLeave, getResults, finish]);
+    finish(results, scoredOnLeave ? questionTotal : results.length);
+  }, [scoredOnLeave, getResults, finish, questionTotal]);
 
   // Catches every way the screen can be removed
   usePreventRemove(true, ({ data }) => {
@@ -76,17 +76,13 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
       navigation.dispatch(data.action);
       return;
     }
-    askToLeave(() => {
-      allowRef.current = true;
-      onLeave?.();
-      navigation.dispatch(data.action);
-    });
+    askToLeave();
   });
 
   /** For the X button and Esc. */
   const exit = useCallback(() => {
     if (getResults().length === 0) { leaveNow(); return; }
-    askToLeave(leaveNow);
+    askToLeave();
   }, [getResults, leaveNow, askToLeave]);
 
   return { exit, finish };

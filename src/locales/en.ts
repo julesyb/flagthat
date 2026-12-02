@@ -134,9 +134,10 @@ const en = {
 
   // ─── Game Screen ─────────────────────────────────────────
   game: {
-    leaveTitle: 'Leave this round?',
-    leaveDiscard: 'Your answers so far won\'t be saved.',
     leaveScored: 'This round will be scored as it stands, and you can\'t play it again.',
+    endTitle: 'End this round?',
+    endSaved: 'Your answers so far are saved and scored.',
+    endRound: 'End round',
     leave: 'Leave',
     questionOf: '{current} / {total}',
     correctCount: '{count} correct',

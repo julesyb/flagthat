@@ -130,9 +130,10 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   game: {
-    leaveTitle: 'Diese Runde verlassen?',
-    leaveDiscard: 'Deine bisherigen Antworten werden nicht gespeichert.',
     leaveScored: 'Diese Runde wird so gewertet, wie sie ist, und du kannst sie nicht noch einmal spielen.',
+    endTitle: 'Diese Runde beenden?',
+    endSaved: 'Deine bisherigen Antworten werden gespeichert und gewertet.',
+    endRound: 'Beenden',
     leave: 'Verlassen',
     questionOf: '{current} / {total}',
     correctCount: '{count} richtig',
