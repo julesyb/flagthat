@@ -237,6 +237,7 @@ export function getDailyConfig(dateStr?: string): GameConfig {
   const variant = getDailyVariant(date);
   const config: GameConfig = {
     mode: 'daily',
+    dailyDate: date,
     category: 'all',
     questionCount: DAILY_QUESTION_COUNT,
     displayMode: variant.displayMode,
@@ -450,7 +451,41 @@ export function checkAnswer(userAnswer: string, correctName: string): boolean {
     if (stripAccents(normalizedAnswer) === stripAccents(normalizedTranslated)) return true;
   }
 
-  return false;
+  // Forgive small spelling slips ("Swizerland", "Phillipines"), but never when
+  // the answer is exactly another country (Austria is not a typo for Australia)
+  const typed = stripAccents(normalizedAnswer);
+  if (isOtherCountryName(typed, correctName)) return false;
+  const targets = [normalizedCorrect, normalize(translated)].map(stripAccents);
+  return targets.some((target) => editDistance(typed, target) <= allowedSlips(target));
+}
+
+/** How many letters can be off: none for short names, one from 5 letters, two from 9. */
+function allowedSlips(name: string): number {
+  if (name.length >= 9) return 2;
+  if (name.length >= 5) return 1;
+  return 0;
+}
+
+/** True when `typed` is the exact name of a country other than the answer, in English or the current language. */
+function isOtherCountryName(typed: string, correctName: string): boolean {
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-–]/g, ' ').trim();
+  return getAllFlags().some((f) => f.name !== correctName
+    && (plain(f.name) === typed || plain(translateName(f.name)) === typed));
+}
+
+/** Levenshtein distance, the number of single-letter edits between two strings. */
+export function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > 2) return 3; // further than any slip we allow
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
 }
 
 export function calculateAccuracy(results: GameResult[]): number {
@@ -475,3 +510,28 @@ export function getStreakFromResults(results: GameResult[]): number {
   return maxStreak;
 }
 
+
+export interface NameChoice {
+  /** The English name, which is what answers are checked against. */
+  english: string;
+  /** The name in the player's language, which is what they see. */
+  display: string;
+}
+
+/**
+ * Type-ahead for country names: names that start with what was typed come
+ * first, then names that contain it. Accents and case don't matter.
+ */
+export function suggestCountries(query: string, choices: NameChoice[], limit = 5): NameChoice[] {
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const q = plain(query.trim());
+  if (!q) return [];
+  const starts: NameChoice[] = [];
+  const contains: NameChoice[] = [];
+  for (const c of choices) {
+    const names = [plain(c.display), plain(c.english)];
+    if (names.some((n) => n.startsWith(q) || n.includes(` ${q}`))) starts.push(c);
+    else if (names.some((n) => n.includes(q))) contains.push(c);
+  }
+  return [...starts, ...contains].slice(0, limit);
+}

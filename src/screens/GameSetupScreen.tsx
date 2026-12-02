@@ -4,7 +4,7 @@ import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   GameMode,
@@ -20,7 +20,7 @@ import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { t } from '../utils/i18n';
-import { hapticTap } from '../utils/feedback';
+import { hapticSelect } from '../utils/feedback';
 import SegBtn from '../components/SegBtn';
 import ConfigRow, { ConfigCard } from '../components/ConfigRow';
 import {
@@ -30,7 +30,10 @@ import {
   ClockIcon,
   UsersIcon,
   LinkIcon,
+  CrosshairIcon,
   ChevronRightIcon,
+  InfinityIcon,
+  MapIcon,
 } from '../components/Icons';
 import {
   SETUP_QUESTION_COUNTS,
@@ -43,7 +46,7 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
-type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'capitalconnection';
+type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'capitalconnection' | 'impostor';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
 const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (color: string, size: number, active: boolean) => React.ReactNode }[] = [
@@ -52,6 +55,7 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
   { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (c, s) => <PuzzleIcon size={s} color={c} /> },
   { key: 'timeattack', labelKey: 'setup.timedQuiz', descKey: 'setup.timedQuizDesc', icon: (c, s) => <ClockIcon size={s} color={c} /> },
   { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <UsersIcon size={s} color={c} /> },
+  { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
   { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
 ];
 
@@ -79,11 +83,16 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       case 'timeattack': return 'timeattack';
       case 'neighbors': return 'neighbors';
       case 'capitalconnection': return 'capitalconnection';
+      case 'impostor': return 'impostor';
       default: return 'quiz';
     }
   });
-  // Default is always medium difficulty, regardless of how setup was entered.
-  const [difficulty, setDifficulty] = useState<QuizDifficulty>('medium');
+  // Start from the difficulty asked for (challenge back keeps the round's), else medium
+  const [difficulty, setDifficulty] = useState<QuizDifficulty>(() => {
+    const asked = route.params?.initialDifficulty;
+    if (asked) return asked;
+    return initialMode === 'easy' || initialMode === 'hard' ? initialMode : 'medium';
+  });
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   // Default is always 10 cards.
   const [questionCount, setQuestionCount] = useState(10);
@@ -91,7 +100,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [timeLimit, setTimeLimit] = useState(60);
   const [filterType, setFilterType] = useState<CategoryType | null>(null);
   const [guessLimit, setGuessLimit] = useState(DEFAULT_GUESS_LIMIT);
-  const [autocomplete, setAutocomplete] = useState(false);
+  // Type-ahead hints are on unless the player turns them off
+  const [autocomplete, setAutocomplete] = useState(true);
 
   const totalFlags = getTotalFlagCount();
   const isFacts = setupMode === 'facts';
@@ -105,6 +115,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const showGuessLimit = setupMode !== 'timeattack' && setupMode !== 'flagpuzzle' && !isFacts;
   const isCapitalConnection = setupMode === 'capitalconnection';
+  // Impostor draws from every flag, so it has no region or theme filter
+  const isImpostor = setupMode === 'impostor';
   const showDifficulty = isQuiz || isTimeAttack || isCapitalConnection;
   const showMapToggle = isQuiz;
 
@@ -122,7 +134,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   }, [setupMode]);
 
   const handleFilterTypeSelect = (type: CategoryType) => {
-    hapticTap();
     if (filterType === type) {
       setFilterType(null);
       setSelectedCategory('all');
@@ -136,12 +147,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   };
 
   const handleCategorySelect = (catId: CategoryId) => {
-    hapticTap();
     setSelectedCategory(selectedCategory === catId ? 'all' : catId);
   };
 
   const startGame = () => {
-    hapticTap();
     if (isFacts) {
       navigation.navigate('GeoFacts');
       return;
@@ -169,6 +178,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       navigation.navigate('Neighbors', { config });
     } else if (setupMode === 'capitalconnection') {
       navigation.navigate('CapitalConnection', { config });
+    } else if (isImpostor) {
+      navigation.navigate('FlagImpostor', { config });
     } else {
       navigation.navigate('Game', { config });
     }
@@ -183,14 +194,16 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     return TIMEATTACK_TIMES; // Used for both Flash Flag and Timed Quiz
   };
 
+  // Only offer counts the chosen region or theme can fill; "All" covers the rest
+  const availableFlags = getCategoryCount(selectedCategory);
+  const questionCountOptions = SETUP_QUESTION_COUNTS.filter((n) => n < availableFlags);
+  useEffect(() => {
+    if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
+  }, [availableFlags, questionCount, questionCountAll]);
+
   const showQuestionCount = !isTimeAttack && !isFlagPuzzle && !isFacts && filterType !== 'theme';
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
-  const startButtonColor = showDifficulty
-    ? difficulty === 'easy' ? colors.diffEasy
-      : difficulty === 'hard' ? colors.diffHard
-      : colors.diffMedium
-    : undefined;
   const startButtonLabel = isQuiz
     ? t('setup.startQuiz')
     : t('setup.startMode', { mode: modeLabel });
@@ -214,7 +227,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               <PressableScale
                 key={m.key}
                 style={[styles.modeCard, isActive && styles.modeCardActive]}
-                onPress={() => { hapticTap(); setSetupMode(m.key); }}
+                haptic={false}
+                onPress={() => { hapticSelect(); setSetupMode(m.key); }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isActive }}
                 accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
@@ -222,10 +236,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 <View style={styles.modeIconBadge}>
                   <IconTile>{(c, size) => m.icon(c, size, isActive)}</IconTile>
                 </View>
-                <Text style={[styles.modeLabel, isActive && styles.modeLabelActive]}>
+                <Text style={styles.modeLabel}>
                   {t(m.labelKey)}
                 </Text>
-                <Text style={[styles.modeDesc, isActive && styles.modeDescActive]}>
+                <Text style={styles.modeDesc}>
                   {t(m.descKey)}
                 </Text>
               </PressableScale>
@@ -238,36 +252,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           <View style={styles.diffSection}>
             <Text style={styles.diffLabel}>{t('home.difficulty')}</Text>
             <View style={styles.diffGrid}>
-              {DIFFICULTIES.map((d) => {
-                const isActive = difficulty === d.key;
-                const diffColor = d.key === 'easy' ? colors.diffEasy
-                  : d.key === 'hard' ? colors.diffHard
-                  : colors.diffMedium;
-                const diffBg = d.key === 'easy' ? colors.diffEasyBg
-                  : d.key === 'hard' ? colors.diffHardBg
-                  : colors.diffMediumBg;
-                const diffBorder = d.key === 'easy' ? colors.diffEasyBorder
-                  : d.key === 'hard' ? colors.diffHardBorder
-                  : colors.diffMediumBorder;
-                return (
-                  <PressableScale
-                    key={d.key}
-                    style={[
-                      styles.diffBtn,
-                      isActive && { backgroundColor: diffBg, borderColor: diffBorder },
-                    ]}
-                    onPress={() => { hapticTap(); setDifficulty(d.key); }}
-                    accessibilityRole="button"
-                    accessibilityLabel={t(d.labelKey)}
-                    accessibilityState={{ selected: isActive }}
-                  >
-                    <Text style={[
-                      styles.diffBtnText,
-                      isActive && { color: d.key === 'medium' ? colors.goldText : diffColor },
-                    ]}>{t(d.labelKey)}</Text>
-                  </PressableScale>
-                );
-              })}
+              {DIFFICULTIES.map((d) => (
+                <SegBtn
+                  key={d.key}
+                  label={t(d.labelKey)}
+                  active={difficulty === d.key}
+                  onPress={() => setDifficulty(d.key)}
+                />
+              ))}
             </View>
           </View>
         )}
@@ -289,8 +281,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           {/* Display Mode (flag or map) */}
           {showMapToggle && (
             <ConfigRow label={t('setup.display')}>
-              <SegBtn label={t('setup.displayFlag')} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
-              <SegBtn label={t('setup.displayMap')} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
+              <SegBtn label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
+              <SegBtn label={t('setup.displayMap')} icon={(c, sz) => <MapIcon size={sz} color={c} />} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
             </ConfigRow>
           )}
 
@@ -301,6 +293,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 <SegBtn
                   key={v}
                   label={v === 0 ? t('setup.unlimited') : String(v)}
+                  icon={v === 0 ? (c, sz) => <InfinityIcon size={sz} color={c} /> : undefined}
                   active={guessLimit === v}
                   onPress={() => setGuessLimit(v)}
                   accessibilityLabel={v === 0 ? `${t('setup.lives')}: ${t('setup.unlimited')}` : `${t('setup.lives')}: ${v}`}
@@ -324,10 +317,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             </ConfigRow>
           )}
 
-          {/* Question Count (for FlagPuzzle within time modes) */}
-          {hasTimeLimit && isFlagPuzzle && (
+          {/* Question count: never more than the chosen region or theme has */}
+          {(showQuestionCount || (hasTimeLimit && isFlagPuzzle)) && (
             <ConfigRow label={t('setup.questions')}>
-              {SETUP_QUESTION_COUNTS.map((count) => (
+              {questionCountOptions.map((count) => (
                 <SegBtn
                   key={count}
                   label={String(count)}
@@ -337,28 +330,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 />
               ))}
               <SegBtn
-                label={t('common.all')}
-                active={questionCountAll}
-                onPress={() => setQuestionCountAll(true)}
-                accessibilityLabel={t('common.allQuestions')}
-              />
-            </ConfigRow>
-          )}
-
-          {/* Question Count (everything except Flash Flag/TimeAttack/FlagPuzzle) */}
-          {showQuestionCount && (
-            <ConfigRow label={t('setup.questions')}>
-              {SETUP_QUESTION_COUNTS.map((count) => (
-                <SegBtn
-                  key={count}
-                  label={String(count)}
-                  active={!questionCountAll && questionCount === count}
-                  onPress={() => { setQuestionCount(count); setQuestionCountAll(false); }}
-                  accessibilityLabel={t('common.nQuestions', { n: count })}
-                />
-              ))}
-              <SegBtn
-                label={t('common.all')}
+                label={String(availableFlags)}
                 active={questionCountAll}
                 onPress={() => setQuestionCountAll(true)}
                 accessibilityLabel={t('common.allQuestions')}
@@ -368,6 +340,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         </ConfigCard>
 
         {/* Filter */}
+        {!isImpostor && (<>
         <Text style={styles.sectionLabel}>{t('setup.filter')}</Text>
         <Text style={styles.filterHint}>{t('setup.filterDesc', { count: totalFlags })}</Text>
 
@@ -375,55 +348,36 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           {(['region', 'theme'] as CategoryType[]).map((type) => {
             const isActive = filterType === type;
             return (
-              <PressableScale
+              <SegBtn
                 key={type}
-                style={[styles.filterTypeChip, isActive && styles.filterTypeChipActive]}
+                label={type === 'region' ? t('setup.byRegion') : t('setup.byTheme')}
+                active={isActive}
                 onPress={() => handleFilterTypeSelect(type)}
-                accessibilityRole="button"
-                accessibilityLabel={type === 'region' ? t('setup.byRegion') : t('setup.byTheme')}
-                accessibilityState={{ selected: isActive }}
-              >
-                <Text style={[styles.filterTypeText, isActive && styles.filterTypeTextActive]}>
-                  {type === 'region' ? t('setup.byRegion') : t('setup.byTheme')}
-                </Text>
-                <View style={isActive ? styles.chevronDown : undefined}>
-                  <ChevronRightIcon
-                    size={14}
-                    color={isActive ? colors.playText : colors.textTertiary}
-                  />
-                </View>
-              </PressableScale>
+                trailing={(c) => (
+                  <View style={isActive ? styles.chevronDown : undefined}>
+                    <ChevronRightIcon size={14} color={c} />
+                  </View>
+                )}
+              />
             );
           })}
         </View>
 
         {filterType && (
           <View style={styles.categoryRow}>
-            {filteredCategories.map((cat) => {
-              const count = getCategoryCount(cat.id);
-              const isActive = selectedCategory === cat.id;
-              return (
-                <PressableScale
-                  key={cat.id}
-                  style={[styles.categoryChip, isActive && styles.categoryChipActive]}
-                  onPress={() => handleCategorySelect(cat.id)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isActive }}
-                  accessibilityLabel={`${t(`categories.${cat.id}`)}, ${count} flags`}
-                >
-                  <View style={styles.categoryTextGroup}>
-                    <Text style={[styles.categoryLabel, isActive && styles.categoryLabelActive]}>
-                      {t(`categories.${cat.id}`)}
-                    </Text>
-                    <Text style={[styles.categoryCount, isActive && styles.categoryCountActive]}>
-                      {t('browse.flagCountPlural', { count })}
-                    </Text>
-                  </View>
-                </PressableScale>
-              );
-            })}
+            {filteredCategories.map((cat) => (
+              <SegBtn
+                key={cat.id}
+                variant="chip"
+                label={t(`categories.${cat.id}`)}
+                sublabel={t('browse.flagCountPlural', { count: getCategoryCount(cat.id) })}
+                active={selectedCategory === cat.id}
+                onPress={() => handleCategorySelect(cat.id)}
+              />
+            ))}
           </View>
         )}
+        </>)}
 
         </>
         )}
@@ -437,10 +391,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       <View style={styles.startButtonWrap}>
         <ScreenContainer>
           <PressableScale
-            style={[
-              styles.startButton,
-              startButtonColor != null && { backgroundColor: startButtonColor },
-            ]}
+            style={styles.startButton}
             onPress={startGame}
             accessibilityRole="button"
             accessibilityLabel={startButtonLabel}
@@ -497,22 +448,6 @@ const createStyles = (colors: ThemeColors) => {
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  diffBtn: {
-    flex: 1,
-    paddingVertical: spacing.sm + spacing.xs,
-    paddingHorizontal: spacing.sm,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-  },
-  diffBtnText: {
-    fontFamily: fontFamily.uiLabel,
-    fontSize: fontSize.sm,
-    color: colors.textTertiary,
-    letterSpacing: -0.1,
-  },
 
   // Section labels - small eyebrow style for form sections
   sectionLabel: {
@@ -535,18 +470,14 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.sm,
   },
   modeCard: {
+    ...btn.card,
     width: '48%',
     flexGrow: 1,
-    backgroundColor: colors.surface,
     padding: spacing.md,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
   },
   modeCardActive: {
-    borderColor: colors.goldAlpha50,
-    backgroundColor: colors.goldAlpha10,
+    ...btn.cardOn,
   },
   modeIconBadge: {
     marginBottom: spacing.sm,
@@ -555,17 +486,11 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.bodyBold,
     color: colors.text,
   },
-  modeLabelActive: {
-    color: colors.text,
-  },
   modeDesc: {
     ...typography.caption,
     color: colors.textSecondary,
     marginTop: spacing.xxs,
     textAlign: 'center',
-  },
-  modeDescActive: {
-    color: colors.textTertiary,
   },
 
   // Filter section
@@ -573,30 +498,6 @@ const createStyles = (colors: ThemeColors) => {
     flexDirection: 'row',
     gap: spacing.sm,
     marginBottom: spacing.md,
-  },
-  filterTypeChip: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    paddingVertical: spacing.sm + spacing.xs,
-    paddingHorizontal: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
-  },
-  filterTypeChipActive: {
-    borderColor: colors.goldBright,
-    backgroundColor: colors.goldBright,
-  },
-  filterTypeText: {
-    ...typography.label,
-    color: colors.text,
-  },
-  filterTypeTextActive: {
-    color: colors.playText,
   },
   chevronDown: {
     transform: [{ rotate: '90deg' }],
@@ -607,38 +508,6 @@ const createStyles = (colors: ThemeColors) => {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.sm,
-  },
-  categoryChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
-  },
-  categoryChipActive: {
-    borderColor: colors.goldBright,
-    backgroundColor: colors.goldBright,
-  },
-  categoryTextGroup: {
-    gap: 1,
-  },
-  categoryLabel: {
-    ...typography.label,
-    color: colors.text,
-  },
-  categoryLabelActive: {
-    color: colors.playText,
-  },
-  categoryCount: {
-    ...typography.caption,
-    color: colors.textTertiary,
-    fontSize: fontSize.xs,
-  },
-  categoryCountActive: {
-    color: colors.playText,
   },
 
   // Pinned start button

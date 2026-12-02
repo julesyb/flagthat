@@ -1,0 +1,159 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { FLAG_SPECS, FlagSpec } from '../../data/flagSpecs';
+import { countries } from '../../data/countries';
+import {
+  DIFFICULTY_MIX, FALLBACK_FAKE, FUN_PALETTE, FakeDifficulty, FakeFlag, MIN_DIFFERENCE, REAL_PALETTE,
+  closestRealFlag, generateFakeFlag, generateImpostorFlag, isPlausible, looksLikeRealFlag, mulberry32, pickDifficulty,
+} from '../fakeFlags';
+import { GRID_CELLS, colorFamily, specColors, specToShapes } from '../flagGeometry';
+
+const SEEDS = 2000;
+const byId = (id: string): FlagSpec => {
+  const spec = FLAG_SPECS.find((s) => s.id === id);
+  if (!spec) throw new Error(`no spec for ${id}`);
+  return spec;
+};
+
+// One run over many seeds, shared by the tests below
+const fakes: FakeFlag[] = [];
+beforeAll(() => {
+  for (let seed = 1; seed <= SEEDS; seed++) fakes.push(generateImpostorFlag(mulberry32(seed)));
+}, 120000);
+
+describe('flag specs', () => {
+  it('cover most countries, with app ids and no duplicates', () => {
+    const ids = new Set(countries.map((c) => c.id));
+    expect(FLAG_SPECS.length).toBeGreaterThanOrEqual(160);
+    expect(new Set(FLAG_SPECS.map((s) => s.id)).size).toBe(FLAG_SPECS.length);
+    for (const s of FLAG_SPECS) expect(ids.has(s.id)).toBe(true);
+  });
+
+  it('use valid hex colours, sensible ratios and stay on the flag', () => {
+    for (const s of FLAG_SPECS) {
+      expect(s.ratio).toBeGreaterThanOrEqual(1);
+      expect(s.ratio).toBeLessThanOrEqual(2.6);
+      for (const c of specColors(s)) expect(c).toMatch(/^#[0-9A-F]{6}$/);
+      for (const shape of specToShapes(s)) {
+        for (const [x, y] of shape.rings.flat()) {
+          expect(x).toBeGreaterThanOrEqual(-0.001);
+          expect(x).toBeLessThanOrEqual(1.001);
+          expect(y).toBeGreaterThanOrEqual(-0.001);
+          expect(y).toBeLessThanOrEqual(1.001);
+        }
+      }
+    }
+  });
+
+  it('skip disc-dominated flags', () => {
+    for (const id of ['jp', 'bd', 'br', 'kr', 'pw', 'la']) expect(FLAG_SPECS.some((s) => s.id === id)).toBe(false);
+  });
+});
+
+describe('real-flag detection', () => {
+  it('recognises every real spec', () => {
+    for (const s of FLAG_SPECS) expect(looksLikeRealFlag({ ...s, id: 'x' })).toBe(true);
+  });
+
+  it('recognises mirrors, near-twins and proportion-only changes', () => {
+    const ie = byId('ie');
+    // Ireland mirrored is Côte d'Ivoire
+    expect(looksLikeRealFlag({ ...ie, field: { ...ie.field, colors: [...ie.field.colors].reverse() } })).toBe(true);
+    // Chad's blue with Romania's yellow and red
+    expect(looksLikeRealFlag({ ...byId('td'), field: { dir: 'v', colors: ['#002B7F', '#FECB00', '#CE1126'] } })).toBe(true);
+    // The Union Jack at a different ratio is still the Union Jack
+    expect(looksLikeRealFlag({ ...byId('gb'), ratio: 1.25 })).toBe(true);
+    // Sweden with its cross a little thicker
+    const se = byId('se');
+    expect(looksLikeRealFlag({ ...se, elements: [{ kind: 'cross', x: 0.375, y: 0.5, t: 0.24, color: '#FECC02' }] })).toBe(true);
+  });
+
+  it('does not flag clearly different layouts', () => {
+    expect(looksLikeRealFlag(FALLBACK_FAKE.spec)).toBe(false);
+  });
+});
+
+describe('generateFakeFlag', () => {
+  it('never produces a real flag, a mirror of one or a near-copy', () => {
+    const realKeys = new Set(FLAG_SPECS.map((s) => JSON.stringify([s.field, s.elements])));
+    for (const f of fakes) {
+      expect(realKeys.has(JSON.stringify([f.spec.field, f.spec.elements]))).toBe(false);
+      expect(closestRealFlag(f.spec).distance).toBeGreaterThan(GRID_CELLS * MIN_DIFFERENCE);
+    }
+  }, 120000);
+
+  it('is deterministic per seed', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const a = generateImpostorFlag(mulberry32(seed));
+      const b = generateImpostorFlag(mulberry32(seed));
+      expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+      expect(JSON.stringify(a)).toBe(JSON.stringify(fakes[seed - 1]));
+    }
+    const distinct = new Set(fakes.slice(0, 200).map((f) => JSON.stringify(f.spec)));
+    expect(distinct.size).toBeGreaterThan(190);
+  });
+
+  it('follows the difficulty mix', () => {
+    const rng = mulberry32(42);
+    const counts: Record<FakeDifficulty, number> = { hard: 0, medium: 0, obvious: 0 };
+    for (let i = 0; i < 20000; i++) counts[pickDifficulty(rng)]++;
+    for (const [difficulty, share] of DIFFICULTY_MIX) expect(Math.abs(counts[difficulty] / 20000 - share)).toBeLessThan(0.02);
+
+    const generated: Record<FakeDifficulty, number> = { hard: 0, medium: 0, obvious: 0 };
+    for (const f of fakes) generated[f.difficulty]++;
+    expect(generated.hard / SEEDS).toBeGreaterThan(0.55);
+    expect(generated.hard / SEEDS).toBeLessThan(0.65);
+    expect(generated.medium / SEEDS).toBeGreaterThan(0.25);
+    expect(generated.medium / SEEDS).toBeLessThan(0.35);
+    expect(generated.obvious / SEEDS).toBeGreaterThan(0.07);
+    expect(generated.obvious / SEEDS).toBeLessThan(0.13);
+  });
+
+  it('builds hard fakes from 2-4 changes using only real-flag colours', () => {
+    const palette = new Set(REAL_PALETTE);
+    const hard = fakes.filter((f) => f.difficulty === 'hard');
+    expect(hard.length).toBeGreaterThan(1000);
+    for (const f of hard) {
+      expect(f.changes.length).toBeGreaterThanOrEqual(2);
+      expect(f.changes.length).toBeLessThanOrEqual(4);
+      for (const c of specColors(f.spec)) expect(palette.has(c)).toBe(true);
+    }
+  });
+
+  it('keeps medium fakes on real colours and gives obvious fakes playful ones', () => {
+    const palette = new Set(REAL_PALETTE);
+    for (const f of fakes) {
+      if (f.difficulty === 'medium') for (const c of specColors(f.spec)) expect(palette.has(c)).toBe(true);
+      if (f.difficulty === 'obvious') expect(specColors(f.spec).some((c) => FUN_PALETTE.includes(c))).toBe(true);
+    }
+    for (const c of FUN_PALETTE) expect(palette.has(c)).toBe(false);
+  });
+
+  it('only returns plausible fakes and never needs the fallback', () => {
+    for (const f of fakes) {
+      expect(f.changes).not.toContain('fallback');
+      expect(isPlausible(f.spec)).toBe(true);
+      expect(new Set(specColors(f.spec).map(colorFamily)).size).toBeGreaterThanOrEqual(2);
+      expect(FLAG_SPECS.some((s) => s.id === f.sourceId)).toBe(true);
+    }
+    expect(isPlausible(FALLBACK_FAKE.spec)).toBe(true);
+  });
+
+  it('honours an explicit difficulty', () => {
+    const rng = mulberry32(7);
+    for (const d of ['hard', 'medium', 'obvious'] as const) {
+      for (let i = 0; i < 20; i++) expect(generateFakeFlag(rng, d).difficulty).toBe(d);
+    }
+  });
+});
+
+describe('no circles', () => {
+  it('draws only straight-edged paths', () => {
+    const root = path.join(__dirname, '..', '..');
+    for (const file of ['components/FakeFlagSvg.tsx', 'utils/flagGeometry.ts', 'utils/fakeFlags.ts', 'data/flagSpecs.ts']) {
+      const src = fs.readFileSync(path.join(root, file), 'utf8');
+      expect(src).not.toMatch(/\b(Circle|Ellipse)\b/);
+      expect(src).not.toMatch(/kind: 'circle'|kind: 'disc'/);
+    }
+  });
+});

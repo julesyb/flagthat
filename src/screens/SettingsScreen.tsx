@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Switch, Platform, Linking, Alert } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import SegBtn from '../components/SegBtn';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
@@ -9,7 +10,7 @@ import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, g
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
 import { t, setLocale, getLocale, SUPPORTED_LOCALES, LocaleCode } from '../utils/i18n';
-import { ChevronRightIcon, ChevronDownIcon, CheckIcon } from '../components/Icons';
+import { ChevronRightIcon, ChevronDownIcon, CheckIcon, SunIcon, MoonIcon, DeviceIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import PageHeader from '../components/PageHeader';
@@ -18,6 +19,13 @@ import { setShortcutsHelpOpen } from '../utils/shortcutsHelp';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useTheme } from '../contexts/ThemeContext';
 
+/** Light, dark and system read as pictures, the same in every language. */
+const THEME_ICONS: Record<'light' | 'dark' | 'system', (color: string, size: number) => React.ReactNode> = {
+  light: (c, sz) => <SunIcon size={sz} color={c} />,
+  dark: (c, sz) => <MoonIcon size={sz} color={c} />,
+  system: (c, sz) => <DeviceIcon size={sz} color={c} />,
+};
+
 export default function SettingsScreen() {
   const onNavigate = useNavTabs();
   // Swipe or arrow keys move to the neighbouring tab
@@ -25,7 +33,6 @@ export default function SettingsScreen() {
   const { colors, themeMode, setThemeMode } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
-  const [, forceRender] = useState(0);
   const [langOpen, setLangOpen] = useState(false);
   const [skillLevel, setSkillLevel] = useState<SkillLevel | null>(null);
 
@@ -116,7 +123,6 @@ export default function SettingsScreen() {
     setSettings(updated);
     await saveSettings(updated);
     setLangOpen(false);
-    forceRender((n) => n + 1);
     if (settings.dailyReminderEnabled) {
       syncNotificationSchedule();
     }
@@ -171,15 +177,14 @@ export default function SettingsScreen() {
               const isActive = themeMode === mode;
               const label = t(`settings.theme${mode.charAt(0).toUpperCase() + mode.slice(1)}` as 'settings.themeLight');
               return (
-                <PressableScale
+                <SegBtn
                   key={mode}
-                  style={[styles.themeOption, isActive && styles.themeOptionActive]}
+                  label={label}
+                  icon={THEME_ICONS[mode]}
+                  active={isActive}
                   onPress={() => setThemeMode(mode)}
-                >
-                  <Text style={[styles.themeOptionText, isActive && styles.themeOptionTextActive]}>
-                    {label}
-                  </Text>
-                </PressableScale>
+                  accessibilityLabel={`${t('settings.theme')}: ${label}`}
+                />
               );
             })}
           </View>
@@ -202,18 +207,13 @@ export default function SettingsScreen() {
                 {SKILL_LEVELS.map((level) => {
                   const isActive = skillLevel === level;
                   return (
-                    <PressableScale
+                    <SegBtn
                       key={level}
-                      style={[styles.skillOption, isActive && styles.skillOptionActive]}
+                      label={t(SKILL_TAG_KEYS[level])}
+                      active={isActive}
                       onPress={() => handleSkillChange(level)}
-                      accessibilityRole="button"
-                      accessibilityLabel={t(SKILL_TAG_KEYS[level])}
-                      accessibilityState={{ selected: isActive }}
-                    >
-                      <Text style={[styles.skillOptionText, isActive && styles.skillOptionTextActive]}>
-                        {t(SKILL_TAG_KEYS[level])}
-                      </Text>
-                    </PressableScale>
+                      accessibilityLabel={`${t('settings.skillLevel')}: ${t(SKILL_TAG_KEYS[level])}`}
+                    />
                   );
                 })}
               </View>
@@ -361,7 +361,7 @@ export default function SettingsScreen() {
                   <React.Fragment key={locale.code}>
                     <View style={styles.settingDivider} />
                     <PressableScale
-                      style={[styles.settingRow, isActive && styles.langRowActive]}
+                      style={styles.settingRow}
                       onPress={() => selectLanguage(locale.code)}
                       accessibilityRole="button"
                       accessibilityLabel={locale.name}
@@ -370,7 +370,7 @@ export default function SettingsScreen() {
                       <Text style={[styles.langOptionText, isActive && styles.langOptionActive]}>
                         {locale.name}
                       </Text>
-                      {isActive && <CheckIcon size={16} color={colors.ink} />}
+                      {isActive && <CheckIcon size={16} color={colors.text} />}
                     </PressableScale>
                   </React.Fragment>
                 );
@@ -506,7 +506,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textTertiary,
   },
   settingDisabled: {
-    opacity: 0.35,
+    color: colors.textSecondary,
   },
   settingTimeValue: {
     ...typography.bodyBold,
@@ -522,43 +522,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     flexDirection: 'row',
     padding: spacing.sm,
     gap: spacing.xs,
-  },
-  skillOption: {
-    flex: 1,
-    paddingVertical: spacing.sm + spacing.xs,
-    alignItems: 'center',
-    borderRadius: borderRadius.sm,
-  },
-  skillOptionActive: {
-    backgroundColor: colors.goldBright,
-  },
-  skillOptionText: {
-    ...typography.label,
-    color: colors.textSecondary,
-  },
-  skillOptionTextActive: {
-    color: colors.playText,
-    fontFamily: fontFamily.bodyBold,
-  },
-  themeOption: {
-    flex: 1,
-    paddingVertical: spacing.sm + spacing.xs,
-    alignItems: 'center',
-    borderRadius: borderRadius.sm,
-  },
-  themeOptionActive: {
-    backgroundColor: colors.goldBright,
-  },
-  themeOptionText: {
-    ...typography.label,
-    color: colors.textSecondary,
-  },
-  themeOptionTextActive: {
-    color: colors.playText,
-    fontFamily: fontFamily.bodyBold,
-  },
-  langRowActive: {
-    backgroundColor: colors.surfaceSecondary,
   },
   langOptionText: {
     ...typography.body,

@@ -2,9 +2,10 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const de: DeepPartial<TranslationStrings> = {
   common: {
+    linkCopied: 'Link kopiert',
     loading: 'Laden...',
-    correct: 'Richtig!',
-    wrong: 'Falsch!',
+    correct: 'Richtig',
+    wrong: 'Falsch',
     next: 'Weiter',
     submit: 'Absenden',
     cancel: 'Abbrechen',
@@ -83,6 +84,8 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    flagImpostor: 'Flaggen-Hochstapler',
+    flagImpostorDesc: 'Erkenne die falsche Flagge',
     chooseYourGame: 'Wähle dein Spiel',
     quiz: 'Quiz',
     quizDesc: 'Klassisches Flaggen-Quiz',
@@ -113,6 +116,10 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   game: {
+    leaveTitle: 'Diese Runde verlassen?',
+    leaveDiscard: 'Deine bisherigen Antworten werden nicht gespeichert.',
+    leaveScored: 'Diese Runde wird so gewertet, wie sie ist, und du kannst sie nicht noch einmal spielen.',
+    leave: 'Verlassen',
     questionOf: '{current} / {total}',
     correctCount: '{count} richtig',
     streak: '{count}x Serie',
@@ -138,7 +145,7 @@ const de: DeepPartial<TranslationStrings> = {
     skipped: '\u00dcbersprungen',
     shareTitle: 'Flag That T\u00e4gliche Herausforderung',
     shareScore: '{correct}/10',
-    perfectShareNote: 'PERFEKTE PUNKTZAHL!',
+    perfectShareNote: 'Perfekte Punktzahl',
     newBest: 'Neuer Rekord',
     badgesUnlocked: 'Abzeichen freigeschaltet',
     gamesPlayed: '{count} Spiele gespielt',
@@ -154,6 +161,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    emptyBody: 'Spiel eine Runde, dann erscheinen hier deine Statistiken.',
     accuracy: 'Genauigkeit',
     percentComplete: '{pct}% abgeschlossen',
     badges: 'Abzeichen',
@@ -298,7 +306,7 @@ const de: DeepPartial<TranslationStrings> = {
     americas: 'Amerika',
     oceania: 'Ozeanien',
     practiceMore: '\u00dcben',
-    noMissedFlags: 'Keine verfehlten Flaggen, weiter so!',
+    noMissedFlags: 'Keine verfehlten Flaggen, weiter so',
     flagCount: '{count} Flagge',
     flagCountPlural: '{count} Flaggen',
   },
@@ -362,7 +370,7 @@ const de: DeepPartial<TranslationStrings> = {
   impostor: {
     spotImpostor: 'Finde den Hochstapler',
     spotImpostorDesc: 'Eine dieser Flaggen ist falsch. Tippe sie an.',
-    fake: 'FALSCH',
+    fake: 'Falsch',
     fakeFlag: 'Falsche Flagge',
   },
 
@@ -389,8 +397,6 @@ const de: DeepPartial<TranslationStrings> = {
     body4: 'Halte deine Serie mit der heutigen Herausforderung.',
     title5: 'Flag That - T\u00e4glich',
     body5: '10 neue Flaggen. Wie viele schaffst du?',
-    streakTitle: 'Brich die Serie nicht ab',
-    streakBody: 'Du bist seit {streak} Tagen dabei. Weiter so!',
     channelName: 'T\u00e4gliche Herausforderung',
   },
 
@@ -453,7 +459,7 @@ const de: DeepPartial<TranslationStrings> = {
     skillIntermediateTag: 'Mittel',
     skillAdvancedTag: 'Schwer',
     skillExpertTag: 'Experte',
-    skillLevelUp: 'Gut gemacht! Du bist jetzt auf Level {level}',
+    skillLevelUp: 'Gut gemacht. Du bist jetzt auf Level {level}',
   },
 
   modes: {
@@ -488,6 +494,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    yourOwn: 'Das ist deine eigene Herausforderung. Schick den Link einem Freund zum Spielen.',
     joinTitle: 'Herausforderung',
     joinSubtitle: 'F\u00fcge einen Challenge-Code ein und spiele dieselben Flaggen.',
     namePlaceholder: 'Gib deinen Namen ein',
@@ -502,9 +509,9 @@ const de: DeepPartial<TranslationStrings> = {
     enterName: 'Dein Name',
     headToHead: 'Kopf an Kopf',
     you: 'Du',
-    youWin: 'Du gewinnst!',
-    theyWin: '{name} gewinnt!',
-    tie: 'Unentschieden!',
+    youWin: 'Du gewinnst',
+    theyWin: '{name} gewinnt',
+    tie: 'Unentschieden',
     previewMode: 'Modus',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s Durchschnitt',
@@ -513,14 +520,14 @@ const de: DeepPartial<TranslationStrings> = {
     challengeBack: 'Zur\u00fcckfordern',
     sendResultsBack: 'Ergebnisse senden',
     sendResultsBackDesc: 'Zeig ihnen, wie du abgeschnitten hast',
-    responseShareCard: '{name} hat {correct}/{total} bei deiner Flag That Herausforderung geschafft!\n\n{link}',
-    responseReceived: 'Ergebnisse erhalten!',
+    responseShareCard: '{name} hat {correct}/{total} bei deiner Flag That Herausforderung geschafft.\n\n{link}',
+    responseReceived: 'Ergebnisse erhalten',
     responseReceivedDesc: '{name} hat {score}/{total} bei deiner Herausforderung geschafft',
     responseNotFound: 'Passende Herausforderung nicht gefunden',
     recentChallenges: 'Letzte Herausforderungen',
     last10: 'Letzte 10',
     copyCode: 'Code kopieren',
-    codeCopied: 'Kopiert!',
+    codeCopied: 'Kopiert',
     alreadyPlayed: 'Bereits gespielt',
     yourPreviousScore: 'Du hattest {correct}/{total}',
   },
@@ -539,6 +546,7 @@ const de: DeepPartial<TranslationStrings> = {
     timeLimitSeconds: '{label}: {seconds} Sekunden',
     playMode: '{mode} spielen',
     flagOption: 'Flaggenoption {number}',
+    flagToIdentify: 'Zu erratende Flagge',
     selectImpostor: 'Tippen, um als falsche Flagge auszuw\u00e4hlen',
     selectCountry: '{name} ausw\u00e4hlen',
     startBaseline: '{region}-Wissenstest starten',

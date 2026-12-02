@@ -1,7 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import PressableScale from './PressableScale';
-import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 
@@ -58,7 +58,9 @@ export default function ErrorBoundary({ children }: Props) {
   return <ErrorBoundaryInner colors={colors}>{children}</ErrorBoundaryInner>;
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -78,13 +80,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginBottom: spacing.xl,
   },
   button: {
-    backgroundColor: colors.button,
+    ...btn.primary,
     paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.lg,
   },
   buttonText: {
-    ...typography.bodyBold,
-    color: colors.playText,
+    ...btn.primaryText,
   },
-});
+}); };

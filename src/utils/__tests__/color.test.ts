@@ -25,27 +25,46 @@ describe('color helpers', () => {
   });
 });
 
+/** Flatten a colour (hex or rgba) onto an opaque ground, so tints can be measured. */
+function flatten(color: string, ground: string): string {
+  const m = color.match(/rgba?\(([^)]+)\)/);
+  if (!m) return color;
+  const [r, g, b, a = '1'] = m[1].split(',').map((x) => x.trim());
+  const [gr, gg, gb] = hexToRgb(ground);
+  const mix = (c: number, base: number) => base + (c - base) * Number(a);
+  return rgbToHex([mix(Number(r), gr), mix(Number(g), gg), mix(Number(b), gb)]);
+}
+
 describe('derived theme stays accessible', () => {
   const pairs: Array<[string, string, string, number]> = [];
   for (const [name, c] of [['dark', darkColors], ['light', lightColors]] as const) {
-    pairs.push(
-      [`${name} text on background`, c.text, c.background, 4.5],
-      [`${name} text2 on surface`, c.textSecondary, c.surface, 4.5],
-      [`${name} text3 on surface`, c.textTertiary, c.surface, 4.5],
-      [`${name} accentText on background`, c.accentText, c.background, 4.5],
-      [`${name} accentText on surface`, c.accentText, c.surface, 4.5],
-      [`${name} accentMark on surface`, c.accentMark, c.surface, 3],
-      [`${name} accentInk on accentBlock`, c.accentInk, c.accentBlock, 4.5],
-      [`${name} onButton on button`, c.onButton, c.button, 4.5],
-      [`${name} button edge on background`, c.buttonEdge, c.background, 3],
-      [`${name} button edge on surface`, c.buttonEdge, c.surface, 3],
-      [`${name} onAccentSoft on accentSoft`, c.onAccentSoft, c.accentSoft, 4.5],
-      [`${name} score outline on surface`, c.accentMark, c.surface, 3],
-      [`${name} successText on successBg`, c.successText, c.successBg, 4.5],
-      [`${name} errorText on errorBg`, c.errorText, c.errorBg, 4.5],
-      [`${name} lineControl on surface`, c.lineControl, c.surface, 3],
-      [`${name} track on background`, c.track, c.background, 3],
-    );
+    // Every text colour on every ground it is drawn on. 4.5:1 for text.
+    const text: Record<string, [string, string[]]> = {
+      text: [c.text, ['background', 'surface', 'surfaceSecondary', 'successBg', 'errorBg', 'warningBg']],
+      textSecondary: [c.textSecondary, ['background', 'surface', 'surfaceSecondary']],
+      textTertiary: [c.textTertiary, ['background', 'surface']], // never on surfaceSecondary
+      accentText: [c.accentText, ['background', 'surface', 'surfaceSecondary', 'warningBg']],
+      successText: [c.successText, ['background', 'surface', 'successBg']],
+      errorText: [c.errorText, ['background', 'surface', 'errorBg']],
+      onButton: [c.onButton, ['button']],
+      onAccentSoft: [c.onAccentSoft, ['accentSoft']],
+      accentInk: [c.accentInk, ['accentBlock']],
+    };
+    const ground = (g: string) => {
+      const value = (c as Record<string, string>)[g];
+      return flatten(value, c.surface);
+    };
+    for (const [token, [fg, grounds]] of Object.entries(text)) {
+      for (const g of grounds) pairs.push([`${name} ${token} on ${g}`, fg, ground(g), 4.5]);
+    }
+    // Edges and marks that carry meaning: 3:1 against what they sit on.
+    const marks: Record<string, string> = {
+      lineControl: c.lineControl, track: c.track, accentMark: c.accentMark,
+      buttonEdge: c.buttonEdge, accentSoftEdge: c.accentSoftEdge, success: c.success, error: c.error,
+    };
+    for (const [token, fg] of Object.entries(marks)) {
+      for (const g of ['background', 'surface']) pairs.push([`${name} ${token} on ${g}`, fg, ground(g), 3]);
+    }
   }
   it.each(pairs)('%s', (_label, fg, bg, min) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(min);

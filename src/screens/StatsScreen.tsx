@@ -1,11 +1,12 @@
 import React, { useState, useCallback, useRef, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Animated, Easing } from 'react-native';
 import PressableScale from '../components/PressableScale';
+import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
-import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography } from '../utils/theme';
+import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
 import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getBadgeData, getMissedFlagIds, BadgeData, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry } from '../utils/storage';
@@ -28,6 +29,7 @@ import { BadgeDetailModal, ChallengeDetailModal, ChallengeDisplayRow } from '../
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
+import CountUpText from '../components/CountUpText';
 
 const EMPTY_FLAG_STATS: FlagStats = {};
 const toPct = (e: { correct: number; total: number } | undefined) =>
@@ -97,7 +99,6 @@ export default function StatsScreen() {
   const heroFade = useRef(new Animated.Value(0)).current;
   const heroSlide = useRef(new Animated.Value(12)).current;
   const countAnim = useRef(new Animated.Value(0)).current;
-  const [displayAcc, setDisplayAcc] = useState(0);
   const progressFade = useRef(new Animated.Value(0)).current;
   const progressBarAnim = useRef(new Animated.Value(0)).current;
   const regionFade = useRef(new Animated.Value(0)).current;
@@ -109,13 +110,6 @@ export default function StatsScreen() {
     return map;
   }, []);
 
-  // Count-up listener
-  React.useEffect(() => {
-    const listenerId = countAnim.addListener(({ value }) => {
-      setDisplayAcc(Math.round(value));
-    });
-    return () => countAnim.removeListener(listenerId);
-  }, [countAnim]);
 
   useFocusEffect(
     useCallback(() => {
@@ -136,7 +130,6 @@ export default function StatsScreen() {
           heroFade.setValue(0);
           heroSlide.setValue(12);
           countAnim.setValue(0);
-          setDisplayAcc(0);
           progressFade.setValue(0);
           progressBarAnim.setValue(0);
           regionFade.setValue(0);
@@ -170,7 +163,6 @@ export default function StatsScreen() {
           heroFade.setValue(1);
           heroSlide.setValue(0);
           countAnim.setValue(acc);
-          setDisplayAcc(acc);
           progressFade.setValue(1);
           progressBarAnim.setValue(pct);
           regionFade.setValue(1);
@@ -387,13 +379,26 @@ export default function StatsScreen() {
             <PageHeader title={t('stats.yourStats')} subtitle={t('stats.allTime')} />
             <StreakPill days={dayStreakInfo.current} />
           </View>
+          {stats.totalGamesPlayed === 0 && (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyText}>{t('stats.emptyBody')}</Text>
+              <PressableScale
+                style={styles.emptyButton}
+                onPress={() => navigation.navigate('Home', undefined, { pop: true })}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.play')}
+              >
+                <Text style={styles.emptyButtonText}>{t('common.play')}</Text>
+              </PressableScale>
+            </View>
+          )}
           <View style={styles.heroCard}>
             <View style={styles.heroStatItem}>
               <Text style={[styles.heroStatValue, { color: colors.text }]}>{stats.totalGamesPlayed}</Text>
               <Text style={styles.heroStatLabel}>{t('stats.gamesPlayedLabel')}</Text>
             </View>
             <View style={[styles.heroStatItem, styles.heroStatDivider]}>
-              <Text style={[styles.heroStatValue, { color: colors.text }]}>{displayAcc}%</Text>
+              <CountUpText value={countAnim} style={[styles.heroStatValue, { color: colors.text }]} suffix="%" />
               <Text style={styles.heroStatLabel}>{t('stats.accuracy')}</Text>
             </View>
             <View style={[styles.heroStatItem, styles.heroStatDivider]}>
@@ -572,7 +577,6 @@ export default function StatsScreen() {
               {displayChallenges.map((ch, i) => {
                 const hasOpponent = ch.displayOpponentName !== null && ch.displayOpponentScore !== null;
                 const won = hasOpponent && ch.myScore > ch.displayOpponentScore!;
-                const lost = hasOpponent && ch.myScore < ch.displayOpponentScore!;
                 const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                 return (
                   <PressableScale
@@ -580,14 +584,7 @@ export default function StatsScreen() {
                     style={styles.challengeRow}
                     onPress={() => setSelectedChallenge(ch)}
                   >
-                    <View style={[
-                      styles.challengeIconWrap,
-                      won ? { backgroundColor: colors.successBg } :
-                      lost ? { backgroundColor: colors.errorBg } :
-                      { backgroundColor: colors.surfaceSecondary },
-                    ]}>
-                      <UsersIcon size={16} color={won ? colors.success : lost ? colors.error : colors.textTertiary} />
-                    </View>
+                    <IconTile size="sm" muted={!won}>{(c, sz) => <UsersIcon size={sz} color={c} />}</IconTile>
                     <View style={styles.challengeContent}>
                       <View style={styles.challengeTopRow}>
                         <Text style={styles.challengeCode}>{ch.shortCode}</Text>
@@ -596,7 +593,7 @@ export default function StatsScreen() {
                       <Text style={styles.challengeMode}>{t(modeLabelKey(ch.mode))}{hasOpponent ? ` - ${t('common.vs')} ${ch.displayOpponentName}` : ''}</Text>
                       <View style={styles.challengeScoreRow}>
                         <Text style={styles.challengeScoreLabel}>{t('challenge.you')}:</Text>
-                        <Text style={[styles.challengeScore, won && { color: colors.successText }]}>
+                        <Text style={[styles.challengeScore, won && { color: colors.accentText }]}>
                           {ch.myScore}/{ch.totalFlags}
                         </Text>
                       </View>
@@ -621,7 +618,7 @@ export default function StatsScreen() {
               return (
                 <PressableScale
                   key={badge.id}
-                  style={[styles.badgeCard, !earned && styles.badgeCardLocked]}
+                  style={styles.badgeCard}
                   onPress={() => setSelectedBadge(badge)}
                 >
                   <View style={[styles.badgeIconWrap, { backgroundColor: earned ? tierColor + '18' : colors.surfaceSecondary }]}>
@@ -761,8 +758,17 @@ export default function StatsScreen() {
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  emptyCard: {
+    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line,
+    borderRadius: borderRadius.lg, padding: spacing.md, gap: spacing.md, marginBottom: spacing.sm,
+  },
+  emptyText: { ...typography.body, color: colors.textSecondary },
+  emptyButton: { ...btn.primary },
+  emptyButtonText: { ...btn.primaryText },
   scrollView: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { ...typography.body, color: colors.textSecondary },
@@ -987,13 +993,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.sm + spacing.xs,
   },
-  challengeIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: borderRadius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   challengeContent: {
     flex: 1,
   },
@@ -1048,7 +1047,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     padding: spacing.sm,
     alignItems: 'center',
   },
-  badgeCardLocked: { opacity: 0.45 },
   badgeIconWrap: {
     width: 28, height: 28, borderRadius: borderRadius.sm,
     justifyContent: 'center', alignItems: 'center', marginBottom: spacing.sm,
@@ -1216,4 +1214,4 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     ...typography.captionStrong,
     color: colors.accent,
   },
-});
+}); };

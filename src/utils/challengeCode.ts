@@ -319,7 +319,8 @@ function simpleHash(str: string): number {
  * Identical challenge content always produces the same code.
  */
 export function generateShortCode(data: ChallengeData): string {
-  const seed = `${data.hostName}|${data.mode}|${data.flagIds.join('')}|${data.hostResults.map((r) => r.correct ? '1' : '0').join('')}`;
+  // The name as it travels in the link, so host and friend get the same code
+  const seed = `${sanitizeName(data.hostName)}|${data.mode}|${data.flagIds.join('')}|${data.hostResults.map((r) => r.correct ? '1' : '0').join('')}`;
   let hash = simpleHash(seed);
   let code = '';
   for (let i = 0; i < SHORT_CODE_LENGTH; i++) {

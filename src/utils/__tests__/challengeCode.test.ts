@@ -294,3 +294,15 @@ describe('generateShortCode', () => {
     expect(code1).not.toBe(code2);
   });
 });
+
+describe('short code survives the trip through a link', () => {
+  // The host saves the code from the name they typed; the friend computes it
+  // from the name decoded out of the link. They must agree, or the reply is lost.
+  it.each(['Jules B', 'José', '小明', 'Anne-Marie O\'Neil'])('matches for "%s"', (hostName) => {
+    const sent = makeChallengeData({ hostName });
+    const decoded = decodeChallenge(encodeChallenge(sent)!);
+    expect(decoded.status).toBe('ok');
+    if (decoded.status !== 'ok') return;
+    expect(generateShortCode(decoded.data)).toBe(generateShortCode(sent));
+  });
+});

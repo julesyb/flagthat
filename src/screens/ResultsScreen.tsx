@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Animated, Easing, Share, Platform, Keyboard, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Animated, Easing, Platform, Keyboard, Alert } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import { prefersReducedMotion } from '../hooks/useReduceMotion';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, shadows, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
 import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
-import { updateStats, updateFlagResults, saveDailyChallenge, incrementDailyChallenges, markShared, saveBaselineResult, getStats, getFlagStats, getDayStreakInfo, getBadgeData, persistEarnedBadges, getMissedFlagIds, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, incrementDailyChallenges, markShared, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, getBadgeData, persistEarnedBadges, getMissedFlagIds, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS } from '../utils/storage';
 import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -23,6 +23,7 @@ import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getAllEarnedBadges, detectPerGameBadges, buildBadgeContext, BADGES, TIER_COLORS, EarnedBadge, getBadgeName, getBadgeDescription } from '../utils/badges';
 import { getCategoryCount, getFlagByName } from '../data';
+import { flagName, translateName } from '../data/countryNames';
 import { computeLevelProgress } from '../utils/levels';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
@@ -32,6 +33,8 @@ import LevelUpModal from '../components/LevelUpModal';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
+import { shareMessage } from '../utils/share';
+import CountUpText from '../components/CountUpText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
 
@@ -77,8 +80,9 @@ async function persistGameData(
   // Lifetime stats count only the questions that were answered, so leaving
   // early or running out of lives does not log the rest as wrong.
   await updateStats(correct, results.length, streak, config.mode, config.category, speedData);
-  // Impostor rounds are not about one flag, so they leave per-flag stats alone.
-  if (config.mode !== 'impostor') {
+  // Impostor and Neighbours show the flag with its name, so they don't count
+  // toward knowing a flag: per-flag stats only come from naming it.
+  if (config.mode !== 'impostor' && config.mode !== 'neighbors') {
     await updateFlagResults(results);
     // Record that these flags were just shown so the rotation engine surfaces
     // other flags next time.
@@ -92,13 +96,13 @@ async function persistGameData(
     await recordRegionScore(config.category as BaselineRegionId, correct, questionTotal);
   }
   if (isDaily) {
-    await saveDailyChallenge(results);
+    await saveDailyChallenge(results, config.dailyDate);
     await incrementDailyChallenges();
     // Auto-add user's score to leaderboard if they have a saved name
     const savedName = await getChallengeName();
     if (savedName) {
       const totalTimeMs = results.reduce((sum, r) => sum + r.timeTaken, 0);
-      const dateStr = getTodayDateString();
+      const dateStr = config.dailyDate ?? getTodayDateString();
       await addDailyLeaderboardEntry(dateStr, {
         name: savedName,
         score: correct,
@@ -181,14 +185,19 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
-  const { results, config, reviewOnly, challenge, playerName } = route.params;
+  const { results, config, questionTotal: roundSize, reviewOnly, challenge, playerName } = route.params;
   const isChallenge = !!challenge;
   // A challenge link holds at most MAX_CHALLENGE_FLAGS flags
   const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS;
   const correct = countCorrect(results);
   const isDaily = config.mode === 'daily';
   const isBaseline = config.mode === 'baseline';
-  const questionTotal = config.questionCount === UNLIMITED_QUESTIONS ? results.length : config.questionCount;
+  // After a region test: the next region still to do, or null when all are done
+  const [nextBaselineRegion, setNextBaselineRegion] = useState<BaselineRegionId | null>(null);
+  // Score out of the questions the round really had, not the count asked for
+  const questionTotal = config.questionCount === UNLIMITED_QUESTIONS
+    ? results.length
+    : roundSize ?? Math.min(config.questionCount, Math.max(results.length, 1));
   const accuracy = questionTotal > 0 ? Math.round((correct / questionTotal) * 100) : 0;
   const streak = getStreakFromResults(results);
   const avgTime = results.length > 0
@@ -198,15 +207,14 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   const fastestCorrect = results
     .filter((r) => r.correct)
-    .reduce<{ name: string; time: number } | null>((best, r) => {
-      if (!best || r.timeTaken < best.time) return { name: r.question.flag.name, time: r.timeTaken };
+    .reduce<{ time: number } | null>((best, r) => {
+      if (!best || r.timeTaken < best.time) return { time: r.timeTaken };
       return best;
     }, null);
 
   // ── Animation values ──
   // Phase 1: Count-up (0 → accuracy%)
   const countAnim = useRef(new Animated.Value(0)).current;
-  const [displayAcc, setDisplayAcc] = useState(0);
   // Phase 2: Score line fade
   const scoreFade = useRef(new Animated.Value(0)).current;
   // Phase 4: Timeline dots (staggered springs)
@@ -295,9 +303,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       fullCode: code,
       myResults: results.map((r) => r.correct),
     });
-    try {
-      await Share.share({ message });
-    } catch { /* share cancelled */ }
+    await shareMessage(message);
   };
 
   const handleChallengeShare = async () => {
@@ -338,9 +344,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       opponent: challenge.hostName,
       link,
     });
-    try {
-      await Share.share({ message });
-    } catch { /* share cancelled */ }
+    await shareMessage(message);
   };
 
   // Head-to-head comparison data
@@ -367,13 +371,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
     return { hostCorrect, playerCorrect, hostAvg, playerAvg, h2hTotal, winner };
   })() : null;
 
-  useEffect(() => {
-    // Listen to count-up animation for display
-    const listenerId = countAnim.addListener(({ value }) => {
-      setDisplayAcc(Math.round(value));
-    });
-    return () => countAnim.removeListener(listenerId);
-  }, [countAnim]);
 
   useEffect(() => {
     // ── Data processing ──
@@ -391,9 +388,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
           Animated.spring(skillBannerAnim, { toValue: 1, friction: 7, tension: 60, useNativeDriver: NATIVE_DRIVER }).start();
         }
       }
-      if (isBaseline) {
+      if (isBaseline && !reviewOnly) {
         const regionTotal = getCategoryCount(config.category as CategoryId);
         await saveBaselineResult(config.category as BaselineRegionId, results, regionTotal);
+        const baseline = await getBaselineData();
+        setNextBaselineRegion(BASELINE_REGIONS.find((r) => !baseline?.regions[r]) ?? null);
       }
 
       const { postStats, postFlagStats, postDayStreakCount, postBadges, levelUp } =
@@ -505,7 +504,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   const handleShare = async () => {
     const message = generateShareGrid(results, modeLabel);
-    try { await Share.share({ message }); markShared(); } catch { /* cancelled */ }
+    if (await shareMessage(message) !== 'cancelled') markShared();
   };
 
   const doDailyShare = async (name: string) => {
@@ -527,10 +526,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
     // Persist name before sharing so it's remembered even if share is cancelled
     saveChallengeName(name.trim());
-    try {
-      await Share.share({ message });
-      markShared();
-    } catch { /* share cancelled */ }
+    if (await shareMessage(message) !== 'cancelled') markShared();
   };
 
   const handleDailyShareTap = () => {
@@ -553,6 +549,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
 
   const navigatePlayAgain = useCallback(() => {
+    // Region test: go straight on to the next region still to do
+    if (isBaseline && nextBaselineRegion) {
+      navigation.replace('Game', {
+        config: { mode: 'baseline', category: nextBaselineRegion, questionCount: getCategoryCount(nextBaselineRegion), displayMode: 'flag' },
+      });
+      return;
+    }
     if (isDaily || isBaseline) {
       navigation.popToTop();
       return;
@@ -562,7 +565,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       impostor: 'FlagImpostor', capitalconnection: 'CapitalConnection',
     };
     navigation.replace((map[config.mode] || 'Game') as 'Game', { config });
-  }, [isDaily, isBaseline, config, navigation]);
+  }, [isDaily, isBaseline, nextBaselineRegion, config, navigation]);
 
   const playAgain = () => {
     navigatePlayAgain();
@@ -578,7 +581,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Contextual Play CTA text (not used for daily - daily only has Share)
   const playCtaText = isBaseline
-    ? t('onboarding.next')
+    ? (nextBaselineRegion ? t('onboarding.next') : t('common.home'))
     : overallStats && accuracy < (overallStats.totalAnswered > 0
         ? Math.round((overallStats.totalCorrect / overallStats.totalAnswered) * 100) : 100)
       ? t('results.beatYourScore')
@@ -608,7 +611,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Text>
 
           {/* Count-up number */}
-          <Text style={styles.heroAccuracy}>{displayAcc}%</Text>
+          <CountUpText value={countAnim} style={styles.heroAccuracy} suffix="%" />
 
           {/* Score line */}
           <Animated.Text style={[styles.heroScoreText, { opacity: scoreFade }]}>
@@ -619,23 +622,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
         {/* ── HEAD-TO-HEAD (challenge mode) ── */}
         {h2h && challenge && (
-          <Animated.View style={[styles.h2hCard, {
-            opacity: scoreFade,
-            borderColor: h2h.winner === 'player' ? colors.success
-              : h2h.winner === 'host' ? colors.error
-              : colors.goldBright,
-          }]}>
-            {/* Result banner */}
-            <View style={[styles.h2hBanner, {
-              backgroundColor: h2h.winner === 'player' ? colors.success + '18'
-                : h2h.winner === 'host' ? colors.error + '18'
-                : colors.goldBright + '18',
-            }]}>
-              <Text style={[styles.h2hBannerText, {
-                color: h2h.winner === 'player' ? colors.success
-                  : h2h.winner === 'host' ? colors.error
-                  : colors.goldText,
-              }]}>
+          <Animated.View style={[styles.h2hCard, { opacity: scoreFade }]}>
+            {/* Result banner: the words say who won; green and red stay for right and wrong */}
+            <View style={styles.h2hBanner}>
+              <Text style={styles.h2hBannerText}>
                 {h2h.winner === 'player' ? t('challenge.youWin')
                   : h2h.winner === 'host' ? t('challenge.theyWin', { name: challenge.hostName })
                   : t('challenge.tie')}
@@ -651,7 +641,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                   styles.h2hName,
                   h2h.winner === 'player' && styles.h2hNameWinner,
                 ]}>{playerName || t('challenge.you')}</Text>
-                <Text style={[styles.h2hScoreBig, h2h.winner === 'player' && { color: colors.successText }]}>{h2h.playerCorrect}</Text>
+                <Text style={[styles.h2hScoreBig, h2h.winner === 'player' && styles.h2hScoreWinner]}>{h2h.playerCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
                 <Text style={styles.h2hTime}>{t('challenge.shareCardAvg', { time: h2h.playerAvg })}</Text>
               </View>
@@ -667,7 +657,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                   styles.h2hName,
                   h2h.winner === 'host' && styles.h2hNameWinner,
                 ]}>{challenge.hostName}</Text>
-                <Text style={[styles.h2hScoreBig, h2h.winner === 'host' && { color: colors.successText }]}>{h2h.hostCorrect}</Text>
+                <Text style={[styles.h2hScoreBig, h2h.winner === 'host' && styles.h2hScoreWinner]}>{h2h.hostCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
                 <Text style={styles.h2hTime}>{t('challenge.shareCardAvg', { time: h2h.hostAvg })}</Text>
               </View>
@@ -933,7 +923,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
               )}
               <FlagImageSmall countryCode={result.question.flag.id} />
               <View style={styles.reviewContent}>
-                <Text style={styles.reviewName}>{result.question.flag.name}</Text>
+                <Text style={styles.reviewName}>{flagName(result.question.flag)}</Text>
                 {!result.correct && result.userAnswer !== 'SKIPPED' && (() => {
                   const wrongFlag = getFlagByName(result.userAnswer);
                   return (
@@ -943,10 +933,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
                           countryCode={wrongFlag.id}
                           fill
                           style={styles.reviewWrongFlag}
-                          accessibilityLabel={t('common.flagOf', { country: wrongFlag.name })}
+                          accessibilityLabel={t('common.flagOf', { country: flagName(wrongFlag) })}
                         />
                       )}
-                      <Text style={styles.reviewAnswer}>{t('results.youSaid', { answer: result.userAnswer })}</Text>
+                      <Text style={styles.reviewAnswer}>{t('results.youSaid', { answer: translateName(result.userAnswer) })}</Text>
                     </View>
                   );
                 })()}
@@ -1120,10 +1110,10 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   // ── Buttons
   buttonRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   buttonHalf: { flex: 1 },
-  secondaryButton: { ...btn.secondary, justifyContent: 'center', alignItems: 'center', paddingVertical: spacing.sm + spacing.xs, paddingHorizontal: spacing.md },
-  secondaryButtonText: { ...btn.secondaryText, textAlign: 'center', fontSize: 15 },
-  primaryButton: { ...btn.primary, justifyContent: 'center', alignItems: 'center', paddingVertical: spacing.sm + spacing.xs, paddingHorizontal: spacing.md },
-  primaryButtonText: { ...btn.primaryText, textAlign: 'center', fontSize: 15 },
+  secondaryButton: { ...btn.secondary, paddingHorizontal: spacing.md },
+  secondaryButtonText: { ...btn.secondaryText, textAlign: 'center' },
+  primaryButton: { ...btn.primary, paddingHorizontal: spacing.md },
+  primaryButtonText: { ...btn.primaryText, textAlign: 'center' },
 
   // ── Badges
   badgesSection: { marginBottom: spacing.md },
@@ -1157,7 +1147,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   reviewCorrect: {},
   reviewWrong: {},
-  reviewIndex: { fontFamily: fontFamily.display, fontSize: fontSize.sm, minWidth: 18, textAlign: 'center' },
+  reviewIndex: { ...typography.captionStrong, minWidth: 18, textAlign: 'center' },
   reviewIndexCorrect: { color: colors.successText },
   reviewIndexWrong: { color: colors.errorText },
   reviewContent: { flex: 1 },
@@ -1182,7 +1172,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   // ── Head-to-head
   h2hCard: {
     backgroundColor: colors.surface, borderRadius: borderRadius.lg,
-    borderWidth: 2, padding: spacing.lg,
+    borderWidth: 1, borderColor: colors.line, padding: spacing.lg,
     marginBottom: spacing.sm, overflow: 'hidden',
   },
   h2hBanner: {
@@ -1191,11 +1181,11 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     marginHorizontal: -spacing.lg,
     marginBottom: spacing.md,
     alignItems: 'center',
+    backgroundColor: colors.surfaceSecondary,
   },
   h2hBannerText: {
-    fontFamily: fontFamily.uiLabel,
-    fontSize: fontSize.sm,
-    letterSpacing: 0,
+    ...typography.label,
+    color: colors.text,
   },
   h2hTitle: {
     ...typography.eyebrow,
@@ -1216,6 +1206,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     color: colors.ink,
     lineHeight: Math.round(fontSize.display * 1.1),
   },
+  h2hScoreWinner: { color: colors.accentText },
   h2hScoreSub: {
     ...typography.body,
     color: colors.textTertiary,
@@ -1331,8 +1322,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     backgroundColor: colors.surface, borderRadius: borderRadius.lg,
     padding: spacing.md, paddingHorizontal: spacing.lg,
-    borderWidth: 2, borderColor: colors.goldBright,
-    ...shadows.medium,
+    borderWidth: 1, borderColor: colors.accentMark,
   },
   skillUpText: {
     ...typography.bodyBold, color: colors.goldText, flex: 1,

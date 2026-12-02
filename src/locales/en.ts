@@ -1,9 +1,10 @@
 const en = {
   // ─── Common ──────────────────────────────────────────────
   common: {
+    linkCopied: 'Link copied',
     loading: 'Loading...',
-    correct: 'Correct!',
-    wrong: 'Wrong!',
+    correct: 'Correct',
+    wrong: 'Wrong',
     next: 'Next',
     submit: 'Submit',
     cancel: 'Cancel',
@@ -86,6 +87,8 @@ const en = {
 
   // ─── Game Setup ──────────────────────────────────────────
   setup: {
+    flagImpostor: 'Flag Impostor',
+    flagImpostorDesc: 'Spot the fake flag',
     chooseYourGame: 'Choose your game',
     quiz: 'Quiz',
     quizDesc: 'Classic flag quiz',
@@ -117,6 +120,10 @@ const en = {
 
   // ─── Game Screen ─────────────────────────────────────────
   game: {
+    leaveTitle: 'Leave this round?',
+    leaveDiscard: 'Your answers so far won\'t be saved.',
+    leaveScored: 'This round will be scored as it stands, and you can\'t play it again.',
+    leave: 'Leave',
     questionOf: '{current} / {total}',
     correctCount: '{count} correct',
     streak: '{count}x streak',
@@ -143,7 +150,7 @@ const en = {
     skipped: 'Skipped',
     shareTitle: 'Flag That Daily Challenge',
     shareScore: '{correct}/10',
-    perfectShareNote: 'PERFECT SCORE!',
+    perfectShareNote: 'Perfect score',
     newBest: 'New best',
     badgesUnlocked: 'Badges unlocked',
     gamesPlayed: '{count} games played',
@@ -160,6 +167,7 @@ const en = {
 
   // ─── Stats Screen ────────────────────────────────────────
   stats: {
+    emptyBody: 'Play a round and your stats will start filling in here.',
     accuracy: 'Accuracy',
     percentComplete: '{pct}% complete',
     level: 'Level {level}',
@@ -221,7 +229,7 @@ const en = {
     dayFri: 'F',
     dailyLeaderboards: 'Daily Challenge',
     dailyToday: 'Today',
-    playDailyChallenge: 'Play Today\'s Challenge',
+    playDailyChallenge: 'Play today\'s challenge',
     viewDailyResults: 'View results',
   },
 
@@ -307,7 +315,7 @@ const en = {
     americas: 'Americas',
     oceania: 'Oceania',
     practiceMore: 'Practice more',
-    noMissedFlags: 'No missed flags yet - keep playing!',
+    noMissedFlags: 'No missed flags yet - keep playing',
     flagCount: '{count} flag',
     flagCountPlural: '{count} flags',
   },
@@ -374,7 +382,7 @@ const en = {
   impostor: {
     spotImpostor: 'Spot the impostor',
     spotImpostorDesc: 'One of these flags is fake. Tap it.',
-    fake: 'FAKE',
+    fake: 'Fake',
     fakeFlag: 'Fake flag',
   },
 
@@ -394,6 +402,7 @@ const en = {
 
   // ─── Challenge Mode ────────────────────────────────────
   challenge: {
+    yourOwn: 'This is your own challenge. Send the link to a friend to play it.',
     joinTitle: 'Challenge',
     joinSubtitle: 'Paste a challenge code and play the same flags.',
     namePlaceholder: 'Enter your name',
@@ -411,22 +420,22 @@ const en = {
     shareCardCta: 'Can you play {name}?',
     headToHead: 'Head to head',
     you: 'You',
-    youWin: 'You win!',
-    theyWin: '{name} wins!',
-    tie: 'Tie!',
+    youWin: 'You win',
+    theyWin: '{name} wins',
+    tie: 'Tie',
     previewMode: 'Mode',
     playName: 'Play {name}',
     challengeBack: 'Challenge back',
     sendResultsBack: 'Send results back',
     sendResultsBackDesc: 'Let them see how you did',
-    responseShareCard: '{name} scored {correct}/{total} on your Flag That challenge!\n\n{link}',
-    responseReceived: 'Results received!',
+    responseShareCard: '{name} scored {correct}/{total} on your Flag That challenge.\n\n{link}',
+    responseReceived: 'Results received',
     responseReceivedDesc: '{name} scored {score}/{total} on your challenge',
     responseNotFound: 'Could not find matching challenge',
     recentChallenges: 'Recent challenges',
     last10: 'Last 10',
     copyCode: 'Copy code',
-    codeCopied: 'Copied!',
+    codeCopied: 'Copied',
     alreadyPlayed: 'Already played',
     yourPreviousScore: 'You scored {correct}/{total}',
   },
@@ -443,8 +452,6 @@ const en = {
     body4: 'Keep your streak alive with today\'s challenge.',
     title5: 'Flag That - Daily',
     body5: '10 new flags. How many can you name?',
-    streakTitle: "Don't break the streak",
-    streakBody: "You're on a {streak}-day streak. Keep it going!",
     channelName: 'Daily Challenge',
   },
 
@@ -509,7 +516,7 @@ const en = {
     skillIntermediateTag: 'Medium',
     skillAdvancedTag: 'Hard',
     skillExpertTag: 'Expert',
-    skillLevelUp: 'Nice work! You leveled up to {level}',
+    skillLevelUp: 'Nice work. You leveled up to {level}',
   },
 
   // ─── Game Modes (for labels) ────────────────────────────
@@ -536,11 +543,11 @@ const en = {
     europe: 'Europe',
     americas: 'Americas',
     oceania: 'Oceania',
-    easy_flags: 'Famous Flags',
-    tricky_twins: 'Tricky Twins',
-    island_nations: 'Island Nations',
-    top_travel: 'Top Destinations',
-    short_names: 'Short Names',
+    easy_flags: 'Famous flags',
+    tricky_twins: 'Tricky twins',
+    island_nations: 'Island nations',
+    top_travel: 'Top destinations',
+    short_names: 'Short names',
     byRegion: 'By region',
     byTheme: 'By theme',
   },
@@ -561,6 +568,7 @@ const en = {
     timeLimitSeconds: '{label}: {seconds} seconds',
     playMode: 'Play {mode}',
     flagOption: 'Flag option {number}',
+    flagToIdentify: 'Flag to identify',
     selectImpostor: 'Tap to select as the impostor flag',
     selectCountry: 'Select {name}',
     startBaseline: 'Start {region} knowledge test',

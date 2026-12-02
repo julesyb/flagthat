@@ -8,7 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { BigShoulders_800ExtraBold } from '@expo-google-fonts/big-shoulders/800ExtraBold';
 import { AtkinsonHyperlegible_400Regular } from '@expo-google-fonts/atkinson-hyperlegible/400Regular';
 import { AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible/700Bold';
-import { NavigationContainer, NavigationContainerRefWithCurrent, useNavigationContainerRef } from '@react-navigation/native';
+import { CommonActions, NavigationContainer, NavigationContainerRefWithCurrent, NavigationState, useNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './src/screens/HomeScreen';
 import GameSetupScreen from './src/screens/GameSetupScreen';
@@ -39,7 +39,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
-import { initLocale, t } from './src/utils/i18n';
+import { initLocale, onLocaleChange, t } from './src/utils/i18n';
 import { hasCompletedOnboarding, primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
 import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
 
@@ -58,7 +58,9 @@ type GuardedProps = {
  */
 function withConfigGuard<P extends GuardedProps>(Screen: React.ComponentType<P>) {
   return function ConfigGuard(props: P) {
-    const config = props.route.params?.config;
+    // A config that came back from a URL as text (e.g. a refreshed page) is not usable
+    const raw = props.route.params?.config;
+    const config = raw && typeof raw === 'object' ? raw : undefined;
     useEffect(() => {
       if (!config) props.navigation.replace('Home');
     }, [config, props.navigation]);
@@ -92,6 +94,12 @@ const linking = {
       FlagImpostor: { path: 'FlagImpostor', ...gameScreenConfig },
       CapitalConnection: { path: 'CapitalConnection', ...gameScreenConfig },
       GeoFacts: { path: 'GeoFacts' },
+      // A round's results can't live in a URL: a refreshed Results page goes Home
+      Results: {
+        path: 'Results',
+        parse: { results: () => undefined, config: () => undefined, challenge: () => undefined },
+        stringify: { results: () => '', config: () => '', challenge: () => '' },
+      },
     },
   },
 };
@@ -172,7 +180,7 @@ function useGlobalShortcuts(navigationRef: NavigationContainerRefWithCurrent<Roo
     if (!route || GAME_ROUTES.has(route)) return false;
     // Results has no screen to go back to; its back button goes Home too
     if (route === 'Results') {
-      navigationRef.navigate('Home');
+      navigationRef.dispatch(CommonActions.navigate('Home', undefined, { pop: true }));
       return true;
     }
     if (navigationRef.canGoBack()) {
@@ -188,6 +196,7 @@ const GuardedFlagPuzzle = withConfigGuard(FlagPuzzleScreen);
 const GuardedNeighbors = withConfigGuard(NeighborsScreen);
 const GuardedFlagImpostor = withConfigGuard(FlagImpostorScreen);
 const GuardedCapitalConnection = withConfigGuard(CapitalConnectionScreen);
+const GuardedResults = withConfigGuard(ResultsScreen);
 
 function AppContent() {
   const [localeReady, setLocaleReady] = useState(false);
@@ -196,18 +205,28 @@ function AppContent() {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   useGlobalShortcuts(navigationRef);
 
+  // A language change redraws every screen in the stack, keeping the player where they are
+  const [localeKey, setLocaleKey] = useState(0);
+  const [resumeState, setResumeState] = useState<NavigationState | undefined>(undefined);
+  useEffect(() => onLocaleChange(() => {
+    // Before the first screen is up (startup picking the saved language) there is nothing to keep
+    setResumeState(navigationRef.isReady() ? navigationRef.getRootState() : undefined);
+    setLocaleKey((k) => k + 1);
+  }), [navigationRef]);
+
   useEffect(() => {
     if (Platform.OS === 'web') {
       document.title = 'Flag That';
     }
-    initLocale()
-      .then(async () => {
-        const [onboarded, settings] = await Promise.all([
-          hasCompletedOnboarding(),
-          getSettings(),
-          primeFlagLastShownCache(),
-          primeFlagStatsCache(),
-        ]);
+    // Everything the first screen needs, read together
+    Promise.all([
+      hasCompletedOnboarding(),
+      getSettings(),
+      initLocale(),
+      primeFlagLastShownCache(),
+      primeFlagStatsCache(),
+    ])
+      .then(([onboarded, settings]) => {
         // Apply saved toggles here so they hold even when a link skips Home
         setSoundsEnabled(settings.soundEnabled);
         setHapticsEnabled(settings.hapticsEnabled);
@@ -220,11 +239,16 @@ function AppContent() {
       });
   }, []);
 
+  // Keep the splash up until the first screen can draw, so there is no blank frame
+  useEffect(() => {
+    if (localeReady) SplashScreen.hideAsync().catch(() => {});
+  }, [localeReady]);
+
   if (!localeReady) return null;
 
   return (
     <>
-    <NavigationContainer ref={navigationRef} linking={linking}>
+    <NavigationContainer key={localeKey} ref={navigationRef} linking={linking} initialState={resumeState}>
       <Stack.Navigator screenOptions={screenOptions} initialRouteName={initialRoute}>
         <Stack.Screen
           name="Onboarding"
@@ -296,9 +320,9 @@ function AppContent() {
         />
         <Stack.Screen
           name="Results"
-          component={ResultsScreen}
+          component={GuardedResults}
           options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.navigate('Home')} />,
+            headerLeft: () => <BackButton onPress={() => navigation.navigate('Home', undefined, { pop: true })} />,
             gestureEnabled: false,
           })}
         />
@@ -337,10 +361,11 @@ export default function App() {
     AtkinsonHyperlegible_700Bold,
   });
 
-  // Keep the native splash up until fonts are ready, so the first frame is final
+  // The splash hides in AppContent once the first screen is ready
   useEffect(() => {
-    if (fontsLoaded || fontError) SplashScreen.hideAsync().catch(() => {});
-  }, [fontsLoaded, fontError]);
+    // A font that fails to load must not leave the splash up for ever
+    if (fontError) SplashScreen.hideAsync().catch(() => {});
+  }, [fontError]);
 
   if (!fontsLoaded && !fontError) return null;
 

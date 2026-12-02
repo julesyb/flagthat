@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { getSettings, saveSettings, getDayStreak } from './storage';
+import { getSettings, saveSettings } from './storage';
 import { colors } from './theme';
 import { t } from './i18n';
 import { MS_PER_DAY } from './config';
@@ -56,13 +56,9 @@ async function setupAndroidChannel(): Promise<void> {
 /**
  * Pick a localized message based on streak context.
  */
-function pickMessage(streak: number): { title: string; body: string } {
-  if (streak >= 3) {
-    return {
-      title: t('notification.streakTitle'),
-      body: t('notification.streakBody', { streak }),
-    };
-  }
+// The reminder repeats every day with whatever text it was scheduled with, so
+// it never quotes a number (a streak count would go stale the day it breaks).
+function pickMessage(): { title: string; body: string } {
   // Rotate through 5 messages based on day of year
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 1);
@@ -84,8 +80,7 @@ async function scheduleDailyReminder(hour: number, minute: number): Promise<void
   // Cancel existing
   await cancelDailyReminder();
 
-  const streak = await getDayStreak();
-  const message = pickMessage(streak);
+  const message = pickMessage();
 
   await Notifications.scheduleNotificationAsync({
     identifier: DAILY_NOTIFICATION_ID,

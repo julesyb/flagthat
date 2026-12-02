@@ -17,6 +17,7 @@ import { countryNeighbors, getCountriesWithNeighbors } from '../data/countryNeig
 import FlagImage from '../components/FlagImage';
 import { CheckIcon, CrossIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
+import { useGameExit } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import MapImage from '../components/MapImage';
@@ -103,6 +104,13 @@ export default function NeighborsScreen({ navigation, route }: Props) {
   // Blocks a second Next (key, swipe or tap) while the round fades out
   const advancingRef = useRef(false);
 
+  // One way out: finishing, the X, Esc and system back all go through here
+  const { exit, finish } = useGameExit({
+    navigation, config, challenge, playerName,
+    getResults: () => results,
+    questionTotal: rounds.length,
+  });
+
   // Keys toggle flags, Enter submits then moves on. Swipe only moves on, never submits.
   // Handlers are defined below; these arrows only run after a full render.
   const gameSwipe = useGameControls({
@@ -123,7 +131,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
           <Text style={styles.emptyBody}>
             {t('neighbors.noCountriesDesc')}
           </Text>
-          <PressableScale style={styles.emptyButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
+          <PressableScale style={styles.emptyButton} onPress={exit} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
             <Text style={styles.emptyButtonText}>{t('common.goBack')}</Text>
           </PressableScale>
         </View>
@@ -175,7 +183,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
     const currentResults = [...results];
     const isEliminated = guessLimit > 0 && currentResults.filter((r) => !r.correct).length >= guessLimit;
     if (isLastRound || isEliminated) {
-      navigation.replace('Results', { results: currentResults, config, ...(challenge && { challenge, playerName }) });
+      finish(currentResults);
       return;
     }
 
@@ -194,7 +202,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.container} {...gameSwipe}>
       <ScreenContainer flex game>
       <GameTopBar
-        onExit={() => navigation.goBack()}
+        onExit={exit}
         center={
           <View style={styles.centerInfo}>
             <Text style={styles.counter}>
@@ -281,6 +289,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                   <Text
                     style={[
                       styles.optionName,
+                      isSelected && !submitted && styles.optionNameSelected,
                       submitted && showCorrect && isSelected && styles.optionNameCorrect,
                       submitted && showMissed && styles.optionNameMissed,
                       submitted && showWrong && styles.optionNameWrong,
@@ -333,7 +342,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
             accessibilityLabel={t('neighbors.submitSelected', { count: selected.size })}
             accessibilityState={{ disabled: selected.size === 0 }}
           >
-            <Text style={styles.actionButtonText}>{t('neighbors.submitSelected', { count: selected.size })}</Text>
+            <Text style={[styles.actionButtonText, selected.size === 0 && styles.disabledText]}>{t('neighbors.submitSelected', { count: selected.size })}</Text>
           </PressableScale>
         ) : (
           <PressableScale style={styles.actionButton} onPress={handleNext} accessibilityRole="button" accessibilityLabel={isLastRound ? t('common.seeResults') : t('common.next')}>
@@ -361,14 +370,12 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     width: '30%',
     minWidth: 95,
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
+    ...btn.card,
     padding: spacing.sm,
     gap: spacing.xs,
   },
-  optionSelected: { borderColor: colors.ink, backgroundColor: colors.surfaceSecondary },
+  optionSelected: { ...btn.choiceOn },
+  optionNameSelected: { color: colors.onAccentSoft },
   optionCorrect: { borderColor: colors.success, backgroundColor: colors.successBg },
   optionWrong: { borderColor: colors.error, backgroundColor: colors.errorBg },
   optionMissed: { borderColor: colors.warning, backgroundColor: colors.warningBg },
@@ -428,7 +435,8 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     borderTopColor: colors.rule,
   },
   actionButton: { ...btn.primary },
-  actionButtonDisabled: { opacity: 0.4 },
+  actionButtonDisabled: { ...btn.disabled },
+  disabledText: { ...btn.disabledText },
   actionButtonText: { ...btn.primaryText },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
   emptyTitle: { ...typography.heading, color: colors.text, marginBottom: spacing.sm },

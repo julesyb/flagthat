@@ -6,7 +6,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, buildButtons, borderRadius, ThemeColors, fontSize } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
-import { generateQuestions, checkAnswer } from '../utils/gameEngine';
+import { generateQuestions, checkAnswer, suggestCountries } from '../utils/gameEngine';
 import { hapticCorrect, hapticWrong, hapticTap, playWrongSound } from '../utils/feedback';
 import FlagImage from '../components/FlagImage';
 import { useGameAnimations } from '../hooks/useGameAnimations';
@@ -14,6 +14,7 @@ import { getAllFlags } from '../data';
 import { RootStackParamList } from '../types/navigation';
 import { ChevronRightIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
+import { useGameExit } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import { t } from '../utils/i18n';
@@ -68,7 +69,12 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   const revealIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const allFlagNames = useMemo(() => getAllFlags().map((f) => flagName(f)).sort((a, b) => a.localeCompare(b)), []);
+  const nameChoices = useMemo(
+    () => getAllFlags()
+      .map((f) => ({ english: f.name, display: flagName(f) }))
+      .sort((a, b) => a.display.localeCompare(b.display)),
+    [],
+  );
   const handleAnswerRef = useRef<(answer: string) => void>(() => {});
 
   const { fadeAnim, streakScale, animateStreak, animateTransition } = useGameAnimations();
@@ -162,14 +168,26 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   }, [revealedCount, revealOrder]);
 
   const suggestions = useMemo(() => {
-    if (textInput.trim().length < 2) return [];
-    const query = textInput.toLowerCase().trim();
-    return allFlagNames.filter((name) => name.toLowerCase().startsWith(query)).slice(0, 5);
-  }, [textInput, allFlagNames]);
+    return suggestCountries(textInput, nameChoices).map((c) => c.display);
+  }, [textInput, nameChoices]);
 
   const pendingResultsRef = useRef<GameResult[] | null>(null);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigatedRef = useRef(false);
+
+  // One way out: finishing, the X, Esc and system back all go through here
+  const { exit, finish } = useGameExit({
+    navigation, config, challenge, playerName,
+    getResults: () => pendingResultsRef.current ?? results,
+    questionTotal: questions.length,
+    onLeave: () => {
+      navigatedRef.current = true;
+      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (revealIntervalRef.current) clearInterval(revealIntervalRef.current);
+      if (revealDelayRef.current) clearTimeout(revealDelayRef.current);
+    },
+  });
 
   const goToNext = useCallback(() => {
     if (autoAdvanceRef.current) {
@@ -196,13 +214,9 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
       });
     } else if (!navigatedRef.current) {
       navigatedRef.current = true;
-      navigation.replace('Results', {
-        results: newResults,
-        config,
-        ...(challenge && { challenge, playerName }),
-      });
+      finish(newResults);
     }
-  }, [currentIndex, questions, navigation, config, challenge, playerName, animateTransition]);
+  }, [currentIndex, questions, finish, animateTransition]);
 
   const handleAnswer = useCallback(
     (answer: string) => {
@@ -300,15 +314,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
       {/* Top bar */}
       <ScreenContainer flex game>
       <GameTopBar
-        onExit={() => {
-          if (navigatedRef.current) return;
-          navigatedRef.current = true;
-          if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
-          if (timerRef.current) clearInterval(timerRef.current);
-          if (revealIntervalRef.current) clearInterval(revealIntervalRef.current);
-          if (revealDelayRef.current) clearTimeout(revealDelayRef.current);
-          navigation.popToTop();
-        }}
+        onExit={exit}
         center={
           <View style={styles.centerInfo}>
             <Text style={styles.counter}>
@@ -402,7 +408,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
               accessibilityLabel={t('common.submit')}
               accessibilityState={{ disabled: textInput.trim().length === 0 || showFeedback }}
             >
-              <Text style={styles.submitButtonText}>{t('common.submit')}</Text>
+              <Text style={[styles.submitButtonText, textInput.trim().length === 0 && styles.disabledText]}>{t('common.submit')}</Text>
             </PressableScale>
           </View>
 
@@ -442,7 +448,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
               accessibilityLabel={t('common.next')}
             >
               <Text style={styles.nextButtonText}>{t('common.next')}</Text>
-              <ChevronRightIcon size={16} color={colors.playText} />
+              <ChevronRightIcon size={16} color={colors.onButton} />
             </PressableScale>
           </View>
         )}
@@ -531,8 +537,8 @@ const createStyles = (colors: ThemeColors) => {
     padding: spacing.lg,
     ...typography.body,
     color: colors.text,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.md,
     textAlign: 'center',
   },
@@ -540,16 +546,17 @@ const createStyles = (colors: ThemeColors) => {
     ...btn.primary,
   },
   submitButtonDisabled: {
-    backgroundColor: colors.textTertiary,
+    ...btn.disabled,
   },
+  disabledText: { ...btn.disabledText },
   submitButtonText: {
     ...btn.primaryText,
   },
   suggestionsContainer: {
     maxHeight: 200,
     backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
     borderTopWidth: 0,
     borderBottomLeftRadius: borderRadius.md,
     borderBottomRightRadius: borderRadius.md,
@@ -577,19 +584,11 @@ const createStyles = (colors: ThemeColors) => {
     color: colors.text,
   },
   nextButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.button,
-    paddingVertical: spacing.sm + spacing.xs,
-    paddingHorizontal: spacing.lg,
-    borderRadius: borderRadius.md,
+    ...btn.primary,
     marginTop: spacing.md,
   },
   nextButtonText: {
-    ...typography.captionBold,
-    color: colors.playText,
+    ...btn.primaryText,
   },
   });
 };

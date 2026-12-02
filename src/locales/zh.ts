@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const zh: DeepPartial<TranslationStrings> = {
   common: {
+    linkCopied: '\u94fe\u63a5\u5df2\u590d\u5236',
     loading: '\u52a0\u8f7d\u4e2d...',
     correct: '\u6b63\u786e\uff01',
     wrong: '\u9519\u8bef\uff01',
@@ -83,6 +84,8 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    flagImpostor: '\u5047\u56fd\u65d7',
+    flagImpostorDesc: '\u627e\u51fa\u5047\u56fd\u65d7',
     chooseYourGame: '\u9009\u62e9\u4f60\u7684\u6e38\u620f',
     quiz: '\u7b54\u9898',
     quizDesc: '\u7ecf\u5178\u56fd\u65d7\u7b54\u9898',
@@ -113,6 +116,10 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   game: {
+    leaveTitle: '\u9000\u51fa\u672c\u8f6e\uff1f',
+    leaveDiscard: '\u76ee\u524d\u7684\u7b54\u9898\u4e0d\u4f1a\u4fdd\u5b58\u3002',
+    leaveScored: '\u672c\u8f6e\u5c06\u6309\u5f53\u524d\u6210\u7ee9\u8ba1\u5206\uff0c\u4e14\u65e0\u6cd5\u91cd\u73a9\u3002',
+    leave: '\u9000\u51fa',
     questionOf: '{current} / {total}',
     correctCount: '{count}\u9898\u6b63\u786e',
     streak: '{count}\u8fde\u80dc',
@@ -138,7 +145,7 @@ const zh: DeepPartial<TranslationStrings> = {
     skipped: '\u8df3\u8fc7',
     shareTitle: 'Flag That \u6bcf\u65e5\u6311\u6218',
     shareScore: '{correct}/10',
-    perfectShareNote: '\u6ee1\u5206\uff01',
+    perfectShareNote: '\u6ee1\u5206',
     newBest: '\u65b0\u7eaa\u5f55',
     badgesUnlocked: '\u89e3\u9501\u5fbd\u7ae0',
     gamesPlayed: '{count}\u573a\u6e38\u620f',
@@ -154,6 +161,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    emptyBody: '\u73a9\u4e00\u8f6e\uff0c\u4f60\u7684\u7edf\u8ba1\u5c31\u4f1a\u51fa\u73b0\u5728\u8fd9\u91cc\u3002',
     percentComplete: '\u5df2\u5b8c\u6210{pct}%',
     badges: '\u6210\u5c31',
     badgesEarned: '\u5df2\u83b7\u5f97{earned}/{total}',
@@ -389,8 +397,6 @@ const zh: DeepPartial<TranslationStrings> = {
     body4: '\u7ee7\u7eed\u4eca\u5929\u7684\u6311\u6218\u4fdd\u6301\u8fde\u7eed\u7eaa\u5f55\u3002',
     title5: 'Flag That - \u6bcf\u65e5',
     body5: '10\u9762\u65b0\u56fd\u65d7\uff0c\u4f60\u80fd\u8ba4\u51fa\u51e0\u9762\uff1f',
-    streakTitle: '\u522b\u65ad\u8fde\u7eed\u7eaa\u5f55',
-    streakBody: '\u4f60\u5df2\u8fde\u7eed{streak}\u5929\uff0c\u7ee7\u7eed\u52a0\u6cb9\uff01',
     channelName: '\u6bcf\u65e5\u6311\u6218',
   },
 
@@ -487,6 +493,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    yourOwn: '\u8fd9\u662f\u4f60\u81ea\u5df1\u7684\u6311\u6218\u3002\u628a\u94fe\u63a5\u53d1\u7ed9\u670b\u53cb\u6765\u73a9\u3002',
     joinTitle: '\u6311\u6218',
     joinSubtitle: '\u7c98\u8d34\u6311\u6218\u7801\uff0c\u73a9\u76f8\u540c\u7684\u56fd\u65d7\u3002',
     namePlaceholder: '\u8f93\u5165\u4f60\u7684\u540d\u5b57',
@@ -512,14 +519,14 @@ const zh: DeepPartial<TranslationStrings> = {
     challengeBack: '\u53cd\u51fb\u6311\u6218',
     sendResultsBack: '发送结果',
     sendResultsBackDesc: '让他们看看你的成绩',
-    responseShareCard: '{name} 在你的 Flag That 挑战中答对了 {correct}/{total}!\n\n{link}',
-    responseReceived: '已收到结果!',
+    responseShareCard: '{name} 在你的 Flag That 挑战中答对了 {correct}/{total}。\n\n{link}',
+    responseReceived: '已收到结果',
     responseReceivedDesc: '{name} 在你的挑战中得了 {score}/{total}',
     responseNotFound: '未找到匹配的挑战',
     recentChallenges: '最近的挑战',
     last10: '最近10场',
     copyCode: '复制代码',
-    codeCopied: '已复制!',
+    codeCopied: '\u5df2\u590d\u5236',
     alreadyPlayed: '已经玩过',
     yourPreviousScore: '你的成绩: {correct}/{total}',
   },
@@ -538,6 +545,7 @@ const zh: DeepPartial<TranslationStrings> = {
     timeLimitSeconds: '{label}: {seconds}\u79d2',
     playMode: '\u73a9 {mode}',
     flagOption: '\u65d7\u5e1c\u9009\u9879 {number}',
+    flagToIdentify: '\u5f85\u8bc6\u522b\u7684\u56fd\u65d7',
     selectImpostor: '\u70b9\u51fb\u9009\u62e9\u4e3a\u5047\u65d7\u5e1c',
     selectCountry: '\u9009\u62e9 {name}',
     startBaseline: '\u5f00\u59cb {region} \u77e5\u8bc6\u6d4b\u8bd5',

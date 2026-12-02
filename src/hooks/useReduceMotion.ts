@@ -1,26 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
+// One subscription for the whole app; every pressable reads the same value
 let current = false;
-AccessibilityInfo?.isReduceMotionEnabled?.()
-  .then((v) => { current = v; })
-  .catch(() => {});
+const listeners = new Set<() => void>();
+const set = (v: boolean) => {
+  if (v === current) return;
+  current = v;
+  listeners.forEach((fn) => fn());
+};
+AccessibilityInfo?.isReduceMotionEnabled?.().then(set).catch(() => {});
+AccessibilityInfo?.addEventListener?.('reduceMotionChanged', set);
+
+function subscribe(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
 
 /** True when the player has asked the system to reduce motion. */
 export function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(current);
-  useEffect(() => {
-    let alive = true;
-    AccessibilityInfo?.isReduceMotionEnabled?.()
-      .then((v) => { current = v; if (alive) setReduce(v); })
-      .catch(() => {});
-    const sub = AccessibilityInfo?.addEventListener?.('reduceMotionChanged', (v: boolean) => {
-      current = v;
-      setReduce(v);
-    });
-    return () => { alive = false; sub?.remove(); };
-  }, []);
-  return reduce;
+  return useSyncExternalStore(subscribe, () => current, () => current);
 }
 
 /** Last known value, for code outside React components. */

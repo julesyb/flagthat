@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Modal, TextInput, Text, StyleSheet, Keyboard, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
-import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
 import { isNameBlocked } from '../utils/nameFilter';
@@ -62,7 +62,7 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
               accessibilityLabel={t('common.share')}
               accessibilityState={{ disabled: !canSubmit }}
             >
-              <Text style={styles.shareBtnText}>{t('common.share')}</Text>
+              <Text style={[styles.shareBtnText, !canSubmit && styles.disabledText]}>{t('common.share')}</Text>
             </PressableScale>
           </Pressable>
         </Pressable>
@@ -71,7 +71,9 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
   flex: { flex: 1 },
   overlay: {
     flex: 1, backgroundColor: colors.overlay,
@@ -86,17 +88,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.ink, textAlign: 'center', marginBottom: spacing.md,
   },
   input: {
-    backgroundColor: colors.surfaceSecondary, borderWidth: 2, borderColor: colors.border,
+    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineControl,
     borderRadius: borderRadius.md, padding: spacing.md,
     ...typography.body,
     color: colors.text, textAlign: 'center', marginBottom: spacing.md,
   },
   shareBtn: {
-    paddingVertical: spacing.md, alignItems: 'center',
-    borderRadius: borderRadius.md, backgroundColor: colors.button,
+    ...btn.primary,
   },
-  shareBtnDisabled: { backgroundColor: colors.textTertiary },
+  shareBtnDisabled: { ...btn.disabled },
+  disabledText: { ...btn.disabledText },
   shareBtnText: {
-    ...typography.actionLabel, color: colors.playText,
+    ...btn.primaryText,
   },
-});
+}); };

@@ -88,11 +88,21 @@ function getDeviceLocale(): LocaleCode {
   return match ? match.code : 'en';
 }
 
+const localeListeners = new Set<(locale: LocaleCode) => void>();
+
+/** Run `fn` whenever the language changes. Returns the unsubscribe. */
+export function onLocaleChange(fn: (locale: LocaleCode) => void): () => void {
+  localeListeners.add(fn);
+  return () => { localeListeners.delete(fn); };
+}
+
 /**
- * Set the active locale.
+ * Set the active locale and tell the app, so every screen redraws in it.
  */
 export function setLocale(locale: LocaleCode): void {
+  if (locale === currentLocale) return;
   currentLocale = locale;
+  localeListeners.forEach((fn) => fn(locale));
 }
 
 /**

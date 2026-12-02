@@ -8,8 +8,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ThemeColors, spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { GameQuestion, GameResult } from '../types';
-import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer } from '../utils/gameEngine';
-import { getMissedFlagIds, getSettings } from '../utils/storage';
+import { generateQuestions, generateDailyQuestions, generatePracticeQuestions, checkAnswer, suggestCountries, getTodayDateString } from '../utils/gameEngine';
+import { getMissedFlagIds, getSettings, isDailyCompleteToday } from '../utils/storage';
 import { hapticCorrect, hapticWrong, hapticTap, playCorrectSound, playWrongSound } from '../utils/feedback';
 import { t } from '../utils/i18n';
 import { translateName, flagName } from '../data/countryNames';
@@ -17,6 +17,7 @@ import FlagImage from '../components/FlagImage';
 import MapImage from '../components/MapImage';
 import { useGameAnimations } from '../hooks/useGameAnimations';
 import { useCountdown } from '../hooks/useCountdown';
+import { useGameExit } from '../hooks/useGameExit';
 import { useGameControls } from '../hooks/useGameControls';
 import { getFlagByName, getFlagsForCategory } from '../data';
 import { RootStackParamList } from '../types/navigation';
@@ -27,6 +28,9 @@ import ScreenContainer from '../components/ScreenContainer';
 import { buildChallengeQuestions } from '../utils/challengeCode';
 import { countCorrect } from '../utils/gameHelpers';
 
+/** The Home flag's answer time is capped, so a flag left on screen doesn't skew stats. */
+const OPENING_TIME_CAP_MS = 30_000;
+
 type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
 
 export default function GameScreen({ route, navigation }: Props) {
@@ -36,6 +40,8 @@ export default function GameScreen({ route, navigation }: Props) {
   // A question already answered on Home becomes question 1 of this round
   const opening = route.params.opening && route.params.opening.question?.flag ? route.params.opening : undefined;
   const openingPlayedRef = useRef(false);
+  // Time the opening from when it was last on screen, but never count more than the cap
+  const openingStartRef = useRef(opening ? Math.max(opening.shownAt, Date.now() - OPENING_TIME_CAP_MS) : 0);
   const isTimeAttack = config.mode === 'timeattack';
   const [questions, setQuestions] = useState<GameQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -66,12 +72,16 @@ export default function GameScreen({ route, navigation }: Props) {
       }
       setQuestions(q);
       // Time the opening from when it appeared on Home
-      setQuestionStartTime(opening && q[0]?.flag.id === opening.question.flag.id ? opening.shownAt : Date.now());
+      setQuestionStartTime(opening && q[0]?.flag.id === opening.question.flag.id ? openingStartRef.current : Date.now());
     };
     if (challenge) {
       start(buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || []);
     } else if (config.mode === 'daily') {
-      start(generateDailyQuestions());
+      // One go per day, even from a pasted link
+      isDailyCompleteToday().then((done) => {
+        if (done && (!config.dailyDate || config.dailyDate === getTodayDateString())) leave();
+        else start(generateDailyQuestions(config.dailyDate));
+      }).catch(() => start(generateDailyQuestions(config.dailyDate)));
     } else if (config.mode === 'practice') {
       getMissedFlagIds().then((ids) => start(generatePracticeQuestions(ids))).catch(leave);
     } else if (opening && !isTimeAttack) {
@@ -100,6 +110,17 @@ export default function GameScreen({ route, navigation }: Props) {
   const resultsRef = useRef<GameResult[]>([]);
   const navigatedRef = useRef(false);
 
+  // One way out: finishing, the X, Esc and system back all go through here
+  const { exit, finish } = useGameExit({
+    navigation, config, challenge, playerName,
+    getResults: () => pendingResultsRef.current ?? resultsRef.current,
+    questionTotal: isTimeAttack ? undefined : questions.length,
+    onLeave: () => {
+      navigatedRef.current = true;
+      if (autoAdvanceRef.current) { clearTimeout(autoAdvanceRef.current); autoAdvanceRef.current = null; }
+    },
+  });
+
   // Clean up auto-advance timer on unmount
   useEffect(() => {
     return () => {
@@ -117,7 +138,7 @@ export default function GameScreen({ route, navigation }: Props) {
         autoAdvanceRef.current = null;
       }
       if (finalResults.length > 0) {
-        navigation.replace('Results', { results: finalResults, config, ...(challenge && { challenge, playerName }) });
+        finish(finalResults);
       } else {
         // Time ran out with nothing answered: no round to score
         leave();
@@ -129,6 +150,9 @@ export default function GameScreen({ route, navigation }: Props) {
   const isHard = config.mode === 'hard' || config.difficulty === 'hard';
   const isMapMode = config.displayMode === 'map';
   const isAutocomplete = isHard && config.autocomplete === true;
+  // The Home flag was answered by choice, so question 1 shows its options even in hard mode
+  const isOpeningQuestion = !!opening && currentIndex === 0 && currentQuestion?.flag.id === opening.question.flag.id;
+  const typing = isHard && !isOpeningQuestion;
 
   const categoryCountryNames = useMemo(
     () => getFlagsForCategory(config.category).map((f) => f.name).sort(),
@@ -142,11 +166,8 @@ export default function GameScreen({ route, navigation }: Props) {
   );
 
   const suggestions = useMemo(() => {
-    if (!isAutocomplete || textInput.trim().length < 1 || showFeedback) return [];
-    const query = textInput.trim().toLowerCase();
-    return namePairs
-      .filter((p) => p.display.toLowerCase().includes(query) || p.english.toLowerCase().includes(query))
-      .slice(0, 5);
+    if (!isAutocomplete || showFeedback) return [];
+    return suggestCountries(textInput, namePairs);
   }, [isAutocomplete, textInput, showFeedback, namePairs]);
 
   const goToNext = useCallback(() => {
@@ -171,7 +192,7 @@ export default function GameScreen({ route, navigation }: Props) {
       });
     } else if (!navigatedRef.current) {
       navigatedRef.current = true;
-      navigation.replace('Results', { results: newResults, config, ...(challenge && { challenge, playerName }) });
+      finish(newResults);
     }
   }, [currentIndex, questions, navigation, config, animateTransition]);
 
@@ -224,7 +245,7 @@ export default function GameScreen({ route, navigation }: Props) {
         autoAdvanceRef.current = setTimeout(() => {
           if (navigatedRef.current) return;
           navigatedRef.current = true;
-          navigation.replace('Results', { results: newResults, config, ...(challenge && { challenge, playerName }) });
+          finish(newResults);
         }, feedbackDelay);
       } else if (showLearn) {
         // Wait for "Got it" instead of auto-advancing
@@ -242,7 +263,7 @@ export default function GameScreen({ route, navigation }: Props) {
   useEffect(() => {
     if (!opening || openingPlayedRef.current || !currentQuestion) return;
     if (currentIndex !== 0 || currentQuestion.flag.id !== opening.question.flag.id) return;
-    if (questionStartTime !== opening.shownAt) return;
+    if (questionStartTime !== openingStartRef.current) return;
     openingPlayedRef.current = true;
     handleAnswer(opening.answer);
   }, [opening, currentQuestion, currentIndex, questionStartTime, handleAnswer]);
@@ -252,7 +273,7 @@ export default function GameScreen({ route, navigation }: Props) {
   const isOut = guessLimit > 0 && wrongCount >= guessLimit;
   const gameSwipe = useGameControls({
     optionCount: currentQuestion?.options.length ?? 0,
-    canPick: !showFeedback && learnPick === null && !isHard && !!currentQuestion,
+    canPick: !showFeedback && learnPick === null && !typing && !!currentQuestion,
     onPick: (index) => handleAnswer(currentQuestion.options[index]),
     canContinue: showFeedback && learnPick === null && !isOut,
     onContinue: goToNext,
@@ -295,17 +316,7 @@ export default function GameScreen({ route, navigation }: Props) {
 
       <ScreenContainer flex game>
       <GameTopBar
-        onExit={() => {
-          if (navigatedRef.current) return;
-          navigatedRef.current = true;
-          if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
-          const currentResults = pendingResultsRef.current ?? resultsRef.current;
-          if (currentResults.length > 0) {
-            navigation.replace('Results', { results: currentResults, config, ...(challenge && { challenge, playerName }) });
-          } else {
-            navigation.popToTop();
-          }
-        }}
+        onExit={exit}
         center={
           <View style={styles.centerInfo}>
             {isTimeAttack ? (
@@ -360,13 +371,13 @@ export default function GameScreen({ route, navigation }: Props) {
           )}
         </View>
 
-        {isHard && (
+        {typing && (
           <Text style={styles.questionText}>
             {isMapMode ? t('game.nameCountry') : t('game.typePrompt')}
           </Text>
         )}
 
-        {isHard ? (
+        {typing ? (
           <View style={styles.inputContainer}>
             <TextInput
               style={styles.textInput}
@@ -412,7 +423,7 @@ export default function GameScreen({ route, navigation }: Props) {
               accessibilityLabel={t('common.submit')}
               accessibilityState={{ disabled: textInput.trim().length === 0 || showFeedback }}
             >
-              <Text style={styles.submitButtonText}>{t('common.submit')}</Text>
+              <Text style={[styles.submitButtonText, textInput.trim().length === 0 && styles.disabledText]}>{t('common.submit')}</Text>
             </PressableScale>
           </View>
         ) : (
@@ -682,8 +693,9 @@ const createStyles = (colors: ThemeColors) => {
     ...btn.primary,
   },
   submitButtonDisabled: {
-    backgroundColor: colors.textTertiary,
+    ...btn.disabled,
   },
+  disabledText: { ...btn.disabledText },
   submitButtonText: {
     ...btn.primaryText,
   },

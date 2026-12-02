@@ -42,8 +42,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.lg,
-    borderWidth: 2,
-    borderColor: colors.rule,
+    borderWidth: 1,
+    borderColor: colors.line,
     overflow: 'hidden',
   },
   cardCompact: {
