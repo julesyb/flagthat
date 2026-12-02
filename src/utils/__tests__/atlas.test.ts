@@ -34,6 +34,13 @@ describe('atlas', () => {
     }
     expect(weakestRegion(computeAtlas(stats))).toBe('oceania');
   });
+
+  it('takes turns between regions tied for weakest', () => {
+    const stats = { [getFlagsForCategory('europe')[0].id]: mastered };
+    const a = computeAtlas(stats);
+    expect(weakestRegion(a, () => 0)).toBe('africa');
+    expect(weakestRegion(a, () => 0.99)).toBe('oceania');
+  });
 });
 
 describe('flag levels fade without practice', () => {
