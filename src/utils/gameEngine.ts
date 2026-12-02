@@ -526,12 +526,15 @@ export function suggestCountries(query: string, choices: NameChoice[], limit = 5
   const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const q = plain(query.trim());
   if (!q) return [];
+  // Only names that start with what was typed ("Ru": Russia, Rwanda), then names
+  // with a later word that does ("Afri": South Africa). Never a match from the
+  // middle of a word: "Ru" must not offer Belarus or Brunei.
   const starts: NameChoice[] = [];
-  const contains: NameChoice[] = [];
+  const wordStarts: NameChoice[] = [];
   for (const c of choices) {
     const names = [plain(c.display), plain(c.english)];
-    if (names.some((n) => n.startsWith(q) || n.includes(` ${q}`))) starts.push(c);
-    else if (names.some((n) => n.includes(q))) contains.push(c);
+    if (names.some((n) => n.startsWith(q))) starts.push(c);
+    else if (names.some((n) => n.includes(` ${q}`) || n.includes(`-${q}`))) wordStarts.push(c);
   }
-  return [...starts, ...contains].slice(0, limit);
+  return [...starts, ...wordStarts].slice(0, limit);
 }

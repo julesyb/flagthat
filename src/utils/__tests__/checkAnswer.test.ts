@@ -54,11 +54,18 @@ describe('suggestCountries', () => {
     { english: 'South Africa', display: 'Afrique du Sud' },
   ];
   it('puts names that start with the text first', () => {
-    expect(suggestCountries('au', choices).map((c) => c.english)).toEqual(['Austria', 'Australia', 'Mauritius']);
+    expect(suggestCountries('au', choices).map((c) => c.english)).toEqual(['Austria', 'Australia']);
   });
   it('ignores accents and matches either language', () => {
     expect(suggestCountries('cote', choices)[0].english).toBe("Cote d'Ivoire");
     expect(suggestCountries('afri', choices)[0].english).toBe('South Africa');
+  });
+
+  it('only offers names that start with what was typed, never a match mid-word', () => {
+    const all = getAllFlags().map((f) => ({ english: f.name, display: f.name }));
+    const ru = suggestCountries('ru', all).map((c) => c.english);
+    expect(ru).toEqual(['Russia']);
+    expect(suggestCountries('ma', all).map((c) => c.english).every((n) => n.startsWith('Ma'))).toBe(true);
   });
   it('matches the start of a later word', () => {
     expect(suggestCountries('sud', choices)[0].english).toBe('South Africa');
