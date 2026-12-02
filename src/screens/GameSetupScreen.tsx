@@ -65,7 +65,7 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
 /** Every game can be played with friends. */
 const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
 /** Games that can be played live, everyone at once. */
-const LIVE_MODES = new Set<SetupMode>(['quiz']);
+const LIVE_MODES = new Set<SetupMode>(['quiz', 'capitalconnection', 'facts']);
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
   { key: 'easy', labelKey: 'common.easy' },
@@ -166,7 +166,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const startGame = () => {
     if (isLive) {
-      navigation.navigate('Live', { host: true, config: { mode: difficulty, category: 'all' } });
+      const liveMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'capitalconnection' ? 'capitalconnection' : difficulty;
+      navigation.navigate('Live', { host: true, config: { mode: liveMode, category: 'all' } });
       return;
     }
     if (isFacts) {
@@ -339,7 +340,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {/* One compact card: a row per setting. Live games only pick difficulty. */}
         {!isFacts && (() => {
           const rows: { key: string; label: string; node: React.ReactNode }[] = [];
-          if (showDifficulty || isLive) rows.push({ key: 'difficulty', label: t('home.difficulty'), node: DIFFICULTIES.map((d) => (
+          if ((showDifficulty && !isLive) || (isLive && isQuiz)) rows.push({ key: 'difficulty', label: t('home.difficulty'), node: DIFFICULTIES.map((d) => (
             <SegBtn key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
           )) });
           if (!isLive && isQuiz && difficulty === 'hard') rows.push({ key: 'hints', label: t('home.hints'), node: (<>

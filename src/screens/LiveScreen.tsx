@@ -12,8 +12,9 @@ import { shareMessage } from '../utils/share';
 import { confirmAction } from '../utils/confirm';
 import { hapticCorrect, hapticWrong, hapticTap } from '../utils/feedback';
 import { translateName } from '../data/countryNames';
+import { placeName } from '../data/placeNames';
 import {
-  generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor,
+  generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion,
   LivePlayer, LIVE_QUESTION_MS, LIVE_ROUND_SIZE,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
@@ -229,18 +230,26 @@ export default function LiveScreen({ navigation, route }: Props) {
   const pct = phase.kind === 'question' ? phase.msLeft / LIVE_QUESTION_MS : 0;
   const checkIn = showAnswer && ((index + 1) % STANDINGS_EVERY === 0 || index === round.questions.length - 1);
   const rows = checkIn ? standings(players, answers, round.questions, index + 1) : [];
+  // What this question looks like on this phone: GeoFacts are rebuilt here, in this phone's language
+  const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
+  const flagToShow = fact ? fact.flagId : q.flagId;
+  const labelOf = (opt: string, i: number) =>
+    fact ? fact.options[i] ?? '' : q.kind === 'capital' ? placeName(opt) : translateName(opt);
 
   return (
     <Shell styles={styles} onLeave={leave}>
       <ProgressSegments total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />
       <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
 
-      <View style={styles.flagFrame}>
-        <FlagImage countryCode={q.flagId} size="hero" hideLabel transition={0} />
-      </View>
+      {fact && <Text style={styles.prompt}>{fact.prompt}</Text>}
+      {flagToShow ? (
+        <View style={styles.flagFrame}>
+          <FlagImage countryCode={flagToShow} size={fact ? 'medium' : 'hero'} hideLabel transition={0} />
+        </View>
+      ) : null}
 
       <View style={styles.options}>
-        {q.options.map((opt) => {
+        {q.options.map((opt, i) => {
           const chosen = mine === opt;
           const right = showAnswer && opt === answerName;
           const wrong = showAnswer && chosen && opt !== answerName;
@@ -252,10 +261,16 @@ export default function LiveScreen({ navigation, route }: Props) {
               disabled={showAnswer || mine !== undefined}
               onPress={() => phase.kind === 'question' && pick(index, opt, phase.msIn)}
               accessibilityRole="button"
-              accessibilityLabel={translateName(opt)}
+              accessibilityLabel={labelOf(opt, i)}
               accessibilityState={{ selected: chosen, disabled: showAnswer || mine !== undefined }}
             >
-              <Text style={styles.optionText} numberOfLines={1}>{translateName(opt)}</Text>
+              {fact?.optionFlags?.[i] ? (
+                <View style={styles.optionFlag}><FlagImage countryCode={fact.optionFlags[i]} size="small" fill hideLabel={!showAnswer} /></View>
+              ) : null}
+              {/* Flag answers stay unnamed until the reveal, or the name would give it away */}
+              {(!fact?.optionFlags?.[i] || showAnswer) && (
+                <Text style={styles.optionText} numberOfLines={2}>{labelOf(opt, i)}</Text>
+              )}
               {right ? <AnswerMark kind="correct" /> : wrong ? <AnswerMark kind="wrong" /> : null}
             </PressableScale>
           );
@@ -354,6 +369,8 @@ const createStyles = (colors: ThemeColors) => {
       padding: spacing.sm, alignItems: 'center',
     },
     options: { gap: spacing.xs },
+    prompt: { ...typography.heading, color: colors.text },
+    optionFlag: { width: spacing.xxl, height: spacing.xl },
     option: {
       backgroundColor: colors.surface, paddingHorizontal: spacing.md, minHeight: 52,
       flexDirection: 'row', alignItems: 'center', gap: spacing.sm,

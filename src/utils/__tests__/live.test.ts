@@ -1,7 +1,7 @@
 import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName,
+  LiveQuestion, LivePlayer, correctName, factQuestion,
 } from '../live';
 
 describe('PINs', () => {
@@ -78,5 +78,27 @@ describe('standings', () => {
     ], qs, 2);
     expect(rows[0].points).toBe(0);
     expect(rows[1].rank).toBe(1);
+  });
+});
+
+describe('live rounds for other games', () => {
+  it('deals capital rounds with a capital as the answer', () => {
+    const qs = dealLiveRound({ mode: 'capitalconnection', category: 'all' }, 5);
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) {
+      expect(q.kind).toBe('capital');
+      expect(q.options).toContain(correctName(q));
+    }
+  });
+
+  it('deals GeoFacts rounds as seed and position, rebuilt the same on every phone', () => {
+    const qs = dealLiveRound({ mode: 'geofacts', category: 'all' }, 4);
+    expect(qs).toHaveLength(4);
+    qs.forEach((q, i) => {
+      expect(q.kind).toBe('fact');
+      const built = factQuestion(q)!;
+      expect(String(built.answerIndex)).toBe(q.answer);
+      expect(q.factIndex).toBe(i);
+    });
   });
 });
