@@ -4,12 +4,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../contexts/ThemeContext';
-import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
+import PressableScale from '../components/PressableScale';
+import { hapticTap } from '../utils/feedback';
 import { RootStackParamList } from '../types/navigation';
-import { BASELINE_REGIONS, BaselineRegionId } from '../types';
+import { BASELINE_REGIONS, BaselineRegionId, CategoryId } from '../types';
 import { getFlagStats } from '../utils/storage';
 import { computeAtlas, standings as getStandings, CountryStanding } from '../utils/atlas';
-import { getFlagById } from '../data';
+import { getFlagById, getCategoryCount } from '../data';
 import { flagName } from '../data/countryNames';
 import { MASTERED_STREAK } from '../utils/config';
 import { t } from '../utils/i18n';
@@ -29,7 +31,7 @@ type Standings = Record<string, { standing: CountryStanding; level: number }>;
  * The atlas as a map of the world: each country tinted by how well the player
  * knows its flag. Region chips zoom in; tapping a country says where they stand.
  */
-export default function AtlasScreen({ route }: Props) {
+export default function AtlasScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
@@ -58,6 +60,14 @@ export default function AtlasScreen({ route }: Props) {
   };
   const selectedFlag = selected ? getFlagById(selected) : undefined;
 
+  const keepLearning = () => {
+    hapticTap();
+    const category: CategoryId = region === 'all' ? 'all' : region;
+    navigation.navigate('Game', {
+      config: { mode: 'medium', category, questionCount: getCategoryCount(category), displayMode: 'flag' },
+    });
+  };
+
   const legend: { key: CountryStanding; label: string; swatch: string }[] = [
     { key: 'known', label: t('atlas.known'), swatch: colors.accentBlock },
     { key: 'learning', label: t('atlas.learning'), swatch: alpha(colors.accentBlock, 0.45) },
@@ -68,6 +78,7 @@ export default function AtlasScreen({ route }: Props) {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenContainer>
+          <View style={styles.body}>
           <PageHeader title={t('home.atlas')} subtitle={t('atlas.subtitle', { pct: overall })} />
 
           <View style={styles.chips}>
@@ -76,6 +87,16 @@ export default function AtlasScreen({ route }: Props) {
               <SegBtn key={r} variant="chip" label={t(`categories.${r}`)} active={region === r} onPress={() => setRegion(r)} />
             ))}
           </View>
+
+          {/* Test yourself on what's picked: every flag in the region, or all of them */}
+          <PressableScale
+            style={styles.learnBtn}
+            onPress={keepLearning}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('atlas.keepLearning')}, ${region === 'all' ? t('common.all') : t(`categories.${region}`)}`}
+          >
+            <Text style={styles.learnText}>{t('atlas.keepLearning')}</Text>
+          </PressableScale>
 
           <AtlasMap
             standings={standings}
@@ -108,6 +129,7 @@ export default function AtlasScreen({ route }: Props) {
               <Text style={styles.hint}>{t('atlas.tapHint')}</Text>
             )}
           </View>
+          </View>
         </ScreenContainer>
       </ScrollView>
       <BottomNav activeTab="Stats" onNavigate={onNavigate} />
@@ -118,7 +140,11 @@ export default function AtlasScreen({ route }: Props) {
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    content: { padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.md },
+    content: { padding: spacing.md, paddingBottom: spacing.xl },
+    // Room between chips, button, map, legend and the detail card
+    body: { gap: spacing.lg },
+    learnBtn: { ...buildButtons(colors).primary },
+    learnText: { ...buildButtons(colors).primaryText },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     legend: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
     legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

@@ -39,7 +39,7 @@ const fr: DeepPartial<TranslationStrings> = {
 
   nav: {
     home: 'Accueil',
-    modes: 'Modes',
+    modes: 'Jeux',
     stats: 'Stats',
     browse: 'Explorer',
     settings: 'Paramètres',
@@ -51,6 +51,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   home: {
+    quickPlay: 'Partie rapide',
     dayStreak: 'jours cons\u00e9cutifs',
     countries: 'pays',
     factOfDay: 'Le fait du jour',
@@ -494,6 +495,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   atlas: {
+    keepLearning: 'Continuer à apprendre',
     subtitle: '{pct} % des drapeaux du monde connus',
     known: 'Connu',
     learning: 'En cours',

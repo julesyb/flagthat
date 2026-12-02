@@ -39,7 +39,7 @@ const zh: DeepPartial<TranslationStrings> = {
 
   nav: {
     home: '\u9996\u9875',
-    modes: '\u6a21\u5f0f',
+    modes: '游戏',
     stats: '\u7edf\u8ba1',
     browse: '\u6d4f\u89c8',
     settings: '设置',
@@ -51,6 +51,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   home: {
+    quickPlay: '快速开始',
     dayStreak: '\u5929\u8fde\u7eed',
     countries: '\u4e2a\u56fd\u5bb6',
     factOfDay: '\u6bcf\u65e5\u51b7\u77e5\u8bc6',
@@ -493,6 +494,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   atlas: {
+    keepLearning: '继续学习',
     subtitle: '\u5df2\u8ba4\u8bc6\u4e16\u754c {pct}% \u7684\u56fd\u65d7',
     known: '\u5df2\u8ba4\u8bc6',
     learning: '\u5b66\u4e60\u4e2d',

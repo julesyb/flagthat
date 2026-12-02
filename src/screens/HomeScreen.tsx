@@ -169,9 +169,6 @@ export default function HomeScreen({ navigation }: Props) {
 
   const dailyItem = modes.find((m) => m.key === 'daily');
   const joinItem = modes.find((m) => m.key === 'join');
-  const roundSummary = roundCategory === 'all'
-    ? t('home.playSummary', { count: questionCount, difficulty: t(`common.${mode}`) })
-    : t('home.roundSummary', { count: questionCount, difficulty: t(`common.${mode}`), region: t(`categories.${roundCategory}`) });
 
   return (
     <SafeAreaView style={styles.container} {...tabSwipe}>
@@ -199,23 +196,11 @@ export default function HomeScreen({ navigation }: Props) {
             style={styles.playBtn}
             onPress={play}
             accessibilityRole="button"
-            accessibilityLabel={`${t('common.play')}, ${roundSummary}`}
+            accessibilityLabel={t('home.quickPlay')}
           >
             <PlayIcon size={22} color={colors.onButton} />
-            <Text style={styles.playText}>{t('common.play')}</Text>
+            <Text style={styles.playText}>{t('home.quickPlay')}</Text>
           </PressableScale>
-          <View style={styles.roundRow}>
-            <Text style={styles.roundSummary} numberOfLines={1}>{roundSummary}</Text>
-            <PressableScale
-              onPress={() => navigation.navigate('GameSetup')}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={t('home.change')}
-              accessibilityHint={t('common.seeAllModes')}
-            >
-              <Text style={styles.roundChange}>{t('home.change')}</Text>
-            </PressableScale>
-          </View>
         </View>
 
         {/* ── DAILY ── */}
@@ -336,23 +321,6 @@ const createStyles = (colors: ThemeColors) => {
     ...btn.primaryText,
     ...typography.heading,
     color: colors.onButton,
-  },
-  roundRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-    marginTop: spacing.sm + spacing.xs,
-  },
-  roundSummary: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    flexShrink: 1,
-  },
-  roundChange: {
-    ...typography.captionBold,
-    color: colors.text,
-    textDecorationLine: 'underline',
   },
   // ── Atlas
   atlasCard: {

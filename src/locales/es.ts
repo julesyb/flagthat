@@ -39,7 +39,7 @@ const es: DeepPartial<TranslationStrings> = {
 
   nav: {
     home: 'Inicio',
-    modes: 'Modos',
+    modes: 'Juegos',
     stats: 'Stats',
     browse: 'Explorar',
     settings: 'Ajustes',
@@ -51,6 +51,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   home: {
+    quickPlay: 'Partida rápida',
     dayStreak: 'd\u00edas seguidos',
     countries: 'pa\u00edses',
     factOfDay: 'Dato del d\u00eda',
@@ -494,6 +495,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   atlas: {
+    keepLearning: 'Seguir aprendiendo',
     subtitle: '{pct} % de las banderas del mundo dominadas',
     known: 'Dominada',
     learning: 'Aprendiendo',
