@@ -402,6 +402,11 @@ const en = {
 
   // ─── Challenge Mode ────────────────────────────────────
   challenge: {
+    startTag: 'Play 10 flags, then send them to friends',
+    startSubtitle: 'Play 10 flags, then send them to friends. They play the same flags and you compare scores.',
+    startChallenge: 'Start a challenge',
+    haveCode: 'Have a code?',
+    sendChallenge: 'Send challenge',
     yourOwn: 'This is your own challenge. Send the link to a friend to play it.',
     joinTitle: 'Challenge',
     joinSubtitle: 'Paste a challenge code and play the same flags.',

@@ -502,7 +502,14 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   const modeLabel = t(modeLabelKey(config.mode));
 
+  // One Share: where the round can be played by a friend, it sends the
+  // challenge link (same flags, scores compared); otherwise just the result.
   const handleShare = async () => {
+    if (canChallenge && !reviewOnly) {
+      handleChallengeTap();
+      markShared();
+      return;
+    }
     const message = generateShareGrid(results, modeLabel);
     if (await shareMessage(message) !== 'cancelled') markShared();
   };
@@ -817,13 +824,27 @@ export default function ResultsScreen({ route, navigation }: Props) {
         )}
         {!isDaily && !isChallenge && (
         <Animated.View style={[styles.buttonRow, { opacity: restFade }]}>
-          <PressableScale style={[styles.primaryButton, !isBaseline && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
-            <Text style={styles.primaryButtonText}>{playCtaText}</Text>
-          </PressableScale>
-          {!isBaseline && (
-            <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('common.share')}>
-              <Text style={styles.secondaryButtonText}>{t('common.share')}</Text>
-            </PressableScale>
+          {config.hostChallenge ? (
+            <>
+              {/* Started from Challenge a friend: sending it is the point */}
+              <PressableScale style={[styles.primaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('challenge.sendChallenge')}>
+                <Text style={styles.primaryButtonText}>{t('challenge.sendChallenge')}</Text>
+              </PressableScale>
+              <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={t('results.playAgain')}>
+                <Text style={styles.secondaryButtonText}>{t('results.playAgain')}</Text>
+              </PressableScale>
+            </>
+          ) : (
+            <>
+              <PressableScale style={[styles.primaryButton, !isBaseline && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
+                <Text style={styles.primaryButtonText}>{playCtaText}</Text>
+              </PressableScale>
+              {!isBaseline && (
+                <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('common.share')}>
+                  <Text style={styles.secondaryButtonText}>{t('common.share')}</Text>
+                </PressableScale>
+              )}
+            </>
           )}
         </Animated.View>
         )}
@@ -832,21 +853,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {isDaily && leaderboardEntries.length > 0 && (
           <Animated.View style={{ opacity: restFade }}>
             <DailyLeaderboard entries={leaderboardEntries} />
-          </Animated.View>
-        )}
-
-        {/* ── CHALLENGE A FRIEND (not shown for daily — daily has its own share) ── */}
-        {canChallenge && !isChallenge && !isDaily && !reviewOnly && (
-          <Animated.View style={{ opacity: restFade }}>
-            <PressableScale
-              style={styles.challengeShareButton}
-              onPress={handleChallengeTap}
-              accessibilityRole="button"
-              accessibilityLabel={t('challenge.challengeFriend')}
-            >
-              <UsersIcon size={16} color={colors.text} />
-              <Text style={styles.challengeShareText}>{t('challenge.challengeFriend')}</Text>
-            </PressableScale>
           </Animated.View>
         )}
 
@@ -1262,24 +1268,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
 
   // ── Challenge button
-  challengeShareButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: colors.lineControl,
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
-    paddingVertical: spacing.sm + spacing.xs,
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.md,
-  },
-  challengeShareText: {
-    ...typography.bodyBold,
-    color: colors.text,
-  },
   challengeButton: {
     backgroundColor: colors.surface,
     borderWidth: 1,

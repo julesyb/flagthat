@@ -494,6 +494,11 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Spiel 10 Flaggen und schick sie an Freunde',
+    startSubtitle: 'Spiel 10 Flaggen und schick sie an Freunde. Sie spielen dieselben Flaggen und ihr vergleicht eure Punkte.',
+    startChallenge: 'Herausforderung starten',
+    haveCode: 'Hast du einen Code?',
+    sendChallenge: 'Herausforderung senden',
     yourOwn: 'Das ist deine eigene Herausforderung. Schick den Link einem Freund zum Spielen.',
     joinTitle: 'Herausforderung',
     joinSubtitle: 'F\u00fcge einen Challenge-Code ein und spiele dieselben Flaggen.',

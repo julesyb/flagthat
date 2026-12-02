@@ -494,6 +494,11 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis',
+    startSubtitle: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis. Ils jouent les m\u00eames drapeaux et vous comparez vos scores.',
+    startChallenge: 'Lancer un d\u00e9fi',
+    haveCode: 'Vous avez un code ?',
+    sendChallenge: 'Envoyer le d\u00e9fi',
     yourOwn: 'C\u2019est votre propre d\u00e9fi. Envoyez le lien \u00e0 un ami pour qu\u2019il le joue.',
     joinTitle: 'D\u00e9fi',
     joinSubtitle: 'Colle un code de d\u00e9fi et joue les m\u00eames drapeaux.',

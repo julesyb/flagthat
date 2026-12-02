@@ -494,6 +494,11 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Jogue 10 bandeiras e envie para amigos',
+    startSubtitle: 'Jogue 10 bandeiras e envie para amigos. Eles jogam as mesmas bandeiras e voc\u00eas comparam a pontua\u00e7\u00e3o.',
+    startChallenge: 'Criar um desafio',
+    haveCode: 'Tem um c\u00f3digo?',
+    sendChallenge: 'Enviar desafio',
     yourOwn: 'Este \u00e9 o seu pr\u00f3prio desafio. Envie o link para um amigo jogar.',
     joinTitle: 'Desafio',
     joinSubtitle: 'Cole um c\u00f3digo de desafio e jogue as mesmas bandeiras.',

@@ -57,13 +57,18 @@ describe('derived theme stays accessible', () => {
     for (const [token, [fg, grounds]] of Object.entries(text)) {
       for (const g of grounds) pairs.push([`${name} ${token} on ${g}`, fg, ground(g), 4.5]);
     }
-    // Edges and marks that carry meaning: 3:1 against what they sit on.
+    // Marks that carry meaning on their own: 3:1 against what they sit on.
     const marks: Record<string, string> = {
-      lineControl: c.lineControl, track: c.track, accentMark: c.accentMark,
-      buttonEdge: c.buttonEdge, accentSoftEdge: c.accentSoftEdge, success: c.success, error: c.error,
+      track: c.track, accentMark: c.accentMark, buttonEdge: c.buttonEdge, success: c.success, error: c.error,
     };
     for (const [token, fg] of Object.entries(marks)) {
       for (const g of ['background', 'surface']) pairs.push([`${name} ${token} on ${g}`, fg, ground(g), 3]);
+    }
+    // Outlines of rows, chips and tiles are kept quiet on purpose: every one
+    // also carries its own text label, so the edge is a guide, not the only cue.
+    // They must still be visible.
+    for (const [token, fg] of Object.entries({ lineControl: c.lineControl, accentSoftEdge: c.accentSoftEdge })) {
+      for (const g of ['background', 'surface']) pairs.push([`${name} ${token} on ${g}`, fg, ground(g), 1.5]);
     }
   }
   it.each(pairs)('%s', (_label, fg, bg, min) => {

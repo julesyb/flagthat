@@ -494,6 +494,11 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   challenge: {
+    startTag: 'Juega 10 banderas y env\u00edaselas a tus amigos',
+    startSubtitle: 'Juega 10 banderas y env\u00edaselas a tus amigos. Juegan las mismas banderas y compar\u00e1is puntuaciones.',
+    startChallenge: 'Crear un desaf\u00edo',
+    haveCode: '\u00bfTienes un c\u00f3digo?',
+    sendChallenge: 'Enviar desaf\u00edo',
     yourOwn: 'Este es tu propio desaf\u00edo. Env\u00eda el enlace a un amigo para que lo juegue.',
     joinTitle: 'Desaf\u00edo',
     joinSubtitle: 'Pega un c\u00f3digo de desaf\u00edo y juega las mismas banderas.',
