@@ -1,5 +1,5 @@
 import { countryNeighbors } from '../../data/countryNeighbors';
-import { getFlagByName } from '../../data';
+import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
@@ -126,5 +126,17 @@ describe('live Neighbors and Flag Impostor', () => {
       expect(q.realFlags).toHaveLength(3);
       expect(q.answer).toBe(String(impostorLayout(q.fakeSeed!).fakeIndex));
     }
+  });
+
+  it('Neighbors: keeps to the picked region', () => {
+    const qs = dealLiveRound({ mode: 'neighbors', category: 'europe' }, 5);
+    expect(qs).toHaveLength(5);
+    for (const q of qs) expect(getFlagById(q.flagId!)!.tags).toContain('europe');
+  });
+
+  it('flag rounds keep to the picked region and length', () => {
+    const qs = dealLiveRound({ mode: 'medium', category: 'asia' }, 5);
+    expect(qs).toHaveLength(5);
+    for (const q of qs) expect(getFlagById(q.flagId!)!.tags).toContain('asia');
   });
 });

@@ -15,7 +15,7 @@ import AtlasMap from '../components/AtlasMap';
 import BrandHero from '../components/BrandHero';
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, CategoryId } from '../types';
-import { LinkIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PlayIcon } from '../components/Icons';
+import { LinkIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PlayIcon, CrosshairIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
@@ -232,11 +232,6 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         </View>
 
-        {/* ── FACT OF THE DAY ── */}
-        <View style={styles.sectionWrap}>
-          <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
-        </View>
-
         {/* ── YOUR ATLAS: how much of the world you know ── */}
         {atlas && (
           <View style={styles.sectionWrap}>
@@ -262,6 +257,25 @@ export default function HomeScreen({ navigation }: Props) {
             </PressableScale>
           </View>
         )}
+
+        {/* ── FACT OF THE DAY ── */}
+        <View style={styles.sectionWrap}>
+          <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
+        </View>
+
+        {/* ── PICK YOUR GAME: every other game, at the end of the scroll ── */}
+        <View style={styles.sectionWrap}>
+          <PressableScale
+            style={styles.pickBtn}
+            onPress={() => { hapticTap(); onNavigate('Modes'); }}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.pickGame')}
+          >
+            <CrosshairIcon size={22} color={colors.accentText} />
+            <Text style={styles.pickText}>{t('home.pickGame')}</Text>
+            <ChevronRightIcon size={16} color={colors.textTertiary} />
+          </PressableScale>
+        </View>
 
         <View style={{ height: spacing.md }} />
         </ScreenContainer>
@@ -310,6 +324,16 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.heading,
     color: colors.onButton,
   },
+  // ── Pick your game
+  pickBtn: {
+    ...btn.secondary,
+    borderRadius: borderRadius.lg,
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  pickText: { ...btn.secondaryText, flex: 1 },
   // ── Atlas
   atlasCard: {
     backgroundColor: colors.surface,

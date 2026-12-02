@@ -52,6 +52,7 @@ const zh: DeepPartial<TranslationStrings> = {
 
   home: {
     quickPlay: '快速开始',
+    pickGame: '选择游戏',
     dayStreak: '\u5929\u8fde\u7eed',
     countries: '\u4e2a\u56fd\u5bb6',
     factOfDay: '\u6bcf\u65e5\u51b7\u77e5\u8bc6',

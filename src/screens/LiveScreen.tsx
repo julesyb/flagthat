@@ -141,7 +141,7 @@ export default function LiveScreen({ navigation, route }: Props) {
     setNameDone(true);
   };
 
-  const deal = () => { hapticTap(); startRound(dealLiveRound(config, LIVE_ROUND_SIZE)); };
+  const deal = () => { hapticTap(); startRound(dealLiveRound(config, config.questionCount ?? LIVE_ROUND_SIZE)); };
 
   // ── Name first ──
   if (!nameDone) {

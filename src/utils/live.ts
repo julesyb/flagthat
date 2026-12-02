@@ -2,7 +2,7 @@ import { GameConfig, BASELINE_REGIONS } from '../types';
 import { generateQuestions, shuffleArray } from './gameEngine';
 import { getFlagById, getFlagByName, getAllFlags } from '../data';
 import { countryNeighbors } from '../data/countryNeighbors';
-import { getNeighborPool } from './neighborPool';
+import { getNeighborPool, MIN_NEIGHBOR_POOL } from './neighborPool';
 import { FakeFlag, generateImpostorFlag, mulberry32 } from './fakeFlags';
 import { countryCapitals } from '../data/countryCapitals';
 import { generateSeededGeoQuiz, GeoQuizQuestion } from '../data/facts';
@@ -91,7 +91,7 @@ export function factQuestion(q: LiveQuestion): GeoQuizQuestion | undefined {
 
 /** The host deals a round: flags, capitals or GeoFacts, by the game picked. */
 export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, count = LIVE_ROUND_SIZE): LiveQuestion[] {
-  if (config.mode === 'neighbors') return dealNeighbors(count);
+  if (config.mode === 'neighbors') return dealNeighbors(count, config.category);
   if (config.mode === 'impostor') return dealImpostor(count);
   if (config.mode === 'geofacts') {
     const seed = Math.floor(Math.random() * 2 ** 31);
@@ -115,10 +115,12 @@ export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, cou
 }
 
 /** "Which country borders X?": one real neighbour, three from nearby that aren't. */
-function dealNeighbors(count: number): LiveQuestion[] {
+function dealNeighbors(count: number, category: GameConfig['category'] = 'all'): LiveQuestion[] {
   const all = getAllFlags();
   const byId = new Map(all.map((f) => [f.id, f]));
-  const pool = shuffleArray(getNeighborPool('all')).slice(0, count);
+  // The picked region, unless it has too few countries with neighbours
+  const regional = getNeighborPool(category);
+  const pool = shuffleArray(regional.length >= MIN_NEIGHBOR_POOL ? regional : getNeighborPool('all')).slice(0, count);
   return pool.map((id) => {
     const country = byId.get(id)!;
     const borders = new Set(countryNeighbors[id] ?? []);

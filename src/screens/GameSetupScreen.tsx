@@ -41,12 +41,14 @@ import {
 } from '../components/Icons';
 import {
   SETUP_QUESTION_COUNTS,
+  LIVE_QUESTION_COUNTS,
   FLAGPUZZLE_TIMES,
   TIMEATTACK_TIMES,
   DEFAULT_GUESS_LIMIT,
   GUESS_LIMIT_OPTIONS,
   UNLIMITED_QUESTIONS,
 } from '../utils/config';
+import { LIVE_ROUND_SIZE } from '../utils/live';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
@@ -127,6 +129,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   // Default is always 10 cards.
   const [questionCount, setQuestionCount] = useState(10);
+  const [liveCount, setLiveCount] = useState<number>(LIVE_ROUND_SIZE);
   const [questionCountAll, setQuestionCountAll] = useState(false);
   const [timeLimit, setTimeLimit] = useState(60);
   // Region or theme, read from the one chosen
@@ -175,7 +178,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const startGame = () => {
     if (isLive) {
       const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : setupMode;
-      navigation.navigate('Live', { host: true, config: { mode: liveMode, category: 'all' } });
+      // Live rounds use the region (where the game has one) and a short question count
+      const category = isImpostor || isFacts ? 'all' : selectedCategory;
+      navigation.navigate('Live', { host: true, config: { mode: liveMode, category, questionCount: liveQuestions } });
       return;
     }
     if (isFacts) {
@@ -246,6 +251,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
   }, [isNeighbors, selectedCategory]);
   const questionCountOptions = SETUP_QUESTION_COUNTS.filter((n) => n < availableFlags);
+  // Live: never more questions than the picked region can deal (Impostor uses three flags a round)
+  const liveMaxCount = isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
+  const liveCountOptions = LIVE_QUESTION_COUNTS.filter((n) => n <= liveMaxCount);
+  // The pick, or the most the region allows when the pick no longer fits
+  const liveQuestions = liveCount <= liveMaxCount ? liveCount : (liveCountOptions[liveCountOptions.length - 1] ?? liveMaxCount);
   useEffect(() => {
     if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
   }, [availableFlags, questionCount, questionCountAll]);
@@ -367,8 +377,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {/* 4. Rules */}
 
 
-        {/* One compact card: a row per setting. Live games only pick difficulty. */}
-        {!isFacts && (() => {
+        {/* One compact card: a row per setting. Live games pick difficulty, length and region. */}
+        {(!isFacts || isLive) && (() => {
           const rows: { key: string; label: string; node: React.ReactNode }[] = [];
           if ((showDifficulty && !isLive) || (isLive && isQuiz)) rows.push({ key: 'difficulty', label: t('home.difficulty'), node: <SegTrack>{DIFFICULTIES.map((d) => (
             <SegBtn variant="compact" key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
@@ -413,7 +423,17 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             ))}
             <SegBtn variant="compact" label={String(availableFlags)} active={questionCountAll} onPress={() => setQuestionCountAll(true)} accessibilityLabel={t('common.allQuestions')} />
           </SegTrack>) });
-          if (!isLive && !isImpostor) rows.push({ key: 'filter', label: t('setup.filter'), node: (
+          // Live: how many questions, everyone plays the same number
+          if (isLive && liveCountOptions.length > 0) rows.push({ key: 'liveQuestions', label: t('setup.questions'), node: <SegTrack>{liveCountOptions.map((n) => (
+            <SegBtn variant="compact"
+              key={n}
+              label={String(n)}
+              active={liveQuestions === n}
+              onPress={() => setLiveCount(n)}
+              accessibilityLabel={t('common.nQuestions', { n })}
+            />
+          ))}</SegTrack> });
+          if (!isImpostor && !isFacts) rows.push({ key: 'filter', label: t('setup.filter'), node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>
