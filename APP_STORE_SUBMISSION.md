@@ -5,45 +5,38 @@ everything required to ship Flag That to the Apple App Store and Google Play.
 Items are grouped by whether they live in this repo (fixable in code) or in an
 external console/account.
 
-## Status summary
+## Status summary (2026-12-02)
 
-Upgrade (2026-12-01): Expo SDK 58 (expo 58.1.0, react-native 0.88.1). SDK 58
-starts the app through a UIScene `SceneDelegate`, which the iOS 27 SDK
-requires (SDK 55 builds made with the iOS 27 SDK crashed on launch). Minimum
-iOS is now 16.4, the lowest SDK 58 supports. Earlier: dependencies realigned
-to Expo SDK 55. `expo-av` (dropped from SDK 55) replaced with
-`expo-audio`; AsyncStorage pinned back to the SDK 55 version (2.2.0); unused
-`expo-sensors` and `expo-screen-orientation` removed. The `expo-audio` plugin
-is set so no background-audio mode or microphone permission is added.
-Screens now use `SafeAreaView` from `react-native-safe-area-context`. Game,
-deep-link, stats and privacy-page fixes are listed in the pull request.
-`tsc --noEmit` clean, 627/627 tests pass, web export builds. Still needed: one
-real iOS and Android build on device, since none of this can be run on a
-phone from CI.
+iOS and web only for 1.0; Android users play on the mobile web, so the
+Android items below are parked.
 
-Re-verification (2026-10-20): `tsc --noEmit` clean, 208/208 tests pass,
-`expo export --platform web` production bundle succeeds, and expo-doctor's
-duplicate-native-module check now passes (the only failing checks need Expo's
-network API, which is blocked in CI). Code/build side is submission-ready; the
-only open items are the external credentials, to be added once the Apple
-account is approved.
+Code and build side is ready:
 
-The app itself is in good shape:
+- Expo SDK 58 (expo 58.1.0, react-native 0.88.1), minimum iOS 16.4. Every
+  native package matches SDK 58's expected versions; `npm ls` is clean.
+- `tsc --noEmit` clean, 1311 tests pass.
+- `npx expo export -p ios` bundles with no warnings; `npx expo prebuild -p ios`
+  makes the project with iPhone portrait only, iPad in every orientation and
+  the privacy manifest.
+- Live play (Supabase Realtime) loads `react-native-url-polyfill` on phones,
+  as Supabase requires on React Native.
+- Privacy manifest declares Name and Gameplay Content (live games), not linked,
+  not tracking, app functionality. `public/privacy.html` says the same.
+- EAS project ID, Apple ID, Team ID and App Store Connect app ID are all set
+  in `app.json` / `eas.json`; build numbers auto-increment remotely.
 
-- TypeScript compiles clean (`tsc --noEmit`), 208 unit tests pass.
-- Production web export (`expo export --platform web`) builds without errors.
-- No `console.log`/`console.warn` noise, no `any`, no leftover TODOs.
-- All 6 locales (en, fr, es, de, pt-BR, zh) present.
-- Privacy policy (`/privacy`) and terms (`/terms`) exist and are wired into
-  `vercel.json` rewrites.
-- iOS privacy manifest declares no collected data, `ITSAppUsesNonExemptEncryption: false`.
-- Analytics (`@vercel/analytics`) is web-only (`Platform.OS === 'web'`), so the
-  native builds collect nothing - the empty `NSPrivacyCollectedDataTypes` is accurate.
-- App icon is 1024x1024. Adaptive icon foreground/background/monochrome present.
+What is left is on the Apple side, in this order:
 
-What blocks submission is almost entirely account/credential setup, not code.
+1. `npx eas-cli build -p ios --profile production`
+2. Install from TestFlight; play one live game across two real phones.
+3. Fill App Store Connect from `docs/app-store-connect.md` (privacy label,
+   age rating, listing text, reviewer notes, screenshots from `screenshots/ios/`).
+4. `npx eas-cli submit -p ios --profile production --latest`, then Add for Review.
 
-## Blockers - must be done before you can build or submit
+The sections below are the original audit, kept for history.
+
+
+## Blockers (history) - must be done before you can build or submit
 
 ### 1. EAS project not initialized (blocks all cloud builds)
 
