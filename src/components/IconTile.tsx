@@ -3,11 +3,13 @@ import { View, StyleSheet } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, borderRadius } from '../utils/theme';
 
-type Size = 'sm' | 'md' | 'lg';
+type Size = 'sm' | 'md' | 'lg' | 'xl';
 const SIZES: Record<Size, { box: number; glyph: number }> = {
   sm: { box: 32, glyph: 16 },
   md: { box: 40, glyph: 20 },
   lg: { box: 56, glyph: 26 },
+  // The picture above a question that has no flag
+  xl: { box: 96, glyph: 44 },
 };
 
 interface Props {

@@ -5,7 +5,7 @@ import SegBtn from '../components/SegBtn';
 import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, ThemeColors } from '../utils/theme';
+import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, layout, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
@@ -15,6 +15,11 @@ import FlagImage from '../components/FlagImage';
 import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
+import GameTopBar from '../components/GameTopBar';
+import ProgressSegments from '../components/ProgressSegments';
+import AnswerMark from '../components/AnswerMark';
+import IconTile from '../components/IconTile';
+import { confirmAction } from '../utils/confirm';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { useGameControls } from '../hooks/useGameControls';
 import { ChallengeData, challengeLength, encodeChallenge, generateChallengeShareCard } from '../utils/challengeCode';
@@ -59,6 +64,25 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
   const onNavigate = useNavTabs();
 
   const [tab, setTab] = useState<Tab>(route.params?.tab ?? 'browse');
+  // The quiz brings its own top bar, so the stack header (back arrow) goes
+  useEffect(() => { navigation.setOptions({ headerShown: tab !== 'quiz' }); }, [navigation, tab]);
+
+  // The quiz is a game: its own top bar, no title, tabs or bottom nav
+  if (tab === 'quiz') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <QuizView
+          colors={colors}
+          navigation={navigation}
+          challenge={route.params?.challenge}
+          playerName={route.params?.playerName}
+          hostChallenge={route.params?.hostChallenge}
+          onExit={() => (route.params?.tab === 'quiz' ? navigation.goBack() : setTab('browse'))}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -69,15 +93,13 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
           <Text style={styles.title}>{t('geofacts.title')}</Text>
           <Text style={styles.subtitle}>{t('geofacts.subtitle')}</Text>
           <View style={styles.toggleRow}>
-            <SegBtn label={t('geofacts.browse')} active={tab === 'browse'} onPress={() => setTab('browse')} />
-            <SegBtn label={t('geofacts.quiz')} active={tab === 'quiz'} onPress={() => setTab('quiz')} />
+            <SegBtn label={t('geofacts.browse')} active onPress={() => setTab('browse')} />
+            <SegBtn label={t('geofacts.quiz')} active={false} onPress={() => setTab('quiz')} />
           </View>
         </ScreenContainer>
       </View>
 
-      {tab === 'browse'
-        ? <BrowseView colors={colors} />
-        : <QuizView colors={colors} navigation={navigation} challenge={route.params?.challenge} playerName={route.params?.playerName} hostChallenge={route.params?.hostChallenge} />}
+      <BrowseView colors={colors} />
 
       <BottomNav activeTab="Modes" onNavigate={onNavigate} />
     </SafeAreaView>
@@ -168,12 +190,13 @@ export function BrowseView({ colors }: { colors: ThemeColors }) {
 // ─── Quiz view ───────────────────────────────────────────────
 // Opens straight on the first question. With friends, the round comes from a
 // seed so the same ten questions can be sent as a challenge.
-function QuizView({ colors, navigation, challenge, playerName, hostChallenge }: {
+function QuizView({ colors, navigation, challenge, playerName, hostChallenge, onExit }: {
   colors: ThemeColors;
   navigation: Props['navigation'];
   challenge?: ChallengeData;
   playerName?: string;
   hostChallenge?: boolean;
+  onExit: () => void;
 }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const seeded = !!challenge || !!hostChallenge;
@@ -206,6 +229,21 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge }: 
     setAnswers([]);
     shownAt.current = Date.now();
     setPhase('playing');
+  };
+
+  // Leaving mid-round asks first; a finished round just goes
+  const leave = async () => {
+    if (phase === 'playing' && answers.length > 0) {
+      const ok = await confirmAction({
+        title: t('game.leaveTitle'),
+        message: t('game.leaveDiscard'),
+        confirmLabel: t('game.leave'),
+        cancelLabel: t('common.cancel'),
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+    onExit();
   };
 
   const pick = (i: number) => {
@@ -258,79 +296,120 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge }: 
     canSwipe: playing && picked !== null,
   });
 
-  if (phase === 'done') {
-    const hostScore = challenge ? challenge.hostResults.filter((r) => r.correct).length : 0;
-    return (
-      <ScrollView contentContainerStyle={styles.centerContent} keyboardShouldPersistTaps="handled">
-        <ScreenContainer>
-          <View style={styles.introCard}>
-            <Text style={styles.doneScore}>{t('geofacts.scoreLine', { correct: score, total: questions.length })}</Text>
-            {challenge && (
-              <Text style={styles.doneTitle}>
-                {t('geofacts.versus', { me: playerName || t('live.you'), mine: score, theirs: hostScore, host: challenge.hostName })}
-              </Text>
-            )}
-            {hostChallenge && !challenge && (
-              <>
-                <TextInput
-                  style={styles.nameInput}
-                  value={name}
-                  onChangeText={setName}
-                  maxLength={MAX_CHALLENGE_NAME_LENGTH}
-                  placeholder={t('live.namePlaceholder')}
-                  placeholderTextColor={colors.textTertiary}
-                  accessibilityLabel={t('live.yourName')}
-                />
-                <PressableScale
-                  style={[styles.primaryBtn, !name.trim() && styles.primaryBtnOff]}
-                  disabled={!name.trim()}
-                  onPress={sendChallenge}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('challenge.sendChallenge')}
-                >
-                  <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.sendChallenge')}</Text>
-                </PressableScale>
-              </>
-            )}
-            <PressableScale style={hostChallenge && !challenge ? styles.secondaryBtn : styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
-              <Text style={hostChallenge && !challenge ? styles.secondaryBtnText : styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
-            </PressableScale>
-            <PressableScale style={styles.secondaryBtn} onPress={() => { hapticTap(); navigation.goBack(); }} accessibilityRole="button" accessibilityLabel={t('common.home')}>
-              <Text style={styles.secondaryBtnText}>{t('common.home')}</Text>
-            </PressableScale>
-          </View>
-        </ScreenContainer>
-      </ScrollView>
-    );
-  }
-
-  const q = questions[index];
-  const answered = picked !== null;
-  const takeaway = answered ? getQuizTakeaway(q.id) : null;
+  const done = phase === 'done';
+  const answeredCount = answers.length;
 
   return (
     // Swipe handlers sit on a plain View: ScrollView replaces some responder props with its own
     <View style={styles.quizWrap} {...quizSwipe}>
-    <ScrollView contentContainerStyle={styles.quizContent} showsVerticalScrollIndicator={false}>
-      <ScreenContainer>
-        <Text style={styles.progress}>{t('geofacts.questionOf', { current: index + 1, total: questions.length })}</Text>
+      <ProgressSegments total={questions.length} current={done ? questions.length : index} answered={answers.map((a) => a.correct)} />
+      <ScreenContainer flex game>
+        <GameTopBar
+          onExit={leave}
+          center={done ? undefined : (
+            <View style={styles.centerInfo}>
+              <Text style={styles.counter}>{t('game.questionOf', { current: index + 1, total: questions.length })}</Text>
+              <Text style={styles.scoreText}>{t('game.correctCount', { count: score })}</Text>
+            </View>
+          )}
+        />
+        {done ? renderDone() : renderQuestion()}
+      </ScreenContainer>
+    </View>
+  );
 
-        {q.flagId && (
-          <View style={styles.quizFlagWrap}>
-            <FlagImage countryCode={q.flagId} size="medium" fill style={styles.quizFlag} />
+  function renderDone() {
+    const hostScore = challenge ? challenge.hostResults.filter((r) => r.correct).length : 0;
+    const sending = hostChallenge && !challenge;
+    return (
+      <ScrollView contentContainerStyle={styles.centerContent} keyboardShouldPersistTaps="handled">
+        {/* The same score card as Results: percent big, the count under it */}
+        <View style={styles.scoreCard}>
+          <Text style={styles.scoreEyebrow}>{t('geofacts.title')}</Text>
+          <Text style={styles.scoreBig}>{answeredCount > 0 ? Math.round((score / answeredCount) * 100) : 0}%</Text>
+          <Text style={styles.scoreOf}>{score}/{answeredCount} {t('results.correct').toLowerCase()}</Text>
+        </View>
+        {challenge && (
+          <Text style={styles.doneTitle}>
+            {t('geofacts.versus', { me: playerName || t('live.you'), mine: score, theirs: hostScore, host: challenge.hostName })}
+          </Text>
+        )}
+        {sending && (
+          <>
+            <TextInput
+              style={styles.nameInput}
+              value={name}
+              onChangeText={setName}
+              maxLength={MAX_CHALLENGE_NAME_LENGTH}
+              placeholder={t('live.namePlaceholder')}
+              placeholderTextColor={colors.textTertiary}
+              accessibilityLabel={t('live.yourName')}
+            />
+            <PressableScale
+              style={[styles.primaryBtn, !name.trim() && styles.primaryBtnOff]}
+              disabled={!name.trim()}
+              onPress={sendChallenge}
+              accessibilityRole="button"
+              accessibilityLabel={t('challenge.sendChallenge')}
+            >
+              <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.sendChallenge')}</Text>
+            </PressableScale>
+          </>
+        )}
+        <PressableScale style={sending ? styles.secondaryBtn : styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
+          <Text style={sending ? styles.secondaryBtnText : styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
+        </PressableScale>
+        <PressableScale style={styles.secondaryBtn} onPress={() => { hapticTap(); navigation.goBack(); }} accessibilityRole="button" accessibilityLabel={t('common.home')}>
+          <Text style={styles.secondaryBtnText}>{t('common.home')}</Text>
+        </PressableScale>
+      </ScrollView>
+    );
+  }
+
+  function renderQuestion() {
+    const q = questions[index];
+    const answered = picked !== null;
+    const takeaway = answered ? getQuizTakeaway(q.id) : null;
+    const meta = CATEGORY_BY_ID[q.category];
+    const flagGrid = !!q.optionFlags;
+    // The takeaway's flag, unless that flag is already on screen
+    const laterFlag = q.laterFlagId && q.laterFlagId !== q.flagId && !q.optionCountries?.includes(q.laterFlagId)
+      ? q.laterFlagId : undefined;
+    return (
+      <ScrollView contentContainerStyle={styles.quizContent} showsVerticalScrollIndicator={false}>
+        {/* Every question has a picture: the country's flag, or the topic */}
+        {!flagGrid && (
+          <View style={styles.visual}>
+            {q.flagId ? (
+              <View style={styles.heroFlag}>
+                <FlagImage countryCode={q.flagId} size="hero" transition={0} />
+              </View>
+            ) : meta ? (
+              <IconTile size="xl">{(color, size) => <meta.Icon size={size} color={color} />}</IconTile>
+            ) : null}
           </View>
         )}
 
         <Text style={styles.prompt}>{q.prompt}</Text>
 
-        <View style={styles.optsGrid}>
-          <View style={styles.optsRow}>{q.options.slice(0, 2).map((opt, i) => renderOpt(opt, i))}</View>
-          <View style={styles.optsRow}>{q.options.slice(2, 4).map((opt, i) => renderOpt(opt, i + 2))}</View>
-        </View>
+        {flagGrid ? (
+          <View style={styles.optsGrid}>
+            <View style={styles.optsRow}>{q.options.slice(0, 2).map((opt, i) => renderFlagOpt(q, opt, i))}</View>
+            <View style={styles.optsRow}>{q.options.slice(2, 4).map((opt, i) => renderFlagOpt(q, opt, i + 2))}</View>
+          </View>
+        ) : (
+          <View style={styles.optsList}>{q.options.map((opt, i) => renderOpt(q, opt, i))}</View>
+        )}
 
-        {takeaway && (
+        {/* After answering: the fact, with the country's flag beside it */}
+        {answered && (takeaway || laterFlag) && (
           <View style={styles.takeaway}>
-            <Text style={styles.takeawayText}>{takeaway}</Text>
+            {laterFlag && (
+              <View style={styles.takeawayFlag}>
+                <FlagImage countryCode={laterFlag} size="small" fill transition={0} />
+              </View>
+            )}
+            {takeaway && <Text style={styles.takeawayText}>{takeaway}</Text>}
           </View>
         )}
 
@@ -339,43 +418,71 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge }: 
             <Text style={styles.primaryBtnText}>{index + 1 >= questions.length ? t('geofacts.seeResult') : t('geofacts.next')}</Text>
           </PressableScale>
         )}
-      </ScreenContainer>
-    </ScrollView>
-    </View>
-  );
+      </ScrollView>
+    );
+  }
 
-  function renderOpt(label: string, i: number) {
-    const isCorrect = i === q.answerIndex;
-    const isSelected = picked === i;
-    const showCorrect = answered && isCorrect;
-    const showWrong = isSelected && !isCorrect;
-    const flagCode = q.optionFlags?.[i];
+  function optLabel(q: GeoQuizQuestion, label: string, i: number) {
+    const answered = picked !== null;
+    return [label, answered && i === q.answerIndex ? t('results.correct') : null, answered && picked === i && i !== q.answerIndex ? t('game.yourPick') : null]
+      .filter(Boolean).join(', ');
+  }
+
+  function renderOpt(q: GeoQuizQuestion, label: string, i: number) {
+    const answered = picked !== null;
+    const showCorrect = answered && i === q.answerIndex;
+    const showWrong = picked === i && i !== q.answerIndex;
+    const country = q.optionCountries?.[i];
     return (
-      <View key={i} style={styles.optWrap}>
+      <PressableScale haptic={false}
+        key={`${index}-${i}`}
+        style={[styles.optRow, showCorrect && styles.optCorrect, showWrong && styles.optWrong]}
+        onPress={() => pick(i)}
+        disabled={answered}
+        accessibilityRole="button"
+        accessibilityLabel={optLabel(q, label, i)}
+        accessibilityState={{ disabled: answered, selected: picked === i }}
+      >
+        {country && (
+          // On flag-design questions the flags would give it away: they show once answered
+          <View style={styles.optRowFlag}>
+            {(answered || q.category !== 'flags') && <FlagImage countryCode={country} size="small" fill transition={0} />}
+          </View>
+        )}
+        <Text style={styles.optRowText}>{label}</Text>
+        {showCorrect && <AnswerMark kind="correct" pinned={false} />}
+        {showWrong && <AnswerMark kind="wrong" pinned={false} />}
+      </PressableScale>
+    );
+  }
+
+  function renderFlagOpt(q: GeoQuizQuestion, label: string, i: number) {
+    const answered = picked !== null;
+    const showCorrect = answered && i === q.answerIndex;
+    const showWrong = picked === i && i !== q.answerIndex;
+    const flagCode = q.optionFlags![i];
+    return (
+      <View key={`${index}-${i}`} style={styles.optWrap}>
         <PressableScale haptic={false}
-          style={[styles.optBtn, flagCode && styles.optBtnFlag, showCorrect && styles.optCorrect, showWrong && styles.optWrong]}
+          style={[styles.optBtn, showCorrect && styles.optCorrect, showWrong && styles.optWrong]}
           onPress={() => pick(i)}
           disabled={answered}
           accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityState={{ disabled: answered, selected: isSelected }}
+          accessibilityLabel={optLabel(q, label, i)}
+          accessibilityState={{ disabled: answered, selected: picked === i }}
         >
-          {flagCode ? (
-            <View style={styles.optFlagContent}>
-              <View style={styles.optFlagWrap}>
-                <FlagImage countryCode={flagCode} size="small" fill accessibilityLabel={label} />
-              </View>
-              {answered && (
-                <Text style={[styles.optFlagLabel, showCorrect && styles.optTextCorrect, showWrong && styles.optTextWrong]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-                  {label}
-                </Text>
-              )}
+          <View style={styles.optFlagContent}>
+            <View style={styles.optFlagWrap}>
+              <FlagImage countryCode={flagCode} size="small" fill accessibilityLabel={label} />
             </View>
-          ) : (
-            <Text style={[styles.optText, showCorrect && styles.optTextCorrect, showWrong && styles.optTextWrong]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
-              {label}
-            </Text>
-          )}
+            {answered && (
+              <Text style={styles.optFlagLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                {label}
+              </Text>
+            )}
+            {showCorrect && <AnswerMark kind="correct" pinned={false} />}
+            {showWrong && <AnswerMark kind="wrong" pinned={false} />}
+          </View>
         </PressableScale>
       </View>
     );
@@ -470,134 +577,112 @@ const createStyles = (colors: ThemeColors) => {
     },
 
     // Quiz
-    centerContent: {
-      flexGrow: 1,
-      justifyContent: 'center',
-      padding: spacing.md,
+    quizWrap: { flex: 1 },
+    centerInfo: { alignItems: 'center' },
+    counter: {
+      fontFamily: fontFamily.display,
+      fontSize: fontSize.lg + 2,
+      fontVariant: ['tabular-nums'],
+      color: colors.text,
     },
-    quizWrap: {
-      flex: 1,
-    },
+    scoreText: { ...typography.caption, color: colors.textSecondary },
+    // Anchored to the top, so answering adds below without moving the question
     quizContent: {
-      padding: spacing.md,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.xl,
       paddingBottom: spacing.xl,
     },
-    introCard: {
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.line,
-      borderRadius: borderRadius.lg,
-      padding: spacing.lg,
-      gap: spacing.md,
+    visual: {
+      alignItems: 'center',
+      marginBottom: spacing.lg,
+    },
+    heroFlag: {
+      alignSelf: 'center',
+      width: '100%',
+      maxWidth: layout.maxFlagWidth,
       alignItems: 'center',
     },
-    introText: {
-      ...typography.body,
-      color: colors.ink,
-      textAlign: 'center',
-    },
-    progress: {
-      ...typography.eyebrow,
-      color: colors.textTertiary,
-      marginBottom: spacing.sm,
-    },
-    quizFlagWrap: {
-      alignSelf: 'center',
-      width: 140,
-      aspectRatio: 3 / 2,
-      borderRadius: borderRadius.sm,
-      overflow: 'hidden',
-      marginBottom: spacing.md,
-    },
-    quizFlag: {
-      borderRadius: borderRadius.sm,
-    },
     prompt: {
-      ...typography.bodyBold,
-      fontSize: fontSize.lg,
-      color: colors.ink,
-      marginBottom: spacing.md,
+      ...typography.heading,
+      color: colors.text,
+      textAlign: 'center',
+      marginBottom: spacing.lg,
     },
-    optsGrid: {
-      gap: spacing.sm,
-    },
-    optsRow: {
+    optsList: { gap: spacing.xs },
+    optRow: {
+      backgroundColor: colors.surface,
+      paddingHorizontal: spacing.md,
+      minHeight: 52,
       flexDirection: 'row',
+      alignItems: 'center',
       gap: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.lineControl,
+      borderRadius: borderRadius.md,
     },
-    optWrap: {
-      flex: 1,
-    },
+    optRowText: { ...typography.bodyBold, color: colors.text, flex: 1 },
+    optsGrid: { gap: spacing.sm },
+    optsRow: { flexDirection: 'row', gap: spacing.sm },
+    optWrap: { flex: 1 },
     optBtn: {
       backgroundColor: colors.surface,
       borderWidth: 1,
-      borderColor: colors.border,
+      borderColor: colors.lineControl,
       borderRadius: borderRadius.md,
-      minHeight: 56,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs,
+      padding: spacing.xs,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    optBtnFlag: {
-      padding: spacing.xs,
-    },
-    optFlagContent: {
-      width: '100%',
-      alignItems: 'center',
-      gap: spacing.xs,
-    },
+    optFlagContent: { width: '100%', alignItems: 'center', gap: spacing.xs },
     optFlagWrap: {
       width: '100%',
       aspectRatio: 3 / 2,
       borderRadius: borderRadius.xs,
       overflow: 'hidden',
     },
-    optFlagLabel: {
-      ...typography.microMedium,
-      color: colors.ink,
-      textAlign: 'center',
-    },
+    optFlagLabel: { ...typography.microMedium, color: colors.text, textAlign: 'center' },
+    optCorrect: { backgroundColor: colors.successBg, borderColor: colors.success },
+    optWrong: { backgroundColor: colors.errorBg, borderColor: colors.error },
     takeaway: {
-      backgroundColor: colors.surfaceSecondary,
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.md,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
       borderRadius: borderRadius.md,
       padding: spacing.md,
       marginTop: spacing.md,
     },
-    takeawayText: {
-      ...typography.body,
-      color: colors.textSecondary,
-      lineHeight: 22,
-    },
-    optCorrect: {
-      backgroundColor: colors.successBg,
-      borderColor: colors.success,
-    },
-    optWrong: {
-      backgroundColor: colors.errorBg,
-      borderColor: colors.error,
-    },
-    optText: {
-      ...typography.label,
-      color: colors.ink,
-      textAlign: 'center',
-    },
-    optTextCorrect: {
-      color: colors.successText,
-    },
-    optTextWrong: {
-      color: colors.errorText,
-    },
+    takeawayText: { ...typography.body, color: colors.textSecondary, flex: 1 },
+    takeawayFlag: { width: 64, aspectRatio: 3 / 2, marginTop: spacing.xxs },
+    optRowFlag: { width: 36, aspectRatio: 3 / 2 },
 
-    doneTitle: {
-      ...typography.heading,
-      color: colors.ink,
+    // Round done
+    centerContent: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: spacing.lg,
+      gap: spacing.md,
     },
-    doneScore: {
-      ...typography.body,
-      color: colors.textSecondary,
-      textAlign: 'center',
+    scoreCard: {
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.accentMark,
+      borderRadius: borderRadius.lg,
+      paddingVertical: spacing.xl,
+      gap: spacing.xs,
     },
+    scoreBig: {
+      fontFamily: fontFamily.display,
+      fontSize: fontSize.hero,
+      fontVariant: ['tabular-nums'],
+      color: colors.text,
+    },
+    scoreEyebrow: { ...typography.caption, color: colors.textSecondary },
+    scoreOf: { ...typography.body, color: colors.textSecondary },
+    doneTitle: { ...typography.bodyBold, color: colors.text, textAlign: 'center' },
 
     // Buttons
     primaryBtn: {

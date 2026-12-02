@@ -22,6 +22,8 @@ export const LIVE_REVEAL_MS = 4_000;
 export const LIVE_COUNTDOWN_MS = 3_000;
 /** Flags in a live round. */
 export const LIVE_ROUND_SIZE = 10;
+/** A live round needs someone to play against. */
+export const LIVE_MIN_PLAYERS = 2;
 /** Most points for an instant right answer; a right answer is worth at least half. */
 export const LIVE_MAX_POINTS = 1000;
 

@@ -22,13 +22,15 @@ interface Props<K extends string> {
   value: K;
   options: DropdownOption<K>[];
   onChange: (key: K) => void;
+  /** Small box for settings rows, sized like `compact` segments. */
+  compact?: boolean;
 }
 
 /**
  * The one filter control: a box showing the current choice and a chevron.
  * Tapping opens a short list with a tick by the selected option.
  */
-export default function Dropdown<K extends string>({ label, value, options, onChange }: Props<K>) {
+export default function Dropdown<K extends string>({ label, value, options, onChange, compact = false }: Props<K>) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [open, setOpen] = useState(false);
@@ -43,13 +45,14 @@ export default function Dropdown<K extends string>({ label, value, options, onCh
   return (
     <>
       <PressableScale
-        style={styles.box}
+        style={[styles.box, compact && styles.boxCompact]}
         onPress={() => setOpen(true)}
+        hitSlop={compact ? { top: spacing.xs, bottom: spacing.xs } : undefined}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${current?.label ?? ''}`}
       >
-        <Text style={styles.boxText} numberOfLines={1}>{current?.label}</Text>
-        <ChevronDownIcon size={16} color={colors.textSecondary} />
+        <Text style={[styles.boxText, compact && styles.boxTextCompact]} numberOfLines={1}>{current?.label}</Text>
+        <ChevronDownIcon size={compact ? 14 : 16} color={colors.textSecondary} />
       </PressableScale>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -98,6 +101,8 @@ const createStyles = (colors: ThemeColors) => {
       paddingHorizontal: spacing.md,
     },
     boxText: { ...btn.secondaryText, flexShrink: 1 },
+    boxCompact: { minHeight: 32, paddingVertical: spacing.xxs, paddingHorizontal: spacing.sm, gap: spacing.xs, borderRadius: borderRadius.md },
+    boxTextCompact: { ...typography.captionBold },
     overlay: {
       flex: 1,
       backgroundColor: colors.overlay,

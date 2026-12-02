@@ -30,7 +30,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - Primary buttons are full amber (`btn.primary`: `button` fill, `onButton` text, `buttonEdge` edge). Everything else is `btn.secondary`.
 - Soft amber (`accentSoft`, `onAccentSoft`, `accentSoftEdge`) is for icon tiles, fact tiles and selected chips, segments and tabs: pale amber in light mode, a deep amber tint in dark mode (pale yellow glares on black). Both are derived from `brand.json`.
 - **One control system.** `buildButtons(colors)` defines every control: `primary`, `secondary`, `disabled`/`disabledText`, `choice`/`choiceOn`/`choiceText`/`choiceTextOn` (small selectable controls) and `card`/`cardOn` (option cards: amber outline when selected). Never hand-build a button, chip or selected state, and never fade a control with opacity: disabled things use `btn.disabled` and stay readable.
-- **`SegBtn` is the one selectable control** (segments and chips, `variant="chip"`, optional `sublabel`, `trailing`, `icon`). Lists of options with a tick (language) are the one exception.
+- **`SegBtn` is the one selectable control** (segments and chips, `variant="chip"`, optional `sublabel`, `trailing`, `icon`). Settings rows (Games Rules) use small `variant="compact"` segments inside one thin `SegTrack`, right of the label, with a `compact` `Dropdown`. Lists of options with a tick (language) are the one exception.
 - **Filters are a `Dropdown`** (`src/components/Dropdown.tsx`): a box with the current choice and a chevron, opening a list with a tick (optional groups and counts). Never rows of filter chips.
 - **Icons over words** where the icon says it on its own (sun/moon/device, flag/map, infinity for unlimited, numbers instead of "All"). The word stays as the screen-reader label.
 - Green and red mean right and wrong only. Always with a mark and a word (`AnswerMark`: "Correct" / "Your pick"). Text uses `successText`/`errorText`; fills use `successBg`/`errorBg`.
@@ -115,7 +115,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/components/ModeRow.tsx` - icon tile + title + line + chevron row (Daily, Challenge, Browse study)
 - `src/utils/live.ts` - live play: PINs, dealing a round, the shared clock (`phaseAt`), points, standings (unit tested)
 - `src/hooks/useLiveRoom.ts` - one live room: presence (who's in), the host's round, answers, catching up late joiners
-- `src/screens/LiveScreen.tsx` - name, lobby (big PIN, Invite, Start), countdown, flags, reveal with standings, final standings. Link: flagthat.app/l/PIN
+- `src/screens/LiveScreen.tsx` - name, lobby (big PIN, Invite, Start), countdown, flags, reveal with standings, final standings. Link: flagthat.app/l/PIN. Players are in the room while still typing their name (shown as Joining); Start waits until everyone is in and there are at least `LIVE_MIN_PLAYERS`
 - `src/utils/liveStats.ts` + `src/components/FriendsBoard.tsx` - saved live games and the Friends board on Stats (games, average place, wins, % right, time to right and wrong answers, head to head per friend). Only fetched once the player has played live
 - `src/utils/neighborPool.ts` - which countries a Neighbours round can use per region
 - `src/components/GameTopBar.tsx` — game screen header with score, streak, progress
