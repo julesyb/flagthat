@@ -292,32 +292,37 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {step === 'game' ? (<>
         {/* 1. Pick the game: tapping one moves on */}
         <Text style={styles.screenTitle}>{t('setup.chooseYourGame')}</Text>
-        <View style={styles.modeGrid}>
-          {SETUP_MODES.map((m) => {
-            const isActive = setupMode === m.key;
-            return (
-              <PressableScale
-                key={m.key}
-                style={[styles.modeCard, isActive && styles.modeCardActive]}
-                haptic={false}
-                onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isActive }}
-                accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
-              >
-                <View style={styles.modeIconBadge}>
-                  <IconTile>{(c, size) => m.icon(c, size, isActive)}</IconTile>
-                </View>
-                <Text style={styles.modeLabel}>
-                  {t(m.labelKey)}
-                </Text>
-                <Text style={styles.modeDesc}>
-                  {t(m.descKey)}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </View>
+        {/* Classic Quiz on its own, then every other game two by two */}
+        {[SETUP_MODES.slice(0, 1), SETUP_MODES.slice(1)].map((group, gi) => (
+          <View key={gi}>
+            {gi === 1 && <Text style={styles.moreLabel}>{t('setup.moreGames')}</Text>}
+            <View style={styles.modeGrid}>
+              {group.map((m) => {
+                const isActive = setupMode === m.key;
+                const wide = gi === 0;
+                return (
+                  <PressableScale
+                    key={m.key}
+                    style={[styles.modeCard, wide && styles.modeCardWide, isActive && styles.modeCardActive]}
+                    haptic={false}
+                    onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isActive }}
+                    accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
+                  >
+                    <View style={wide ? undefined : styles.modeIconBadge}>
+                      <IconTile size={wide ? 'lg' : 'md'}>{(c, size) => m.icon(c, size, isActive)}</IconTile>
+                    </View>
+                    <View style={wide ? styles.modeTextWide : styles.modeText}>
+                      <Text style={[styles.modeLabel, wide && styles.modeLabelWide]}>{t(m.labelKey)}</Text>
+                      <Text style={[styles.modeDesc, wide && styles.modeDescWide]}>{t(m.descKey)}</Text>
+                    </View>
+                  </PressableScale>
+                );
+              })}
+            </View>
+          </View>
+        ))}
 
         </>) : (<>
         {/* The picked game stays in view; tap to pick another */}
@@ -580,8 +585,24 @@ const createStyles = (colors: ThemeColors) => {
     padding: spacing.md,
     alignItems: 'center',
   },
+  modeCardWide: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
   modeCardActive: {
     ...btn.cardOn,
+  },
+  modeText: { alignItems: 'center' },
+  modeTextWide: { flex: 1 },
+  modeLabelWide: { ...typography.heading },
+  modeDescWide: { textAlign: 'left' },
+  moreLabel: {
+    ...typography.bodyBold,
+    color: colors.text,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
   },
   modeIconBadge: {
     marginBottom: spacing.sm,
