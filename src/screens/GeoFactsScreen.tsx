@@ -2,6 +2,7 @@ import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react'
 import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import SegBtn from '../components/SegBtn';
+import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, ThemeColors } from '../utils/theme';
@@ -144,21 +145,18 @@ export function BrowseView({ colors }: { colors: ThemeColors }) {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
-            <View style={styles.chipsRow}>
-              {FILTERS.map((f) => {
-                const active = filter === f.id;
-                return (
-                  <SegBtn
-                    key={f.id}
-                    variant="chip"
-                    label={t(f.labelKey)}
-                    active={active}
-                    onPress={() => setFilter(f.id)}
-                  />
-                );
-              })}
+            {/* One dropdown for the category, the count beside it */}
+            <View style={styles.filterRow}>
+              <View style={styles.filterBox}>
+                <Dropdown
+                  label={t('setup.filter')}
+                  value={filter}
+                  onChange={setFilter}
+                  options={FILTERS.map((f) => ({ key: f.id, label: t(f.labelKey) }))}
+                />
+              </View>
+              <Text style={styles.countLabel}>{t('geofacts.factCount', { count: facts.length })}</Text>
             </View>
-            <Text style={styles.countLabel}>{t('geofacts.factCount', { count: facts.length })}</Text>
           </>
         }
         ListFooterComponent={<View style={{ height: spacing.xl }} />}
@@ -421,16 +419,11 @@ const createStyles = (colors: ThemeColors) => {
       paddingHorizontal: spacing.md,
       paddingTop: spacing.xs,
     },
-    chipsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: spacing.xs,
-      marginBottom: spacing.sm,
-    },
+    filterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.sm },
+    filterBox: { width: '50%' },
     countLabel: {
       ...typography.micro,
       color: colors.textTertiary,
-      marginBottom: spacing.sm,
     },
     factCard: {
       flexDirection: 'row',

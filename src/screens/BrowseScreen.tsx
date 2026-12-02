@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, useWindowDimensions } from 'react-native';
 import SegBtn from '../components/SegBtn';
+import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
@@ -220,10 +221,10 @@ export default function BrowseScreen({ navigation, route }: Props) {
 
         {section === 'facts' ? <GeoFactsList colors={colors} /> : (<>
 
-        {/* Search bar */}
+        {/* Search, and one dropdown for where */}
         <View style={styles.searchRow}>
           <View style={styles.searchBar}>
-            <SearchIcon size={18} color={colors.textTertiary} />
+            <View style={styles.searchIcon}><SearchIcon size={18} color={colors.textTertiary} /></View>
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
@@ -234,24 +235,19 @@ export default function BrowseScreen({ navigation, route }: Props) {
               accessibilityLabel={t('browse.searchPlaceholder')}
             />
           </View>
-        </View>
-
-        {/* Region filter chips */}
-        <View style={styles.chipWrap}>
-          {filterOptions.map((filter) => {
-            const active = selectedFilter === filter;
-            return (
-              <SegBtn
-                key={filter}
-                variant="chip"
-                label={filter === PRACTICE_MORE
+          <View style={styles.filterBox}>
+            <Dropdown
+              label={t('setup.byRegion')}
+              value={selectedFilter}
+              onChange={setSelectedFilter}
+              options={filterOptions.map((filter) => ({
+                key: filter,
+                label: filter === PRACTICE_MORE
                   ? t('browse.practiceMore')
-                  : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter}
-                active={active}
-                onPress={() => setSelectedFilter(filter)}
-              />
-            );
-          })}
+                  : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter,
+              }))}
+            />
+          </View>
         </View>
 
         {/* Result count */}
@@ -323,33 +319,34 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.sm,
   },
   searchRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
+  filterBox: {
+    width: '38%',
+  },
   searchBar: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: borderRadius.xl,
+    borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + spacing.xs,
+    minHeight: 44,
     gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
   },
+  searchIcon: { flexShrink: 0 },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     ...typography.body,
     color: colors.text,
     paddingVertical: 0,
-  },
-  chipWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
   },
   resultCount: {
     ...typography.caption,

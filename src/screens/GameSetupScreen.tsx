@@ -23,6 +23,7 @@ import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { t } from '../utils/i18n';
 import { hapticSelect } from '../utils/feedback';
 import SegBtn from '../components/SegBtn';
+import Dropdown from '../components/Dropdown';
 import ConfigRow, { ConfigCard } from '../components/ConfigRow';
 import {
   FlagIcon,
@@ -33,7 +34,6 @@ import {
   UserIcon,
   LinkIcon,
   CrosshairIcon,
-  ChevronRightIcon,
   InfinityIcon,
   MapIcon,
 } from '../components/Icons';
@@ -113,7 +113,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [questionCount, setQuestionCount] = useState(10);
   const [questionCountAll, setQuestionCountAll] = useState(false);
   const [timeLimit, setTimeLimit] = useState(60);
-  const [filterType, setFilterType] = useState<CategoryType | null>(null);
+  // Region or theme, read from the one chosen
+  const filterType: CategoryType | null = selectedCategory === 'all'
+    ? null
+    : CATEGORIES.find((c) => c.id === selectedCategory)?.type ?? null;
   const [guessLimit, setGuessLimit] = useState(DEFAULT_GUESS_LIMIT);
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
@@ -147,21 +150,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
   }, [setupMode]);
 
-  const handleFilterTypeSelect = (type: CategoryType) => {
-    if (filterType === type) {
-      setFilterType(null);
-      setSelectedCategory('all');
-    } else {
-      setFilterType(type);
-      setSelectedCategory('all');
-      if (type === 'theme') {
-        setQuestionCountAll(true);
-      }
-    }
-  };
-
   const handleCategorySelect = (catId: CategoryId) => {
-    setSelectedCategory(selectedCategory === catId ? 'all' : catId);
+    setSelectedCategory(catId);
+    // A theme is played in full
+    if (CATEGORIES.find((c) => c.id === catId)?.type === 'theme') setQuestionCountAll(true);
   };
 
   const startGame = () => {
@@ -217,9 +209,17 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const isNeighbors = setupMode === 'neighbors';
   const poolCount = (id: CategoryId) => (isNeighbors ? getNeighborPool(id).length : getCategoryCount(id));
   // Regions or themes to offer once a filter is open (after poolCount, which it uses)
-  const filteredCategories = filterType
-    ? CATEGORIES.filter((c) => c.type === filterType && (!isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL))
-    : [];
+  const filterOptions = [
+    { key: 'all' as CategoryId, label: t('common.all'), meta: t('browse.flagCountPlural', { count: poolCount('all') }) },
+    ...CATEGORIES
+      .filter((c) => !isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL)
+      .map((c) => ({
+        key: c.id,
+        label: t(`categories.${c.id}`),
+        meta: t('browse.flagCountPlural', { count: poolCount(c.id) }),
+        group: c.type === 'region' ? t('setup.byRegion') : t('setup.byTheme'),
+      })),
+  ];
 
   // Only offer counts the chosen region or theme can fill; "All" covers the rest
   const availableFlags = poolCount(selectedCategory);
@@ -383,22 +383,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             ))}
             <SegBtn label={String(availableFlags)} active={questionCountAll} onPress={() => setQuestionCountAll(true)} accessibilityLabel={t('common.allQuestions')} />
           </>) });
-          if (!isLive && !isImpostor) rows.push({ key: 'filter', label: t('setup.filter'), node: (['region', 'theme'] as CategoryType[]).map((type) => {
-            const isActive = filterType === type;
-            return (
-              <SegBtn
-                key={type}
-                label={type === 'region' ? t('setup.byRegion') : t('setup.byTheme')}
-                active={isActive}
-                onPress={() => handleFilterTypeSelect(type)}
-                trailing={(c) => (
-                  <View style={isActive ? styles.chevronDown : undefined}>
-                    <ChevronRightIcon size={14} color={c} />
-                  </View>
-                )}
-              />
-            );
-          }) });
+          if (!isLive && !isImpostor) rows.push({ key: 'filter', label: t('setup.filter'), node: (
+            <View style={styles.filterBox}>
+              <Dropdown label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
+            </View>
+          ) });
           return (
             <ConfigCard>
               {rows.map((r, i) => (
@@ -407,22 +396,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             </ConfigCard>
           );
         })()}
-
-        {/* Regions or themes, once a filter is open */}
-        {!isFacts && !isLive && !isImpostor && filterType && (
-          <View style={styles.categoryRow}>
-            {filteredCategories.map((cat) => (
-              <SegBtn
-                key={cat.id}
-                variant="chip"
-                label={t(`categories.${cat.id}`)}
-                sublabel={t('browse.flagCountPlural', { count: poolCount(cat.id) })}
-                active={selectedCategory === cat.id}
-                onPress={() => handleCategorySelect(cat.id)}
-              />
-            ))}
-          </View>
-        )}
 
         {/* Bottom spacing for scroll */}
         <View style={{ height: spacing.md }} />
@@ -531,16 +504,10 @@ const createStyles = (colors: ThemeColors) => {
     textAlign: 'center',
   },
 
-  chevronDown: {
-    transform: [{ rotate: '90deg' }],
-  },
 
   // Category chips - clean, no icon badges
-  categoryRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
+  filterBox: {
+    flex: 1,
   },
 
   // Pinned start button
