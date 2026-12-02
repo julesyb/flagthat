@@ -220,10 +220,11 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* ── DAILY ── */}
         <View style={styles.sectionWrap}>
-          {/* Two full amber buttons side by side: icon and name, nothing more */}
+          {/* Two quiet buttons side by side, amber icon and name: Play stays the one amber button */}
           <View style={styles.actionRow}>
             {[dailyItem, joinItem].filter((m): m is ModeItem => !!m).map((m) => {
-              const ink = m.done ? colors.textSecondary : colors.onButton;
+              const ink = m.done ? colors.textSecondary : colors.text;
+              const glyph = m.done ? colors.textSecondary : colors.accentText;
               return (
                 <PressableScale
                   key={m.key}
@@ -235,7 +236,7 @@ export default function HomeScreen({ navigation }: Props) {
                   accessibilityHint={m.a11yHint}
                   accessibilityState={{ disabled: !!m.disabled }}
                 >
-                  {m.done ? <CheckIcon size={22} color={ink} /> : m.icon(ink, 22)}
+                  {m.done ? <CheckIcon size={22} color={glyph} /> : m.icon(glyph, 22)}
                   <Text style={[styles.actionText, { color: ink }]} numberOfLines={2}>{m.title}</Text>
                 </PressableScale>
               );
@@ -444,7 +445,7 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.sm,
   },
   actionBtn: {
-    ...btn.primary,
+    ...btn.secondary,
     flex: 1,
     flexDirection: 'column',
     gap: spacing.xs,
@@ -455,7 +456,7 @@ const createStyles = (colors: ThemeColors) => {
     ...btn.disabled,
   },
   actionText: {
-    ...btn.primaryText,
+    ...btn.secondaryText,
     textAlign: 'center',
   },
 
