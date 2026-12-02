@@ -10,7 +10,7 @@ import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, 
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory } from '../data/facts';
+import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory, GeoTopic } from '../data/facts';
 import { RootStackParamList } from '../types/navigation';
 import FlagImage from '../components/FlagImage';
 import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon } from '../components/Icons';
@@ -87,6 +87,7 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
           hostChallenge={route.params?.hostChallenge}
           difficulty={route.params?.difficulty ?? 'medium'}
           count={route.params?.questionCount ?? GEO_QUIZ_COUNT}
+          topic={route.params?.topic ?? 'all'}
           onExit={() => (navigation.canGoBack() ? navigation.goBack() : navigation.replace('Home'))}
         />
       </SafeAreaView>
@@ -200,7 +201,7 @@ export function BrowseView({ colors }: { colors: ThemeColors }) {
 // ─── Quiz view ───────────────────────────────────────────────
 // Opens straight on the first question. With friends, the round comes from a
 // seed so the same ten questions can be sent as a challenge.
-function QuizView({ colors, navigation, challenge, playerName, hostChallenge, difficulty, count, onExit }: {
+function QuizView({ colors, navigation, challenge, playerName, hostChallenge, difficulty, count, topic, onExit }: {
   colors: ThemeColors;
   navigation: Props['navigation'];
   challenge?: ChallengeData;
@@ -208,21 +209,23 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
   hostChallenge?: boolean;
   difficulty: GeoDifficulty;
   count: number;
+  topic: GeoTopic;
   onExit: () => void;
 }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const seeded = !!challenge || !!hostChallenge;
   // A friend's challenge is played at the difficulty it was sent with
   const roundDifficulty: GeoDifficulty = challenge ? challenge.geoDifficulty ?? 'medium' : difficulty;
+  const roundTopic: GeoTopic = challenge ? challenge.geoTopic ?? 'all' : topic;
   const deal = (): { seed: number | null; questions: GeoQuizQuestion[] } => {
     if (challenge?.seed !== undefined) {
-      return { seed: challenge.seed, questions: generateSeededGeoQuiz(challengeLength(challenge), challenge.seed, roundDifficulty) };
+      return { seed: challenge.seed, questions: generateSeededGeoQuiz(challengeLength(challenge), challenge.seed, roundDifficulty, roundTopic) };
     }
     if (seeded) {
       const seed = Math.floor(Math.random() * 2 ** 31);
-      return { seed, questions: generateSeededGeoQuiz(count, seed, roundDifficulty) };
+      return { seed, questions: generateSeededGeoQuiz(count, seed, roundDifficulty, roundTopic) };
     }
-    return { seed: null, questions: generateGeoQuiz(count, undefined, roundDifficulty) };
+    return { seed: null, questions: generateGeoQuiz(count, undefined, roundDifficulty, roundTopic) };
   };
   const [round, setRound] = useState(deal);
   const questions = round.questions;
@@ -311,7 +314,7 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
     saveChallengeName(host);
     const data: ChallengeData = {
       hostName: host, mode: 'geofacts', timeLimit: 0, flagIds: [],
-      hostResults: answers, seed: round.seed, questionCount: questions.length, geoDifficulty: roundDifficulty,
+      hostResults: answers, seed: round.seed, questionCount: questions.length, geoDifficulty: roundDifficulty, geoTopic: roundTopic,
     };
     const code = encodeChallenge(data);
     if (!code) return;

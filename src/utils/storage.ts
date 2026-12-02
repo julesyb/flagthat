@@ -22,7 +22,7 @@ const DAILY_LEADERBOARD_KEY = '@flagsareus_daily_leaderboard';
 const SKILL_LEVEL_KEY = '@flagsareus_skill_level';
 const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
-const DAILY_FACT_KEY = '@flagsareus_daily_fact';
+const SEEN_FACTS_KEY = '@flagsareus_seen_facts';
 const PLAYER_ID_KEY = '@flagsareus_player_id';
 
 // ─── Challenge Name ─────────────────────────────────────────
@@ -405,28 +405,21 @@ export async function saveDailyChallenge(results: GameResult[], date?: string): 
 // ─── Fact of the Day ──────────────────────────────────────
 // Records the player's answer to today's fact so the card stays revealed
 // when they return to the home screen later in the day.
-export interface DailyFactState {
-  date: string;
-  factId: string;
-  pickedIndex: number;
-}
-
-export async function getDailyFactState(): Promise<DailyFactState | null> {
+// Facts shown on Home, so the card never repeats one until it has shown them all.
+// Kept through Reset data, so a reset doesn't bring back the same first facts.
+export async function getSeenFacts(): Promise<string[]> {
   try {
-    const json = await AsyncStorage.getItem(DAILY_FACT_KEY);
-    if (!json) return null;
-    const data: DailyFactState = JSON.parse(json);
-    // Only valid for today; a new day resets the card.
-    return data.date === getTodayDate() ? data : null;
+    const json = await AsyncStorage.getItem(SEEN_FACTS_KEY);
+    const data: unknown = json ? JSON.parse(json) : [];
+    return Array.isArray(data) ? data.filter((x): x is string => typeof x === 'string') : [];
   } catch {
-    return null;
+    return [];
   }
 }
 
-export async function saveDailyFactAnswer(factId: string, pickedIndex: number): Promise<void> {
+export async function saveSeenFacts(ids: string[]): Promise<void> {
   try {
-    const data: DailyFactState = { date: getTodayDate(), factId, pickedIndex };
-    await AsyncStorage.setItem(DAILY_FACT_KEY, JSON.stringify(data));
+    await AsyncStorage.setItem(SEEN_FACTS_KEY, JSON.stringify(ids));
   } catch {
     // Silently fail
   }

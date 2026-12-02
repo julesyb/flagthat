@@ -14,6 +14,7 @@ import { RootStackParamList } from '../types/navigation';
 import { FlagItem, GameResult } from '../types';
 import { countCorrect, countWrong } from '../utils/gameHelpers';
 import { countries } from '../data/countries';
+import { getFlagsForCategory } from '../data';
 import FlagImage from '../components/FlagImage';
 import FakeFlagSvg from '../components/FakeFlagSvg';
 import { FakeFlag, generateImpostorFlag, mulberry32 } from '../utils/fakeFlags';
@@ -38,13 +39,13 @@ const flagById = new Map(countries.map((c) => [c.id, c]));
  * A round of Flag Impostor. The seed makes the fakes and where they sit, so a
  * friend given the same real flags and seed plays exactly the same round.
  */
-function generateRounds(count: number, seed: number, challengeFlagIds?: string[]): RoundData[] {
+function generateRounds(count: number, seed: number, pool: FlagItem[], challengeFlagIds?: string[]): RoundData[] {
   const rng = mulberry32(seed);
   // A friend's round brings its real flags; otherwise 3 per round via rotation +
   // weighted sampling, from the oldest / most-struggled part of the pool.
   const selected = challengeFlagIds
     ? challengeFlagIds.map((id) => flagById.get(id)).filter((f): f is FlagItem => !!f)
-    : selectFlagsForGame(countries, count * 3, (c) => c.id);
+    : selectFlagsForGame(pool, count * 3, (c) => c.id);
 
   const rounds: RoundData[] = [];
   for (let i = 0; i < count; i++) {
@@ -64,8 +65,9 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
   const [seed] = useState(() => challenge?.seed ?? route.params.config.seed ?? Math.floor(Math.random() * 2 ** 31));
   const config = useMemo(() => ({ ...route.params.config, seed }), [route.params.config, seed]);
   const rounds = useMemo(
-    () => generateRounds(challenge ? challenge.flagIds.length / 3 : config.questionCount, seed, challenge?.flagIds),
-    [config.questionCount, seed, challenge],
+    // Real flags from the picked region or theme (a friend's round brings its own)
+    () => generateRounds(challenge ? challenge.flagIds.length / 3 : config.questionCount, seed, getFlagsForCategory(config.category), challenge?.flagIds),
+    [config.questionCount, config.category, seed, challenge],
   );
   const [roundIndex, setRoundIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);

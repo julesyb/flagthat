@@ -5,52 +5,53 @@ import { fontFamily, fontSize, spacing, borderRadius, typography, ThemeColors } 
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { getDailyFact } from '../data/facts';
-import { getDailyFactState, saveDailyFactAnswer } from '../utils/storage';
+import { getFactCard, pickFreshFact, DailyFactView, FACT_POOL } from '../data/facts';
+import { getSeenFacts, saveSeenFacts } from '../utils/storage';
 import { GlobeIcon, CheckIcon, ChevronRightIcon } from './Icons';
 import { buildButtons } from '../utils/theme';
 import FlagImage from './FlagImage';
 import { NATIVE_DRIVER } from '../utils/motion';
 
 /**
- * Fact of the Day — an inline trivia card on the home screen.
- * One curated, accurate geography/flag fact is shown per day, deterministic
- * from the date so every player sees the same one. The card reveals the
- * answer and an interesting takeaway once the player picks an option, and
- * remembers their answer for the rest of the day.
+ * A quick fact on Home: a curated geography or flag question, new each time
+ * Home comes into view and never one already shown until all have been.
+ * Picking an option reveals the answer and a takeaway.
  */
 export default function FactOfDay({ onMore }: { onMore?: () => void }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  // Question, shuffled options and answer, all fixed for the day.
-  const fact = useMemo(() => getDailyFact(), []);
-
+  // Home remounts the card each time it comes into view, so each visit draws a new fact
+  const [fact, setFact] = useState<DailyFactView | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const optAnims = useRef(fact.options.map(() => new Animated.Value(0))).current;
+  const optAnims = useRef([0, 1, 2, 3].map(() => new Animated.Value(0))).current;
 
-  // Restore today's answer (if any) and pop the options in.
   useEffect(() => {
     let active = true;
-    getDailyFactState()
-      .then((state) => {
-        if (active && state && state.factId === fact.id) {
-          setPicked(state.pickedIndex);
-        }
-      })
-      .catch(() => {});
+    getSeenFacts().then((seenList) => {
+      if (!active) return;
+      // Once every fact has been shown, start the round again
+      const seen = new Set(seenList.length >= FACT_POOL.length ? [] : seenList);
+      const next = pickFreshFact(seen);
+      setFact(getFactCard(next));
+      saveSeenFacts([...seen, next.id]).catch(() => {});
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
+  // Pop the options in once the fact is there
+  useEffect(() => {
+    if (!fact) return;
     const timer = setTimeout(() => {
       Animated.stagger(
         80,
         optAnims.map((a) => Animated.spring(a, { toValue: 1, useNativeDriver: NATIVE_DRIVER, tension: 120, friction: 10 })),
       ).start();
     }, 300);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [fact.id]);
+    return () => clearTimeout(timer);
+  }, [fact?.id]);
+
+  if (!fact) return null;
 
   const handlePick = (idx: number) => {
     if (picked !== null) return;
@@ -61,7 +62,6 @@ export default function FactOfDay({ onMore }: { onMore?: () => void }) {
       hapticWrong();
       playWrongSound();
     }
-    saveDailyFactAnswer(fact.id, idx).catch(() => {});
   };
 
   const answered = picked !== null;
@@ -104,7 +104,7 @@ export default function FactOfDay({ onMore }: { onMore?: () => void }) {
     <View style={styles.card}>
       <View style={styles.head}>
         <GlobeIcon size={14} color={colors.goldText} />
-        <Text style={styles.eyebrow}>{t('home.factOfDay')}</Text>
+        <Text style={styles.eyebrow}>{t('setup.geoFacts')}</Text>
       </View>
 
       {fact.flagId && (

@@ -159,6 +159,34 @@ export function getDailyFact(dateStr?: string): DailyFactView {
   };
 }
 
+/** A fact as the Home card shows it, options in a fresh order. */
+export function getFactCard(fact: Fact): DailyFactView {
+  const content = getFactContent(fact);
+  const order = shuffle([0, 1, 2, 3]);
+  return {
+    id: fact.id,
+    flagId: promptFlag(fact),
+    level: fact.level,
+    question: content.question,
+    options: order.map((i) => content.options[i]),
+    answerIndex: order.indexOf(0),
+    fact: content.fact,
+  };
+}
+
+/**
+ * The next fact for Home: one not shown yet, mostly easy with the odd hard
+ * one, until every fact has been shown; then they all come round again.
+ */
+export function pickFreshFact(seen: ReadonlySet<string>): Fact {
+  const unseen = (level: FactLevel) => factsByLevel[level].filter((f) => !seen.has(f.id));
+  const fresh = FACT_LEVELS.filter((l) => unseen(l).length > 0);
+  const levels = fresh.length > 0 ? fresh : FACT_LEVELS.filter((l) => factsByLevel[l].length > 0);
+  const level = pickLevel(levels, random);
+  const pool = fresh.length > 0 ? unseen(level) : factsByLevel[level];
+  return pool[Math.floor(random() * pool.length)];
+}
+
 // ─── GeoFacts browse ─────────────────────────────────────────
 
 export interface GeoFact {
@@ -303,13 +331,24 @@ function recipeQuestion(recipe: QuestionRecipe): GeoQuizQuestion {
 // Takeaways of data-built questions, kept from the moment they were built.
 const builtFacts = new Map<string, string>();
 
-const TYPED_FACTS = FACT_POOL.filter((f) => factTyped(f));
-const TYPED_RECIPES = GENERATED_QUESTIONS.filter((r) => r.typed);
+/** A GeoFacts round's topic: one fact category, or all of them. */
+export type GeoTopic = FactCategory | 'all';
 
-/** Every question the quiz can ask at a difficulty: Hard only has the ones that can be typed. */
-export function getGeoQuizBankSize(difficulty: GeoDifficulty = 'medium'): number {
-  if (difficulty === 'hard') return TYPED_FACTS.length + TYPED_RECIPES.length;
-  return FACT_POOL.length + GENERATED_QUESTIONS.length;
+/**
+ * The questions a topic can ask, and the ones of those that can be typed.
+ * Data-built questions (capitals, borders, cities) are geography.
+ */
+function topicBank(topic: GeoTopic) {
+  const facts = topic === 'all' ? FACT_POOL : FACT_POOL.filter((f) => f.category === topic);
+  const recipes = topic === 'all' || topic === 'geography' ? GENERATED_QUESTIONS : [];
+  return { facts, recipes, typedFacts: facts.filter((f) => factTyped(f)), typedRecipes: recipes.filter((r) => r.typed) };
+}
+
+/** Every question the quiz can ask at a difficulty and topic: Hard only has the ones that can be typed. */
+export function getGeoQuizBankSize(difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all'): number {
+  const b = topicBank(topic);
+  if (difficulty === 'hard') return b.typedFacts.length + b.typedRecipes.length;
+  return b.facts.length + b.recipes.length;
 }
 
 // Share of a round given to curated facts. The rest is data-built questions.
@@ -334,7 +373,8 @@ function makeDrawer<T extends Drawable>(items: T[]) {
   for (const item of items) byLevel[item.level].push(item);
   const asked = new Set<string>();
 
-  return (count: number): T[] => {
+  // `only` draws from one level (an easy opener), from the same unseen queue
+  return (count: number, only?: FactLevel): T[] => {
     const queues = {} as Record<FactLevel, T[]>;
     for (const level of FACT_LEVELS) {
       const pool = byLevel[level];
@@ -346,7 +386,7 @@ function makeDrawer<T extends Drawable>(items: T[]) {
     }
     const drawn: T[] = [];
     while (drawn.length < count) {
-      const available = FACT_LEVELS.filter((l) => queues[l].length > 0);
+      const available = (only ? [only] : FACT_LEVELS).filter((l) => queues[l].length > 0);
       if (available.length === 0) break;
       const item = queues[pickLevel(available, random)].shift();
       if (!item) break;
@@ -358,28 +398,37 @@ function makeDrawer<T extends Drawable>(items: T[]) {
 }
 
 function makePool(facts: Fact[], recipes: QuestionRecipe[]) {
+  const drawFacts = makeDrawer(facts);
   return {
-    drawFacts: makeDrawer(facts),
+    drawFacts,
     // Used only when a round happens to draw no easy question to open on.
-    drawEasyFact: makeDrawer(facts.filter((f) => f.level === 'easy')),
+    // Same queue as drawFacts, so it never brings back a fact already asked.
+    drawEasyFact: (count: number) => drawFacts(count, 'easy'),
     drawRecipes: makeDrawer(recipes),
   };
 }
 type Pool = ReturnType<typeof makePool>;
 
-/** Every question, and the ones that can be typed (Hard and Mixed). */
-function makeDrawers() {
-  return { all: makePool(FACT_POOL, GENERATED_QUESTIONS), typed: makePool(TYPED_FACTS, TYPED_RECIPES) };
+/** A topic's questions, and the ones that can be typed (Hard and Mixed). */
+function makeDrawers(topic: GeoTopic = 'all') {
+  const b = topicBank(topic);
+  return { all: makePool(b.facts, b.recipes), typed: makePool(b.typedFacts, b.typedRecipes) };
 }
-// Solo rounds share these, so questions don't repeat until a level is used up
-const soloDrawers = makeDrawers();
+type Drawers = ReturnType<typeof makeDrawers>;
+// Solo rounds share these per topic, so questions don't repeat until a level is used up
+const soloDrawers = new Map<GeoTopic, Drawers>();
+function soloDrawersFor(topic: GeoTopic): Drawers {
+  let d = soloDrawers.get(topic);
+  if (!d) { d = makeDrawers(topic); soloDrawers.set(topic, d); }
+  return d;
+}
 
 /**
  * The same round on every phone for a given seed (GeoFacts challenges): fresh
  * draws, every random choice from the seed. Needs the same app version.
  */
-export function generateSeededGeoQuiz(count: number, seed: number, difficulty: GeoDifficulty = 'medium'): GeoQuizQuestion[] {
-  return withSeed(seed, () => generateGeoQuiz(count, makeDrawers(), difficulty));
+export function generateSeededGeoQuiz(count: number, seed: number, difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all'): GeoQuizQuestion[] {
+  return withSeed(seed, () => generateGeoQuiz(count, makeDrawers(topic), difficulty, topic));
 }
 
 /** Puts an easy question first, so a round opens gently. */
@@ -434,8 +483,9 @@ function twoOptions(q: GeoQuizQuestion): GeoQuizQuestion {
  * Picked questions about countries are randomly split: some show the
  * countries as flags (you must know the fact and the flag), the rest as names.
  */
-export function generateGeoQuiz(count = 10, drawers = soloDrawers, difficulty: GeoDifficulty = 'medium'): GeoQuizQuestion[] {
-  const size = Math.min(count, getGeoQuizBankSize(difficulty));
+export function generateGeoQuiz(count = 10, pools?: Drawers, difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all'): GeoQuizQuestion[] {
+  const drawers = pools ?? soloDrawersFor(topic);
+  const size = Math.min(count, getGeoQuizBankSize(difficulty, topic));
   let typed: GeoQuizQuestion[] = [];
   let picked: GeoQuizQuestion[] = [];
   if (difficulty === 'hard') {

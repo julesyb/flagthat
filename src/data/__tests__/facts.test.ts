@@ -17,6 +17,8 @@ import {
   getQuizTakeaway,
   generateGeoQuiz,
   getGeoQuizBankSize,
+  pickFreshFact,
+  getFactCard,
 } from '../facts';
 import { GENERATED_QUESTIONS } from '../generatedQuestions';
 import { countryCities } from '../countryCities';
@@ -272,5 +274,24 @@ describe('GeoFacts difficulty', () => {
       const b = generateSeededGeoQuiz(10, 99, d);
       expect(a.map((q) => q.id + q.options.join('|') + (q.typed?.answer ?? ''))).toEqual(b.map((q) => q.id + q.options.join('|') + (q.typed?.answer ?? '')));
     }
+  });
+});
+
+describe('Home fact', () => {
+  it('never repeats a fact until every one has been shown', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < FACT_POOL.length; i++) {
+      const f = pickFreshFact(seen);
+      expect(seen.has(f.id)).toBe(false);
+      seen.add(f.id);
+    }
+    expect(seen.size).toBe(FACT_POOL.length);
+    expect(FACT_POOL.map((f) => f.id)).toContain(pickFreshFact(seen).id);
+  });
+
+  it('shows four options with the answer among them', () => {
+    const card = getFactCard(FACT_POOL[0]);
+    expect(card.options).toHaveLength(4);
+    expect(card.options[card.answerIndex]).toBe(getFactContent(FACT_POOL[0]).options[0]);
   });
 });

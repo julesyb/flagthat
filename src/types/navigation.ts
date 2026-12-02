@@ -1,5 +1,6 @@
 import { GameQuestion, GameConfig, GameResult, GameMode, GeoDifficulty } from './index';
 import { ChallengeData } from '../utils/challengeCode';
+import type { GeoTopic } from '../data/facts';
 
 export type RootStackParamList = {
   Home: undefined;
@@ -15,7 +16,7 @@ export type RootStackParamList = {
   Neighbors: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   FlagImpostor: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   CapitalConnection: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
-  GeoFacts: { tab?: 'browse' | 'quiz'; challenge?: ChallengeData; playerName?: string; hostChallenge?: boolean; difficulty?: GeoDifficulty; questionCount?: number } | undefined;
+  GeoFacts: { tab?: 'browse' | 'quiz'; challenge?: ChallengeData; playerName?: string; hostChallenge?: boolean; difficulty?: GeoDifficulty; questionCount?: number; topic?: GeoTopic } | undefined;
   /** questionTotal: how many questions the round really had (a small region can't fill the count asked for). */
   Results: { results: GameResult[]; config: GameConfig; questionTotal?: number; reviewOnly?: boolean; challenge?: ChallengeData; playerName?: string };
   Stats: { highlightChallenge?: string } | undefined;

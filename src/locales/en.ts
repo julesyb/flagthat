@@ -58,7 +58,6 @@ const en = {
     pickGame: 'Pick a game',
     dayStreak: 'day streak',
     countries: 'countries',
-    factOfDay: 'Fact of the day',
     moreFacts: 'Test me on more facts',
     factDidYouKnow: 'Did you know?',
     daily: 'Daily Challenge',

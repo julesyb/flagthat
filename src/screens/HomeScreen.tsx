@@ -87,8 +87,14 @@ export default function HomeScreen({ navigation }: Props) {
   // Track known skill level so we only update difficulty on actual promotions
   const lastSkillRef = useRef<string | null>(null);
 
+  // A new fact each time Home comes back into view (not on the first, which already has one)
+  const [factVisit, setFactVisit] = useState(0);
+  const firstFocus = useRef(true);
+
   useFocusEffect(
     useCallback(() => {
+      if (firstFocus.current) firstFocus.current = false;
+      else setFactVisit((n) => n + 1);
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
       // Sync difficulty when skill level changes (initial load or auto-promotion)
       getSkillLevel().then((skill) => {
@@ -268,9 +274,9 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         )}
 
-        {/* ── FACT OF THE DAY ── */}
+        {/* ── A QUICK FACT, new on every visit ── */}
         <View style={styles.sectionWrap}>
-          <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
+          <FactOfDay key={factVisit} onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
         </View>
 
         <View style={{ height: spacing.md }} />

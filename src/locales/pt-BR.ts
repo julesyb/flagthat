@@ -56,7 +56,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     pickGame: 'Escolha um jogo',
     dayStreak: 'dias seguidos',
     countries: 'pa\u00edses',
-    factOfDay: 'Curiosidade do dia',
     moreFacts: 'Mais perguntas',
     factDidYouKnow: 'Voc\u00ea sabia?',
     daily: 'Desafio Di\u00e1rio',

@@ -56,7 +56,6 @@ const es: DeepPartial<TranslationStrings> = {
     pickGame: 'Elegir un juego',
     dayStreak: 'd\u00edas seguidos',
     countries: 'pa\u00edses',
-    factOfDay: 'Dato del d\u00eda',
     moreFacts: 'Más preguntas',
     factDidYouKnow: '\u00bfSab\u00edas que...?',
     daily: 'Desaf\u00edo Diario',

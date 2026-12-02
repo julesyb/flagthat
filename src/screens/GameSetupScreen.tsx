@@ -18,7 +18,7 @@ import {
   GEO_DIFFICULTIES,
 } from '../types';
 import { getCategoryCount } from '../data';
-import { getGeoQuizBankSize } from '../data/facts';
+import { getGeoQuizBankSize, FACT_CATEGORIES, GeoTopic, FactCategory } from '../data/facts';
 import { getNeighborPool, MIN_NEIGHBOR_POOL } from '../utils/neighborPool';
 import { RootStackParamList } from '../types/navigation';
 import BottomNav from '../components/BottomNav';
@@ -72,6 +72,11 @@ const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeatt
 /** Games that can be played live, everyone at once. */
 /** Every game can be played live. */
 const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
+
+const GEO_TOPIC_LABELS: Record<FactCategory, string> = {
+  flags: 'geofacts.catFlags', records: 'geofacts.catRecords', nature: 'geofacts.catNature',
+  geography: 'geofacts.catGeography', history: 'geofacts.catHistory', culture: 'geofacts.catCulture',
+};
 
 const GEO_DIFFICULTY_LABELS: Record<GeoDifficulty, string> = {
   easy: 'common.easy', medium: 'common.medium', hard: 'common.hard', mixed: 'common.mixed',
@@ -135,6 +140,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [questionText, setQuestionText] = useState('10');
   // GeoFacts: two options, four, typed, or half typed
   const [geoDifficulty, setGeoDifficulty] = useState<GeoDifficulty>('medium');
+  const [geoTopic, setGeoTopic] = useState<GeoTopic>('all');
   // Live: how many questions, typed; 10 to start
   const [liveCountText, setLiveCountText] = useState(String(LIVE_ROUND_SIZE));
   // Live: seconds per question, typed; 15 to start
@@ -181,7 +187,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const handleCategorySelect = (catId: CategoryId) => {
     setSelectedCategory(catId);
     // A theme is played in full
-    if (CATEGORIES.find((c) => c.id === catId)?.type === 'theme') setQuestionText(String(getCategoryCount(catId)));
+    if (CATEGORIES.find((c) => c.id === catId)?.type === 'theme') {
+      setQuestionText(String(isImpostor ? Math.floor(getCategoryCount(catId) / 3) : getCategoryCount(catId)));
+    }
   };
 
   const startGame = () => {
@@ -194,10 +202,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
     if (isFacts) {
       // Straight into the quiz; with friends, a round that can be sent on
-      navigation.navigate('GeoFacts', { tab: 'quiz', difficulty: geoDifficulty, questionCount: soloQuestions ?? 10, ...(friends && { hostChallenge: true }) });
+      navigation.navigate('GeoFacts', { tab: 'quiz', difficulty: geoDifficulty, topic: geoTopic, questionCount: soloQuestions ?? 10, ...(friends && { hostChallenge: true }) });
       return;
     }
-    const effectiveQuestionCount = soloQuestions ?? Math.min(10, availableFlags);
+    const effectiveQuestionCount = soloQuestions ?? Math.min(10, soloMax);
 
     const config: GameConfig = {
       mode: resolvedMode,
@@ -251,6 +259,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   // Only offer counts the chosen region or theme can fill; "All" covers the rest
   const availableFlags = poolCount(selectedCategory);
+  // GeoFacts: every topic with how many questions it has at this difficulty
+  const geoBank = getGeoQuizBankSize(geoDifficulty, geoTopic);
+  const topicOptions = (['all', ...FACT_CATEGORIES] as GeoTopic[]).map((topic) => ({
+    key: topic,
+    label: topic === 'all' ? t('common.all') : t(GEO_TOPIC_LABELS[topic]),
+    meta: String(getGeoQuizBankSize(geoDifficulty, topic)),
+  }));
   useEffect(() => {
     // A region kept from another mode may have too few countries with neighbours
     if (isNeighbors && selectedCategory !== 'all' && getNeighborPool(selectedCategory).length < MIN_NEIGHBOR_POOL) {
@@ -259,11 +274,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   }, [isNeighbors, selectedCategory]);
   // Solo: typed questions (1 up to what the region or theme has) and lives (1 to 99)
   // GeoFacts has its own bank (Hard only the questions that can be typed); a challenge link holds up to 30
-  const soloMax = isFacts ? (withFriends ? MAX_CHALLENGE_FLAGS : getGeoQuizBankSize(geoDifficulty)) : availableFlags;
+  // Impostor uses three real flags a round
+  const soloMax = isFacts
+    ? (withFriends ? Math.min(MAX_CHALLENGE_FLAGS, geoBank) : geoBank)
+    : isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
   const soloQuestions = parseWholeNumber(questionText, 1, soloMax);
   const soloLives = parseWholeNumber(livesText, 1, MAX_LIVES);
   // Live: never more questions than the picked region can deal (Impostor uses three flags a round)
-  const liveMaxCount = isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
+  const liveMaxCount = isImpostor ? Math.floor(poolCount('all') / 3) : availableFlags;
   // The pick, or the most the region allows when the pick no longer fits
   const liveQuestionMs = parseLiveSeconds(liveSecondsText);
   const liveQuestions = parseWholeNumber(liveCountText, 1, liveMaxCount);
@@ -464,7 +482,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               accessibilityHint={t('setup.questionsRange', { max: liveMaxCount })}
             />
           ) });
-          if (!isImpostor && !isFacts) rows.push({ key: 'filter', label: t('setup.filter'), node: (
+          // GeoFacts filters by topic; live Impostor and live GeoFacts deal from everything
+          if (!isLive && isFacts) rows.push({ key: 'topic', label: t('setup.filter'), node: (
+            <View style={styles.filterBox}>
+              <Dropdown compact label={t('setup.filter')} value={geoTopic} options={topicOptions} onChange={setGeoTopic} />
+            </View>
+          ) });
+          if (!isFacts && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>
