@@ -153,8 +153,9 @@
       <div class="card-title">The short version</div>
       <p style="margin-bottom: 0;">
         Your progress stays on your device. There are no accounts and no tracking. When you
-        play a live game with friends, the name you type and your answers pass through our
-        game server to the other players in that game, and are not kept.
+        play a live game with friends, the name you type and your answers go to the other
+        players, and the final scores are saved so you can see your record against friends.
+        Reset data in Settings deletes them.
       </p>
     </div>
 
@@ -193,8 +194,11 @@
         <strong>Live games</strong> - when you create or join a live game, the app connects to
         <strong>Supabase</strong> (supabase.com), which runs our game server. It carries, to the
         other players in that game only: the display name you type, a random player id made on
-        your device (not linked to you), and your answers and answer times. This is passed along
-        while the game runs and is not stored. Like any web request, the connection includes your
+        your device (not linked to you), and your answers and answer times. When a game ends, its
+        final scores are saved: for each player, the display name, the random player id, points,
+        place, how many flags they got right, and their average answer times. These are used only
+        to show the friends board on the Stats screen. Reset data in Settings deletes your scores.
+        Individual answers are not saved. Like any web request, the connection includes your
         IP address. See <a href="https://supabase.com/privacy">Supabase's privacy policy</a>.
       </p>
       <p>
@@ -220,8 +224,8 @@
     <p>
       Flag That is an educational geography game suitable for all ages. We do not knowingly
       collect any personal information from anyone, including children under 13. In live games
-      the only thing shared is the display name a player types, which we suggest is a first name
-      or nickname; it is not stored. This keeps Flag That in line with the Children's Online
+      the only personal detail is the display name a player types, which we suggest is a first name
+      or nickname. It is saved with the game's final scores and deleted by Reset data. This keeps Flag That in line with the Children's Online
       Privacy Protection Act (COPPA) and similar regulations.
     </p>
 
@@ -237,8 +241,8 @@
     <h2>7. Data Security</h2>
     <p>
       Your game data is stored locally on your device using standard platform storage. Live
-      games travel over an encrypted connection (HTTPS/WSS) and nothing from them is written to
-      a database.
+      games travel over an encrypted connection (HTTPS/WSS). Saved scores can only be read
+      through the app's friends board, by a player who was in those games.
     </p>
 
     <h2>8. Your Rights</h2>
@@ -247,7 +251,7 @@
     </p>
     <ul>
       <li><strong>View your data</strong> - visit the Stats screen in the app</li>
-      <li><strong>Delete your data</strong> - use the Reset option on the Settings screen, or clear the app's storage in your device settings</li>
+      <li><strong>Delete your data</strong> - use the Reset option on the Settings screen. It clears your device and deletes your saved live game scores. Clearing the app's storage in your device settings clears the device only; to have live scores deleted after that, contact us.</li>
       <li><strong>Export your data</strong> - not currently supported, but all data remains on your device</li>
     </ul>
 
@@ -277,12 +281,12 @@
 
     <div class="card">
       <div class="card-title">Data collected</div>
-      <p style="margin-bottom: 0;">No personal data is collected or stored by us. In live games, a display name and answers are passed to the other players in that game and not kept.</p>
+      <p style="margin-bottom: 0;">Only for live games: a display name you choose, a random player id, and each game's final scores. Not linked to your identity, not used for tracking or ads.</p>
     </div>
 
     <div class="card">
       <div class="card-title">Data shared with third parties</div>
-      <p style="margin-bottom: 0;">No data is sold or shared. Live games run through Supabase, which passes them along and does not keep them.</p>
+      <p style="margin-bottom: 0;">No data is sold or shared. Live games and their scores are hosted by Supabase on our behalf.</p>
     </div>
 
     <div class="card">
@@ -299,7 +303,7 @@
       <div class="card-title">Security practices</div>
       <ul style="margin-bottom: 0;">
         <li>Solo play sends nothing to any server</li>
-        <li>Live games are encrypted in transit and not stored</li>
+        <li>Live games are encrypted in transit; only final scores are saved</li>
         <li>Data can be deleted by the user at any time</li>
       </ul>
     </div>

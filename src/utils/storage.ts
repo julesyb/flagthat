@@ -216,6 +216,7 @@ const defaultStats = (): UserStats => ({
     daily: { correct: 0, total: 0 },
     practice: { correct: 0, total: 0 },
     baseline: { correct: 0, total: 0 },
+    geofacts: { correct: 0, total: 0 },
   },
   categoryStats: {},
 });

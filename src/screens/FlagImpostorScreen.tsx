@@ -16,7 +16,7 @@ import { countCorrect, countWrong } from '../utils/gameHelpers';
 import { countries } from '../data/countries';
 import FlagImage from '../components/FlagImage';
 import FakeFlagSvg from '../components/FakeFlagSvg';
-import { FakeFlag, generateImpostorFlag } from '../utils/fakeFlags';
+import { FakeFlag, generateImpostorFlag, mulberry32 } from '../utils/fakeFlags';
 import { CheckIcon, CrossIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
 import { useGameExit } from '../hooks/useGameExit';
@@ -32,19 +32,26 @@ interface RoundData {
   fakeIndex: number;
 }
 
-function generateRounds(count: number): RoundData[] {
-  // Select 3 flags per round in one batch via rotation + weighted sampling.
-  // This means the whole set of real flags in this game session is drawn from
-  // the oldest / most-struggled part of the pool.
-  const totalNeeded = count * 3;
-  const selected = selectFlagsForGame(countries, totalNeeded, (c) => c.id);
+const flagById = new Map(countries.map((c) => [c.id, c]));
+
+/**
+ * A round of Flag Impostor. The seed makes the fakes and where they sit, so a
+ * friend given the same real flags and seed plays exactly the same round.
+ */
+function generateRounds(count: number, seed: number, challengeFlagIds?: string[]): RoundData[] {
+  const rng = mulberry32(seed);
+  // A friend's round brings its real flags; otherwise 3 per round via rotation +
+  // weighted sampling, from the oldest / most-struggled part of the pool.
+  const selected = challengeFlagIds
+    ? challengeFlagIds.map((id) => flagById.get(id)).filter((f): f is FlagItem => !!f)
+    : selectFlagsForGame(countries, count * 3, (c) => c.id);
 
   const rounds: RoundData[] = [];
   for (let i = 0; i < count; i++) {
     const start = i * 3;
     const realFlags = selected.slice(start, start + 3);
     if (realFlags.length < 3) break;
-    rounds.push({ realFlags, fakeFlag: generateImpostorFlag(), fakeIndex: Math.floor(Math.random() * 4) });
+    rounds.push({ realFlags, fakeFlag: generateImpostorFlag(rng), fakeIndex: Math.floor(rng() * 4) });
   }
   return rounds;
 }
@@ -52,8 +59,14 @@ function generateRounds(count: number): RoundData[] {
 export default function FlagImpostorScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { config } = route.params;
-  const rounds = useMemo(() => generateRounds(config.questionCount), [config.questionCount]);
+  const { challenge, playerName } = route.params;
+  // Every round gets a seed, so Results can send it on as a challenge
+  const [seed] = useState(() => challenge?.seed ?? route.params.config.seed ?? Math.floor(Math.random() * 2 ** 31));
+  const config = useMemo(() => ({ ...route.params.config, seed }), [route.params.config, seed]);
+  const rounds = useMemo(
+    () => generateRounds(challenge ? challenge.flagIds.length / 3 : config.questionCount, seed, challenge?.flagIds),
+    [config.questionCount, seed, challenge],
+  );
   const [roundIndex, setRoundIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [results, setResults] = useState<GameResult[]>([]);
@@ -64,7 +77,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
 
   // One way out: finishing, the X, Esc and system back all go through here
   const { exit, finish } = useGameExit({
-    navigation, config,
+    navigation, config, challenge, playerName,
     getResults: () => results,
     questionTotal: rounds.length,
   });

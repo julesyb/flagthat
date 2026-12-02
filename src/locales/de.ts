@@ -235,7 +235,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Dein Fortschritt wird nur auf diesem Ger\u00e4t gespeichert. Nichts wird an uns gesendet. Zur\u00fccksetzen l\u00f6scht alles.',
+    dataLocal: 'Dein Fortschritt bleibt auf diesem Gerät. Nur Ergebnisse von Live-Spielen werden online gespeichert. Zurücksetzen löscht beides.',
     title: 'Einstellungen',
     subtitle: 'Passe dein Erlebnis an',
     appearance: 'Erscheinungsbild',
@@ -305,6 +305,11 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: 'Flaggen',
+    secFacts: 'Fakten',
+    secCapitals: 'Hauptstädte',
+    secNeighbours: 'Nachbarn',
+    noNeighbours: 'Keine Landgrenzen',
     title: 'Durchsuchen',
     countriesLabel: 'L\u00e4nder',
     searchPlaceholder: 'Flaggen suchen...',
@@ -336,6 +341,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Fakten \u00fcber Flaggen und L\u00e4nder',
     browse: 'St\u00f6bern',
@@ -472,6 +478,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Leicht',
     medium: 'Mittel',
@@ -511,7 +518,19 @@ const de: DeepPartial<TranslationStrings> = {
     byTheme: 'Nach Thema',
   },
 
+  friends: {
+    title: 'Freunde',
+    games: 'Spiele',
+    avgPlace: 'Ø Platz',
+    wins: 'Siege',
+    right: 'Richtig',
+    speedRight: 'Zeit richtig',
+    speedWrong: 'Zeit falsch',
+    record: 'Du {mine} - {theirs}',
+    rowA11y: '{name}: du {mine}, sie {theirs}, {right} richtig',
+  },
   live: {
+    you: 'Du',
     create: 'Spiel erstellen',
     join: 'Beitreten',
     yourName: 'Dein Name',

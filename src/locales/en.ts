@@ -243,7 +243,7 @@ const en = {
 
   // ─── Settings Screen ────────────────────────────────────
   settings: {
-    dataLocal: 'Your progress is stored only on this device. Nothing is sent to us. Reset clears it all.',
+    dataLocal: 'Your progress stays on this device. Only live game scores are saved online. Reset clears both.',
     title: 'Settings',
     subtitle: 'Customize your experience',
     skillLevel: 'Skill level',
@@ -314,6 +314,11 @@ const en = {
 
   // ─── Browse Screen ──────────────────────────────────────
   browse: {
+    secFlags: 'Flags',
+    secFacts: 'Facts',
+    secCapitals: 'Capitals',
+    secNeighbours: 'Neighbors',
+    noNeighbours: 'No land borders',
     title: 'Browse',
     countriesLabel: 'countries',
     searchPlaceholder: 'Search flags...',
@@ -347,6 +352,7 @@ const en = {
 
   // ─── GeoFacts Screen ────────────────────────────────────
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Flag and country facts',
     browse: 'Browse',
@@ -410,7 +416,19 @@ const en = {
   },
 
   // ─── Challenge Mode ────────────────────────────────────
+  friends: {
+    title: 'Friends',
+    games: 'Games',
+    avgPlace: 'Avg place',
+    wins: 'Wins',
+    right: 'Right',
+    speedRight: 'Time right',
+    speedWrong: 'Time wrong',
+    record: 'You {mine} - {theirs}',
+    rowA11y: '{name}: you {mine}, them {theirs}, {right} right',
+  },
   live: {
+    you: 'You',
     create: 'Create game',
     join: 'Join',
     yourName: 'Your name',
@@ -556,6 +574,7 @@ const en = {
 
   // ─── Game Modes (for labels) ────────────────────────────
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Easy',
     medium: 'Medium',

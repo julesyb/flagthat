@@ -9,9 +9,26 @@ import { t } from './i18n';
 const MAX_CHALLENGE_TIME_LIMIT = 600;
 
 /** Modes that support the challenge feature */
+// New modes are only ever added at the end: the position is in every challenge link.
 export const CHALLENGE_MODES: GameMode[] = [
-  'flagpuzzle', 'easy', 'medium', 'hard', 'timeattack', 'neighbors', 'capitalconnection',
+  'flagpuzzle', 'easy', 'medium', 'hard', 'timeattack', 'neighbors', 'capitalconnection', 'impostor', 'geofacts',
 ];
+
+/** Real flags shown per question: Flag Impostor shows three next to one fake. */
+export function flagsPerQuestion(mode: GameMode): number {
+  return mode === 'impostor' ? 3 : 1;
+}
+
+/** Modes whose round is rebuilt from a seed alone (no flags in the link). */
+const SEED_ONLY_MODES: GameMode[] = ['geofacts'];
+/** Modes whose link carries a seed. */
+const SEEDED_MODES: GameMode[] = ['impostor', ...SEED_ONLY_MODES];
+
+/** Questions in a challenge. */
+export function challengeLength(c: Pick<ChallengeData, 'mode' | 'flagIds' | 'questionCount'>): number {
+  if (SEED_ONLY_MODES.includes(c.mode)) return c.questionCount ?? 0;
+  return Math.floor(c.flagIds.length / flagsPerQuestion(c.mode));
+}
 
 export interface ChallengeData {
   hostName: string;
@@ -20,6 +37,10 @@ export interface ChallengeData {
   flagIds: string[];
   hostResults: { correct: boolean; timeMs: number }[];
   difficulty?: 'easy' | 'medium' | 'hard';
+  /** Flag Impostor: the seed that makes the fakes. GeoFacts: the seed that makes the questions. */
+  seed?: number;
+  /** GeoFacts: how many questions (its link carries no flags). */
+  questionCount?: number;
 }
 
 export type DecodeResult =
@@ -45,14 +66,18 @@ function sanitizeName(name: string): string {
  * No base64 - the output goes directly into the URL path.
  */
 export function encodeChallenge(data: ChallengeData): string | null {
-  if (data.flagIds.length > MAX_CHALLENGE_FLAGS) return null; // bit-packing limit
-  if (data.hostResults.length !== data.flagIds.length) return null;
+  if (data.hostResults.length > MAX_CHALLENGE_FLAGS) return null; // bit-packing limit
+  if (data.hostResults.length !== challengeLength(data)) return null;
+  if (data.flagIds.length % flagsPerQuestion(data.mode) !== 0) return null;
+  if (SEEDED_MODES.includes(data.mode) && data.seed === undefined) return null;
   if (data.flagIds.some((id) => id.length !== 2)) return null;
   const modeIdx = MODE_INDEX.get(data.mode);
   if (modeIdx === undefined) return null;
 
   const name = sanitizeName(data.hostName);
-  const flags = data.flagIds.join('');
+  // GeoFacts has no flags: "q" and the question count stand in their place
+  const flagPart = SEED_ONLY_MODES.includes(data.mode) ? `q${challengeLength(data)}` : data.flagIds.join('');
+  const flags = flagPart + (data.seed !== undefined ? `.${(data.seed >>> 0).toString(36)}` : '');
   // Pack correct/wrong bits as unsigned hex (>>> 0 prevents signed int issues)
   let bits = 0;
   for (const r of data.hostResults) {
@@ -117,12 +142,26 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const parts = raw.split('~');
   if (parts.length < 6 || parts.length > 7) return null;
 
-  const [hostName, modeIdxStr, timeLimitStr, flags, correctHex, totalDeciStr, diffIdxStr] = parts;
-  if (!hostName || hostName.length > MAX_HOSTNAME_LENGTH || flags.length === 0 || flags.length % 2 !== 0 || flags.length > MAX_CHALLENGE_FLAGS * 2) return null;
-
+  const [hostName, modeIdxStr, timeLimitStr, flagsField, correctHex, totalDeciStr, diffIdxStr] = parts;
   const modeIdx = parseInt(modeIdxStr, 10);
   const mode = INDEX_MODE.get(modeIdx);
   if (!mode) return null;
+  // Flags, then (Flag Impostor only) ".seed"
+  const [flagsRaw, seedStr] = flagsField.split('.');
+  const per = flagsPerQuestion(mode);
+  const seedOnly = SEED_ONLY_MODES.includes(mode);
+  const countMatch = seedOnly ? /^q(\d{1,2})$/.exec(flagsRaw) : null;
+  const questionCount = countMatch ? parseInt(countMatch[1], 10) : undefined;
+  if (seedOnly && (!questionCount || questionCount > MAX_CHALLENGE_FLAGS)) return null;
+  const flags = seedOnly ? '' : flagsRaw;
+  if (!hostName || hostName.length > MAX_HOSTNAME_LENGTH || (!seedOnly && (flags.length === 0 || flags.length % (2 * per) !== 0 || flags.length > MAX_CHALLENGE_FLAGS * 2 * per))) return null;
+  let seed: number | undefined;
+  if (SEEDED_MODES.includes(mode)) {
+    if (!seedStr || !/^[0-9a-z]{1,7}$/.test(seedStr)) return null;
+    seed = parseInt(seedStr, 36);
+  } else if (seedStr !== undefined) {
+    return null;
+  }
 
   const timeLimit = parseInt(timeLimitStr, 10);
   if (isNaN(timeLimit) || timeLimit < 0 || timeLimit > MAX_CHALLENGE_TIME_LIMIT) return null;
@@ -138,11 +177,12 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const totalDeci = parseInt(totalDeciStr, 10);
   if (isNaN(totalDeci)) return null;
 
-  const n = flagIds.length;
-  const correctCount = flagIds.filter((_, i) => (bits >>> (n - 1 - i)) & 1).length;
+  const n = questionCount ?? flagIds.length / per;
+  const rounds = Array.from({ length: n }, (_, i) => i);
+  const correctCount = rounds.filter((i) => (bits >>> (n - 1 - i)) & 1).length;
   const avgTimeMs = correctCount > 0 ? Math.round((totalDeci * 100) / correctCount) : 0;
 
-  const hostResults = flagIds.map((_, i) => {
+  const hostResults = rounds.map((i) => {
     const correct = !!((bits >>> (n - 1 - i)) & 1);
     return { correct, timeMs: correct ? avgTimeMs : 0 };
   });
@@ -150,7 +190,7 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const diffMap: Record<number, 'easy' | 'medium' | 'hard'> = { 0: 'easy', 1: 'medium', 2: 'hard' };
   const difficulty = diffIdxStr !== undefined ? diffMap[parseInt(diffIdxStr, 10)] : undefined;
 
-  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }) };
+  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }), ...(seed !== undefined && { seed }), ...(questionCount !== undefined && { questionCount }) };
 }
 
 // Transitional: decode FT3- base64 codes from earlier builds
@@ -287,13 +327,15 @@ export function buildChallengeQuestions(flagIds: string[], mode: GameMode, diffi
 }
 
 /** Screen names that support challenge play */
-export type ChallengeScreenName = 'Game' | 'FlagPuzzle' | 'Neighbors' | 'CapitalConnection';
+export type ChallengeScreenName = 'Game' | 'FlagPuzzle' | 'Neighbors' | 'CapitalConnection' | 'FlagImpostor' | 'GeoFacts';
 
 export function getScreenForMode(mode: GameMode): ChallengeScreenName {
   const map: Partial<Record<GameMode, ChallengeScreenName>> = {
     flagpuzzle: 'FlagPuzzle',
     neighbors: 'Neighbors',
     capitalconnection: 'CapitalConnection',
+    impostor: 'FlagImpostor',
+    geofacts: 'GeoFacts',
   };
   return map[mode] || 'Game';
 }

@@ -1,3 +1,4 @@
+import { random, withSeed } from '../utils/random';
 import { getAllFlags } from './index';
 import { countryNamesByLocale } from './countryNames';
 import { GENERATED_QUESTIONS, type QuestionRecipe } from './generatedQuestions';
@@ -94,10 +95,10 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function shuffle<T>(array: T[], random: () => number = Math.random): T[] {
+function shuffle<T>(array: T[], rand: () => number = random): T[] {
   const out = [...array];
   for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
+    const j = Math.floor(rand() * (i + 1));
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
@@ -306,7 +307,7 @@ function makeDrawer<T extends Drawable>(items: T[]) {
     while (drawn.length < count) {
       const available = FACT_LEVELS.filter((l) => queues[l].length > 0);
       if (available.length === 0) break;
-      const item = queues[pickLevel(available, Math.random)].shift();
+      const item = queues[pickLevel(available, random)].shift();
       if (!item) break;
       asked.add(item.id);
       drawn.push(item);
@@ -315,10 +316,24 @@ function makeDrawer<T extends Drawable>(items: T[]) {
   };
 }
 
-const drawFacts = makeDrawer(FACT_POOL);
-// Used only when a round happens to draw no easy question to open on.
-const drawEasyFact = makeDrawer(FACT_POOL.filter((f) => f.level === 'easy'));
-const drawRecipes = makeDrawer(GENERATED_QUESTIONS);
+function makeDrawers() {
+  return {
+    drawFacts: makeDrawer(FACT_POOL),
+    // Used only when a round happens to draw no easy question to open on.
+    drawEasyFact: makeDrawer(FACT_POOL.filter((f) => f.level === 'easy')),
+    drawRecipes: makeDrawer(GENERATED_QUESTIONS),
+  };
+}
+// Solo rounds share these, so questions don't repeat until a level is used up
+const soloDrawers = makeDrawers();
+
+/**
+ * The same round on every phone for a given seed (GeoFacts challenges): fresh
+ * draws, every random choice from the seed. Needs the same app version.
+ */
+export function generateSeededGeoQuiz(count: number, seed: number): GeoQuizQuestion[] {
+  return withSeed(seed, () => generateGeoQuiz(count, makeDrawers()));
+}
 
 /**
  * A fresh set of quiz questions for one round. About three in five are
@@ -329,7 +344,8 @@ const drawRecipes = makeDrawer(GENERATED_QUESTIONS);
  * Flag-answerable facts are randomly split: some show the four countries as
  * flags (you must know the fact and the flag), the rest as names.
  */
-export function generateGeoQuiz(count = 10): GeoQuizQuestion[] {
+export function generateGeoQuiz(count = 10, drawers = soloDrawers): GeoQuizQuestion[] {
+  const { drawFacts, drawEasyFact, drawRecipes } = drawers;
   const size = Math.min(count, getGeoQuizBankSize());
   const facts = drawFacts(Math.round(size * CURATED_RATIO));
   const recipes = drawRecipes(size - facts.length);
@@ -347,7 +363,7 @@ export function generateGeoQuiz(count = 10): GeoQuizQuestion[] {
   return questions.map((q) => {
     if (!q.optionFlags) return q;
     // Roll per question: flag-answer (hide any prompt flag) or name-answer.
-    return Math.random() < FLAG_ANSWER_RATIO
+    return random() < FLAG_ANSWER_RATIO
       ? { ...q, flagId: undefined }
       : { ...q, optionFlags: undefined };
   });

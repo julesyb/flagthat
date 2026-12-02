@@ -235,7 +235,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Votre progression est enregistr\u00e9e uniquement sur cet appareil. Rien ne nous est envoy\u00e9. R\u00e9initialiser efface tout.',
+    dataLocal: 'Ta progression reste sur cet appareil. Seuls les scores des parties en direct sont enregistrés en ligne. Réinitialiser efface tout.',
     title: 'Paramètres',
     subtitle: 'Personnalisez votre expérience',
     appearance: 'Apparence',
@@ -305,6 +305,11 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: 'Drapeaux',
+    secFacts: 'Faits',
+    secCapitals: 'Capitales',
+    secNeighbours: 'Voisins',
+    noNeighbours: 'Aucune frontière terrestre',
     title: 'Parcourir',
     countriesLabel: 'pays',
     searchPlaceholder: 'Rechercher des drapeaux...',
@@ -336,6 +341,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Faits sur les drapeaux et les pays',
     browse: 'Explorer',
@@ -472,6 +478,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Facile',
     medium: 'Moyen',
@@ -511,7 +518,19 @@ const fr: DeepPartial<TranslationStrings> = {
     byTheme: 'Par th\u00e8me',
   },
 
+  friends: {
+    title: 'Amis',
+    games: 'Parties',
+    avgPlace: 'Place moy.',
+    wins: 'Victoires',
+    right: 'Justes',
+    speedRight: 'Temps juste',
+    speedWrong: 'Temps faux',
+    record: 'Toi {mine} - {theirs}',
+    rowA11y: '{name} : toi {mine}, eux {theirs}, {right} justes',
+  },
   live: {
+    you: 'Toi',
     create: 'Créer une partie',
     join: 'Rejoindre',
     yourName: 'Ton prénom',

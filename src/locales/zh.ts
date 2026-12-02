@@ -235,7 +235,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: '\u4f60\u7684\u8fdb\u5ea6\u53ea\u4fdd\u5b58\u5728\u8fd9\u53f0\u8bbe\u5907\u4e0a\uff0c\u4e0d\u4f1a\u53d1\u9001\u7ed9\u6211\u4eec\u3002\u91cd\u7f6e\u4f1a\u6e05\u9664\u5168\u90e8\u6570\u636e\u3002',
+    dataLocal: '你的进度只保存在这台设备上。只有实时游戏的得分会保存在线上。重置会全部清除。',
     title: '设置',
     subtitle: '自定义你的体验',
     appearance: '外观',
@@ -305,6 +305,11 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: '国旗',
+    secFacts: '趣闻',
+    secCapitals: '首都',
+    secNeighbours: '邻国',
+    noNeighbours: '没有陆地邻国',
     title: '\u6d4f\u89c8',
     countriesLabel: '\u4e2a\u56fd\u5bb6',
     searchPlaceholder: '\u641c\u7d22\u56fd\u65d7...',
@@ -336,6 +341,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: '国旗与国家冷知识',
     browse: '浏览',
@@ -471,6 +477,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: '\u7b54\u9898',
     easy: '\u7b80\u5355',
     medium: '\u4e2d\u7b49',
@@ -510,7 +517,19 @@ const zh: DeepPartial<TranslationStrings> = {
     byTheme: '\u6309\u4e3b\u9898',
   },
 
+  friends: {
+    title: '好友',
+    games: '局数',
+    avgPlace: '平均名次',
+    wins: '胜场',
+    right: '正确率',
+    speedRight: '答对用时',
+    speedWrong: '答错用时',
+    record: '你 {mine} - {theirs}',
+    rowA11y: '{name}：你 {mine}，对方 {theirs}，正确率 {right}',
+  },
   live: {
+    you: '你',
     create: '创建游戏',
     join: '加入',
     yourName: '你的名字',

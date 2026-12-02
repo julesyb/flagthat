@@ -23,6 +23,7 @@ import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { t } from '../utils/i18n';
 import { hapticSelect } from '../utils/feedback';
 import SegBtn from '../components/SegBtn';
+import Dropdown from '../components/Dropdown';
 import ConfigRow, { ConfigCard } from '../components/ConfigRow';
 import {
   FlagIcon,
@@ -33,7 +34,6 @@ import {
   UserIcon,
   LinkIcon,
   CrosshairIcon,
-  ChevronRightIcon,
   InfinityIcon,
   MapIcon,
 } from '../components/Icons';
@@ -62,9 +62,10 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
 ];
 
 /** Games a friend can play from a challenge link. */
-const FRIEND_MODES = new Set<SetupMode>(['quiz', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection']);
+/** Every game can be played with friends. */
+const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
 /** Games that can be played live, everyone at once. */
-const LIVE_MODES = new Set<SetupMode>(['quiz']);
+const LIVE_MODES = new Set<SetupMode>(['quiz', 'capitalconnection', 'facts']);
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
   { key: 'easy', labelKey: 'common.easy' },
@@ -112,7 +113,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [questionCount, setQuestionCount] = useState(10);
   const [questionCountAll, setQuestionCountAll] = useState(false);
   const [timeLimit, setTimeLimit] = useState(60);
-  const [filterType, setFilterType] = useState<CategoryType | null>(null);
+  // Region or theme, read from the one chosen
+  const filterType: CategoryType | null = selectedCategory === 'all'
+    ? null
+    : CATEGORIES.find((c) => c.id === selectedCategory)?.type ?? null;
   const [guessLimit, setGuessLimit] = useState(DEFAULT_GUESS_LIMIT);
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
@@ -146,30 +150,21 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
   }, [setupMode]);
 
-  const handleFilterTypeSelect = (type: CategoryType) => {
-    if (filterType === type) {
-      setFilterType(null);
-      setSelectedCategory('all');
-    } else {
-      setFilterType(type);
-      setSelectedCategory('all');
-      if (type === 'theme') {
-        setQuestionCountAll(true);
-      }
-    }
-  };
-
   const handleCategorySelect = (catId: CategoryId) => {
-    setSelectedCategory(selectedCategory === catId ? 'all' : catId);
+    setSelectedCategory(catId);
+    // A theme is played in full
+    if (CATEGORIES.find((c) => c.id === catId)?.type === 'theme') setQuestionCountAll(true);
   };
 
   const startGame = () => {
     if (isLive) {
-      navigation.navigate('Live', { host: true, config: { mode: difficulty, category: 'all' } });
+      const liveMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'capitalconnection' ? 'capitalconnection' : difficulty;
+      navigation.navigate('Live', { host: true, config: { mode: liveMode, category: 'all' } });
       return;
     }
     if (isFacts) {
-      navigation.navigate('GeoFacts');
+      // Straight into the quiz; with friends, a round that can be sent on
+      navigation.navigate('GeoFacts', { tab: 'quiz', ...(friends && { hostChallenge: true }) });
       return;
     }
     const effectiveQuestionCount = questionCountAll
@@ -204,9 +199,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
   };
 
-  const filteredCategories = filterType
-    ? CATEGORIES.filter((c) => c.type === filterType && (!isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL))
-    : [];
 
   const getTimeLimitOptions = () => {
     if (isFlagPuzzle) return FLAGPUZZLE_TIMES;
@@ -216,6 +208,18 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Neighbours can only use countries with neighbours, so it counts and offers those
   const isNeighbors = setupMode === 'neighbors';
   const poolCount = (id: CategoryId) => (isNeighbors ? getNeighborPool(id).length : getCategoryCount(id));
+  // Regions or themes to offer once a filter is open (after poolCount, which it uses)
+  const filterOptions = [
+    { key: 'all' as CategoryId, label: t('common.all'), meta: t('browse.flagCountPlural', { count: poolCount('all') }) },
+    ...CATEGORIES
+      .filter((c) => !isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL)
+      .map((c) => ({
+        key: c.id,
+        label: t(`categories.${c.id}`),
+        meta: t('browse.flagCountPlural', { count: poolCount(c.id) }),
+        group: c.type === 'region' ? t('setup.byRegion') : t('setup.byTheme'),
+      })),
+  ];
 
   // Only offer counts the chosen region or theme can fill; "All" covers the rest
   const availableFlags = poolCount(selectedCategory);
@@ -333,139 +337,65 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {!isFacts && <Text style={styles.stepLabel}>{t('setup.stepRules')}</Text>}
 
 
-        {/* Difficulty hero section */}
-        {showDifficulty && (
-          <View style={styles.diffSection}>
-            <Text style={styles.diffLabel}>{t('home.difficulty')}</Text>
-            <View style={styles.diffGrid}>
-              {DIFFICULTIES.map((d) => (
-                <SegBtn
-                  key={d.key}
-                  label={t(d.labelKey)}
-                  active={difficulty === d.key}
-                  onPress={() => setDifficulty(d.key)}
-                />
-              ))}
-            </View>
-          </View>
-        )}
-
-        {/* Options card */}
-        {!isFacts && !isLive && (
-        <>
-        {!showDifficulty && <View style={styles.configCardSpacing} />}
-        <ConfigCard>
-
-          {/* Autocomplete (only for Hard quiz - first row, no divider above) */}
-          {isQuiz && difficulty === 'hard' && (
-            <ConfigRow label={t('home.hints')}>
-              <SegBtn label={t('common.off')} active={!autocomplete} onPress={() => setAutocomplete(false)} accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`} />
-              <SegBtn label={t('common.on')} active={autocomplete} onPress={() => setAutocomplete(true)} accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`} />
-            </ConfigRow>
-          )}
-
-          {/* Display Mode (flag or map) */}
-          {showMapToggle && (
-            <ConfigRow label={t('setup.display')}>
-              <SegBtn label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
-              <SegBtn label={t('setup.displayMap')} icon={(c, sz) => <MapIcon size={sz} color={c} />} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
-            </ConfigRow>
-          )}
-
-          {/* Guess Limit (only for standard quiz modes) */}
-          {showGuessLimit && (
-            <ConfigRow label={t('setup.lives')}>
-              {GUESS_LIMIT_OPTIONS.map((v) => (
-                <SegBtn
-                  key={v}
-                  label={v === 0 ? t('setup.unlimited') : String(v)}
-                  icon={v === 0 ? (c, sz) => <InfinityIcon size={sz} color={c} /> : undefined}
-                  active={guessLimit === v}
-                  onPress={() => setGuessLimit(v)}
-                  accessibilityLabel={v === 0 ? `${t('setup.lives')}: ${t('setup.unlimited')}` : `${t('setup.lives')}: ${v}`}
-                />
-              ))}
-            </ConfigRow>
-          )}
-
-          {/* Time Limit (only for Flash Flag/FlagPuzzle/TimeAttack) */}
-          {hasTimeLimit && (
-            <ConfigRow label={t('setup.timeLimit')}>
-              {getTimeLimitOptions().map((seconds) => (
-                <SegBtn
-                  key={seconds}
-                  label={t('setup.timeSuffix', { t: seconds })}
-                  active={timeLimit === seconds}
-                  onPress={() => setTimeLimit(seconds)}
-                  accessibilityLabel={t('a11y.timeLimitSeconds', { label: t('setup.timeLimit'), seconds })}
-                />
-              ))}
-            </ConfigRow>
-          )}
-
-          {/* Question count: never more than the chosen region or theme has */}
-          {(showQuestionCount || (hasTimeLimit && isFlagPuzzle)) && (
-            <ConfigRow label={t('setup.questions')}>
-              {questionCountOptions.map((count) => (
-                <SegBtn
-                  key={count}
-                  label={String(count)}
-                  active={!questionCountAll && questionCount === count}
-                  onPress={() => { setQuestionCount(count); setQuestionCountAll(false); }}
-                  accessibilityLabel={t('common.nQuestions', { n: count })}
-                />
-              ))}
+        {/* One compact card: a row per setting. Live games only pick difficulty. */}
+        {!isFacts && (() => {
+          const rows: { key: string; label: string; node: React.ReactNode }[] = [];
+          if ((showDifficulty && !isLive) || (isLive && isQuiz)) rows.push({ key: 'difficulty', label: t('home.difficulty'), node: DIFFICULTIES.map((d) => (
+            <SegBtn key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
+          )) });
+          if (!isLive && isQuiz && difficulty === 'hard') rows.push({ key: 'hints', label: t('home.hints'), node: (<>
+            <SegBtn label={t('common.off')} active={!autocomplete} onPress={() => setAutocomplete(false)} accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`} />
+            <SegBtn label={t('common.on')} active={autocomplete} onPress={() => setAutocomplete(true)} accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`} />
+          </>) });
+          if (!isLive && showMapToggle) rows.push({ key: 'display', label: t('setup.display'), node: (<>
+            <SegBtn label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
+            <SegBtn label={t('setup.displayMap')} icon={(c, sz) => <MapIcon size={sz} color={c} />} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
+          </>) });
+          if (!isLive && showGuessLimit) rows.push({ key: 'lives', label: t('setup.lives'), node: GUESS_LIMIT_OPTIONS.map((v) => (
+            <SegBtn
+              key={v}
+              label={v === 0 ? t('setup.unlimited') : String(v)}
+              icon={v === 0 ? (c, sz) => <InfinityIcon size={sz} color={c} /> : undefined}
+              active={guessLimit === v}
+              onPress={() => setGuessLimit(v)}
+              accessibilityLabel={v === 0 ? `${t('setup.lives')}: ${t('setup.unlimited')}` : `${t('setup.lives')}: ${v}`}
+            />
+          )) });
+          if (!isLive && hasTimeLimit) rows.push({ key: 'time', label: t('setup.timeLimit'), node: getTimeLimitOptions().map((seconds) => (
+            <SegBtn
+              key={seconds}
+              label={t('setup.timeSuffix', { t: seconds })}
+              active={timeLimit === seconds}
+              onPress={() => setTimeLimit(seconds)}
+              accessibilityLabel={t('a11y.timeLimitSeconds', { label: t('setup.timeLimit'), seconds })}
+            />
+          )) });
+          // Question count: never more than the chosen region or theme has
+          if (!isLive && (showQuestionCount || (hasTimeLimit && isFlagPuzzle))) rows.push({ key: 'questions', label: t('setup.questions'), node: (<>
+            {questionCountOptions.map((count) => (
               <SegBtn
-                label={String(availableFlags)}
-                active={questionCountAll}
-                onPress={() => setQuestionCountAll(true)}
-                accessibilityLabel={t('common.allQuestions')}
-              />
-            </ConfigRow>
-          )}
-        </ConfigCard>
-
-        {/* Filter */}
-        {!isImpostor && (<>
-        <Text style={styles.sectionLabel}>{t('setup.filter')}</Text>
-
-        <View style={styles.filterTypeRow}>
-          {(['region', 'theme'] as CategoryType[]).map((type) => {
-            const isActive = filterType === type;
-            return (
-              <SegBtn
-                key={type}
-                label={type === 'region' ? t('setup.byRegion') : t('setup.byTheme')}
-                active={isActive}
-                onPress={() => handleFilterTypeSelect(type)}
-                trailing={(c) => (
-                  <View style={isActive ? styles.chevronDown : undefined}>
-                    <ChevronRightIcon size={14} color={c} />
-                  </View>
-                )}
-              />
-            );
-          })}
-        </View>
-
-        {filterType && (
-          <View style={styles.categoryRow}>
-            {filteredCategories.map((cat) => (
-              <SegBtn
-                key={cat.id}
-                variant="chip"
-                label={t(`categories.${cat.id}`)}
-                sublabel={t('browse.flagCountPlural', { count: poolCount(cat.id) })}
-                active={selectedCategory === cat.id}
-                onPress={() => handleCategorySelect(cat.id)}
+                key={count}
+                label={String(count)}
+                active={!questionCountAll && questionCount === count}
+                onPress={() => { setQuestionCount(count); setQuestionCountAll(false); }}
+                accessibilityLabel={t('common.nQuestions', { n: count })}
               />
             ))}
-          </View>
-        )}
-        </>)}
-
-        </>
-        )}
+            <SegBtn label={String(availableFlags)} active={questionCountAll} onPress={() => setQuestionCountAll(true)} accessibilityLabel={t('common.allQuestions')} />
+          </>) });
+          if (!isLive && !isImpostor) rows.push({ key: 'filter', label: t('setup.filter'), node: (
+            <View style={styles.filterBox}>
+              <Dropdown label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
+            </View>
+          ) });
+          return (
+            <ConfigCard>
+              {rows.map((r, i) => (
+                <ConfigRow key={r.key} label={r.label} compact showDivider={i > 0}>{r.node}</ConfigRow>
+              ))}
+            </ConfigCard>
+          );
+        })()}
 
         {/* Bottom spacing for scroll */}
         <View style={{ height: spacing.md }} />
@@ -540,32 +470,8 @@ const createStyles = (colors: ThemeColors) => {
     textDecorationLine: 'underline',
   },
 
-  // Spacing for options card when difficulty section is hidden
-  configCardSpacing: {
-    marginTop: spacing.lg,
-  },
 
-  // Difficulty hero section
-  diffSection: {
-    marginBottom: spacing.md,
-  },
-  diffLabel: {
-    ...typography.eyebrow,
-    color: colors.textTertiary,
-    marginBottom: spacing.sm,
-  },
-  diffGrid: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
 
-  // Section labels - small eyebrow style for form sections
-  sectionLabel: {
-    ...typography.eyebrow,
-    color: colors.textTertiary,
-    marginBottom: spacing.sm,
-    marginTop: spacing.lg,
-  },
 
 
   // Mode grid - 2 column, hero element
@@ -598,21 +504,10 @@ const createStyles = (colors: ThemeColors) => {
     textAlign: 'center',
   },
 
-  // Filter section
-  filterTypeRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  chevronDown: {
-    transform: [{ rotate: '90deg' }],
-  },
 
   // Category chips - clean, no icon badges
-  categoryRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
+  filterBox: {
+    flex: 1,
   },
 
   // Pinned start button

@@ -235,7 +235,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Tu progreso se guarda solo en este dispositivo. No nos llega nada. Restablecer lo borra todo.',
+    dataLocal: 'Tu progreso se queda en este dispositivo. Solo se guardan en línea las puntuaciones de las partidas en directo. Restablecer borra todo.',
     title: 'Ajustes',
     subtitle: 'Personaliza tu experiencia',
     appearance: 'Apariencia',
@@ -305,6 +305,11 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: 'Banderas',
+    secFacts: 'Datos',
+    secCapitals: 'Capitales',
+    secNeighbours: 'Vecinos',
+    noNeighbours: 'Sin fronteras terrestres',
     title: 'Explorar',
     countriesLabel: 'pa\u00edses',
     searchPlaceholder: 'Buscar banderas...',
@@ -336,6 +341,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   geofacts: {
+    versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
     subtitle: 'Datos sobre banderas y pa\u00edses',
     browse: 'Explorar',
@@ -472,6 +478,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   modes: {
+    geofacts: 'GeoFacts',
     quiz: 'Quiz',
     easy: 'Fácil',
     medium: 'Medio',
@@ -511,7 +518,19 @@ const es: DeepPartial<TranslationStrings> = {
     byTheme: 'Por tema',
   },
 
+  friends: {
+    title: 'Amigos',
+    games: 'Partidas',
+    avgPlace: 'Puesto medio',
+    wins: 'Victorias',
+    right: 'Aciertos',
+    speedRight: 'Tiempo acierto',
+    speedWrong: 'Tiempo fallo',
+    record: 'Tú {mine} - {theirs}',
+    rowA11y: '{name}: tú {mine}, ellos {theirs}, {right} aciertos',
+  },
   live: {
+    you: 'Tú',
     create: 'Crear partida',
     join: 'Unirse',
     yourName: 'Tu nombre',

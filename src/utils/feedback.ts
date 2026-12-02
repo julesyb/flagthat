@@ -1,5 +1,6 @@
 import { createAudioPlayer, setAudioModeAsync, AudioSource } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import { Platform } from 'react-native';
 
 // Bundled sound assets - loaded once, reused across plays
 const SOUNDS = {
@@ -19,9 +20,20 @@ export function setHapticsEnabled(enabled: boolean) {
   hapticsEnabled = enabled;
 }
 
+/**
+ * Haptics are on, and (on web) the page has been tapped: browsers refuse to
+ * vibrate before that and log an error, e.g. when a link opens straight into a game.
+ */
+function canBuzz(): boolean {
+  if (!hapticsEnabled) return false;
+  if (Platform.OS !== 'web') return true;
+  const activation = (globalThis.navigator as Navigator & { userActivation?: { hasBeenActive: boolean } } | undefined)?.userActivation;
+  return activation ? activation.hasBeenActive : true;
+}
+
 // Haptic feedback
 export async function hapticCorrect() {
-  if (!hapticsEnabled) return;
+  if (!canBuzz()) return;
   try {
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   } catch {
@@ -30,7 +42,7 @@ export async function hapticCorrect() {
 }
 
 export async function hapticWrong() {
-  if (!hapticsEnabled) return;
+  if (!canBuzz()) return;
   try {
     await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
   } catch {}
@@ -42,7 +54,7 @@ const TAP_DEDUPE_MS = 120;
 let lastTapAt = 0;
 
 export async function hapticTap() {
-  if (!hapticsEnabled) return;
+  if (!canBuzz()) return;
   const now = Date.now();
   if (now - lastTapAt < TAP_DEDUPE_MS) return;
   lastTapAt = now;
@@ -53,7 +65,7 @@ export async function hapticTap() {
 
 /** Subtle tick for selection changes (segments, chips, toggles). */
 export async function hapticSelect() {
-  if (!hapticsEnabled) return;
+  if (!canBuzz()) return;
   try {
     await Haptics.selectionAsync();
   } catch {}

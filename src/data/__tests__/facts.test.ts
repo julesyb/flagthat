@@ -4,6 +4,7 @@
  * translations are checked in factText.test.ts.
  */
 import {
+  generateSeededGeoQuiz,
   FACT_POOL,
   FACT_CATEGORIES,
   FACT_LEVELS,
@@ -210,5 +211,14 @@ describe('getQuizTakeaway', () => {
   it('returns null for unknown ids and for data-built questions with no takeaway', () => {
     expect(getQuizTakeaway('q-tr-not_a_real_fact')).toBeNull();
     expect(getQuizTakeaway('q-cap-fr')).toBeNull();
+  });
+});
+
+describe('seeded GeoFacts rounds', () => {
+  it('the same seed makes the same questions, in the same order', () => {
+    const a = generateSeededGeoQuiz(10, 4242);
+    const b = generateSeededGeoQuiz(10, 4242);
+    expect(a.map((q) => q.id + q.options.join('|'))).toEqual(b.map((q) => q.id + q.options.join('|')));
+    expect(a).toHaveLength(10);
   });
 });

@@ -1,14 +1,15 @@
-import React, { useMemo, useState, useCallback } from 'react';
-import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView } from 'react-native';
+import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import SegBtn from '../components/SegBtn';
+import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { getGeoFacts, generateGeoQuiz, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory } from '../data/facts';
+import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory } from '../data/facts';
 import { RootStackParamList } from '../types/navigation';
 import FlagImage from '../components/FlagImage';
 import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon } from '../components/Icons';
@@ -16,11 +17,15 @@ import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { useGameControls } from '../hooks/useGameControls';
+import { ChallengeData, challengeLength, encodeChallenge, generateChallengeShareCard } from '../utils/challengeCode';
+import { getChallengeName, saveChallengeName } from '../utils/storage';
+import { shareMessage } from '../utils/share';
+import { APP_URL, MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GeoFacts'>;
 
 type Tab = 'browse' | 'quiz';
-type QuizPhase = 'intro' | 'playing' | 'done';
+type QuizPhase = 'playing' | 'done';
 
 const GEO_QUIZ_COUNT = 10;
 
@@ -70,7 +75,9 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
         </ScreenContainer>
       </View>
 
-      {tab === 'browse' ? <BrowseView colors={colors} /> : <QuizView colors={colors} navigation={navigation} />}
+      {tab === 'browse'
+        ? <BrowseView colors={colors} />
+        : <QuizView colors={colors} navigation={navigation} challenge={route.params?.challenge} playerName={route.params?.playerName} hostChallenge={route.params?.hostChallenge} />}
 
       <BottomNav activeTab="Modes" onNavigate={onNavigate} />
     </SafeAreaView>
@@ -106,7 +113,8 @@ function FactCard({ item, colors }: { item: GeoFact; colors: ThemeColors }) {
   );
 }
 
-function BrowseView({ colors }: { colors: ThemeColors }) {
+/** The facts list with category filters. Also shown as the Facts section of Browse. */
+export function BrowseView({ colors }: { colors: ThemeColors }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const allFacts = useMemo(() => getGeoFacts(), []);
   const [filter, setFilter] = useState('all');
@@ -137,21 +145,18 @@ function BrowseView({ colors }: { colors: ThemeColors }) {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
-            <View style={styles.chipsRow}>
-              {FILTERS.map((f) => {
-                const active = filter === f.id;
-                return (
-                  <SegBtn
-                    key={f.id}
-                    variant="chip"
-                    label={t(f.labelKey)}
-                    active={active}
-                    onPress={() => setFilter(f.id)}
-                  />
-                );
-              })}
+            {/* One dropdown for the category, the count beside it */}
+            <View style={styles.filterRow}>
+              <View style={styles.filterBox}>
+                <Dropdown
+                  label={t('setup.filter')}
+                  value={filter}
+                  onChange={setFilter}
+                  options={FILTERS.map((f) => ({ key: f.id, label: t(f.labelKey) }))}
+                />
+              </View>
+              <Text style={styles.countLabel}>{t('geofacts.factCount', { count: facts.length })}</Text>
             </View>
-            <Text style={styles.countLabel}>{t('geofacts.factCount', { count: facts.length })}</Text>
           </>
         }
         ListFooterComponent={<View style={{ height: spacing.xl }} />}
@@ -161,20 +166,45 @@ function BrowseView({ colors }: { colors: ThemeColors }) {
 }
 
 // ─── Quiz view ───────────────────────────────────────────────
-function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Props['navigation'] }) {
+// Opens straight on the first question. With friends, the round comes from a
+// seed so the same ten questions can be sent as a challenge.
+function QuizView({ colors, navigation, challenge, playerName, hostChallenge }: {
+  colors: ThemeColors;
+  navigation: Props['navigation'];
+  challenge?: ChallengeData;
+  playerName?: string;
+  hostChallenge?: boolean;
+}) {
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const [phase, setPhase] = useState<QuizPhase>('intro');
-  const [questions, setQuestions] = useState<GeoQuizQuestion[]>([]);
+  const seeded = !!challenge || !!hostChallenge;
+  const deal = (): { seed: number | null; questions: GeoQuizQuestion[] } => {
+    if (challenge?.seed !== undefined) {
+      return { seed: challenge.seed, questions: generateSeededGeoQuiz(challengeLength(challenge), challenge.seed) };
+    }
+    if (seeded) {
+      const seed = Math.floor(Math.random() * 2 ** 31);
+      return { seed, questions: generateSeededGeoQuiz(GEO_QUIZ_COUNT, seed) };
+    }
+    return { seed: null, questions: generateGeoQuiz(GEO_QUIZ_COUNT) };
+  };
+  const [round, setRound] = useState(deal);
+  const questions = round.questions;
+  const [phase, setPhase] = useState<QuizPhase>('playing');
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<{ correct: boolean; timeMs: number }[]>([]);
+  const shownAt = useRef(Date.now());
+  const score = answers.filter((a) => a.correct).length;
+  const [name, setName] = useState('');
+  useEffect(() => { getChallengeName().then((n) => setName(n)).catch(() => {}); }, []);
 
   const start = () => {
     hapticTap();
-    setQuestions(generateGeoQuiz(GEO_QUIZ_COUNT));
+    setRound(deal());
     setIndex(0);
     setPicked(null);
-    setScore(0);
+    setAnswers([]);
+    shownAt.current = Date.now();
     setPhase('playing');
   };
 
@@ -182,9 +212,10 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
     if (picked !== null) return;
     setPicked(i);
     const q = questions[index];
-    if (i === q.answerIndex) {
+    const correct = i === q.answerIndex;
+    setAnswers((a) => [...a, { correct, timeMs: Date.now() - shownAt.current }]);
+    if (correct) {
       hapticCorrect();
-      setScore((s) => s + 1);
     } else {
       hapticWrong();
       playWrongSound();
@@ -198,10 +229,25 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
     } else {
       setIndex((n) => n + 1);
       setPicked(null);
+      shownAt.current = Date.now();
     }
   };
 
-  // Keys pick an answer; Enter starts the quiz, moves on, or plays again. Swipe left moves on.
+  const sendChallenge = async () => {
+    const host = name.trim();
+    if (!host || round.seed === null) return;
+    hapticTap();
+    saveChallengeName(host);
+    const data: ChallengeData = {
+      hostName: host, mode: 'geofacts', timeLimit: 0, flagIds: [],
+      hostResults: answers, seed: round.seed, questionCount: questions.length,
+    };
+    const code = encodeChallenge(data);
+    if (!code) return;
+    await shareMessage(generateChallengeShareCard(answers, host, `${APP_URL}/c/${code}`));
+  };
+
+  // Keys pick an answer; Enter moves on, or plays again. Swipe left moves on.
   const playing = phase === 'playing';
   const quizSwipe = useGameControls({
     optionCount: playing ? questions[index]?.options.length ?? 0 : 0,
@@ -212,30 +258,42 @@ function QuizView({ colors, navigation }: { colors: ThemeColors; navigation: Pro
     canSwipe: playing && picked !== null,
   });
 
-  if (phase === 'intro') {
-    return (
-      <ScrollView contentContainerStyle={styles.centerContent}>
-        <ScreenContainer>
-          <View style={styles.introCard}>
-            <Text style={styles.introText}>{t('geofacts.quizIntro', { count: GEO_QUIZ_COUNT })}</Text>
-            <PressableScale style={styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.startQuiz')}>
-              <Text style={styles.primaryBtnText}>{t('geofacts.startQuiz')}</Text>
-            </PressableScale>
-          </View>
-        </ScreenContainer>
-      </ScrollView>
-    );
-  }
-
   if (phase === 'done') {
+    const hostScore = challenge ? challenge.hostResults.filter((r) => r.correct).length : 0;
     return (
-      <ScrollView contentContainerStyle={styles.centerContent}>
+      <ScrollView contentContainerStyle={styles.centerContent} keyboardShouldPersistTaps="handled">
         <ScreenContainer>
           <View style={styles.introCard}>
-            <Text style={styles.doneTitle}>{t('geofacts.quizComplete')}</Text>
             <Text style={styles.doneScore}>{t('geofacts.scoreLine', { correct: score, total: questions.length })}</Text>
-            <PressableScale style={styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
-              <Text style={styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
+            {challenge && (
+              <Text style={styles.doneTitle}>
+                {t('geofacts.versus', { me: playerName || t('live.you'), mine: score, theirs: hostScore, host: challenge.hostName })}
+              </Text>
+            )}
+            {hostChallenge && !challenge && (
+              <>
+                <TextInput
+                  style={styles.nameInput}
+                  value={name}
+                  onChangeText={setName}
+                  maxLength={MAX_CHALLENGE_NAME_LENGTH}
+                  placeholder={t('live.namePlaceholder')}
+                  placeholderTextColor={colors.textTertiary}
+                  accessibilityLabel={t('live.yourName')}
+                />
+                <PressableScale
+                  style={[styles.primaryBtn, !name.trim() && styles.primaryBtnOff]}
+                  disabled={!name.trim()}
+                  onPress={sendChallenge}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('challenge.sendChallenge')}
+                >
+                  <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.sendChallenge')}</Text>
+                </PressableScale>
+              </>
+            )}
+            <PressableScale style={hostChallenge && !challenge ? styles.secondaryBtn : styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
+              <Text style={hostChallenge && !challenge ? styles.secondaryBtnText : styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
             </PressableScale>
             <PressableScale style={styles.secondaryBtn} onPress={() => { hapticTap(); navigation.goBack(); }} accessibilityRole="button" accessibilityLabel={t('common.home')}>
               <Text style={styles.secondaryBtnText}>{t('common.home')}</Text>
@@ -361,16 +419,11 @@ const createStyles = (colors: ThemeColors) => {
       paddingHorizontal: spacing.md,
       paddingTop: spacing.xs,
     },
-    chipsRow: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: spacing.xs,
-      marginBottom: spacing.sm,
-    },
+    filterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, marginBottom: spacing.sm },
+    filterBox: { width: '50%' },
     countLabel: {
       ...typography.micro,
       color: colors.textTertiary,
-      marginBottom: spacing.sm,
     },
     factCard: {
       flexDirection: 'row',
@@ -551,6 +604,13 @@ const createStyles = (colors: ThemeColors) => {
       ...btn.primary,
       alignSelf: 'stretch',
       marginTop: spacing.md,
+    },
+    primaryBtnOff: { ...btn.disabled },
+    primaryBtnTextOff: { ...btn.disabledText },
+    nameInput: {
+      ...typography.body, color: colors.text, textAlign: 'center', minHeight: 52, alignSelf: 'stretch',
+      paddingHorizontal: spacing.md, backgroundColor: colors.background,
+      borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md,
     },
     primaryBtnText: {
       ...btn.primaryText,

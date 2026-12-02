@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TextInput, useWindowDimensions } from 'react-native';
 import SegBtn from '../components/SegBtn';
+import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
@@ -21,7 +22,11 @@ import { flagName } from '../data/countryNames';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
-import { SearchIcon, CrosshairIcon, GlobeIcon } from '../components/Icons';
+import { SearchIcon, CrosshairIcon } from '../components/Icons';
+import { BrowseView as GeoFactsList } from './GeoFactsScreen';
+import { countryCapitals } from '../data/countryCapitals';
+import { countryNeighbors } from '../data/countryNeighbors';
+import { placeName } from '../data/placeNames';
 import ModeRow, { ModeItem } from '../components/ModeRow';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
@@ -38,6 +43,14 @@ const REGION_KEYS: Record<string, string> = {
   Oceania: 'browse.oceania',
 };
 const PRACTICE_MORE = 'Practice More';
+
+type Section = 'flags' | 'facts' | 'capitals' | 'neighbours';
+const SECTIONS: { key: Section; labelKey: string }[] = [
+  { key: 'flags', labelKey: 'browse.secFlags' },
+  { key: 'facts', labelKey: 'browse.secFacts' },
+  { key: 'capitals', labelKey: 'browse.secCapitals' },
+  { key: 'neighbours', labelKey: 'browse.secNeighbours' },
+];
 const NUM_COLUMNS = 3;
 
 export default function BrowseScreen({ navigation, route }: Props) {
@@ -49,11 +62,14 @@ export default function BrowseScreen({ navigation, route }: Props) {
   const initialRegion = route.params?.region ?? 'All';
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState(initialRegion);
+  // Browse is laid out like Modes: flags, facts, capitals, neighbours
+  const [section, setSection] = useState<Section>('flags');
   const [missedFlagIds, setMissedFlagIds] = useState<string[]>([]);
   const [flagStats, setFlagStats] = useState<FlagStats>({});
   const { width: screenWidth } = useWindowDimensions();
 
   const allFlags = useMemo(() => getAllFlags(), []);
+  const flagById = useMemo(() => new Set(allFlags.map((f) => f.id)), [allFlags]);
 
   useFocusEffect(
     useCallback(() => {
@@ -136,7 +152,7 @@ export default function BrowseScreen({ navigation, route }: Props) {
     );
   };
 
-  // Study: practise misses first (when there are any), then GeoFacts
+  // Study: practise misses, when there are any
   const studyItems: ModeItem[] = [
     ...(missedFlagIds.length > 0 ? [{
       key: 'practiceWeak',
@@ -154,16 +170,33 @@ export default function BrowseScreen({ navigation, route }: Props) {
       a11yLabel: t('a11y.playMode', { mode: t('home.practiceWeak') }),
       a11yHint: t('a11y.opensPractice'),
     }] : []),
-    {
-      key: 'geofacts',
-      title: t('home.geoFacts'),
-      tag: t('home.geoFactsDesc'),
-      icon: (c, sz) => <GlobeIcon size={sz} color={c} />,
-      onPress: () => { hapticTap(); navigation.navigate('GeoFacts'); },
-      a11yLabel: t('a11y.playMode', { mode: t('home.geoFacts') }),
-      a11yHint: t('a11y.opensMode'),
-    },
   ];
+
+  // Capitals and Neighbours: one row per country, same search and regions as Flags
+  const renderRow = ({ item }: { item: FlagItem }) => {
+    const neighbours = section === 'neighbours' ? (countryNeighbors[item.id] ?? []).filter((id) => flagById.has(id)) : [];
+    const capital = countryCapitals[item.id];
+    return (
+      <View style={styles.row}>
+        <View style={styles.rowFlag}><FlagImage countryCode={item.id} size="small" fill /></View>
+        <View style={styles.rowText}>
+          <Text style={styles.rowName} numberOfLines={1}>{flagName(item)}</Text>
+          {section === 'capitals' ? (
+            <Text style={styles.rowMeta} numberOfLines={1}>{capital ? placeName(capital) : '-'}</Text>
+          ) : neighbours.length > 0 ? (
+            <View style={styles.neighbourFlags}>
+              {neighbours.map((id) => (
+                <View key={id} style={styles.neighbourFlag}><FlagImage countryCode={id} size="small" fill /></View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.rowMeta}>{t('browse.noNeighbours')}</Text>
+          )}
+        </View>
+      </View>
+    );
+  };
+  const isList = section === 'capitals' || section === 'neighbours';
 
   return (
     <SafeAreaView style={styles.container} {...tabSwipe}>
@@ -174,14 +207,24 @@ export default function BrowseScreen({ navigation, route }: Props) {
           style={styles.pageHeader}
         />
 
-        <View style={styles.study}>
-          {studyItems.map((m) => <ModeRow key={m.key} m={m} />)}
+        {studyItems.length > 0 && (
+          <View style={styles.study}>
+            {studyItems.map((m) => <ModeRow key={m.key} m={m} />)}
+          </View>
+        )}
+
+        <View style={styles.sections}>
+          {SECTIONS.map((sec) => (
+            <SegBtn key={sec.key} label={t(sec.labelKey)} active={section === sec.key} onPress={() => setSection(sec.key)} />
+          ))}
         </View>
 
-        {/* Search bar */}
+        {section === 'facts' ? <GeoFactsList colors={colors} /> : (<>
+
+        {/* Search, and one dropdown for where */}
         <View style={styles.searchRow}>
           <View style={styles.searchBar}>
-            <SearchIcon size={18} color={colors.textTertiary} />
+            <View style={styles.searchIcon}><SearchIcon size={18} color={colors.textTertiary} /></View>
             <TextInput
               style={styles.searchInput}
               value={searchQuery}
@@ -192,24 +235,19 @@ export default function BrowseScreen({ navigation, route }: Props) {
               accessibilityLabel={t('browse.searchPlaceholder')}
             />
           </View>
-        </View>
-
-        {/* Region filter chips */}
-        <View style={styles.chipWrap}>
-          {filterOptions.map((filter) => {
-            const active = selectedFilter === filter;
-            return (
-              <SegBtn
-                key={filter}
-                variant="chip"
-                label={filter === PRACTICE_MORE
+          <View style={styles.filterBox}>
+            <Dropdown
+              label={t('setup.byRegion')}
+              value={selectedFilter}
+              onChange={setSelectedFilter}
+              options={filterOptions.map((filter) => ({
+                key: filter,
+                label: filter === PRACTICE_MORE
                   ? t('browse.practiceMore')
-                  : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter}
-                active={active}
-                onPress={() => setSelectedFilter(filter)}
-              />
-            );
-          })}
+                  : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter,
+              }))}
+            />
+          </View>
         </View>
 
         {/* Result count */}
@@ -221,16 +259,18 @@ export default function BrowseScreen({ navigation, route }: Props) {
               : t('browse.flagCountPlural', { count: filteredFlags.length })}
         </Text>
 
-        {/* Flag grid */}
+        {/* Flag grid, or a row per country */}
         <FlatList
+          key={isList ? 'rows' : 'grid'}
           data={filteredFlags}
           keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          numColumns={NUM_COLUMNS}
-          contentContainerStyle={styles.grid}
+          renderItem={isList ? renderRow : renderItem}
+          numColumns={isList ? 1 : NUM_COLUMNS}
+          contentContainerStyle={isList ? styles.rows : styles.grid}
           showsVerticalScrollIndicator={false}
           style={styles.list}
         />
+        </>)}
       </ScreenContainer>
       <BottomNav activeTab="Browse" onNavigate={onNavigate} />
     </SafeAreaView>
@@ -246,39 +286,67 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
   },
+  sections: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+  },
+  rows: {
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.xxl,
+    gap: spacing.xs,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: borderRadius.md,
+  },
+  rowFlag: { width: spacing.xxl, height: spacing.xl },
+  rowText: { flex: 1, gap: spacing.xxs },
+  rowName: { ...typography.bodyBold, color: colors.text },
+  rowMeta: { ...typography.caption, color: colors.textSecondary },
+  neighbourFlags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  neighbourFlag: { width: spacing.lg + spacing.xs, height: spacing.md + spacing.xxs },
   study: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     gap: spacing.sm,
   },
   searchRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
+  filterBox: {
+    width: '38%',
+  },
   searchBar: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: borderRadius.xl,
+    borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + spacing.xs,
+    minHeight: 44,
     gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
   },
+  searchIcon: { flexShrink: 0 },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     ...typography.body,
     color: colors.text,
     paddingVertical: 0,
-  },
-  chipWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
   },
   resultCount: {
     ...typography.caption,

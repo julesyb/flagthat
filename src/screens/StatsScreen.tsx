@@ -25,6 +25,7 @@ import { ChevronRightIcon, BadgeIconView, UsersIcon } from '../components/Icons'
 import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
+import FriendsBoard from '../components/FriendsBoard';
 import { BadgeDetailModal, ChallengeDetailModal, ChallengeDisplayRow } from '../components/StatsModals';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
@@ -450,6 +451,9 @@ export default function StatsScreen() {
           )}
         </Animated.View>
         )}
+
+        {/* ── FRIENDS: live games, head to head (only after playing live) ── */}
+        <FriendsBoard />
 
         {/* ── ACTIVITY HEATMAP (last 28 days, 7x4 grid) ── */}
         {activityGrid.hasActivity && (

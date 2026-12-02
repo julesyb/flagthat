@@ -15,7 +15,9 @@ const X = 512 - W / 2, Y = 512 - H / 2 - 24, CY = Y + H / 2;
 const REST_WAVE = 70;
 /** How far the wave swings either side of rest while it settles. */
 const SWING = 38;
-const WAVE_MS = 1600;
+const WAVE_MS = 3100;
+/** Gusts of wind over the wave, each one a little weaker. */
+const GUSTS = 3;
 
 // A waving edge: an S-curve with amplitude a
 const edge = (x: number, y: number, w: number, a: number, back?: boolean) =>
@@ -43,13 +45,13 @@ export default function BrandMark({ size, waveKey = 0 }: Props) {
 
   useEffect(() => {
     if (reduceMotion) { setWave(REST_WAVE); return; }
-    // A damped swing: two gusts that die away to the resting wave.
+    // A damped swing: a few gusts that die away to the resting wave.
     // The path itself changes, so this runs on JS; it is short and small.
     const t = new Animated.Value(0);
     const id = t.addListener(({ value }) => {
-      setWave(REST_WAVE + SWING * Math.sin(value * Math.PI * 4) * (1 - value));
+      setWave(REST_WAVE + SWING * Math.sin(value * Math.PI * 2 * GUSTS) * (1 - value));
     });
-    const run = Animated.timing(t, { toValue: 1, duration: WAVE_MS, easing: Easing.out(Easing.quad), useNativeDriver: false });
+    const run = Animated.timing(t, { toValue: 1, duration: WAVE_MS, easing: Easing.linear, useNativeDriver: false });
     run.start(() => setWave(REST_WAVE));
     return () => { run.stop(); t.removeListener(id); };
   }, [waveKey, reduceMotion]);
