@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
 import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
@@ -20,10 +20,13 @@ interface Props {
 export default function NumberBox({ value, onChange, invalid = false, unit, maxDigits = 3, accessibilityLabel, accessibilityHint }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.row}>
       <TextInput
-        style={[styles.input, invalid && styles.inputBad]}
+        style={[styles.input, focused && styles.inputFocused, invalid && styles.inputBad]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         value={value}
         onChangeText={(v) => onChange(v.replace(/[^0-9]/g, '').slice(0, maxDigits))}
         keyboardType="number-pad"
@@ -51,7 +54,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.lineControl,
     borderRadius: borderRadius.md,
     backgroundColor: colors.surface,
+    outlineWidth: 0,
+    outlineStyle: 'solid', // with no width: no browser focus ring; the border shows focus
   },
+  inputFocused: { borderColor: colors.accentMark },
   inputBad: { borderColor: colors.error },
   unit: { ...typography.caption, color: colors.textSecondary },
 });

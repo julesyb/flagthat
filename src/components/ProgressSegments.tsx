@@ -9,26 +9,28 @@ interface Props {
   current: number;
   /** Result of each answered question, in order. */
   answered: boolean[];
+  /** Sit flush inside a padded layout (live rounds) instead of at the screen's top edge. */
+  flush?: boolean;
 }
 
 /**
  * One segment per question: empty, current, right or wrong. The counter text
  * next to it carries the meaning; this is the at-a-glance summary.
  */
-export default function ProgressSegments({ total, current, answered }: Props) {
+export default function ProgressSegments({ total, current, answered, flush = false }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   // Very long rounds collapse to a plain bar so segments never get too thin
   if (total > 30) {
     const pct = Math.min(1, answered.length / Math.max(1, total));
     return (
-      <View style={styles.bar} importantForAccessibility="no-hide-descendants">
+      <View style={[styles.bar, flush && styles.flush]} importantForAccessibility="no-hide-descendants">
         <View style={[styles.fill, { width: `${pct * 100}%` }]} />
       </View>
     );
   }
   return (
-    <View style={styles.row} importantForAccessibility="no-hide-descendants">
+    <View style={[styles.row, flush && styles.flush]} importantForAccessibility="no-hide-descendants">
       {Array.from({ length: total }).map((_, i) => {
         const done = i < answered.length;
         return (
@@ -49,6 +51,7 @@ export default function ProgressSegments({ total, current, answered }: Props) {
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     row: { flexDirection: 'row', gap: 3, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+    flush: { paddingHorizontal: 0, paddingTop: 0, marginHorizontal: 0, marginTop: 0 },
     seg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.track },
     ok: { backgroundColor: colors.success },
     no: { backgroundColor: colors.error },

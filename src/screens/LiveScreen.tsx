@@ -32,6 +32,8 @@ import { CrossIcon, UsersIcon } from '../components/Icons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
 
+/** Not worth ending a question early with less than this left. */
+const EARLY_END_MIN_MS = 600;
 const NAME_MAX = 20;
 /** Flag width in a Flag Impostor tile; the fake is drawn at the same size. */
 const IMPOSTOR_FLAG_W = 136;
@@ -65,7 +67,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   // In the room from the start; the name follows once typed
   const me: LivePlayer | null = playerId ? { id: playerId, name: nameDone ? name : '', host: isHost } : null;
 
-  const { status, players: everyone, round, answers, noHost, startRound, answer } = useLiveRoom(pin, me);
+  const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly } = useLiveRoom(pin, me);
   // Players with a name are in; the rest are still joining
   const players = useMemo(() => everyone.filter((p) => !!p.name), [everyone]);
   const joining = everyone.length - players.length;
@@ -100,6 +102,15 @@ export default function LiveScreen({ navigation, route }: Props) {
     recordLiveGame(round.id, pin, round.questions.length, standings(players, answers, round.questions, round.questions.length, round.questionMs)).catch(() => {});
   }, [phase?.kind, round, players, answers, pin]);
 
+  // Host: once everyone in the room has answered, reveal now instead of waiting out the clock
+  const currentIndex = phase?.kind === 'question' ? phase.index : -1;
+  const answeredNow = currentIndex >= 0 ? new Set(answers.filter((a) => a.index === currentIndex).map((a) => a.playerId)).size : 0;
+  useEffect(() => {
+    if (!isHost || !phase || phase.kind !== 'question' || players.length === 0) return;
+    if (answeredNow < players.length || phase.msLeft < EARLY_END_MIN_MS) return;
+    endQuestionEarly(phase.index, phase.msLeft);
+  }, [isHost, phase, players.length, answeredNow, endQuestionEarly]);
+
   // The right/wrong haptic fires once, when the answer is shown
   const revealed = useRef(-1);
   useEffect(() => {
@@ -133,6 +144,9 @@ export default function LiveScreen({ navigation, route }: Props) {
     shareMessage(t('live.inviteMessage', { pin, link: `${APP_URL}/l/${pin}` }));
   };
 
+  // The name box shows its focus with the app's own edge, not the browser ring
+  const [nameFocused, setNameFocused] = useState(false);
+
   const saveName = () => {
     const n = name.trim().slice(0, NAME_MAX);
     if (!n) return;
@@ -146,10 +160,14 @@ export default function LiveScreen({ navigation, route }: Props) {
   // ── Name first ──
   if (!nameDone) {
     return (
-      <Shell styles={styles} onLeave={leave}>
+      <Shell styles={styles} onLeave={leave} centered>
+        <View style={styles.nameBlock}>
         <Text style={styles.title}>{t('live.yourName')}</Text>
+        <View style={styles.nameForm}>
         <TextInput
-          style={styles.input}
+          style={[styles.input, nameFocused && styles.inputFocused]}
+          onFocus={() => setNameFocused(true)}
+          onBlur={() => setNameFocused(false)}
           value={name}
           onChangeText={setName}
           maxLength={NAME_MAX}
@@ -163,6 +181,8 @@ export default function LiveScreen({ navigation, route }: Props) {
         <PressableScale style={[styles.primary, !name.trim() && styles.disabled]} disabled={!name.trim()} onPress={saveName} accessibilityRole="button" accessibilityLabel={t('live.join')}>
           <Text style={[styles.primaryText, !name.trim() && styles.disabledText]}>{t('live.join')}</Text>
         </PressableScale>
+        </View>
+        </View>
       </Shell>
     );
   }
@@ -259,9 +279,9 @@ export default function LiveScreen({ navigation, route }: Props) {
 
   return (
     <Shell styles={styles} onLeave={leave}>
-      <ProgressSegments total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />
-      {/* The shared clock: a bar that runs down, and the seconds left to answer */}
+      {/* Where the round is, then the shared clock: a bar that runs down and the seconds left */}
       <View style={styles.timerBlock}>
+        <ProgressSegments flush total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />
         <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
         {!showAnswer && (
           <Text style={styles.timerText} accessibilityLiveRegion="polite">{t('live.revealIn', { seconds: secondsLeft })}</Text>
@@ -357,7 +377,7 @@ function Shell({ children, styles, onLeave, centered, footer }: {
         </PressableScale>
       </View>
       <ScrollView contentContainerStyle={[styles.content, centered && styles.centered]} keyboardShouldPersistTaps="handled">
-        <ScreenContainer>{children}</ScreenContainer>
+        <ScreenContainer><View style={styles.stack}>{children}</View></ScreenContainer>
       </ScrollView>
       {footer ? <View style={styles.footer}><ScreenContainer>{footer}</ScreenContainer></View> : null}
     </SafeAreaView>
@@ -398,7 +418,13 @@ const createStyles = (colors: ThemeColors) => {
       ...typography.body, color: colors.text, textAlign: 'center',
       minHeight: 56, paddingHorizontal: spacing.md,
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md,
+      outlineWidth: 0,
+      outlineStyle: 'solid', // with no width: no browser focus ring; the border shows focus
     },
+    inputFocused: { borderColor: colors.accentMark },
+    // The name step: title, then the box and Join, with room between them
+    nameBlock: { gap: spacing.xl, width: '100%', maxWidth: 420, alignSelf: 'center', paddingBottom: spacing.xxl },
+    nameForm: { gap: spacing.md },
     primary: { ...btn.primary },
     primaryText: { ...btn.primaryText },
     secondary: { ...btn.secondary },
@@ -417,7 +443,9 @@ const createStyles = (colors: ThemeColors) => {
     playerMe: { borderColor: colors.accentMark },
     playerName: { ...typography.bodyBold, color: colors.text, maxWidth: 160 },
     playerJoining: { ...typography.body, color: colors.textTertiary },
-    timerBlock: { gap: spacing.xs },
+    // Each part of a live screen gets room of its own
+    stack: { gap: spacing.lg },
+    timerBlock: { gap: spacing.sm },
     timer: { height: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.track, overflow: 'hidden' },
     timerText: { ...typography.caption, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
     timerFill: { height: '100%', backgroundColor: colors.accentMark },
