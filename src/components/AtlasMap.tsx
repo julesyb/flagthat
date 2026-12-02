@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
-import Svg, { Path, Circle, G } from 'react-native-svg';
+import Svg, { Path, Circle, G, Rect } from 'react-native-svg';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, borderRadius } from '../utils/theme';
 import { alpha } from '../utils/color';
@@ -15,7 +15,8 @@ interface Props {
   /** Zoom to one region, or show the whole world. */
   region: BaselineRegionId | 'all';
   selected?: string | null;
-  onSelect?: (id: string) => void;
+  /** A country tapped, or null for a tap on the sea. */
+  onSelect?: (id: string | null) => void;
   /** Countries named by the screen reader label on each shape. */
   labelFor?: (id: string) => string;
   /**
@@ -91,6 +92,10 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
         viewBox={viewBoxString(view)}
         preserveAspectRatio="xMidYMid meet"
       >
+        {/* The sea: tapping it clears the picked country */}
+        {onSelect && (
+          <Rect x={view.x} y={view.y} width={view.w} height={view.h} fill="transparent" onPress={() => onSelect(null)} />
+        )}
         <G>
           {ids.map((id) => (
             <Path

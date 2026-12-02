@@ -54,6 +54,7 @@ const en = {
   // ─── Home Screen ─────────────────────────────────────────
   home: {
     quickPlay: 'Quick Play',
+    pickGame: 'Pick a game',
     dayStreak: 'day streak',
     countries: 'countries',
     factOfDay: 'Fact of the day',
@@ -123,6 +124,9 @@ const en = {
     byTheme: 'Theme',
     timeLimit: 'Time limit',
     timeSuffix: '{t}s',
+    timePerQuestion: 'Time per question',
+    secondsUnit: 'sec',
+    secondsRange: 'Enter {min} to {max} seconds',
     questions: 'Questions',
     startQuiz: 'Start quiz',
     startMode: 'Start {mode}',
@@ -444,6 +448,7 @@ const en = {
     waiting: 'Waiting for the host',
     joining: 'Joining',
     waitingPlayers: 'Waiting for everyone to join',
+    revealIn: 'Answers will be revealed in {seconds}s',
     start: 'Start',
     again: 'Play again',
     invite: 'Invite',
@@ -604,6 +609,7 @@ const en = {
     fading: 'Needs a refresh',
     learningLevel: 'Learning, {level} of {total}',
     tapHint: 'Tap a country to see where you stand.',
+    noneYet: 'None yet',
   },
   categories: {
     all: 'All',

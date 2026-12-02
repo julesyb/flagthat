@@ -15,7 +15,7 @@ import AtlasMap from '../components/AtlasMap';
 import BrandHero from '../components/BrandHero';
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, CategoryId } from '../types';
-import { LinkIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PlayIcon } from '../components/Icons';
+import { LinkIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PlayIcon, CrosshairIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
@@ -230,11 +230,16 @@ export default function HomeScreen({ navigation }: Props) {
               );
             })}
           </View>
-        </View>
-
-        {/* ── FACT OF THE DAY ── */}
-        <View style={styles.sectionWrap}>
-          <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
+          {/* Every other game: its own full-width button under the pair */}
+          <PressableScale
+            style={styles.pickBtn}
+            onPress={() => { hapticTap(); onNavigate('Modes'); }}
+            accessibilityRole="button"
+            accessibilityLabel={t('home.pickGame')}
+          >
+            <CrosshairIcon size={22} color={colors.accentText} />
+            <Text style={styles.pickText}>{t('home.pickGame')}</Text>
+          </PressableScale>
         </View>
 
         {/* ── YOUR ATLAS: how much of the world you know ── */}
@@ -262,6 +267,11 @@ export default function HomeScreen({ navigation }: Props) {
             </PressableScale>
           </View>
         )}
+
+        {/* ── FACT OF THE DAY ── */}
+        <View style={styles.sectionWrap}>
+          <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
+        </View>
 
         <View style={{ height: spacing.md }} />
         </ScreenContainer>
@@ -310,6 +320,15 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.heading,
     color: colors.onButton,
   },
+  // ── Pick your game
+  pickBtn: {
+    ...btn.secondary,
+    borderRadius: borderRadius.lg,
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  pickText: { ...btn.secondaryText },
   // ── Atlas
   atlasCard: {
     backgroundColor: colors.surface,

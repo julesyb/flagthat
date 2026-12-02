@@ -1,9 +1,9 @@
 import { countryNeighbors } from '../../data/countryNeighbors';
-import { getFlagByName } from '../../data';
+import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName, factQuestion, impostorLayout,
+  LiveQuestion, LivePlayer, correctName, factQuestion, impostorLayout, parseLiveSeconds,
 } from '../live';
 
 describe('PINs', () => {
@@ -126,5 +126,38 @@ describe('live Neighbors and Flag Impostor', () => {
       expect(q.realFlags).toHaveLength(3);
       expect(q.answer).toBe(String(impostorLayout(q.fakeSeed!).fakeIndex));
     }
+  });
+
+  it('Neighbors: keeps to the picked region', () => {
+    const qs = dealLiveRound({ mode: 'neighbors', category: 'europe' }, 5);
+    expect(qs).toHaveLength(5);
+    for (const q of qs) expect(getFlagById(q.flagId!)!.tags).toContain('europe');
+  });
+
+  it('flag rounds keep to the picked region and length', () => {
+    const qs = dealLiveRound({ mode: 'medium', category: 'asia' }, 5);
+    expect(qs).toHaveLength(5);
+    for (const q of qs) expect(getFlagById(q.flagId!)!.tags).toContain('asia');
+  });
+});
+
+describe('time per question', () => {
+  it('takes whole seconds from 3 to 200', () => {
+    expect(parseLiveSeconds('15')).toBe(15_000);
+    expect(parseLiveSeconds(' 10 ')).toBe(10_000);
+    expect(parseLiveSeconds('200')).toBe(200_000);
+    expect(parseLiveSeconds('201')).toBeNull();
+    expect(parseLiveSeconds('2')).toBeNull();
+    expect(parseLiveSeconds('')).toBeNull();
+    expect(parseLiveSeconds('1.5')).toBeNull();
+  });
+
+  it('runs the clock and the points on the host time', () => {
+    const start = 0;
+    const q = 30_000;
+    expect(phaseAt(start + LIVE_COUNTDOWN_MS + 20_000, start, 2, q)).toMatchObject({ kind: 'question', index: 0 });
+    expect(phaseAt(start + LIVE_COUNTDOWN_MS + q + 10, start, 2, q)).toMatchObject({ kind: 'reveal', index: 0 });
+    expect(roundLengthMs(2, q)).toBe(LIVE_COUNTDOWN_MS + 2 * (q + LIVE_REVEAL_MS));
+    expect(pointsFor(true, q, q)).toBe(LIVE_MAX_POINTS / 2);
   });
 });

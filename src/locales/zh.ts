@@ -52,6 +52,7 @@ const zh: DeepPartial<TranslationStrings> = {
 
   home: {
     quickPlay: '快速开始',
+    pickGame: '选择游戏',
     dayStreak: '\u5929\u8fde\u7eed',
     countries: '\u4e2a\u56fd\u5bb6',
     factOfDay: '\u6bcf\u65e5\u51b7\u77e5\u8bc6',
@@ -120,6 +121,9 @@ const zh: DeepPartial<TranslationStrings> = {
     byTheme: '\u6309\u4e3b\u9898',
     timeLimit: '\u65f6\u95f4\u9650\u5236',
     timeSuffix: '{t}\u79d2',
+    timePerQuestion: '每题时间',
+    secondsUnit: '秒',
+    secondsRange: '请输入 {min} 到 {max} 秒',
     questions: '\u9898\u6570',
     startQuiz: '\u5f00\u59cb\u7b54\u9898',
     startMode: '\u5f00\u59cb{mode}',
@@ -503,6 +507,7 @@ const zh: DeepPartial<TranslationStrings> = {
     fading: '\u9700\u8981\u590d\u4e60',
     learningLevel: '\u5b66\u4e60\u4e2d\uff0c{level}/{total}',
     tapHint: '\u70b9\u51fb\u4e00\u4e2a\u56fd\u5bb6\uff0c\u770b\u770b\u4f60\u7684\u8fdb\u5ea6\u3002',
+    noneYet: '暂无',
   },
   categories: {
     all: '\u5168\u90e8',
@@ -546,6 +551,7 @@ const zh: DeepPartial<TranslationStrings> = {
     waiting: '等待房主开始',
     joining: '正在加入',
     waitingPlayers: '等待所有人加入',
+    revealIn: '{seconds} 秒后揭晓答案',
     start: '开始',
     again: '再来一局',
     invite: '邀请',

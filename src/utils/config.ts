@@ -33,6 +33,8 @@ export const SHORT_CODE_LENGTH = 6;
 /** A standard round: Home's round and a new friend challenge. */
 export const ROUND_QUESTION_COUNT = 10;
 export const SETUP_QUESTION_COUNTS = [10, 20, 50, 100] as const;
+/** Flags in a live round: everyone plays at once, so rounds stay short. */
+export const LIVE_QUESTION_COUNTS = [5, 10, 20] as const;
 export const FLAGPUZZLE_TIMES = [15, 30, 60] as const;
 export const TIMEATTACK_TIMES = [30, 60, 90, 120] as const;
 export const DEFAULT_GUESS_LIMIT = 3;

@@ -52,6 +52,7 @@ const fr: DeepPartial<TranslationStrings> = {
 
   home: {
     quickPlay: 'Partie rapide',
+    pickGame: 'Choisissez un jeu',
     dayStreak: 'jours cons\u00e9cutifs',
     countries: 'pays',
     factOfDay: 'Le fait du jour',
@@ -120,6 +121,9 @@ const fr: DeepPartial<TranslationStrings> = {
     byTheme: 'Th\u00e8me',
     timeLimit: 'Temps limite',
     timeSuffix: '{t}s',
+    timePerQuestion: 'Temps par question',
+    secondsUnit: 's',
+    secondsRange: 'Entrez de {min} à {max} secondes',
     questions: 'Questions',
     startQuiz: 'Lancer le quiz',
     startMode: 'Lancer {mode}',
@@ -504,6 +508,7 @@ const fr: DeepPartial<TranslationStrings> = {
     fading: '\u00c0 r\u00e9viser',
     learningLevel: 'En cours, {level} sur {total}',
     tapHint: 'Touchez un pays pour voir o\u00f9 vous en \u00eates.',
+    noneYet: "Aucun pour l'instant",
   },
   categories: {
     all: 'Tous',
@@ -547,6 +552,7 @@ const fr: DeepPartial<TranslationStrings> = {
     waiting: 'En attente de l\'hôte',
     joining: 'Arrive',
     waitingPlayers: 'En attente de tous les joueurs',
+    revealIn: 'Réponses révélées dans {seconds} s',
     start: 'Lancer',
     again: 'Rejouer',
     invite: 'Inviter',

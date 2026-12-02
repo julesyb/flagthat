@@ -8,10 +8,10 @@ import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '..
 import PressableScale from '../components/PressableScale';
 import { hapticTap } from '../utils/feedback';
 import { RootStackParamList } from '../types/navigation';
-import { BASELINE_REGIONS, BaselineRegionId, CategoryId } from '../types';
+import { BASELINE_REGIONS, BaselineRegionId, CategoryId, FlagItem } from '../types';
 import { getFlagStats } from '../utils/storage';
 import { computeAtlas, standings as getStandings, CountryStanding } from '../utils/atlas';
-import { getFlagById, getCategoryCount } from '../data';
+import { getFlagById, getCategoryCount, getFlagsForCategory } from '../data';
 import { flagName } from '../data/countryNames';
 import { MASTERED_STREAK } from '../utils/config';
 import { t } from '../utils/i18n';
@@ -39,6 +39,8 @@ export default function AtlasScreen({ navigation, route }: Props) {
   const [standings, setStandings] = useState<Standings>({});
   const [overall, setOverall] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  // Which legend group is listed under the map (tap again to close)
+  const [listed, setListed] = useState<CountryStanding | null>(null);
 
   useFocusEffect(useCallback(() => {
     getFlagStats().then((fs) => {
@@ -73,6 +75,16 @@ export default function AtlasScreen({ navigation, route }: Props) {
     { key: 'learning', label: t('atlas.learning'), swatch: alpha(colors.accentBlock, 0.45) },
     { key: 'new', label: t('atlas.notYet'), swatch: colors.surfaceSecondary },
   ];
+  // The countries in view, grouped as the legend groups them (fading counts as learning)
+  const groups = useMemo(() => {
+    const out: Record<CountryStanding, FlagItem[]> = { known: [], learning: [], fading: [], new: [] };
+    for (const f of getFlagsForCategory(region === 'all' ? 'all' : region)) {
+      const st = standings[f.id]?.standing ?? 'new';
+      out[st === 'fading' ? 'learning' : st].push(f);
+    }
+    for (const k of Object.keys(out) as CountryStanding[]) out[k].sort((a, b) => flagName(a).localeCompare(flagName(b)));
+    return out;
+  }, [region, standings]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -84,7 +96,7 @@ export default function AtlasScreen({ navigation, route }: Props) {
           <View style={styles.chips}>
             <SegBtn variant="chip" label={t('common.all')} active={region === 'all'} onPress={() => setRegion('all')} />
             {BASELINE_REGIONS.map((r) => (
-              <SegBtn key={r} variant="chip" label={t(`categories.${r}`)} active={region === r} onPress={() => setRegion(r)} />
+              <SegBtn key={r} variant="chip" label={t(`categories.${r}`)} active={region === r} onPress={() => setRegion((cur) => (cur === r ? 'all' : r))} />
             ))}
           </View>
 
@@ -102,16 +114,23 @@ export default function AtlasScreen({ navigation, route }: Props) {
             standings={standings}
             region={region}
             selected={selected}
-            onSelect={setSelected}
+            // A second tap on the same country closes its box; so does tapping the sea
+            onSelect={(id) => setSelected((cur) => (id === null || cur === id ? null : id))}
             labelFor={labelFor}
           />
 
+          {/* The legend doubles as filters: tap one to list its countries, again to close */}
           <View style={styles.legend}>
             {legend.map((l) => (
-              <View key={l.key} style={styles.legendItem}>
-                <View style={[styles.swatch, { backgroundColor: l.swatch }]} />
-                <Text style={styles.legendText}>{l.label}</Text>
-              </View>
+              <SegBtn
+                key={l.key}
+                label={l.label}
+                active={listed === l.key}
+                onPress={() => setListed((cur) => (cur === l.key ? null : l.key))}
+                trailing={(c) => <Text style={[styles.legendCount, { color: c }]}>{groups[l.key].length}</Text>}
+                accessibilityLabel={`${l.label}, ${groups[l.key].length}`}
+                leading={<View style={[styles.swatch, { backgroundColor: l.swatch }]} />}
+              />
             ))}
           </View>
 
@@ -129,6 +148,31 @@ export default function AtlasScreen({ navigation, route }: Props) {
               <Text style={styles.hint}>{t('atlas.tapHint')}</Text>
             )}
           </View>
+
+          {/* The countries in the picked legend group; a row shows that country on the map */}
+          {listed && (
+            <View style={styles.list}>
+              {groups[listed].length === 0 ? (
+                <Text style={styles.hint}>{t('atlas.noneYet')}</Text>
+              ) : groups[listed].map((f, i) => (
+                <PressableScale
+                  key={f.id}
+                  style={[styles.listRow, i > 0 && styles.listRowLine, selected === f.id && styles.listRowOn]}
+                  onPress={() => setSelected((cur) => (cur === f.id ? null : f.id))}
+                  accessibilityRole="button"
+                  accessibilityLabel={labelFor(f.id)}
+                  accessibilityState={{ selected: selected === f.id }}
+                >
+                  <View style={styles.listFlag}>
+                    <FlagImage countryCode={f.id} size="small" fill />
+                  </View>
+                  <Text style={styles.listName} numberOfLines={1}>{flagName(f)}</Text>
+                  {/* Learning rows say how far along; Known and Not yet say it in the heading chip */}
+                  {listed === 'learning' && <Text style={styles.listMeta}>{standingText(f.id)}</Text>}
+                </PressableScale>
+              ))}
+            </View>
+          )}
           </View>
         </ScreenContainer>
       </ScrollView>
@@ -146,10 +190,22 @@ const createStyles = (colors: ThemeColors) =>
     learnBtn: { ...buildButtons(colors).primary },
     learnText: { ...buildButtons(colors).primaryText },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-    legend: { flexDirection: 'row', gap: spacing.md, flexWrap: 'wrap' },
-    legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    legend: { flexDirection: 'row', gap: spacing.sm },
     swatch: { width: 14, height: 14, borderRadius: borderRadius.xs, borderWidth: 1, borderColor: colors.line },
-    legendText: { ...typography.caption, color: colors.textSecondary },
+    legendCount: { ...typography.captionBold, fontVariant: ['tabular-nums'] },
+    list: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: borderRadius.lg,
+      overflow: 'hidden',
+    },
+    listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.md },
+    listRowLine: { borderTopWidth: 1, borderTopColor: colors.line },
+    listRowOn: { backgroundColor: colors.accentSoft },
+    listFlag: { width: 36, aspectRatio: 3 / 2 },
+    listName: { ...typography.body, color: colors.text, flex: 1 },
+    listMeta: { ...typography.caption, color: colors.textSecondary },
     detail: {
       flexDirection: 'row',
       alignItems: 'center',

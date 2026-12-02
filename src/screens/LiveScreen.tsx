@@ -80,7 +80,7 @@ export default function LiveScreen({ navigation, route }: Props) {
     const id = setInterval(() => setNow(Date.now()), TICK_MS);
     return () => clearInterval(id);
   }, [running]);
-  const phase = round ? phaseAt(now, round.startedAt, round.questions.length) : null;
+  const phase = round ? phaseAt(now, round.startedAt, round.questions.length, round.questionMs) : null;
 
   // My pick for each flag of this round
   const [picks, setPicks] = useState<Record<number, string>>({});
@@ -97,7 +97,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   useEffect(() => {
     if (!round || phase?.kind !== 'done' || saved.current === round.id) return;
     saved.current = round.id;
-    recordLiveGame(round.id, pin, round.questions.length, standings(players, answers, round.questions)).catch(() => {});
+    recordLiveGame(round.id, pin, round.questions.length, standings(players, answers, round.questions, round.questions.length, round.questionMs)).catch(() => {});
   }, [phase?.kind, round, players, answers, pin]);
 
   // The right/wrong haptic fires once, when the answer is shown
@@ -141,7 +141,7 @@ export default function LiveScreen({ navigation, route }: Props) {
     setNameDone(true);
   };
 
-  const deal = () => { hapticTap(); startRound(dealLiveRound(config, LIVE_ROUND_SIZE)); };
+  const deal = () => { hapticTap(); startRound(dealLiveRound(config, config.questionCount ?? LIVE_ROUND_SIZE), config.questionMs ?? LIVE_QUESTION_MS); };
 
   // ── Name first ──
   if (!nameDone) {
@@ -179,7 +179,7 @@ export default function LiveScreen({ navigation, route }: Props) {
 
   // ── Lobby: before the first round, or after one ends ──
   if (!round || !phase || phase.kind === 'done') {
-    const final = round ? standings(players, answers, round.questions) : null;
+    const final = round ? standings(players, answers, round.questions, round.questions.length, round.questionMs) : null;
     const hostFooter = isHost ? (
       <View style={styles.actions}>
         {!canStart && <Text style={styles.note}>{t('live.waitingPlayers')}</Text>}
@@ -241,9 +241,10 @@ export default function LiveScreen({ navigation, route }: Props) {
   const mine = picks[index];
   const done = round.questions.map((qq, i) => (i < index || (i === index && showAnswer)) && picks[i] !== undefined && isCorrect(qq, picks[i]));
   const answeredCount = answers.filter((a) => a.index === index).length;
-  const pct = phase.kind === 'question' ? phase.msLeft / LIVE_QUESTION_MS : 0;
+  const pct = phase.kind === 'question' ? phase.msLeft / round.questionMs : 0;
+  const secondsLeft = phase.kind === 'question' ? Math.ceil(phase.msLeft / 1000) : 0;
   const checkIn = showAnswer && ((index + 1) % STANDINGS_EVERY === 0 || index === round.questions.length - 1);
-  const rows = checkIn ? standings(players, answers, round.questions, index + 1) : [];
+  const rows = checkIn ? standings(players, answers, round.questions, index + 1, round.questionMs) : [];
   // What this question looks like on this phone: GeoFacts are rebuilt here, in this phone's language
   const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
   const impostor = q.kind === 'impostor' && q.fakeSeed !== undefined ? impostorLayout(q.fakeSeed) : undefined;
@@ -259,7 +260,13 @@ export default function LiveScreen({ navigation, route }: Props) {
   return (
     <Shell styles={styles} onLeave={leave}>
       <ProgressSegments total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />
-      <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
+      {/* The shared clock: a bar that runs down, and the seconds left to answer */}
+      <View style={styles.timerBlock}>
+        <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
+        {!showAnswer && (
+          <Text style={styles.timerText} accessibilityLiveRegion="polite">{t('live.revealIn', { seconds: secondsLeft })}</Text>
+        )}
+      </View>
 
       {promptText ? <Text style={styles.prompt}>{promptText}</Text> : null}
       {flagToShow ? (
@@ -327,7 +334,7 @@ export default function LiveScreen({ navigation, route }: Props) {
       {showAnswer ? (
         <>
           {mine !== undefined && isCorrect(q, mine) && (
-            <Text style={styles.gain}>+{pointsFor(true, answers.find((a) => a.playerId === playerId && a.index === index)?.ms ?? LIVE_QUESTION_MS)}</Text>
+            <Text style={styles.gain}>+{pointsFor(true, answers.find((a) => a.playerId === playerId && a.index === index)?.ms ?? round.questionMs, round.questionMs)}</Text>
           )}
           {checkIn && <StandingsList rows={rows.slice(0, REVEAL_ROWS)} meId={playerId} styles={styles} />}
         </>
@@ -410,7 +417,9 @@ const createStyles = (colors: ThemeColors) => {
     playerMe: { borderColor: colors.accentMark },
     playerName: { ...typography.bodyBold, color: colors.text, maxWidth: 160 },
     playerJoining: { ...typography.body, color: colors.textTertiary },
-    timer: { height: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.track, overflow: 'hidden' },
+    timerBlock: { gap: spacing.xs },
+    timer: { height: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.track, overflow: 'hidden' },
+    timerText: { ...typography.caption, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
     timerFill: { height: '100%', backgroundColor: colors.accentMark },
     flagFrame: {
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.lg,

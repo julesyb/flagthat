@@ -52,6 +52,7 @@ const de: DeepPartial<TranslationStrings> = {
 
   home: {
     quickPlay: 'Schnelles Spiel',
+    pickGame: 'Spiel wählen',
     dayStreak: 'Tage in Folge',
     countries: 'L\u00e4nder',
     factOfDay: 'Fakt des Tages',
@@ -120,6 +121,9 @@ const de: DeepPartial<TranslationStrings> = {
     byTheme: 'Thema',
     timeLimit: 'Zeitlimit',
     timeSuffix: '{t}s',
+    timePerQuestion: 'Zeit pro Frage',
+    secondsUnit: 'Sek.',
+    secondsRange: '{min} bis {max} Sekunden eingeben',
     questions: 'Fragen',
     startQuiz: 'Quiz starten',
     startMode: '{mode} starten',
@@ -504,6 +508,7 @@ const de: DeepPartial<TranslationStrings> = {
     fading: 'Auffrischen',
     learningLevel: 'Am Lernen, {level} von {total}',
     tapHint: 'Tippe auf ein Land, um deinen Stand zu sehen.',
+    noneYet: 'Noch keine',
   },
   categories: {
     all: 'Alle',
@@ -547,6 +552,7 @@ const de: DeepPartial<TranslationStrings> = {
     waiting: 'Warte auf den Gastgeber',
     joining: 'Kommt dazu',
     waitingPlayers: 'Warten, bis alle da sind',
+    revealIn: 'Antworten in {seconds} s',
     start: 'Starten',
     again: 'Nochmal spielen',
     invite: 'Einladen',
