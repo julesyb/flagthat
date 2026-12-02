@@ -354,7 +354,6 @@ const zh: DeepPartial<TranslationStrings> = {
     seeResult: '查看结果',
     playAgain: '再玩一次',
     quizComplete: '测验完成',
-    scoreLine: '你答对了 {total} 题中的 {correct} 题',
     questionOf: '第 {current} 题，共 {total} 题',
     factCount: '{count} 条冷知识',
     catFlags: '国旗',

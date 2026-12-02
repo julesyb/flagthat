@@ -202,6 +202,8 @@ export function renderGeoFact(fact: GeoFact): string {
 export interface GeoQuizQuestion {
   id: string;
   flagId?: string;
+  /** What the question is about; drawn as an icon when there's no flag to show. */
+  category: FactCategory;
   /** How many players will know it. */
   level: FactLevel;
   prompt: string;
@@ -213,6 +215,13 @@ export interface GeoQuizQuestion {
    * the fact and the flag. Absent for plain name-answer questions.
    */
   optionFlags?: string[];
+  /**
+   * Country codes parallel to `options` when the options are countries, so
+   * each name can carry its flag (the player learns the fact and the flag).
+   */
+  optionCountries?: string[];
+  /** The country the fact is about, shown with the takeaway once answered. */
+  laterFlagId?: string;
   /** Index of the correct option within `options`. */
   answerIndex: number;
 }
@@ -239,10 +248,13 @@ function factQuestion(fact: Fact): GeoQuizQuestion {
   return {
     id: `${TRIVIA_PREFIX}${fact.id}`,
     flagId: promptFlag(fact),
+    category: fact.category,
     level: fact.level,
     prompt: content.question,
     options: order.map((i) => content.options[i]),
     optionFlags: flagAnswerable && fact.c ? order.map((i) => fact.c![i]) : undefined,
+    optionCountries: fact.c ? order.map((i) => fact.c![i]) : undefined,
+    laterFlagId: fact.flag ?? fact.c?.[0],
     answerIndex: order.indexOf(0),
   };
 }
@@ -255,10 +267,13 @@ function recipeQuestion(recipe: QuestionRecipe): GeoQuizQuestion {
   return {
     id: recipe.id,
     flagId: built.flagId,
+    category: 'geography',
     level: recipe.level,
     prompt: built.prompt,
     options: order.map((i) => built.options[i]),
     optionFlags: built.countries ? order.map((i) => built.countries![i]) : undefined,
+    optionCountries: built.countries ? order.map((i) => built.countries![i]) : undefined,
+    laterFlagId: built.flagId ?? built.countries?.[0],
     answerIndex: order.indexOf(0),
   };
 }

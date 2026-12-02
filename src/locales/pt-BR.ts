@@ -354,7 +354,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     seeResult: 'Ver resultado',
     playAgain: 'Jogar de novo',
     quizComplete: 'Quiz conclu\u00eddo',
-    scoreLine: 'Voc\u00ea acertou {correct} de {total}',
     questionOf: 'Pergunta {current} de {total}',
     factCount: '{count} curiosidades',
     catFlags: 'Bandeiras',

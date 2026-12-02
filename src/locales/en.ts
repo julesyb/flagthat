@@ -365,7 +365,6 @@ const en = {
     seeResult: 'See result',
     playAgain: 'Play again',
     quizComplete: 'Quiz complete',
-    scoreLine: 'You scored {correct} out of {total}',
     questionOf: 'Question {current} of {total}',
     factCount: '{count} facts',
     catFlags: 'Flags',

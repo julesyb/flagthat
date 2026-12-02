@@ -354,7 +354,6 @@ const fr: DeepPartial<TranslationStrings> = {
     seeResult: 'Voir le r\u00e9sultat',
     playAgain: 'Rejouer',
     quizComplete: 'Quiz termin\u00e9',
-    scoreLine: 'Vous avez obtenu {correct} sur {total}',
     questionOf: 'Question {current} sur {total}',
     factCount: '{count} faits',
     catFlags: 'Drapeaux',
