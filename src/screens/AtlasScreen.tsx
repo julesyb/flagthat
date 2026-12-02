@@ -84,7 +84,7 @@ export default function AtlasScreen({ navigation, route }: Props) {
           <View style={styles.chips}>
             <SegBtn variant="chip" label={t('common.all')} active={region === 'all'} onPress={() => setRegion('all')} />
             {BASELINE_REGIONS.map((r) => (
-              <SegBtn key={r} variant="chip" label={t(`categories.${r}`)} active={region === r} onPress={() => setRegion(r)} />
+              <SegBtn key={r} variant="chip" label={t(`categories.${r}`)} active={region === r} onPress={() => setRegion((cur) => (cur === r ? 'all' : r))} />
             ))}
           </View>
 
@@ -102,7 +102,8 @@ export default function AtlasScreen({ navigation, route }: Props) {
             standings={standings}
             region={region}
             selected={selected}
-            onSelect={setSelected}
+            // A second tap on the same country closes its box; so does tapping the sea
+            onSelect={(id) => setSelected((cur) => (id === null || cur === id ? null : id))}
             labelFor={labelFor}
           />
 
