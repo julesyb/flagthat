@@ -86,6 +86,9 @@ const fr: DeepPartial<TranslationStrings> = {
   setup: {
     flagImpostor: 'Faux drapeau',
     flagImpostorDesc: 'Rep\u00e9rez le faux drapeau',
+    onYourOwn: 'Seul',
+    withFriends: 'Entre amis',
+    friendsHow: "Jouez d'abord, puis envoyez la même partie à vos amis.",
     chooseYourGame: 'Choisissez votre jeu',
     quiz: 'Quiz',
     quizDesc: 'Quiz classique',

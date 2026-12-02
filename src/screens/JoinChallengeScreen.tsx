@@ -18,7 +18,6 @@ import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHist
 import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
-import { ROUND_QUESTION_COUNT } from '../utils/config';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JoinChallenge'>;
 
@@ -187,9 +186,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
               <Text style={styles.subtitle}>{t('challenge.startSubtitle')}</Text>
               <PressableScale
                 style={styles.startButton}
-                onPress={() => navigation.navigate('Game', {
-                  config: { mode: 'medium', category: 'all', questionCount: ROUND_QUESTION_COUNT, displayMode: 'flag', hostChallenge: true },
-                })}
+                onPress={() => navigation.navigate('GameSetup', { withFriends: true })}
                 accessibilityRole="button"
                 accessibilityLabel={t('challenge.startChallenge')}
               >

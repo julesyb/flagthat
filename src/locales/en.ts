@@ -89,6 +89,9 @@ const en = {
   setup: {
     flagImpostor: 'Flag Impostor',
     flagImpostorDesc: 'Spot the fake flag',
+    onYourOwn: 'On your own',
+    withFriends: 'With friends',
+    friendsHow: 'Play first, then send the same round to friends.',
     chooseYourGame: 'Choose your game',
     quiz: 'Quiz',
     quizDesc: 'Classic flag quiz',

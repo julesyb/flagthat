@@ -4,7 +4,7 @@ import { ChallengeData } from '../utils/challengeCode';
 export type RootStackParamList = {
   Onboarding: undefined;
   Home: undefined;
-  GameSetup: { initialMode?: GameMode; initialDifficulty?: 'easy' | 'medium' | 'hard' } | undefined;
+  GameSetup: { initialMode?: GameMode; initialDifficulty?: 'easy' | 'medium' | 'hard'; withFriends?: boolean } | undefined;
   Game: {
     config: GameConfig;
     challenge?: ChallengeData;

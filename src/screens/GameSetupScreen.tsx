@@ -30,6 +30,7 @@ import {
   PuzzleIcon,
   ClockIcon,
   UsersIcon,
+  UserIcon,
   LinkIcon,
   CrosshairIcon,
   ChevronRightIcon,
@@ -55,10 +56,13 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
   { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc', icon: (c, s) => <GlobeIcon size={s} color={c} /> },
   { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (c, s) => <PuzzleIcon size={s} color={c} /> },
   { key: 'timeattack', labelKey: 'setup.timedQuiz', descKey: 'setup.timedQuizDesc', icon: (c, s) => <ClockIcon size={s} color={c} /> },
-  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <UsersIcon size={s} color={c} /> },
+  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <MapIcon size={s} color={c} /> },
   { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
   { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
 ];
+
+/** Games a friend can play from a challenge link. */
+const FRIEND_MODES = new Set<SetupMode>(['quiz', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection']);
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
   { key: 'easy', labelKey: 'common.easy' },
@@ -77,6 +81,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const initialMode = route.params?.initialMode;
 
   const [displayMode, setDisplayMode] = useState<DisplayMode>('flag');
+  // Playing with friends is playing on your own, then sending the same round to them
+  const [withFriends, setWithFriends] = useState(!!route.params?.withFriends);
+  useEffect(() => {
+    if (route.params?.withFriends !== undefined) setWithFriends(route.params.withFriends);
+  }, [route.params?.withFriends]);
   const [setupMode, setSetupMode] = useState<SetupMode>(() => {
     switch (initialMode) {
       case 'easy': case 'medium': case 'hard': return 'quiz';
@@ -169,6 +178,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       ...(difficulty === 'hard' && isQuiz && { autocomplete }),
       ...(showGuessLimit && guessLimit > 0 && { guessLimit }),
       ...((isTimeAttack || isCapitalConnection) && { difficulty }),
+      // Results then leads with Send challenge
+      ...(withFriends && { hostChallenge: true }),
     };
 
     if (isTimeAttack) {
@@ -214,10 +225,20 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const showQuestionCount = !isTimeAttack && !isFlagPuzzle && !isFacts && filterType !== 'theme';
 
+  // With friends, only games a friend can play from a link
+  const visibleModes = withFriends
+    ? SETUP_MODES.filter((m) => FRIEND_MODES.has(m.key))
+    : SETUP_MODES;
+  useEffect(() => {
+    if (withFriends && !FRIEND_MODES.has(setupMode)) setSetupMode('quiz');
+  }, [withFriends, setupMode]);
+
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
-  const startButtonLabel = isQuiz
-    ? t('setup.startQuiz')
-    : t('setup.startMode', { mode: modeLabel });
+  const startButtonLabel = withFriends
+    ? t('challenge.startChallenge')
+    : isQuiz
+      ? t('setup.startQuiz')
+      : t('setup.startMode', { mode: modeLabel });
 
   return (
     <SafeAreaView style={styles.container} {...tabSwipe}>
@@ -230,9 +251,38 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {/* Screen title */}
         <Text style={styles.screenTitle}>{t('setup.chooseYourGame')}</Text>
 
+        {/* Who you play: on your own, or the same round sent to friends */}
+        <View style={styles.whoRow}>
+          <SegBtn
+            label={t('setup.onYourOwn')}
+            active={!withFriends}
+            onPress={() => setWithFriends(false)}
+            trailing={(c) => <UserIcon size={18} color={c} />}
+          />
+          <SegBtn
+            label={t('setup.withFriends')}
+            active={withFriends}
+            onPress={() => setWithFriends(true)}
+            trailing={(c) => <UsersIcon size={18} color={c} />}
+          />
+        </View>
+        {withFriends && (
+          <View style={styles.friendsNote}>
+            <Text style={styles.friendsNoteText}>{t('setup.friendsHow')}</Text>
+            <PressableScale
+              onPress={() => navigation.navigate('JoinChallenge')}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={t('challenge.haveCode')}
+            >
+              <Text style={styles.friendsLink}>{t('challenge.haveCode')}</Text>
+            </PressableScale>
+          </View>
+        )}
+
         {/* Game Mode Grid */}
         <View style={styles.modeGrid}>
-          {SETUP_MODES.map((m) => {
+          {visibleModes.map((m) => {
             const isActive = setupMode === m.key;
             return (
               <PressableScale
@@ -438,6 +488,29 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.title,
     color: colors.text,
     marginBottom: spacing.md,
+  },
+  whoRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  friendsNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    marginTop: -spacing.xs,
+    marginBottom: spacing.md,
+  },
+  friendsNoteText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flexShrink: 1,
+  },
+  friendsLink: {
+    ...typography.captionBold,
+    color: colors.text,
+    textDecorationLine: 'underline',
   },
 
   // Spacing for options card when difficulty section is hidden

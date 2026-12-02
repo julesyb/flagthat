@@ -44,7 +44,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - **Icons**: `IconTile` around every mode/section icon.
 - **Streak**: `StreakPill` - accent dot, number, "day streak".
 - **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`. The row's mark is the one "Correct"; only typed answers, which have no row, get a line below.
-- **Challenge a friend**: one page to start a challenge (10 flags, then Results leads with Send challenge) or join one with a code. Share on Results sends the challenge link wherever the round can be challenged.
+- **Challenge a friend**: playing with friends is playing on your own, then sending the same round. Modes opens with "On your own | With friends"; With friends shows only games a friend can play from a link, sets `hostChallenge`, and Results leads with Send challenge. Home and the Join page open Modes with friends picked; "Have a code?" goes to the Join page. Share on Results sends the challenge link wherever the round can be challenged.
 - **Progress**: `ProgressSegments` - one segment per question (empty, current, right, wrong).
 - **Leaving a game**: every game screen uses `useGameExit` (`src/hooks/useGameExit.ts`) for both finishing (`finish(results)`) and leaving (`exit`). It asks before throwing away answers, scores Daily and friend challenges as they stand, and catches system back. Pass `questionTotal` so Results scores out of the round's real size.
 - **Questions**: `confirmAction` (`src/utils/confirm.ts`) for any yes/no; `shareMessage` (`src/utils/share.ts`) for any share (copies the link where there is no share sheet).

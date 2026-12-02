@@ -160,7 +160,7 @@ export default function HomeScreen({ navigation }: Props) {
       icon: (c, s) => <LinkIcon size={s} color={c} />,
       onPress: () => {
         hapticTap();
-        navigation.navigate('JoinChallenge');
+        navigation.navigate('GameSetup', { withFriends: true });
       },
       a11yLabel: t('challenge.challengeFriend'),
       a11yHint: t('challenge.startTag'),
