@@ -88,6 +88,7 @@ const en = {
 
   // ─── Game Setup ──────────────────────────────────────────
   setup: {
+    changeGame: 'pick another game',
     flagImpostor: 'Flag Impostor',
     flagImpostorDesc: 'Spot the fake flag',
     live: 'Live',

@@ -85,6 +85,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    changeGame: 'elegir otro juego',
     flagImpostor: 'Bandera falsa',
     flagImpostorDesc: 'Detecta la bandera falsa',
     live: 'En directo',

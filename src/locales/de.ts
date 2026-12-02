@@ -85,6 +85,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    changeGame: 'anderes Spiel wählen',
     flagImpostor: 'Flaggen-Hochstapler',
     flagImpostorDesc: 'Erkenne die falsche Flagge',
     live: 'Live',
