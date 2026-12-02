@@ -3,7 +3,7 @@ import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName, factQuestion, impostorLayout, parseLiveSeconds,
+  LiveQuestion, LivePlayer, correctName, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
 } from '../live';
 
 describe('PINs', () => {
@@ -150,6 +150,13 @@ describe('time per question', () => {
     expect(parseLiveSeconds('2')).toBeNull();
     expect(parseLiveSeconds('')).toBeNull();
     expect(parseLiveSeconds('1.5')).toBeNull();
+  });
+
+  it('takes a question count up to what the round can deal', () => {
+    expect(parseWholeNumber('10', 1, 45)).toBe(10);
+    expect(parseWholeNumber('45', 1, 45)).toBe(45);
+    expect(parseWholeNumber('46', 1, 45)).toBeNull();
+    expect(parseWholeNumber('0', 1, 45)).toBeNull();
   });
 
   it('runs the clock and the points on the host time', () => {
