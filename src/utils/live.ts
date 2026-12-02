@@ -14,8 +14,20 @@ import { generateSeededGeoQuiz, GeoQuizQuestion } from '../data/facts';
  * the pure parts (timing, scoring, standings) so they can be unit tested.
  */
 
-/** Time to answer each flag. */
-export const LIVE_QUESTION_MS = 10_000;
+/** Time to answer each question, unless the host sets another. */
+export const LIVE_QUESTION_MS = 15_000;
+/** What the host may set as the time per question, in seconds. */
+export const LIVE_SECONDS_MIN = 3;
+export const LIVE_SECONDS_MAX = 200;
+
+/** A typed time per question in ms, or null when it isn't a whole number in range. */
+export function parseLiveSeconds(input: string): number | null {
+  const text = input.trim();
+  if (!/^\d+$/.test(text)) return null;
+  const n = Number(text);
+  if (n < LIVE_SECONDS_MIN || n > LIVE_SECONDS_MAX) return null;
+  return n * 1000;
+}
 /** Time the answer and standings show before the next flag. */
 export const LIVE_REVEAL_MS = 4_000;
 /** 3, 2, 1 before the first flag. */
@@ -162,9 +174,9 @@ export function isCorrect(q: LiveQuestion, choice: string): boolean {
 }
 
 /** Faster right answers score more; wrong or missing answers score nothing. */
-export function pointsFor(correct: boolean, ms: number): number {
+export function pointsFor(correct: boolean, ms: number, questionMs: number = LIVE_QUESTION_MS): number {
   if (!correct) return 0;
-  const left = Math.max(0, Math.min(1, 1 - ms / LIVE_QUESTION_MS));
+  const left = Math.max(0, Math.min(1, 1 - ms / questionMs));
   return Math.round(LIVE_MAX_POINTS / 2 + (LIVE_MAX_POINTS / 2) * left);
 }
 
@@ -175,21 +187,21 @@ export type LivePhase =
   | { kind: 'done' };
 
 /** Where a round is, given when it started on this phone. */
-export function phaseAt(now: number, startedAt: number, count: number): LivePhase {
+export function phaseAt(now: number, startedAt: number, count: number, questionMs: number = LIVE_QUESTION_MS): LivePhase {
   const t = now - startedAt;
   if (t < LIVE_COUNTDOWN_MS) return { kind: 'countdown', msLeft: LIVE_COUNTDOWN_MS - t };
-  const slot = LIVE_QUESTION_MS + LIVE_REVEAL_MS;
+  const slot = questionMs + LIVE_REVEAL_MS;
   const tq = t - LIVE_COUNTDOWN_MS;
   const index = Math.floor(tq / slot);
   if (index >= count) return { kind: 'done' };
   const inSlot = tq - index * slot;
-  if (inSlot < LIVE_QUESTION_MS) return { kind: 'question', index, msLeft: LIVE_QUESTION_MS - inSlot, msIn: inSlot };
+  if (inSlot < questionMs) return { kind: 'question', index, msLeft: questionMs - inSlot, msIn: inSlot };
   return { kind: 'reveal', index, msLeft: slot - inSlot };
 }
 
 /** Milliseconds from the start of the round to the end of the last reveal. */
-export function roundLengthMs(count: number): number {
-  return LIVE_COUNTDOWN_MS + count * (LIVE_QUESTION_MS + LIVE_REVEAL_MS);
+export function roundLengthMs(count: number, questionMs: number = LIVE_QUESTION_MS): number {
+  return LIVE_COUNTDOWN_MS + count * (questionMs + LIVE_REVEAL_MS);
 }
 
 export interface Standing {
@@ -208,7 +220,9 @@ export interface Standing {
  * Standings after the given number of revealed questions. Only the first
  * answer a player gives to each question counts.
  */
-export function standings(players: LivePlayer[], answers: LiveAnswer[], questions: LiveQuestion[], upTo = questions.length): Standing[] {
+export function standings(
+  players: LivePlayer[], answers: LiveAnswer[], questions: LiveQuestion[], upTo = questions.length, questionMs: number = LIVE_QUESTION_MS,
+): Standing[] {
   const seen = new Set<string>();
   const rows = new Map<string, Standing & { rightMsTotal: number; wrongMsTotal: number }>();
   for (const p of players) rows.set(p.id, { player: p, points: 0, right: 0, answered: 0, avgRightMs: null, avgWrongMs: null, rank: 0, rightMsTotal: 0, wrongMsTotal: 0 });
@@ -222,7 +236,7 @@ export function standings(players: LivePlayer[], answers: LiveAnswer[], question
     if (!row || !q) continue;
     const right = isCorrect(q, a.choice);
     row.answered += 1;
-    row.points += pointsFor(right, a.ms);
+    row.points += pointsFor(right, a.ms, questionMs);
     if (right) { row.right += 1; row.rightMsTotal += a.ms; } else { row.wrongMsTotal += a.ms; }
   }
   const list = [...rows.values()]

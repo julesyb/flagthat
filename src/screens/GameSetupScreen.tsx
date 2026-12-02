@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePreventRemove } from '@react-navigation/native';
-import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
+import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   GameMode,
@@ -48,7 +48,7 @@ import {
   GUESS_LIMIT_OPTIONS,
   UNLIMITED_QUESTIONS,
 } from '../utils/config';
-import { LIVE_ROUND_SIZE } from '../utils/live';
+import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds } from '../utils/live';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
@@ -130,6 +130,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Default is always 10 cards.
   const [questionCount, setQuestionCount] = useState(10);
   const [liveCount, setLiveCount] = useState<number>(LIVE_ROUND_SIZE);
+  // Live: seconds per question, typed; 15 to start
+  const [liveSecondsText, setLiveSecondsText] = useState(String(LIVE_QUESTION_MS / 1000));
   const [questionCountAll, setQuestionCountAll] = useState(false);
   const [timeLimit, setTimeLimit] = useState(60);
   // Region or theme, read from the one chosen
@@ -180,7 +182,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : setupMode;
       // Live rounds use the region (where the game has one) and a short question count
       const category = isImpostor || isFacts ? 'all' : selectedCategory;
-      navigation.navigate('Live', { host: true, config: { mode: liveMode, category, questionCount: liveQuestions } });
+      navigation.navigate('Live', { host: true, config: { mode: liveMode, category, questionCount: liveQuestions, questionMs: liveQuestionMs ?? LIVE_QUESTION_MS } });
       return;
     }
     if (isFacts) {
@@ -255,6 +257,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const liveMaxCount = isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
   const liveCountOptions = LIVE_QUESTION_COUNTS.filter((n) => n <= liveMaxCount);
   // The pick, or the most the region allows when the pick no longer fits
+  const liveQuestionMs = parseLiveSeconds(liveSecondsText);
   const liveQuestions = liveCount <= liveMaxCount ? liveCount : (liveCountOptions[liveCountOptions.length - 1] ?? liveMaxCount);
   useEffect(() => {
     if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
@@ -268,6 +271,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const showQuestionCount = !isTimeAttack && !isFlagPuzzle && !isFacts && filterType !== 'theme';
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
+  // A live game needs a time per question in range
+  const canStart = !isLive || liveQuestionMs !== null;
   const startButtonLabel = isLive
     ? t('live.create')
     : friends
@@ -423,6 +428,23 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             ))}
             <SegBtn variant="compact" label={String(availableFlags)} active={questionCountAll} onPress={() => setQuestionCountAll(true)} accessibilityLabel={t('common.allQuestions')} />
           </SegTrack>) });
+          // Live: how long everyone has to answer each question, typed in seconds
+          if (isLive) rows.push({ key: 'liveTime', label: t('setup.timePerQuestion'), node: (
+            <View style={styles.secondsBox}>
+              <TextInput
+                style={[styles.secondsInput, liveQuestionMs === null && styles.secondsInputBad]}
+                value={liveSecondsText}
+                onChangeText={(v) => setLiveSecondsText(v.replace(/[^0-9]/g, '').slice(0, 3))}
+                keyboardType="number-pad"
+                inputMode="numeric"
+                maxLength={3}
+                selectTextOnFocus
+                accessibilityLabel={t('setup.timePerQuestion')}
+                accessibilityHint={t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
+              />
+              <Text style={styles.secondsUnit}>{t('setup.secondsUnit')}</Text>
+            </View>
+          ) });
           // Live: how many questions, everyone plays the same number
           if (isLive && liveCountOptions.length > 0) rows.push({ key: 'liveQuestions', label: t('setup.questions'), node: <SegTrack>{liveCountOptions.map((n) => (
             <SegBtn variant="compact"
@@ -448,6 +470,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                   <ConfigRow key={r.key} label={r.label} compact showDivider={i > 0}>{r.node}</ConfigRow>
                 ))}
               </ConfigCard>
+              {isLive && liveQuestionMs === null && (
+                <Text style={styles.secondsError} accessibilityLiveRegion="polite">
+                  {t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
+                </Text>
+              )}
             </>
           );
         })()}
@@ -463,12 +490,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       {step === 'setup' && <View style={styles.startButtonWrap}>
         <ScreenContainer>
           <PressableScale
-            style={styles.startButton}
+            style={[styles.startButton, !canStart && styles.startButtonOff]}
             onPress={startGame}
+            disabled={!canStart}
             accessibilityRole="button"
             accessibilityLabel={startButtonLabel}
+            accessibilityState={{ disabled: !canStart }}
           >
-            <Text style={styles.startButtonText}>{startButtonLabel}</Text>
+            <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
           </PressableScale>
         </ScreenContainer>
       </View>}
@@ -591,4 +620,22 @@ const createStyles = (colors: ThemeColors) => {
   startButtonText: {
     ...btn.primaryText,
   },
+  startButtonOff: { ...btn.disabled },
+  startButtonTextOff: { ...btn.disabledText },
+  secondsBox: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  secondsInput: {
+    ...typography.captionBold,
+    color: colors.text,
+    textAlign: 'center',
+    width: 56,
+    minHeight: 32,
+    paddingVertical: spacing.xxs,
+    borderWidth: 1,
+    borderColor: colors.lineControl,
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.surface,
+  },
+  secondsInputBad: { borderColor: colors.error },
+  secondsUnit: { ...typography.caption, color: colors.textSecondary },
+  secondsError: { ...typography.caption, color: colors.errorText, marginTop: spacing.xs },
 }); };

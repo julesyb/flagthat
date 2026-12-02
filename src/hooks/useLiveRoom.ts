@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { LiveAnswer, LivePlayer, LiveQuestion, roundLengthMs } from '../utils/live';
+import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, roundLengthMs } from '../utils/live';
 
 /** Seconds a guest waits for a host before the PIN is called out as empty. */
 const HOST_WAIT_MS = 6000;
@@ -9,6 +9,8 @@ const HOST_WAIT_MS = 6000;
 interface RoundState {
   id: string;
   questions: LiveQuestion[];
+  /** Time to answer each question, set by the host. */
+  questionMs: number;
   /** When the round started, on this phone's clock. */
   startedAt: number;
 }
@@ -16,6 +18,8 @@ interface RoundState {
 interface RoundMessage {
   id: string;
   questions: LiveQuestion[];
+  /** Missing from older hosts: they used the default. */
+  questionMs?: number;
   /** How long ago the round started, so late joiners land on the same flag. */
   elapsedMs: number;
   answers: LiveAnswer[];
@@ -69,7 +73,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     };
 
     const applyRound = (msg: RoundMessage) => {
-      const next = { id: msg.id, questions: msg.questions, startedAt: Date.now() - msg.elapsedMs };
+      const next = { id: msg.id, questions: msg.questions, questionMs: msg.questionMs ?? LIVE_QUESTION_MS, startedAt: Date.now() - msg.elapsedMs };
       setRound((cur) => (cur && cur.id === msg.id ? cur : next));
       setAnswers((cur) => {
         // A new round clears old answers; a resync merges what was missed
@@ -85,11 +89,11 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         syncPlayers();
         // The host brings anyone who joins mid-round up to date
         const r = roundRef.current;
-        if (self.host && r && Date.now() - r.startedAt < roundLengthMs(r.questions.length)) {
+        if (self.host && r && Date.now() - r.startedAt < roundLengthMs(r.questions.length, r.questionMs)) {
           channel.send({
             type: 'broadcast',
             event: 'round',
-            payload: { id: r.id, questions: r.questions, elapsedMs: Date.now() - r.startedAt, answers: answersRef.current } satisfies RoundMessage,
+            payload: { id: r.id, questions: r.questions, questionMs: r.questionMs, elapsedMs: Date.now() - r.startedAt, answers: answersRef.current } satisfies RoundMessage,
           });
         }
       })
@@ -136,14 +140,14 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
   }, [meId, meName, meHost]);
 
   /** Host: deal a round to everyone in the room. */
-  const startRound = useCallback((questions: LiveQuestion[]) => {
+  const startRound = useCallback((questions: LiveQuestion[], questionMs: number = LIVE_QUESTION_MS) => {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     setAnswers([]);
-    setRound({ id, questions, startedAt: Date.now() });
+    setRound({ id, questions, questionMs, startedAt: Date.now() });
     channelRef.current?.send({
       type: 'broadcast',
       event: 'round',
-      payload: { id, questions, elapsedMs: 0, answers: [] } satisfies RoundMessage,
+      payload: { id, questions, questionMs, elapsedMs: 0, answers: [] } satisfies RoundMessage,
     });
   }, []);
 
