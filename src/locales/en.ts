@@ -127,6 +127,7 @@ const en = {
     secondsUnit: 'sec',
     secondsRange: 'Enter {min} to {max} seconds',
     questionsRange: 'Enter 1 to {max} questions',
+    livesRange: 'Enter 1 to {max} lives',
     questions: 'Questions',
     startQuiz: 'Start quiz',
     startMode: 'Start {mode}',

@@ -124,6 +124,7 @@ const zh: DeepPartial<TranslationStrings> = {
     secondsUnit: '秒',
     secondsRange: '请输入 {min} 到 {max} 秒',
     questionsRange: '请输入 1 到 {max} 道题',
+    livesRange: '请输入 1 到 {max} 条命',
     questions: '\u9898\u6570',
     startQuiz: '\u5f00\u59cb\u7b54\u9898',
     startMode: '\u5f00\u59cb{mode}',

@@ -38,11 +38,10 @@ import {
   MapIcon,
 } from '../components/Icons';
 import {
-  SETUP_QUESTION_COUNTS,
   FLAGPUZZLE_TIMES,
   TIMEATTACK_TIMES,
   DEFAULT_GUESS_LIMIT,
-  GUESS_LIMIT_OPTIONS,
+  MAX_LIVES,
   UNLIMITED_QUESTIONS,
 } from '../utils/config';
 import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds, parseWholeNumber } from '../utils/live';
@@ -124,18 +123,19 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   });
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   // Default is always 10 cards.
-  const [questionCount, setQuestionCount] = useState(10);
+  // Typed like the live rules: questions start at 10, lives at 3 (or none with the ∞ button)
+  const [questionText, setQuestionText] = useState('10');
   // Live: how many questions, typed; 10 to start
   const [liveCountText, setLiveCountText] = useState(String(LIVE_ROUND_SIZE));
   // Live: seconds per question, typed; 15 to start
   const [liveSecondsText, setLiveSecondsText] = useState(String(LIVE_QUESTION_MS / 1000));
-  const [questionCountAll, setQuestionCountAll] = useState(false);
   const [timeLimit, setTimeLimit] = useState(60);
   // Region or theme, read from the one chosen
   const filterType: CategoryType | null = selectedCategory === 'all'
     ? null
     : CATEGORIES.find((c) => c.id === selectedCategory)?.type ?? null;
-  const [guessLimit, setGuessLimit] = useState(DEFAULT_GUESS_LIMIT);
+  const [livesText, setLivesText] = useState(String(DEFAULT_GUESS_LIMIT));
+  const [livesUnlimited, setLivesUnlimited] = useState(false);
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
 
@@ -171,7 +171,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const handleCategorySelect = (catId: CategoryId) => {
     setSelectedCategory(catId);
     // A theme is played in full
-    if (CATEGORIES.find((c) => c.id === catId)?.type === 'theme') setQuestionCountAll(true);
+    if (CATEGORIES.find((c) => c.id === catId)?.type === 'theme') setQuestionText(String(getCategoryCount(catId)));
   };
 
   const startGame = () => {
@@ -187,9 +187,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       navigation.navigate('GeoFacts', { tab: 'quiz', ...(friends && { hostChallenge: true }) });
       return;
     }
-    const effectiveQuestionCount = questionCountAll
-      ? getCategoryCount(selectedCategory)
-      : questionCount;
+    const effectiveQuestionCount = soloQuestions ?? Math.min(10, availableFlags);
 
     const config: GameConfig = {
       mode: resolvedMode,
@@ -198,7 +196,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       ...(showMapToggle && { displayMode }),
       ...(hasTimeLimit && { timeLimit }),
       ...(difficulty === 'hard' && isQuiz && { autocomplete }),
-      ...(showGuessLimit && guessLimit > 0 && { guessLimit }),
+      ...(showGuessLimit && !livesUnlimited && soloLives && { guessLimit: soloLives }),
       ...((isTimeAttack || isCapitalConnection) && { difficulty }),
       // Results then leads with Send challenge
       ...(friends && { hostChallenge: true }),
@@ -249,15 +247,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       setSelectedCategory('all');
     }
   }, [isNeighbors, selectedCategory]);
-  const questionCountOptions = SETUP_QUESTION_COUNTS.filter((n) => n < availableFlags);
+  // Solo: typed questions (1 up to what the region or theme has) and lives (1 to 99)
+  const soloQuestions = parseWholeNumber(questionText, 1, availableFlags);
+  const soloLives = parseWholeNumber(livesText, 1, MAX_LIVES);
   // Live: never more questions than the picked region can deal (Impostor uses three flags a round)
   const liveMaxCount = isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
   // The pick, or the most the region allows when the pick no longer fits
   const liveQuestionMs = parseLiveSeconds(liveSecondsText);
   const liveQuestions = parseWholeNumber(liveCountText, 1, liveMaxCount);
-  useEffect(() => {
-    if (!questionCountAll && questionCount >= availableFlags) setQuestionCountAll(true);
-  }, [availableFlags, questionCount, questionCountAll]);
 
   // The same questions every time: game, who, how, rules. Where you came from only preselects.
   const canPlayFriends = FRIEND_MODES.has(setupMode);
@@ -268,7 +265,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
   // A live game needs a time per question in range
-  const canStart = !isLive || (liveQuestionMs !== null && liveQuestions !== null);
+  const showsSoloQuestions = showQuestionCount || (hasTimeLimit && isFlagPuzzle);
+  const canStart = isLive
+    ? liveQuestionMs !== null && liveQuestions !== null
+    : (!showsSoloQuestions || soloQuestions !== null) && (!showGuessLimit || livesUnlimited || soloLives !== null);
   const startButtonLabel = isLive
     ? t('live.create')
     : friends
@@ -389,16 +389,27 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <SegBtn variant="compact" label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
             <SegBtn variant="compact" label={t('setup.displayMap')} icon={(c, sz) => <MapIcon size={sz} color={c} />} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
           </SegTrack>) });
-          if (!isLive && showGuessLimit) rows.push({ key: 'lives', label: t('setup.lives'), node: <SegTrack>{GUESS_LIMIT_OPTIONS.map((v) => (
-            <SegBtn variant="compact"
-              key={v}
-              label={v === 0 ? t('setup.unlimited') : String(v)}
-              icon={v === 0 ? (c, sz) => <InfinityIcon size={sz} color={c} /> : undefined}
-              active={guessLimit === v}
-              onPress={() => setGuessLimit(v)}
-              accessibilityLabel={v === 0 ? `${t('setup.lives')}: ${t('setup.unlimited')}` : `${t('setup.lives')}: ${v}`}
-            />
-          ))}</SegTrack> });
+          if (!isLive && showGuessLimit) rows.push({ key: 'lives', label: t('setup.lives'), node: (
+            <View style={styles.livesRow}>
+              <NumberBox
+                value={livesUnlimited ? '' : livesText}
+                onChange={(v) => { setLivesText(v); setLivesUnlimited(false); }}
+                invalid={!livesUnlimited && soloLives === null}
+                accessibilityLabel={t('setup.lives')}
+                accessibilityHint={t('setup.livesRange', { max: MAX_LIVES })}
+                maxDigits={2}
+              />
+              <SegTrack>
+                <SegBtn variant="compact"
+                  label={t('setup.unlimited')}
+                  icon={(c, sz) => <InfinityIcon size={sz} color={c} />}
+                  active={livesUnlimited}
+                  onPress={() => setLivesUnlimited((u) => !u)}
+                  accessibilityLabel={`${t('setup.lives')}: ${t('setup.unlimited')}`}
+                />
+              </SegTrack>
+            </View>
+          ) });
           if (!isLive && hasTimeLimit) rows.push({ key: 'time', label: t('setup.timeLimit'), node: <SegTrack>{getTimeLimitOptions().map((seconds) => (
             <SegBtn variant="compact"
               key={seconds}
@@ -409,18 +420,15 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             />
           ))}</SegTrack> });
           // Question count: never more than the chosen region or theme has
-          if (!isLive && (showQuestionCount || (hasTimeLimit && isFlagPuzzle))) rows.push({ key: 'questions', label: t('setup.questions'), node: (<SegTrack>
-            {questionCountOptions.map((count) => (
-              <SegBtn variant="compact"
-                key={count}
-                label={String(count)}
-                active={!questionCountAll && questionCount === count}
-                onPress={() => { setQuestionCount(count); setQuestionCountAll(false); }}
-                accessibilityLabel={t('common.nQuestions', { n: count })}
-              />
-            ))}
-            <SegBtn variant="compact" label={String(availableFlags)} active={questionCountAll} onPress={() => setQuestionCountAll(true)} accessibilityLabel={t('common.allQuestions')} />
-          </SegTrack>) });
+          if (!isLive && (showQuestionCount || (hasTimeLimit && isFlagPuzzle))) rows.push({ key: 'questions', label: t('setup.questions'), node: (
+            <NumberBox
+              value={questionText}
+              onChange={setQuestionText}
+              invalid={soloQuestions === null}
+              accessibilityLabel={t('setup.questions')}
+              accessibilityHint={t('setup.questionsRange', { max: availableFlags })}
+            />
+          ) });
           // Live: how long everyone has to answer each question, and how many questions, both typed
           if (isLive) rows.push({ key: 'liveTime', label: t('setup.timePerQuestion'), node: (
             <NumberBox
@@ -459,6 +467,16 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               {isLive && liveQuestionMs === null && (
                 <Text style={styles.ruleError} accessibilityLiveRegion="polite">
                   {t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
+                </Text>
+              )}
+              {!isLive && showsSoloQuestions && soloQuestions === null && (
+                <Text style={styles.ruleError} accessibilityLiveRegion="polite">
+                  {t('setup.questionsRange', { max: availableFlags })}
+                </Text>
+              )}
+              {!isLive && showGuessLimit && !livesUnlimited && soloLives === null && (
+                <Text style={styles.ruleError} accessibilityLiveRegion="polite">
+                  {t('setup.livesRange', { max: MAX_LIVES })}
                 </Text>
               )}
               {isLive && liveQuestions === null && (
@@ -629,5 +647,6 @@ const createStyles = (colors: ThemeColors) => {
   },
   startButtonOff: { ...btn.disabled },
   startButtonTextOff: { ...btn.disabledText },
+  livesRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   ruleError: { ...typography.caption, color: colors.errorText, marginTop: spacing.xs },
 }); };

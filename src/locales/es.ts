@@ -124,6 +124,7 @@ const es: DeepPartial<TranslationStrings> = {
     secondsUnit: 's',
     secondsRange: 'Introduce de {min} a {max} segundos',
     questionsRange: 'Introduce de 1 a {max} preguntas',
+    livesRange: 'Introduce de 1 a {max} vidas',
     questions: 'Preguntas',
     startQuiz: 'Iniciar quiz',
     startMode: 'Iniciar {mode}',

@@ -124,6 +124,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     secondsUnit: 's',
     secondsRange: 'Digite de {min} a {max} segundos',
     questionsRange: 'Digite de 1 a {max} perguntas',
+    livesRange: 'Digite de 1 a {max} vidas',
     questions: 'Perguntas',
     startQuiz: 'Iniciar quiz',
     startMode: 'Iniciar {mode}',
