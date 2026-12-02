@@ -4,7 +4,7 @@ import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons } from '../utils/theme';
+import { spacing, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { getTotalFlagCount, getCategoryCount } from '../data';
@@ -371,16 +371,24 @@ export default function HomeScreen({ navigation }: Props) {
               style={styles.atlasCard}
               onPress={() => navigation.navigate('Stats')}
               accessibilityRole="button"
-              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}% ${t('home.atlasMastered')}`}
+              accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}%`}
               accessibilityHint={t('a11y.opensStats')}
             >
-              <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
               <View style={styles.atlasTop}>
+                <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>
                 <Text style={styles.atlasPct}>{atlas.overall}%</Text>
-                <Text style={styles.atlasCaption}>
-                  {atlas.started ? t('home.atlasMastered') : t('home.atlasEmpty')}
-                </Text>
               </View>
+              {/* One bar for the whole world, 0 to 100% */}
+              <View style={styles.atlasMainTrack}>
+                <View style={[styles.atlasFill, { width: `${atlas.overall}%` }]} />
+              </View>
+              <Text style={styles.atlasCaption}>
+                {!atlas.started
+                  ? t('home.atlasEmpty')
+                  : atlas.fading > 0
+                    ? t('home.atlasFading', { count: atlas.fading })
+                    : t('home.atlasHow')}
+              </Text>
               <View style={styles.atlasRegions}>
                 {atlas.regions.map((r) => (
                   <View key={r.id} style={styles.atlasRegion}>
@@ -693,14 +701,18 @@ const createStyles = (colors: ThemeColors) => {
   atlasTop: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: spacing.sm,
+    justifyContent: 'space-between',
   },
   atlasPct: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.display,
-    lineHeight: Math.round(fontSize.display * 1.05),
+    ...typography.heading,
     color: colors.text,
     fontVariant: ['tabular-nums'],
+  },
+  atlasMainTrack: {
+    height: 10,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.track,
+    overflow: 'hidden',
   },
   atlasCaption: {
     ...typography.caption,

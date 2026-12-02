@@ -35,3 +35,47 @@ describe('atlas', () => {
     expect(weakestRegion(computeAtlas(stats))).toBe('oceania');
   });
 });
+
+describe('flag levels fade without practice', () => {
+  const { flagLevel } = jest.requireActual('../atlas') as typeof import('../atlas');
+  const { FADE_STEP_MS } = jest.requireActual('../config') as typeof import('../config');
+  const now = Date.UTC(2026, 11, 2);
+  const at = (stepsAgo: number, extraMs = 0) => now - stepsAgo * FADE_STEP_MS - extraMs;
+
+  it('counts right answers in a row up to known', () => {
+    expect(flagLevel({ rightStreak: 1, right: 1, wrong: 0, lastRightAt: now }, now)).toBe(1);
+    expect(flagLevel({ rightStreak: 3, right: 3, wrong: 0, lastRightAt: now }, now)).toBe(3);
+    expect(flagLevel({ rightStreak: 7, right: 7, wrong: 0, lastRightAt: now }, now)).toBe(3);
+  });
+
+  it('drops one level per step without a right answer, down to forgotten', () => {
+    const known = (lastRightAt: number) => ({ rightStreak: 3, right: 3, wrong: 0, lastRightAt });
+    expect(flagLevel(known(at(0, 1000)), now)).toBe(3);
+    expect(flagLevel(known(at(1)), now)).toBe(2);
+    expect(flagLevel(known(at(2)), now)).toBe(1);
+    expect(flagLevel(known(at(3)), now)).toBe(0);
+    expect(flagLevel(known(at(10)), now)).toBe(0);
+  });
+
+  it('long streaks bank extra steps before fading', () => {
+    expect(flagLevel({ rightStreak: 5, right: 5, wrong: 0, lastRightAt: at(2) }, now)).toBe(3);
+    expect(flagLevel({ rightStreak: 5, right: 5, wrong: 0, lastRightAt: at(3) }, now)).toBe(2);
+  });
+
+  it('a miss resets the flag', () => {
+    expect(flagLevel({ rightStreak: 0, right: 9, wrong: 1, lastRightAt: now }, now)).toBe(0);
+  });
+
+  it('the atlas moves from the first right answer and shows fading flags', () => {
+    const { computeAtlas } = jest.requireActual('../atlas') as typeof import('../atlas');
+    const fresh = computeAtlas({ fr: { rightStreak: 1, right: 1, wrong: 0, lastRightAt: now } }, now);
+    const known = computeAtlas({ fr: { rightStreak: 3, right: 3, wrong: 0, lastRightAt: now } }, now);
+    const faded = computeAtlas({ fr: { rightStreak: 3, right: 3, wrong: 0, lastRightAt: at(1) } }, now);
+    const europe = (a: typeof fresh) => a.regions.find((r) => r.id === 'europe')!.pct;
+    expect(europe(fresh)).toBeGreaterThan(0);
+    expect(europe(known)).toBeGreaterThan(europe(fresh));
+    expect(known.mastered).toBe(1);
+    expect(faded.mastered).toBe(0);
+    expect(faded.fading).toBe(1);
+  });
+});
