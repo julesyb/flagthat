@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ScrollView, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ActivityIndicator, useWindowDimensions, KeyboardAvoidingView, Platform } from 'react-native';
+import AnswerSuggestions from '../components/AnswerSuggestions';
+import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -47,7 +49,9 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   const { width: screenWidth } = useWindowDimensions();
 
   // Responsive flag dimensions
-  const flagWidth = Math.min(screenWidth - spacing.lg * 2, 320);
+  // While typing, the flag shrinks so the box and suggestions stay above the keyboard
+  const keyboardUp = useKeyboardVisible();
+  const flagWidth = Math.round(Math.min(screenWidth - spacing.lg * 2, 320) * (keyboardUp ? 0.6 : 1));
   const flagHeight = Math.round(flagWidth / FLAG_ASPECT);
   const tileW = flagWidth / GRID_COLS;
   const tileH = flagHeight / GRID_ROWS;
@@ -335,6 +339,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
         }
       />
 
+      <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Animated.View
         style={[
           styles.questionContainer,
@@ -381,6 +386,10 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
 
         <View style={styles.inputArea}>
           <View style={styles.inputContainer}>
+            {/* Suggestions sit above the box, where the keyboard can't cover them */}
+            {showSuggestions && !showFeedback && (
+              <AnswerSuggestions items={suggestions.map((name) => ({ key: name, label: name }))} onPick={handleSuggestionSelect} />
+            )}
             <TextInput
               style={styles.textInput}
               value={textInput}
@@ -392,6 +401,9 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
               placeholderTextColor={colors.textTertiary}
               autoCapitalize="words"
               autoCorrect={false}
+              spellCheck={false}
+              autoComplete="off"
+              textContentType="none"
               returnKeyType="done"
               onSubmitEditing={handleSubmit}
               editable={!showFeedback}
@@ -412,24 +424,6 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
             </PressableScale>
           </View>
 
-          {showSuggestions && suggestions.length > 0 && !showFeedback && (
-            <ScrollView
-              style={styles.suggestionsContainer}
-              keyboardShouldPersistTaps="handled"
-            >
-              {suggestions.map((name) => (
-                <PressableScale haptic={false}
-                  key={name}
-                  style={styles.suggestionItem}
-                  onPress={() => handleSuggestionSelect(name)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('a11y.selectCountry', { name })}
-                >
-                  <Text style={styles.suggestionText}>{name}</Text>
-                </PressableScale>
-              ))}
-            </ScrollView>
-          )}
         </View>
 
         {showFeedback && (
@@ -453,6 +447,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
           </View>
         )}
       </Animated.View>
+      </KeyboardAvoidingView>
       </ScreenContainer>
     </SafeAreaView>
   );
@@ -461,6 +456,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
 const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);
   return StyleSheet.create({
+  kbArea: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.background },
   loadingContainer: {
     flex: 1,
@@ -534,6 +530,8 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.md,
   },
   textInput: {
+    outlineWidth: 0,
+    outlineStyle: 'solid', // no browser focus ring; the caret shows focus
     backgroundColor: colors.surface,
     padding: spacing.lg,
     ...typography.body,
@@ -552,25 +550,6 @@ const createStyles = (colors: ThemeColors) => {
   disabledText: { ...btn.disabledText },
   submitButtonText: {
     ...btn.primaryText,
-  },
-  suggestionsContainer: {
-    maxHeight: 200,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineControl,
-    borderTopWidth: 0,
-    borderBottomLeftRadius: borderRadius.md,
-    borderBottomRightRadius: borderRadius.md,
-  },
-  suggestionItem: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  suggestionText: {
-    ...typography.body,
-    color: colors.text,
   },
   feedbackContainer: {
     marginTop: spacing.lg,

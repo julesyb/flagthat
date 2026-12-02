@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import AnswerSuggestions from '../components/AnswerSuggestions';
+import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import PressableScale from '../components/PressableScale';
 import AnswerMark from '../components/AnswerMark';
 import ProgressSegments from '../components/ProgressSegments';
@@ -153,6 +155,7 @@ export default function GameScreen({ route, navigation }: Props) {
   // The Home flag was answered by choice, so question 1 shows its options even in hard mode
   const isOpeningQuestion = !!opening && currentIndex === 0 && currentQuestion?.flag.id === opening.question.flag.id;
   const typing = isHard && !isOpeningQuestion;
+  const keyboardUp = useKeyboardVisible();
 
   const categoryCountryNames = useMemo(
     () => getFlagsForCategory(config.category).map((f) => f.name).sort(),
@@ -352,13 +355,14 @@ export default function GameScreen({ route, navigation }: Props) {
         }
       />
 
+      <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Animated.View
         style={[
           styles.questionContainer,
           { opacity: fadeAnim },
         ]}
       >
-        <View style={styles.flagContainer}>
+        <View style={[styles.flagContainer, typing && keyboardUp && styles.flagContainerSmall]}>
           {isMapMode ? (
             <MapImage countryCode={currentQuestion.flag.id} size="hero" />
           ) : (
@@ -379,6 +383,11 @@ export default function GameScreen({ route, navigation }: Props) {
 
         {typing ? (
           <View style={styles.inputContainer}>
+            {/* Suggestions sit above the box, where the keyboard can't cover them */}
+            <AnswerSuggestions
+              items={suggestions.map((pair) => ({ key: pair.english, label: pair.display }))}
+              onPick={handleSelectSuggestion}
+            />
             <TextInput
               style={styles.textInput}
               value={textInput}
@@ -387,31 +396,14 @@ export default function GameScreen({ route, navigation }: Props) {
               placeholderTextColor={colors.textTertiary}
               autoCapitalize="words"
               autoCorrect={false}
+              spellCheck={false}
+              autoComplete="off"
+              textContentType="none"
               returnKeyType="done"
               onSubmitEditing={handleSubmitHard}
               editable={!showFeedback}
               accessibilityLabel={t('game.typePlaceholder')}
             />
-            {suggestions.length > 0 && (
-              <ScrollView
-                style={styles.suggestionsContainer}
-                keyboardShouldPersistTaps="handled"
-                nestedScrollEnabled
-              >
-                {suggestions.map((pair) => (
-                  <PressableScale haptic={false}
-                    key={pair.english}
-                    style={styles.suggestionItem}
-                    onPress={() => handleSelectSuggestion(pair.english)}
-                    accessibilityRole="button"
-                    accessibilityLabel={pair.display}
-                    accessibilityHint={t('a11y.selectAnswer')}
-                  >
-                    <Text style={styles.suggestionText}>{pair.display}</Text>
-                  </PressableScale>
-                ))}
-              </ScrollView>
-            )}
             <PressableScale
               style={[
                 styles.submitButton,
@@ -511,6 +503,7 @@ export default function GameScreen({ route, navigation }: Props) {
           </View>
         )}
       </Animated.View>
+      </KeyboardAvoidingView>
       </ScreenContainer>
       {learnPick !== null && (
         <LearnCard
@@ -605,6 +598,9 @@ const createStyles = (colors: ThemeColors) => {
     maxWidth: layout.maxFlagWidth,
     marginBottom: spacing.md,
   },
+  // While typing, the flag shrinks so the box and suggestions stay above the keyboard
+  flagContainerSmall: { width: '55%' },
+  kbArea: { flex: 1 },
   questionText: {
     ...typography.caption,
     color: colors.textTertiary,
@@ -666,24 +662,9 @@ const createStyles = (colors: ThemeColors) => {
   inputContainer: {
     gap: spacing.md,
   },
-  suggestionsContainer: {
-    maxHeight: 200,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: borderRadius.md,
-  },
-  suggestionItem: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  suggestionText: {
-    ...typography.body,
-    color: colors.text,
-  },
   textInput: {
+    outlineWidth: 0,
+    outlineStyle: 'solid', // no browser focus ring; the caret shows focus
     backgroundColor: colors.surface,
     padding: spacing.lg,
     ...typography.body,
