@@ -305,6 +305,11 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: 'Banderas',
+    secFacts: 'Datos',
+    secCapitals: 'Capitales',
+    secNeighbours: 'Vecinos',
+    noNeighbours: 'Sin fronteras terrestres',
     title: 'Explorar',
     countriesLabel: 'pa\u00edses',
     searchPlaceholder: 'Buscar banderas...',

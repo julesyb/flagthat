@@ -305,6 +305,11 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: '国旗',
+    secFacts: '趣闻',
+    secCapitals: '首都',
+    secNeighbours: '邻国',
+    noNeighbours: '没有陆地邻国',
     title: '\u6d4f\u89c8',
     countriesLabel: '\u4e2a\u56fd\u5bb6',
     searchPlaceholder: '\u641c\u7d22\u56fd\u65d7...',

@@ -112,7 +112,8 @@ function FactCard({ item, colors }: { item: GeoFact; colors: ThemeColors }) {
   );
 }
 
-function BrowseView({ colors }: { colors: ThemeColors }) {
+/** The facts list with category filters. Also shown as the Facts section of Browse. */
+export function BrowseView({ colors }: { colors: ThemeColors }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const allFacts = useMemo(() => getGeoFacts(), []);
   const [filter, setFilter] = useState('all');

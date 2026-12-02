@@ -305,6 +305,11 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: 'Drapeaux',
+    secFacts: 'Faits',
+    secCapitals: 'Capitales',
+    secNeighbours: 'Voisins',
+    noNeighbours: 'Aucune frontière terrestre',
     title: 'Parcourir',
     countriesLabel: 'pays',
     searchPlaceholder: 'Rechercher des drapeaux...',

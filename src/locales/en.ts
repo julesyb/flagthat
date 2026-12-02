@@ -314,6 +314,11 @@ const en = {
 
   // ─── Browse Screen ──────────────────────────────────────
   browse: {
+    secFlags: 'Flags',
+    secFacts: 'Facts',
+    secCapitals: 'Capitals',
+    secNeighbours: 'Neighbors',
+    noNeighbours: 'No land borders',
     title: 'Browse',
     countriesLabel: 'countries',
     searchPlaceholder: 'Search flags...',

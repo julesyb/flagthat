@@ -305,6 +305,11 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   browse: {
+    secFlags: 'Flaggen',
+    secFacts: 'Fakten',
+    secCapitals: 'Hauptstädte',
+    secNeighbours: 'Nachbarn',
+    noNeighbours: 'Keine Landgrenzen',
     title: 'Durchsuchen',
     countriesLabel: 'L\u00e4nder',
     searchPlaceholder: 'Flaggen suchen...',
