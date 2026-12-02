@@ -227,6 +227,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Tu progreso se guarda solo en este dispositivo. No nos llega nada. Restablecer lo borra todo.',
     title: 'Ajustes',
     subtitle: 'Personaliza tu experiencia',
     appearance: 'Apariencia',

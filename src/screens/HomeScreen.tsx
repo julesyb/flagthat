@@ -712,7 +712,9 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.sm,
   },
   atlasRegion: {
-    flex: 1,
+    // Columns size to their names, so long ones (Amériques) are never cut
+    flexGrow: 1,
+    flexShrink: 0,
     alignItems: 'center',
     gap: spacing.xxs,
   },
@@ -728,7 +730,7 @@ const createStyles = (colors: ThemeColors) => {
     backgroundColor: colors.accentMark,
   },
   atlasRegionName: {
-    ...typography.caption,
+    ...typography.micro,
     color: colors.textSecondary,
   },
   atlasRegionPct: {

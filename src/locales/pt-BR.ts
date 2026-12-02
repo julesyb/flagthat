@@ -227,6 +227,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Seu progresso fica salvo s\u00f3 neste aparelho. Nada \u00e9 enviado para n\u00f3s. Redefinir apaga tudo.',
     title: 'Configurações',
     subtitle: 'Personalize sua experiência',
     appearance: 'Aparência',

@@ -227,6 +227,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Votre progression est enregistr\u00e9e uniquement sur cet appareil. Rien ne nous est envoy\u00e9. R\u00e9initialiser efface tout.',
     title: 'Paramètres',
     subtitle: 'Personnalisez votre expérience',
     appearance: 'Apparence',

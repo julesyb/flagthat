@@ -227,6 +227,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: 'Dein Fortschritt wird nur auf diesem Ger\u00e4t gespeichert. Nichts wird an uns gesendet. Zur\u00fccksetzen l\u00f6scht alles.',
     title: 'Einstellungen',
     subtitle: 'Passe dein Erlebnis an',
     appearance: 'Erscheinungsbild',

@@ -235,6 +235,7 @@ const en = {
 
   // ─── Settings Screen ────────────────────────────────────
   settings: {
+    dataLocal: 'Your progress is stored only on this device. Nothing is sent to us. Reset clears it all.',
     title: 'Settings',
     subtitle: 'Customize your experience',
     skillLevel: 'Skill level',

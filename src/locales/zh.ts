@@ -227,6 +227,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    dataLocal: '\u4f60\u7684\u8fdb\u5ea6\u53ea\u4fdd\u5b58\u5728\u8fd9\u53f0\u8bbe\u5907\u4e0a\uff0c\u4e0d\u4f1a\u53d1\u9001\u7ed9\u6211\u4eec\u3002\u91cd\u7f6e\u4f1a\u6e05\u9664\u5168\u90e8\u6570\u636e\u3002',
     title: '设置',
     subtitle: '自定义你的体验',
     appearance: '外观',

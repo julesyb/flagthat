@@ -5,7 +5,7 @@ import SegBtn from '../components/SegBtn';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
-import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, buildButtons } from '../utils/theme';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
@@ -445,6 +445,7 @@ export default function SettingsScreen() {
         >
           <Text style={styles.resetButtonText}>{t('settings.resetAllData')}</Text>
         </PressableScale>
+        <Text style={styles.dataNote}>{t('settings.dataLocal')}</Text>
         </ScreenContainer>
       </ScrollView>
       <BottomNav activeTab="Settings" onNavigate={onNavigate} />
@@ -455,7 +456,9 @@ export default function SettingsScreen() {
 // React Native Web paints the 'on' knob teal unless told otherwise
 const webSwitchColors: Record<string, string> = Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {};
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -531,15 +534,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontFamily: fontFamily.bodyBold,
   },
   resetButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.error,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    alignItems: 'center',
+    ...btn.secondary,
   },
   resetButtonText: {
-    ...typography.label,
-    color: colors.errorText,
+    ...btn.secondaryText,
   },
-});
+  dataNote: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.sm,
+    marginBottom: spacing.lg,
+  },
+}); };
