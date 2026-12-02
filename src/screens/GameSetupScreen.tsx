@@ -31,9 +31,7 @@ import {
   GlobeIcon,
   PuzzleIcon,
   ClockIcon,
-  UsersIcon,
   ChevronLeftIcon,
-  UserIcon,
   LinkIcon,
   CrosshairIcon,
   InfinityIcon,
@@ -340,32 +338,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           </View>
         </PressableScale>
 
-        {/* 2. Play with: on your own, or friends (games a friend can play) */}
+        {/* 2. Play: on your own, live with friends, or a challenge friends play later */}
         {canPlayFriends && (
           <>
-            <Text style={styles.stepLabel}>{t('setup.stepWho')}</Text>
-            <View style={styles.whoRow}>
-              <SegBtn
-                label={t('setup.onYourOwn')}
-                active={!friends}
-                onPress={() => setWithFriends(false)}
-                trailing={(c) => <UserIcon size={18} color={c} />}
-              />
-              <SegBtn
-                label={t('setup.withFriends')}
-                active={friends}
-                onPress={() => setWithFriends(true)}
-                trailing={(c) => <UsersIcon size={18} color={c} />}
-              />
-            </View>
-          </>
-        )}
-
-        {/* 3. How: everyone at once, or the same round played in turn */}
-        {friends && (
-          <>
             <View style={styles.stepRow}>
-              <Text style={[styles.stepLabel, styles.stepLabelInRow]}>{t('setup.stepHow')}</Text>
+              <Text style={[styles.stepLabel, styles.stepLabelInRow]}>{t('setup.play')}</Text>
               <PressableScale
                 onPress={() => navigation.navigate('JoinChallenge')}
                 hitSlop={12}
@@ -376,10 +353,23 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               </PressableScale>
             </View>
             <View style={styles.whoRow}>
+              <SegBtn
+                label={t('setup.solo')}
+                active={!friends}
+                onPress={() => setWithFriends(false)}
+              />
               {canPlayLive && (
-                <SegBtn label={t('setup.live')} active={isLive} onPress={() => setLive(true)} />
+                <SegBtn
+                  label={t('setup.live')}
+                  active={isLive}
+                  onPress={() => { setWithFriends(true); setLive(true); }}
+                />
               )}
-              <SegBtn label={t('setup.takeTurns')} active={!isLive} onPress={() => setLive(false)} />
+              <SegBtn
+                label={t('setup.challenge')}
+                active={friends && !isLive}
+                onPress={() => { setWithFriends(true); setLive(false); }}
+              />
             </View>
           </>
         )}

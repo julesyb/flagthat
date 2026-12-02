@@ -11,8 +11,17 @@ interface RoundState {
   questions: LiveQuestion[];
   /** Time to answer each question, set by the host. */
   questionMs: number;
-  /** When the round started, on this phone's clock. */
+  /** When the round started, on this phone's clock (moved back when a question ends early). */
   startedAt: number;
+  /** Questions already ended early, so a repeated message moves the clock once. */
+  cut: number[];
+}
+
+/** The host ends a question early once everyone has answered; every phone skips the same time. */
+interface CutMessage {
+  roundId: string;
+  index: number;
+  shiftMs: number;
 }
 
 interface RoundMessage {
@@ -73,7 +82,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     };
 
     const applyRound = (msg: RoundMessage) => {
-      const next = { id: msg.id, questions: msg.questions, questionMs: msg.questionMs ?? LIVE_QUESTION_MS, startedAt: Date.now() - msg.elapsedMs };
+      const next = { id: msg.id, questions: msg.questions, questionMs: msg.questionMs ?? LIVE_QUESTION_MS, startedAt: Date.now() - msg.elapsedMs, cut: [] };
       setRound((cur) => (cur && cur.id === msg.id ? cur : next));
       setAnswers((cur) => {
         // A new round clears old answers; a resync merges what was missed
@@ -99,6 +108,12 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       })
       .on('presence', { event: 'leave' }, syncPlayers)
       .on('broadcast', { event: 'round' }, ({ payload }) => applyRound(payload as RoundMessage))
+      .on('broadcast', { event: 'cut' }, ({ payload }) => {
+        const c = payload as CutMessage;
+        setRound((cur) => (cur && cur.id === c.roundId && !cur.cut.includes(c.index)
+          ? { ...cur, startedAt: cur.startedAt - c.shiftMs, cut: [...cur.cut, c.index] }
+          : cur));
+      })
       .on('broadcast', { event: 'answer' }, ({ payload }) => {
         const a = payload as LiveAnswer & { roundId: string };
         if (!roundRef.current || a.roundId !== roundRef.current.id) return;
@@ -143,7 +158,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
   const startRound = useCallback((questions: LiveQuestion[], questionMs: number = LIVE_QUESTION_MS) => {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     setAnswers([]);
-    setRound({ id, questions, questionMs, startedAt: Date.now() });
+    setRound({ id, questions, questionMs, startedAt: Date.now(), cut: [] });
     channelRef.current?.send({
       type: 'broadcast',
       event: 'round',
@@ -162,5 +177,19 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     });
   }, [meId]);
 
-  return { status, players, round, answers, noHost, startRound, answer };
+  /** Host: everyone has answered this question, so end it now on every phone. */
+  const cutSent = useRef(new Set<string>());
+  const endQuestionEarly = useCallback((index: number, shiftMs: number) => {
+    const r = roundRef.current;
+    const key = `${r?.id}:${index}`;
+    if (!r || r.cut.includes(index) || shiftMs <= 0 || cutSent.current.has(key)) return;
+    cutSent.current.add(key);
+    channelRef.current?.send({
+      type: 'broadcast',
+      event: 'cut',
+      payload: { roundId: r.id, index, shiftMs: Math.round(shiftMs) } satisfies CutMessage,
+    });
+  }, []);
+
+  return { status, players, round, answers, noHost, startRound, answer, endQuestionEarly };
 }
