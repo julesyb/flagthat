@@ -23,7 +23,7 @@ import { useGameExit } from '../hooks/useGameExit';
 import { useGameControls } from '../hooks/useGameControls';
 import { getFlagByName, getFlagsForCategory } from '../data';
 import { RootStackParamList } from '../types/navigation';
-import { UNLIMITED_QUESTIONS } from '../utils/config';
+import { AFTER_LEARN_MS, UNLIMITED_QUESTIONS } from '../utils/config';
 import GameTopBar from '../components/GameTopBar';
 import LearnCard from '../components/LearnCard';
 import ScreenContainer from '../components/ScreenContainer';
@@ -512,7 +512,8 @@ export default function GameScreen({ route, navigation }: Props) {
           answer={currentQuestion.flag}
           onDone={() => {
             setLearnPick(null);
-            goToNext();
+            // Leave the right answer on screen for a moment; a key or swipe still skips ahead
+            autoAdvanceRef.current = setTimeout(goToNext, AFTER_LEARN_MS);
           }}
         />
       )}

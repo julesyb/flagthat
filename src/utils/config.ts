@@ -46,3 +46,6 @@ export const TIMEATTACK_DEFAULT_TIME = 60;
 // ---- UI thresholds ----
 export const GOOD_ACCURACY_PCT = 70;
 export const STATS_WEAK_FLAGS_LIMIT = 10;
+
+// After "Got it" on a miss, the revealed answer stays up this long before the next flag
+export const AFTER_LEARN_MS = 1500;
