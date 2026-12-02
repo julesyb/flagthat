@@ -210,7 +210,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     const config: GameConfig = {
       mode: resolvedMode,
       category: selectedCategory,
-      questionCount: isTimeAttack ? UNLIMITED_QUESTIONS : effectiveQuestionCount,
+    // A Timed Quiz sent as a challenge stops at what a link can carry
+    questionCount: isTimeAttack ? (friends ? MAX_CHALLENGE_FLAGS : UNLIMITED_QUESTIONS) : effectiveQuestionCount,
       ...(showMapToggle && { displayMode }),
       ...(hasTimeLimit && { timeLimit }),
       ...(difficulty === 'hard' && isQuiz && { autocomplete }),

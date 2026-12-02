@@ -22,7 +22,8 @@ export const MAX_GAME_HISTORY = 50;
 export const MAX_CHALLENGE_HISTORY = 10;
 
 // ---- Challenge constants ----
-export const MAX_CHALLENGE_FLAGS = 30;
+// A fast Timed Quiz at the longest time limit stays well under this
+export const MAX_CHALLENGE_FLAGS = 300;
 export const MAX_CHALLENGE_NAME_LENGTH = 15;
 export const MAX_HOSTNAME_LENGTH = 50;
 export const SHORT_CODE_LENGTH = 6;

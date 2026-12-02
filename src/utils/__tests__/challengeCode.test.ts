@@ -15,6 +15,7 @@ jest.mock('../gameEngine', () => ({
 
 import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength } from '../challengeCode';
 import { generateImpostorFlag, mulberry32 } from '../fakeFlags';
+import { MAX_CHALLENGE_FLAGS } from '../config';
 
 function makeChallengeData(overrides: Partial<ChallengeData> = {}): ChallengeData {
   return {
@@ -51,8 +52,8 @@ describe('encodeChallenge', () => {
     expect(encodeChallenge(makeChallengeData({ mode: 'nonexistent' as never }))).toBeNull();
   });
 
-  it('returns null when flagIds.length > 30', () => {
-    const flagIds = Array.from({ length: 31 }, () => 'US');
+  it('returns null when flagIds.length > MAX_CHALLENGE_FLAGS', () => {
+    const flagIds = Array.from({ length: MAX_CHALLENGE_FLAGS + 1 }, () => 'US');
     const hostResults = flagIds.map(() => ({ correct: true, timeMs: 1000 }));
     expect(encodeChallenge(makeChallengeData({ flagIds, hostResults }))).toBeNull();
   });
@@ -145,8 +146,8 @@ describe('decodeChallenge', () => {
     expect(result.status).toBe('invalid');
   });
 
-  it('returns invalid for flags > 60 chars (30 flags)', () => {
-    const flags = 'US'.repeat(31); // 62 chars
+  it('returns invalid for more flags than a challenge holds', () => {
+    const flags = 'US'.repeat(MAX_CHALLENGE_FLAGS + 1);
     const result = decodeChallenge(`Player~1~15~${flags}~1~100`);
     expect(result.status).toBe('invalid');
   });
@@ -159,6 +160,34 @@ describe('decodeChallenge', () => {
     const data = makeChallengeData({ flagIds: ['US', 'FR'], hostResults: [{ correct: true, timeMs: 1000 }, { correct: false, timeMs: 0 }] });
     const encoded = encodeChallenge(data)!;
     expect(decodeChallenge(`${prefix}${encoded}`).status).toBe('ok');
+  });
+});
+
+describe('long rounds', () => {
+  it('roundtrips a 150-flag Timed Quiz with every answer in place', () => {
+    const flagIds = Array.from({ length: 150 }, (_, i) => String.fromCharCode(65 + (i % 26)) + String.fromCharCode(65 + ((i * 7) % 26)));
+    const hostResults = flagIds.map((_, i) => ({ correct: (i * 37) % 5 < 2, timeMs: 800 }));
+    const encoded = encodeChallenge(makeChallengeData({ mode: 'timeattack', timeLimit: 120, flagIds, hostResults }))!;
+    expect(encoded).not.toBeNull();
+    const result = decodeChallenge(encoded);
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.data.flagIds).toEqual(flagIds);
+    expect(result.data.hostResults.map((r) => r.correct)).toEqual(hostResults.map((r) => r.correct));
+  });
+
+  it('roundtrips a 150-answer response', () => {
+    const details = Array.from({ length: 150 }, (_, i) => i % 3 === 0);
+    const encoded = encodeResponse(makeResponseData({ totalFlags: 150, recipientScore: 50, resultDetails: details }));
+    const result = decodeResponse(encoded);
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.data.resultDetails).toEqual(details);
+  });
+
+  it('rejects answers that do not fit the round', () => {
+    // Five answers cannot have a bit set above the fifth
+    expect(decodeChallenge('Player~1~15~USFRDEJPBR~3f~100').status).toBe('invalid');
   });
 });
 

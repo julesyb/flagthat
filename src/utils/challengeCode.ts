@@ -65,6 +65,33 @@ export type DecodeResult =
 const MODE_INDEX = new Map(CHALLENGE_MODES.map((m, i) => [m, i]));
 const INDEX_MODE = new Map(CHALLENGE_MODES.map((m, i) => [i, m]));
 
+/**
+ * Right and wrong answers as hex, first answer in the highest bit: the same
+ * text a single number gave for short rounds, with no length limit.
+ */
+export function packBits(bits: boolean[]): string {
+  const padded = Array(((4 - (bits.length % 4)) % 4)).fill(false).concat(bits);
+  let hex = '';
+  for (let i = 0; i < padded.length; i += 4) {
+    hex += ((padded[i] ? 8 : 0) | (padded[i + 1] ? 4 : 0) | (padded[i + 2] ? 2 : 0) | (padded[i + 3] ? 1 : 0)).toString(16);
+  }
+  return hex.replace(/^0+(?=.)/, '') || '0';
+}
+
+/** The `n` answers back from packBits, or null if the text can't hold them */
+export function unpackBits(hex: string, n: number): boolean[] | null {
+  if (!/^[0-9a-f]+$/i.test(hex)) return null;
+  const all: boolean[] = [];
+  for (const ch of hex) {
+    const v = parseInt(ch, 16);
+    all.push(!!(v & 8), !!(v & 4), !!(v & 2), !!(v & 1));
+  }
+  // Anything set beyond the round's length means a broken code
+  const extra = all.length - n;
+  if (extra > 0 && all.slice(0, extra).some(Boolean)) return null;
+  return extra >= 0 ? all.slice(extra) : Array(-extra).fill(false).concat(all);
+}
+
 /** Sanitize name for URL: keep alphanumeric + underscore, replace spaces */
 function sanitizeName(name: string): string {
   return name.replace(/\s+/g, '_').replace(/[^A-Za-z0-9_]/g, '').slice(0, MAX_CHALLENGE_NAME_LENGTH) || 'Player';
@@ -75,7 +102,7 @@ function sanitizeName(name: string): string {
  * No base64 - the output goes directly into the URL path.
  */
 export function encodeChallenge(data: ChallengeData): string | null {
-  if (data.hostResults.length > MAX_CHALLENGE_FLAGS) return null; // bit-packing limit
+  if (data.hostResults.length > MAX_CHALLENGE_FLAGS) return null; // keeps the link a sensible length
   if (data.hostResults.length !== challengeLength(data)) return null;
   if (data.flagIds.length % flagsPerQuestion(data.mode) !== 0) return null;
   if (SEEDED_MODES.includes(data.mode) && data.seed === undefined) return null;
@@ -87,12 +114,7 @@ export function encodeChallenge(data: ChallengeData): string | null {
   // GeoFacts has no flags: "q" and the question count stand in their place
   const flagPart = SEED_ONLY_MODES.includes(data.mode) ? `q${challengeLength(data)}` : data.flagIds.join('');
   const flags = flagPart + (data.seed !== undefined ? `.${(data.seed >>> 0).toString(36)}` : '');
-  // Pack correct/wrong bits as unsigned hex (>>> 0 prevents signed int issues)
-  let bits = 0;
-  for (const r of data.hostResults) {
-    bits = (bits << 1) | (r.correct ? 1 : 0);
-  }
-  const correctHex = (bits >>> 0).toString(16);
+  const correctHex = packBits(data.hostResults.map((r) => r.correct));
   const totalDeci = Math.round(data.hostResults.reduce((s, r) => s + r.timeMs, 0) / 100);
 
   const base = `${name}~${modeIdx}~${data.timeLimit}~${flags}~${correctHex}~${totalDeci}`;
@@ -165,7 +187,7 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const [flagsRaw, seedStr] = flagsField.split('.');
   const per = flagsPerQuestion(mode);
   const seedOnly = SEED_ONLY_MODES.includes(mode);
-  const countMatch = seedOnly ? /^q(\d{1,2})$/.exec(flagsRaw) : null;
+  const countMatch = seedOnly ? /^q(\d{1,3})$/.exec(flagsRaw) : null;
   const questionCount = countMatch ? parseInt(countMatch[1], 10) : undefined;
   if (seedOnly && (!questionCount || questionCount > MAX_CHALLENGE_FLAGS)) return null;
   const flags = seedOnly ? '' : flagsRaw;
@@ -186,21 +208,16 @@ function decodeV3Raw(raw: string): ChallengeData | null {
     flagIds.push(flags.slice(i, i + 2));
   }
 
-  const rawBits = parseInt(correctHex, 16);
-  if (isNaN(rawBits)) return null;
-  const bits = rawBits >>> 0; // unsigned
   const totalDeci = parseInt(totalDeciStr, 10);
   if (isNaN(totalDeci)) return null;
 
   const n = questionCount ?? flagIds.length / per;
-  const rounds = Array.from({ length: n }, (_, i) => i);
-  const correctCount = rounds.filter((i) => (bits >>> (n - 1 - i)) & 1).length;
+  const correctBits = unpackBits(correctHex, n);
+  if (!correctBits) return null;
+  const correctCount = correctBits.filter(Boolean).length;
   const avgTimeMs = correctCount > 0 ? Math.round((totalDeci * 100) / correctCount) : 0;
 
-  const hostResults = rounds.map((i) => {
-    const correct = !!((bits >>> (n - 1 - i)) & 1);
-    return { correct, timeMs: correct ? avgTimeMs : 0 };
-  });
+  const hostResults = correctBits.map((correct) => ({ correct, timeMs: correct ? avgTimeMs : 0 }));
 
   const diffMap: Record<number, 'easy' | 'medium' | 'hard'> = { 0: 'easy', 1: 'medium', 2: 'hard' };
   const diffIdx = diffIdxStr !== undefined ? parseInt(diffIdxStr.charAt(0), 10) : NaN;
@@ -448,11 +465,7 @@ export function encodeResponse(data: ChallengeResponseData): string {
   const name = sanitizeName(data.recipientName);
   const base = `R~${name}~${data.shortCode}~${data.recipientScore}~${data.totalFlags}`;
   if (data.resultDetails && data.resultDetails.length > 0 && data.resultDetails.length === data.totalFlags) {
-    let bits = 0;
-    for (const correct of data.resultDetails) {
-      bits = (bits << 1) | (correct ? 1 : 0);
-    }
-    return `${base}~${(bits >>> 0).toString(16)}`;
+    return `${base}~${packBits(data.resultDetails)}`;
   }
   return base;
 }
@@ -492,14 +505,7 @@ export function decodeResponse(code: string): DecodeResponseResult {
 
     let resultDetails: boolean[] | undefined;
     if (bitsHex) {
-      const rawBits = parseInt(bitsHex, 16);
-      if (!isNaN(rawBits)) {
-        const bits = rawBits >>> 0;
-        resultDetails = [];
-        for (let i = totalFlags - 1; i >= 0; i--) {
-          resultDetails.push(!!((bits >>> i) & 1));
-        }
-      }
+      resultDetails = unpackBits(bitsHex, totalFlags) ?? undefined;
     }
 
     return { status: 'ok', data: { recipientName, shortCode, recipientScore, totalFlags, resultDetails } };
