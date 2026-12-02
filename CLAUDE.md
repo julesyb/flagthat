@@ -40,7 +40,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 
 ### Component Patterns
 - **Press feedback**: every tappable uses `PressableScale` (native-driver spring + light haptic, respects Reduce Motion). Answer buttons pass `haptic={false}` because the answer fires its own correct/wrong haptic.
-- **Home**: opens on a real flag from the player's weakest region (`src/utils/atlas.ts`). Answering it starts a 10-flag round with that answer as question 1 (Game `opening` param). Then "Your atlas" (percent mastered, a bar per region; tap for the map), Daily Challenge and Challenge a friend, then Fact of the Day. Study (practise misses, GeoFacts) lives at the top of Browse; all other modes live in the Modes tab.
+- **Home**: opens on a real flag from the player's weakest region (`src/utils/atlas.ts`). Answering it starts a 10-flag round with that answer as question 1 (Game `opening` param). Then "Your atlas" (percent mastered, a bar per region; tap for the map), Daily Challenge | Challenge a friend as two full amber buttons (icon and name only), then Fact of the Day. Study (practise misses, GeoFacts) lives at the top of Browse; all other modes live in the Modes tab.
 - **Icons**: `IconTile` around every mode/section icon.
 - **Streak**: `StreakPill` - accent dot, number, "day streak".
 - **Answers**: rows with a `lineControl` edge; after answering, tint + coloured edge + `AnswerMark`. The row's mark is the one "Correct"; only typed answers, which have no row, get a line below.

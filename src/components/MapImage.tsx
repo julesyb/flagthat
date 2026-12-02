@@ -34,7 +34,9 @@ const ids = Object.keys(COUNTRY_SHAPES);
  * Earth), so it works offline, follows the theme and needs no map service.
  */
 export default function MapImage({ countryCode, size = 'hero', style, accessibilityLabel }: MapImageProps) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
+  // Land a step off the sea in each theme
+  const land = isDark ? colors.lineControl : colors.surfaceSecondary;
   const styles = useMemo(() => createStyles(colors), [colors]);
   const id = countryCode.toLowerCase();
   const box = boxOf(id);
@@ -82,8 +84,8 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
             <Path
               key={c}
               d={COUNTRY_SHAPES[c]}
-              fill={c === id ? colors.accentBlock : colors.surfaceSecondary}
-              stroke={c === id ? colors.accentMark : colors.line}
+              fill={c === id ? colors.accentBlock : land}
+              stroke={c === id ? colors.accentMark : isDark ? colors.surface : colors.line}
               strokeWidth={stroke}
             />
           ))}

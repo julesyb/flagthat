@@ -4,7 +4,7 @@ import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
-import { spacing, borderRadius, typography } from '../utils/theme';
+import { spacing, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
@@ -15,9 +15,9 @@ import { translateName } from '../data/countryNames';
 import FlagImage from '../components/FlagImage';
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, CategoryId, GameQuestion } from '../types';
-import { LinkIcon, CalendarIcon } from '../components/Icons';
+import { LinkIcon, CalendarIcon, CheckIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
-import ModeRow, { ModeItem } from '../components/ModeRow';
+import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import FactOfDay from '../components/FactOfDay';
@@ -299,9 +299,26 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* ── DAILY ── */}
         <View style={styles.sectionWrap}>
-          <View style={styles.modeList}>
-            {dailyItem && <ModeRow m={dailyItem} />}
-            {joinItem && <ModeRow m={joinItem} />}
+          {/* Two full amber buttons side by side: icon and name, nothing more */}
+          <View style={styles.actionRow}>
+            {[dailyItem, joinItem].filter((m): m is ModeItem => !!m).map((m) => {
+              const ink = m.done ? colors.textSecondary : colors.onButton;
+              return (
+                <PressableScale
+                  key={m.key}
+                  style={[styles.actionBtn, m.done && styles.actionBtnDone]}
+                  disabled={m.disabled}
+                  onPress={m.onPress}
+                  accessibilityRole="button"
+                  accessibilityLabel={m.a11yLabel}
+                  accessibilityHint={m.a11yHint}
+                  accessibilityState={{ disabled: !!m.disabled }}
+                >
+                  {m.done ? <CheckIcon size={22} color={ink} /> : m.icon(ink, 22)}
+                  <Text style={[styles.actionText, { color: ink }]} numberOfLines={2}>{m.title}</Text>
+                </PressableScale>
+              );
+            })}
           </View>
         </View>
 
@@ -322,6 +339,7 @@ export default function HomeScreen({ navigation }: Props) {
 
 // ─── Styles ──────────────────────────────────────────────────
 const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
   return StyleSheet.create({
   container: {
     flex: 1,
@@ -470,8 +488,24 @@ const createStyles = (colors: ThemeColors) => {
     paddingHorizontal: spacing.md,
     marginTop: spacing.lg,
   },
-  modeList: {
+  actionRow: {
+    flexDirection: 'row',
     gap: spacing.sm,
+  },
+  actionBtn: {
+    ...btn.primary,
+    flex: 1,
+    flexDirection: 'column',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: borderRadius.lg,
+  },
+  actionBtnDone: {
+    ...btn.disabled,
+  },
+  actionText: {
+    ...btn.primaryText,
+    textAlign: 'center',
   },
 
 }); };
