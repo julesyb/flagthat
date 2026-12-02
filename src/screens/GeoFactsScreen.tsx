@@ -13,7 +13,7 @@ import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/
 import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory, GeoTopic } from '../data/facts';
 import { RootStackParamList } from '../types/navigation';
 import FlagImage from '../components/FlagImage';
-import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon } from '../components/Icons';
+import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon, CheckIcon, CrossIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import GameTopBar from '../components/GameTopBar';
@@ -236,7 +236,8 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
   const [typedText, setTypedText] = useState('');
   // Every country, for suggestions while typing a country's name
   const namePairs = useMemo(() => getAllFlags().map((f) => ({ english: f.name, display: translateName(f.name) })), []);
-  const [answers, setAnswers] = useState<{ correct: boolean; timeMs: number }[]>([]);
+  // What was given for each question, for the review at the end
+  const [answers, setAnswers] = useState<{ correct: boolean; timeMs: number; given: string }[]>([]);
   const shownAt = useRef(Date.now());
   const score = answers.filter((a) => a.correct).length;
   const [name, setName] = useState('');
@@ -269,9 +270,9 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
     onExit();
   };
 
-  const record = (i: number, correct: boolean) => {
+  const record = (i: number, correct: boolean, given: string) => {
     setPicked(i);
-    setAnswers((a) => [...a, { correct, timeMs: Date.now() - shownAt.current }]);
+    setAnswers((a) => [...a, { correct, timeMs: Date.now() - shownAt.current, given }]);
     if (correct) {
       hapticCorrect();
     } else {
@@ -282,7 +283,7 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
 
   const pick = (i: number) => {
     if (picked !== null) return;
-    record(i, i === questions[index].answerIndex);
+    record(i, i === questions[index].answerIndex, questions[index].options[i]);
   };
 
   // A typed answer: a country's name forgives slips like the flag quiz; a capital the same
@@ -292,7 +293,7 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
     Keyboard.dismiss();
     setTypedText(text);
     const correct = q.typed.kind === 'country' ? checkAnswer(text, q.typed.answer) : checkPlaceAnswer(text, q.typed.answer);
-    record(correct ? q.answerIndex : -1, correct);
+    record(correct ? q.answerIndex : -1, correct, text.trim());
   };
 
   const next = () => {
@@ -398,6 +399,26 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
         <PressableScale style={styles.secondaryBtn} onPress={() => { hapticTap(); navigation.goBack(); }} accessibilityRole="button" accessibilityLabel={t('common.home')}>
           <Text style={styles.secondaryBtnText}>{t('common.home')}</Text>
         </PressableScale>
+        {/* Every question answered, with the right answer and what was given when it was wrong */}
+        {answers.length > 0 && (
+          <View style={styles.review}>
+            <Text style={styles.reviewTitle}>{t('common.review')}</Text>
+            {answers.map((a, i) => {
+              const q = questions[i];
+              if (!q) return null;
+              return (
+                <View key={q.id} style={[styles.reviewRow, i > 0 && styles.reviewRowDivider]}>
+                  {a.correct ? <CheckIcon size={16} color={colors.successText} /> : <CrossIcon size={16} color={colors.errorText} />}
+                  <View style={styles.reviewText}>
+                    <Text style={styles.reviewPrompt}>{q.prompt}</Text>
+                    <Text style={styles.reviewAnswer}>{q.options[q.answerIndex]}</Text>
+                    {!a.correct && a.given ? <Text style={styles.reviewGiven}>{t('results.youSaid', { answer: a.given })}</Text> : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
       </ScrollView>
     );
   }
@@ -788,6 +809,23 @@ const createStyles = (colors: ThemeColors) => {
     scoreEyebrow: { ...typography.caption, color: colors.textSecondary },
     scoreOf: { ...typography.body, color: colors.textSecondary },
     doneTitle: { ...typography.bodyBold, color: colors.text, textAlign: 'center' },
+    review: {
+      alignSelf: 'stretch',
+      marginTop: spacing.md,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: borderRadius.lg,
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.md,
+    },
+    reviewTitle: { ...typography.bodyBold, color: colors.text, marginBottom: spacing.xs },
+    reviewRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', paddingVertical: spacing.md },
+    reviewRowDivider: { borderTopWidth: 1, borderTopColor: colors.line },
+    reviewText: { flex: 1, gap: spacing.xxs },
+    reviewPrompt: { ...typography.caption, color: colors.textSecondary },
+    reviewAnswer: { ...typography.bodyBold, color: colors.text },
+    reviewGiven: { ...typography.caption, color: colors.errorText },
 
     // Buttons
     primaryBtn: {

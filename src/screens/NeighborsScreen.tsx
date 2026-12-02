@@ -16,7 +16,7 @@ import { countCorrect, countWrong } from '../utils/gameHelpers';
 import { countryNeighbors } from '../data/countryNeighbors';
 import { getNeighborPool } from '../utils/neighborPool';
 import FlagImage from '../components/FlagImage';
-import { CheckIcon, CrossIcon } from '../components/Icons';
+import { AlertIcon, CheckIcon, CrossIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
 import { useGameExit } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
@@ -283,7 +283,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                   )}
                   {submitted && showMissed && (
                     <View style={[styles.resultBadgeCircle, styles.resultBadgeMissed]}>
-                      <Text style={styles.resultBadgeText}>!</Text>
+                      <AlertIcon size={12} color={colors.accentInk} />
                     </View>
                   )}
                   {submitted && showWrong && (
@@ -410,7 +410,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   resultBadgeCorrect: { backgroundColor: colors.success },
   resultBadgeMissed: { backgroundColor: colors.accentBlock },
   resultBadgeWrong: { backgroundColor: colors.error },
-  resultBadgeText: { ...typography.eyebrow, color: colors.accentInk },
   checkBadge: {
     position: 'absolute',
     top: spacing.xs,

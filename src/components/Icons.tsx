@@ -116,6 +116,16 @@ export function DashIcon({ size = 16, color, strokeWidth = 2.5 }: IconProps) {
   );
 }
 
+// Exclamation - an answer that was missed
+export function AlertIcon({ size = 16, color, strokeWidth = 2.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round">
+      <Line x1={12} y1={5} x2={12} y2={14} />
+      <Line x1={12} y1={19} x2={12} y2={19.01} />
+    </Svg>
+  );
+}
+
 // Clock — time limit / time attack
 export function ClockIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (

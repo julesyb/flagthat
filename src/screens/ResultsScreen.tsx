@@ -349,12 +349,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
     // Display values rounded to 1 decimal
     const hostAvg = Math.round(hostAvgMs / 100) / 10;
     const playerAvg = Math.round(playerAvgMs / 100) / 10;
-    // Winner: more correct wins. Tie-break: faster avg time (compare raw ms for precision).
+    // Winner: more correct wins. Tie-break: the faster average, but only by a
+    // gap the screen shows, so two equal-looking results are never split
     let winner: 'host' | 'player' | 'tie' = 'tie';
     if (playerCorrect > hostCorrect) winner = 'player';
     else if (hostCorrect > playerCorrect) winner = 'host';
-    else if (playerAvgMs < hostAvgMs) winner = 'player';
-    else if (hostAvgMs < playerAvgMs) winner = 'host';
+    else if (playerAvg < hostAvg) winner = 'player';
+    else if (hostAvg < playerAvg) winner = 'host';
     return { hostCorrect, playerCorrect, hostAvg, playerAvg, h2hTotal, winner };
   })() : null;
 
@@ -562,10 +563,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
     navigatePlayAgain();
   };
 
-  // Web: Enter plays again, same as the main button. Not while a dialog is up.
+  // Web: Enter plays again, same as the main button. Not while a dialog is up,
+  // and not on a round to send, where it would throw the round away
   const dialogOpen = showChallengeModal || showDailyNameModal || levelUpTo !== null || skillLevelUp !== null;
   useKeyShortcuts((key) => {
-    if (key !== 'Enter' || isDaily || isChallenge || dialogOpen) return false;
+    if (key !== 'Enter' || isDaily || isChallenge || config.hostChallenge || dialogOpen) return false;
     playAgain();
     return true;
   });
