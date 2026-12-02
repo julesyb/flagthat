@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import PressableScale from './src/components/PressableScale';
 import { Analytics } from '@vercel/analytics/react';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
@@ -33,15 +32,13 @@ import ShortcutsHelp from './src/components/ShortcutsHelp';
 import { useKeyShortcuts } from './src/hooks/useKeyShortcuts';
 import { isShortcutsHelpOpen, setShortcutsHelpOpen } from './src/utils/shortcutsHelp';
 import { isWebDialogOpen } from './src/utils/webInput';
-import { ChevronLeftIcon } from './src/components/Icons';
 import { RootStackParamList } from './src/types/navigation';
-import { spacing, APP_URL } from './src/utils/theme';
-import { useLayout } from './src/utils/useLayout';
+import { APP_URL } from './src/utils/theme';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
-import { initLocale, onLocaleChange, t } from './src/utils/i18n';
+import { initLocale, onLocaleChange } from './src/utils/i18n';
 import { primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
 import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
 
@@ -108,36 +105,15 @@ const linking = {
   },
 };
 
-/** Go back, or Home when a link opened this screen with nothing behind it. */
-function leaveScreen(navigation: { canGoBack: () => boolean; goBack: () => void; replace: (name: 'Home') => void }) {
-  if (navigation.canGoBack()) navigation.goBack();
-  else navigation.replace('Home');
-}
-
-function BackButton({ onPress }: { onPress: () => void }) {
-  const { colors: c } = useTheme();
-  // On wide screens, line the arrow up with the centered content column
-  // instead of leaving it in the far corner. Phones get 0.
-  const { screenWidth, contentWidth } = useLayout();
-  const columnInset = Math.max(0, (screenWidth - contentWidth) / 2);
-  return (
-    <PressableScale
-      style={{ marginLeft: columnInset - spacing.sm, padding: spacing.sm }}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={t('app.goBack')}
-    >
-      <ChevronLeftIcon size={22} color={c.ink} />
-    </PressableScale>
-  );
-}
-
 const TAB_ROUTES = new Set(['Home', 'GameSetup', 'Stats', 'Browse', 'Settings']);
 
 function useScreenOptions() {
   const { colors: c } = useTheme();
   const reduceMotion = useReduceMotion();
   return React.useCallback(({ route }: { route: { name: string } }) => ({
+    // No native header anywhere: on iOS 26 it floats over the page and hid
+    // content under it. Screens that need a way back draw BackBar themselves.
+    headerShown: false,
     headerStyle: {
       backgroundColor: c.background,
     },
@@ -259,9 +235,8 @@ function AppContent() {
         <Stack.Screen
           name="GameSetup"
           component={GameSetupScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
+          // Games is a tab with its own back arrow on the picked game: no stack header
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Game"
@@ -291,9 +266,6 @@ function AppContent() {
         <Stack.Screen
           name="GeoFacts"
           component={GeoFactsScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
         />
         <Stack.Screen
           name="Live"
@@ -303,16 +275,10 @@ function AppContent() {
         <Stack.Screen
           name="JoinChallenge"
           component={JoinChallengeScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
         />
         <Stack.Screen
           name="ChallengeResponse"
           component={ChallengeResponseScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
         />
         <Stack.Screen
           name="DailyShareReceive"
@@ -322,38 +288,23 @@ function AppContent() {
         <Stack.Screen
           name="Results"
           component={GuardedResults}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => navigation.navigate('Home', undefined, { pop: true })} />,
-            gestureEnabled: false,
-          })}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="Stats"
           component={StatsScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
         />
         <Stack.Screen
           name="Settings"
           component={SettingsScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
         />
         <Stack.Screen
           name="Browse"
           component={BrowseScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
         />
         <Stack.Screen
           name="Atlas"
           component={AtlasScreen}
-          options={({ navigation }) => ({
-            headerLeft: () => <BackButton onPress={() => leaveScreen(navigation)} />,
-          })}
         />
       </Stack.Navigator>
     </NavigationContainer>

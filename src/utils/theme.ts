@@ -141,12 +141,6 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     dim: p.track,
     navBg: p.bg,
 
-    // Badge tiers: medal colours are content, shown as small marks only
-    tierBronze: '#C4884A',
-    tierSilver: '#A0A0A0',
-    tierGold: '#E9BA4C',  // medal gold, independent of the brand accent
-    tierPlatinum: '#9AA4FF',
-
     // Hairline round every flag, so a black or white stripe still has an edge on a ground of the same colour
     flagEdge: isDark ? '#3C3C42' : '#D9D9D6',
 
@@ -292,14 +286,17 @@ export const typography = {
     letterSpacing: 0,
   },
   // Numbers (Big Shoulders)
+  // A line tall enough for Inter's capitals: any shorter and iOS clips their tops
   statValue: {
     fontSize: fontSize.lg + 8,
+    lineHeight: Math.round((fontSize.lg + 8) * 1.2),
     fontFamily: fontFamily.display,
     letterSpacing: 0,
     fontVariant: ['tabular-nums' as const],
   },
   displayValue: {
     fontSize: fontSize.display,
+    lineHeight: Math.round(fontSize.display * 1.2),
     fontFamily: fontFamily.display,
     letterSpacing: 0,
     fontVariant: ['tabular-nums' as const],

@@ -117,7 +117,7 @@
       "favicon": "./assets/favicon.png",
       "name": "Flag That",
       "shortName": "Flag That",
-      "description": "Test your knowledge of 195+ country flags",
+      "description": "Test your knowledge of 197 country flags",
       "bundler": "metro",
       "output": "single"
     },

@@ -32,11 +32,11 @@ export const SHORT_CODE_LENGTH = 6;
 // ---- GameSetup screen presets ----
 /** A standard round: Home's round and a new friend challenge. */
 export const ROUND_QUESTION_COUNT = 10;
-export const SETUP_QUESTION_COUNTS = [10, 20, 50, 100] as const;
 export const FLAGPUZZLE_TIMES = [15, 30, 60] as const;
 export const TIMEATTACK_TIMES = [30, 60, 90, 120] as const;
 export const DEFAULT_GUESS_LIMIT = 3;
-export const GUESS_LIMIT_OPTIONS = [3, 5, 0] as const; // 0 = unlimited
+/** Most lives a player can type in the rules. */
+export const MAX_LIVES = 99;
 
 // ---- Default mode configs ----
 export const UNLIMITED_QUESTIONS = 999; // sentinel: generate as many as the pool allows

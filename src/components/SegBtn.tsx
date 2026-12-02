@@ -57,7 +57,8 @@ export default function SegBtn({
       {leading}
       {icon ? icon(textColor, variant === 'compact' ? ICON_SIZE_COMPACT : ICON_SIZE) : (
         <View style={styles.textGroup}>
-          <Text style={[styles.text, variant === 'compact' && styles.textCompact, active && styles.textOn]} numberOfLines={1}>{label}</Text>
+          {/* A long label (or a large text size) shrinks a little rather than being cut off */}
+          <Text style={[styles.text, variant === 'compact' && styles.textCompact, active && styles.textOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{label}</Text>
           {sublabel ? <Text style={[styles.sub, active && styles.textOn]} numberOfLines={1}>{sublabel}</Text> : null}
         </View>
       )}
@@ -70,7 +71,8 @@ const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);
   return StyleSheet.create({
     base: { ...btn.choice, flexDirection: 'row', gap: spacing.xs },
-    segment: { flex: 1 },
+    // Equal-width segments: little side padding, so the label gets the room
+    segment: { flex: 1, paddingHorizontal: spacing.xs },
     compact: { ...btn.choiceCompact },
     track: { ...btn.track },
     textCompact: { ...btn.choiceCompactText },

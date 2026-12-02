@@ -355,6 +355,25 @@ describe('GeoFacts challenges', () => {
     expect(back.data.hostResults.map((r) => r.correct)).toEqual([true, true, false]);
   });
 
+  it('carries the difficulty, Mixed included', () => {
+    for (const geoDifficulty of ['easy', 'medium', 'hard', 'mixed'] as const) {
+      const back = decodeChallenge(encodeChallenge({ ...data, geoDifficulty })!);
+      if (back.status !== 'ok') throw new Error('did not decode');
+      expect(back.data.geoDifficulty).toBe(geoDifficulty);
+      expect(back.data.difficulty).toBeUndefined();
+    }
+  });
+
+  it('carries the topic beside the difficulty', () => {
+    const back = decodeChallenge(encodeChallenge({ ...data, geoDifficulty: 'hard', geoTopic: 'nature' })!);
+    if (back.status !== 'ok') throw new Error('did not decode');
+    expect(back.data.geoDifficulty).toBe('hard');
+    expect(back.data.geoTopic).toBe('nature');
+    const all = decodeChallenge(encodeChallenge({ ...data, geoTopic: 'all' })!);
+    if (all.status !== 'ok') throw new Error('did not decode');
+    expect(all.data.geoTopic).toBeUndefined();
+  });
+
   it('refuses a GeoFacts link without a seed', () => {
     expect(encodeChallenge({ ...data, seed: undefined })).toBeNull();
   });

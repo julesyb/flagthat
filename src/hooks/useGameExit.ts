@@ -36,11 +36,13 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
   const askingRef = useRef(false);
   const scoredOnLeave = config.mode === 'daily' || !!challenge;
 
-  const finish = useCallback((results: GameResult[], total: number | undefined = questionTotal) => {
+  // notReached: the questions left when the lives ran out, so Results can show what they were
+  const finish = useCallback((results: GameResult[], total: number | undefined = questionTotal, notReached?: string[]) => {
     allowRef.current = true;
     onLeave?.();
     navigation.replace('Results', {
       results, config, ...(total ? { questionTotal: total } : null), ...(challenge && { challenge, playerName }),
+      ...(notReached && notReached.length > 0 && { notReached }),
     });
   }, [navigation, config, challenge, playerName, questionTotal, onLeave]);
 

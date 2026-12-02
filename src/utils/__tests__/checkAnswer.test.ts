@@ -1,4 +1,5 @@
-import { checkAnswer, editDistance, suggestCountries } from '../gameEngine';
+import { checkAnswer, checkPlaceAnswer, editDistance, suggestCountries } from '../gameEngine';
+import { setLocale } from '../i18n';
 import { getAllFlags } from '../../data';
 
 describe('checkAnswer forgives small spelling slips', () => {
@@ -54,16 +55,42 @@ describe('suggestCountries', () => {
     { english: 'South Africa', display: 'Afrique du Sud' },
   ];
   it('puts names that start with the text first', () => {
-    expect(suggestCountries('au', choices).map((c) => c.english)).toEqual(['Austria', 'Australia', 'Mauritius']);
+    expect(suggestCountries('au', choices).map((c) => c.english)).toEqual(['Austria', 'Australia']);
   });
   it('ignores accents and matches either language', () => {
     expect(suggestCountries('cote', choices)[0].english).toBe("Cote d'Ivoire");
     expect(suggestCountries('afri', choices)[0].english).toBe('South Africa');
+  });
+
+  it('only offers names that start with what was typed, never a match mid-word', () => {
+    const all = getAllFlags().map((f) => ({ english: f.name, display: f.name }));
+    const ru = suggestCountries('ru', all).map((c) => c.english);
+    expect(ru).toEqual(['Russia']);
+    expect(suggestCountries('ma', all).map((c) => c.english).every((n) => n.startsWith('Ma'))).toBe(true);
   });
   it('matches the start of a later word', () => {
     expect(suggestCountries('sud', choices)[0].english).toBe('South Africa');
   });
   it('returns nothing for empty input', () => {
     expect(suggestCountries('  ', choices)).toEqual([]);
+  });
+});
+
+describe('checkPlaceAnswer', () => {
+  afterEach(() => setLocale('en'));
+  it('takes the capital, with small slips and any case or accents', () => {
+    expect(checkPlaceAnswer('Canberra', 'Canberra')).toBe(true);
+    expect(checkPlaceAnswer('canbera', 'Canberra')).toBe(true);
+    expect(checkPlaceAnswer('bogota', 'Bogotá')).toBe(true);
+  });
+  it('never takes another capital or an empty box', () => {
+    expect(checkPlaceAnswer('Sydney', 'Canberra')).toBe(false);
+    expect(checkPlaceAnswer('Vienna', 'Vilnius')).toBe(false);
+    expect(checkPlaceAnswer('  ', 'Paris')).toBe(false);
+  });
+  it('takes the local name too', () => {
+    setLocale('de');
+    expect(checkPlaceAnswer('Wien', 'Vienna')).toBe(true);
+    expect(checkPlaceAnswer('Vienna', 'Vienna')).toBe(true);
   });
 });

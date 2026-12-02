@@ -3,6 +3,7 @@ import { getFlagsForCategory, getAllFlags } from '../data';
 import { countryAliases, twinPairs } from '../data/countryAliases';
 import { translateName } from '../data/countryNames';
 import { countryCapitals } from '../data/countryCapitals';
+import { placeName } from '../data/placeNames';
 import { APP_DOMAIN, DAILY_QUESTION_COUNT, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUNT, STANDARD_CHOICE_COUNT } from './config';
 import {
   getFlagLastShownSync,
@@ -459,6 +460,22 @@ export function checkAnswer(userAnswer: string, correctName: string): boolean {
   return targets.some((target) => editDistance(typed, target) <= allowedSlips(target));
 }
 
+/**
+ * A typed place, such as a capital: its English or local name, with the same
+ * small slips forgiven as country names, but never another capital's name.
+ */
+export function checkPlaceAnswer(userAnswer: string, english: string): boolean {
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’.]/g, '').replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  const typed = plain(userAnswer);
+  if (!typed) return false;
+  const targets = [plain(english), plain(placeName(english))];
+  if (targets.includes(typed)) return true;
+  const isOther = Object.values(countryCapitals).some((c) => c !== english && (plain(c) === typed || plain(placeName(c)) === typed));
+  if (isOther) return false;
+  return targets.some((target) => editDistance(typed, target) <= allowedSlips(target));
+}
+
 /** How many letters can be off: none for short names, one from 5 letters, two from 9. */
 function allowedSlips(name: string): number {
   if (name.length >= 9) return 2;
@@ -526,12 +543,15 @@ export function suggestCountries(query: string, choices: NameChoice[], limit = 5
   const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const q = plain(query.trim());
   if (!q) return [];
+  // Only names that start with what was typed ("Ru": Russia, Rwanda), then names
+  // with a later word that does ("Afri": South Africa). Never a match from the
+  // middle of a word: "Ru" must not offer Belarus or Brunei.
   const starts: NameChoice[] = [];
-  const contains: NameChoice[] = [];
+  const wordStarts: NameChoice[] = [];
   for (const c of choices) {
     const names = [plain(c.display), plain(c.english)];
-    if (names.some((n) => n.startsWith(q) || n.includes(` ${q}`))) starts.push(c);
-    else if (names.some((n) => n.includes(q))) contains.push(c);
+    if (names.some((n) => n.startsWith(q))) starts.push(c);
+    else if (names.some((n) => n.includes(` ${q}`) || n.includes(`-${q}`))) wordStarts.push(c);
   }
-  return [...starts, ...contains].slice(0, limit);
+  return [...starts, ...wordStarts].slice(0, limit);
 }

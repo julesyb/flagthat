@@ -54,8 +54,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     height: 1,
     backgroundColor: colors.rule,
   },
+  // Controls too wide to sit beside the label (four segments in German) drop below it
   row: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
@@ -79,7 +81,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   controls: {
     flexDirection: 'row',
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
     gap: spacing.xs,
     justifyContent: 'flex-end',
   },

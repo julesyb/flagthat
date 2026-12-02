@@ -1,8 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import { StyleSheet, View, Text, StyleProp, ViewStyle } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
-import PressableScale from './PressableScale';
-import { fontFamily, fontSize, borderRadius, spacing, buildButtons, ThemeColors } from '../utils/theme';
+import ZoomControls from './ZoomControls';
+import { fontSize, borderRadius, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { COUNTRY_SHAPES, COUNTRY_DOTS, WORLD_VIEWBOX } from '../data/worldShapes';
@@ -106,34 +106,13 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
       </View>
 
       {interactive ? (
-        <View style={styles.zoomControls}>
-          <ZoomButton label="+" a11y={t('a11y.zoomIn')} enabled={canZoomIn} onPress={zoomIn} styles={styles} />
-          <ZoomButton label="-" a11y={t('a11y.zoomOut')} enabled={canZoomOut} onPress={zoomOut} styles={styles} />
-        </View>
+        <ZoomControls canZoomIn={canZoomIn} canZoomOut={canZoomOut} onZoomIn={zoomIn} onZoomOut={zoomOut} />
       ) : null}
     </View>
   );
 }
 
-function ZoomButton({ label, a11y, enabled, onPress, styles }: {
-  label: string; a11y: string; enabled: boolean; onPress: () => void; styles: ReturnType<typeof createStyles>;
-}) {
-  return (
-    <PressableScale
-      style={[styles.zoomButton, !enabled && styles.zoomButtonDisabled]}
-      onPress={onPress}
-      disabled={!enabled}
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      accessibilityState={{ disabled: !enabled }}
-    >
-      <Text style={[styles.zoomText, !enabled && styles.zoomTextDisabled]}>{label}</Text>
-    </PressableScale>
-  );
-}
-
 const createStyles = (colors: ThemeColors) => {
-  const btn = buildButtons(colors);
   return StyleSheet.create({
     frame: {
       overflow: 'hidden',
@@ -149,35 +128,6 @@ const createStyles = (colors: ThemeColors) => {
     fallbackText: {
       fontSize: fontSize.body,
       color: colors.textTertiary,
-    },
-    zoomControls: {
-      position: 'absolute',
-      bottom: spacing.sm,
-      right: spacing.sm,
-      gap: spacing.sm,
-    },
-    zoomButton: {
-      ...btn.secondary,
-      width: 40,
-      height: 40,
-      paddingHorizontal: 0,
-      paddingVertical: 0,
-    },
-    zoomText: {
-      fontFamily: fontFamily.uiLabel,
-      fontSize: fontSize.lg,
-      color: colors.text,
-      lineHeight: 22,
-    },
-    zoomButtonDisabled: {
-      ...btn.disabled,
-      width: 40,
-      height: 40,
-      paddingHorizontal: 0,
-      paddingVertical: 0,
-    },
-    zoomTextDisabled: {
-      color: btn.disabledText.color,
     },
   });
 };

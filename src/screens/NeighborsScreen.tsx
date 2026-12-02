@@ -192,7 +192,8 @@ export default function NeighborsScreen({ navigation, route }: Props) {
     const currentResults = [...results];
     const isEliminated = guessLimit > 0 && currentResults.filter((r) => !r.correct).length >= guessLimit;
     if (isLastRound || isEliminated) {
-      finish(currentResults);
+      // Out of lives: Results also shows the rounds that were never reached
+      finish(currentResults, undefined, isLastRound ? undefined : rounds.slice(roundIndex + 1).map((r) => r.country.id));
       return;
     }
 
@@ -303,7 +304,9 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                       submitted && showMissed && styles.optionNameMissed,
                       submitted && showWrong && styles.optionNameWrong,
                     ]}
-                    numberOfLines={1}
+                    numberOfLines={3}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
                   >
                     {flagName(flag)}
                   </Text>

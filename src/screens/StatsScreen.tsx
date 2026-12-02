@@ -9,7 +9,7 @@ import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getBadgeData, getMissedFlagIds, BadgeData, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry } from '../utils/storage';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry } from '../utils/storage';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
@@ -19,14 +19,13 @@ import { FlagImageSmall } from '../components/FlagImage';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
-import { getAllEarnedBadges, buildBadgeContext, deriveFromContext, BADGES, TIER_COLORS, getBadgeProgress, getBadgeName, Badge } from '../utils/badges';
 import { computeLevelProgress, LevelProgress, getTierLabel, getLevelTier } from '../utils/levels';
-import { ChevronRightIcon, BadgeIconView, UsersIcon } from '../components/Icons';
+import { ChevronRightIcon, UsersIcon } from '../components/Icons';
 import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
 import FriendsBoard from '../components/FriendsBoard';
-import { BadgeDetailModal, ChallengeDetailModal, ChallengeDisplayRow } from '../components/StatsModals';
+import { ChallengeDetailModal, ChallengeDisplayRow } from '../components/StatsModals';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -42,7 +41,6 @@ interface StatsData {
   stats: UserStats;
   flagStats: FlagStats;
   dayStreakInfo: DayStreakInfo;
-  badgeData: BadgeData;
   weakFlagCount: number;
   gameHistory: GameHistoryEntry[];
   challengeHistory: ChallengeHistoryEntry[];
@@ -55,12 +53,12 @@ interface StatsData {
 }
 
 async function loadStatsData(): Promise<StatsData> {
-  const [stats, flagStats, dayStreakInfo, badgeData, missed, gameHistory, challengeHistory, regionScoreHistory, persistedLevel, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
+  const [stats, flagStats, dayStreakInfo, missed, gameHistory, challengeHistory, regionScoreHistory, persistedLevel, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
     await Promise.all([
-      getStats(), getFlagStats(), getDayStreakInfo(), getBadgeData(),
+      getStats(), getFlagStats(), getDayStreakInfo(),
       getMissedFlagIds(), getGameHistory(), getChallengeHistory(), getRegionScoreHistory(), getPersistedLevel(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
     ]);
-  const lp = computeLevelProgress({ stats, flagStats, badgeData, dayStreakInfo }, persistedLevel);
+  const lp = computeLevelProgress({ stats, flagStats, dayStreakInfo }, persistedLevel);
   // Persist new high-water mark (fire-and-forget)
   persistLevel(lp.currentLevel);
 
@@ -78,7 +76,7 @@ async function loadStatsData(): Promise<StatsData> {
     }
   }
 
-  return { stats, flagStats, dayStreakInfo, badgeData, weakFlagCount: missed.length, gameHistory, challengeHistory, regionScoreHistory, persistedLevel, levelProgress: lp, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
+  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, gameHistory, challengeHistory, regionScoreHistory, persistedLevel, levelProgress: lp, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
 }
 
 export default function StatsScreen() {
@@ -92,7 +90,6 @@ export default function StatsScreen() {
   const styles = React.useMemo(() => createStyles(colors), [colors]);
 
   const [data, setData] = useState<StatsData | null>(null);
-  const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null);
   const [selectedChallenge, setSelectedChallenge] = useState<ChallengeDisplayRow | null>(null);
 
   // ── Animation values ──
@@ -219,20 +216,6 @@ export default function StatsScreen() {
       .slice(0, STATS_WEAK_FLAGS_LIMIT);
   }, [flagStats]);
 
-  const badgeCtx = React.useMemo(() => {
-    if (!data) return null;
-    return buildBadgeContext(data.stats, data.flagStats, data.dayStreakInfo, data.badgeData, data.weakFlagCount);
-  }, [data]);
-
-  const derived = React.useMemo(() => {
-    return badgeCtx ? deriveFromContext(badgeCtx) : null;
-  }, [badgeCtx]);
-
-  const earnedBadges = React.useMemo(() => {
-    if (!badgeCtx || !data) return [];
-    return getAllEarnedBadges(badgeCtx, data.badgeData.earnedBadgeIds);
-  }, [badgeCtx, data]);
-
   const levelProgress = data?.levelProgress ?? null;
 
   const today = getTodayDateString();
@@ -287,38 +270,6 @@ export default function StatsScreen() {
     const maxCount = Math.max(...cells.map((c) => c.count), 1);
     return { cells, maxCount, hasActivity };
   }, [data]);
-
-  const distribution = React.useMemo(() => {
-    const gh = data?.gameHistory ?? [];
-    if (gh.length === 0) return null;
-    const buckets = [
-      { label: '90-100', min: 90, max: 100, count: 0 },
-      { label: '70-89', min: 70, max: 89, count: 0 },
-      { label: '50-69', min: 50, max: 69, count: 0 },
-      { label: '0-49', min: 0, max: 49, count: 0 },
-    ];
-    for (const entry of gh) {
-      for (const bucket of buckets) {
-        if (entry.accuracy >= bucket.min && entry.accuracy <= bucket.max) {
-          bucket.count++;
-          break;
-        }
-      }
-    }
-    const maxCount = Math.max(...buckets.map((b) => b.count), 1);
-    return { buckets, maxCount, total: gh.length };
-  }, [data]);
-
-  const sortedBadges = React.useMemo(() => {
-    const earnedIdSet = new Set(earnedBadges.map((b) => b.id));
-    return BADGES.map((badge) => {
-      const earned = earnedIdSet.has(badge.id);
-      const progress = !earned && badgeCtx && derived ? getBadgeProgress(badge, badgeCtx, derived) : null;
-      const inProgress = !earned && progress != null && progress.progress > 0;
-      const order = earned ? 0 : inProgress ? 1 : 2;
-      return { badge, earned, progress, order };
-    }).sort((a, b) => a.order - b.order);
-  }, [earnedBadges, badgeCtx, derived]);
 
   // Expand multi-opponent sent challenges into separate 1v1 display rows.
   // Each opponent becomes its own row; sent challenges with no responses yet
@@ -552,37 +503,6 @@ export default function StatsScreen() {
           </View>
         </Animated.View>
 
-        {/* ── SCORE DISTRIBUTION ── */}
-        {distribution && distribution.total >= 3 && (
-          <Animated.View style={{ opacity: restFade }}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('stats.scoreDistribution')}</Text>
-              <Text style={styles.sectionMeta}>{t('results.gamesPlayed', { count: distribution.total })}</Text>
-            </View>
-            <View style={styles.distCard}>
-              {distribution.buckets.map((bucket) => {
-                const barPct = distribution.maxCount > 0
-                  ? Math.max((bucket.count / distribution.maxCount) * 100, bucket.count > 0 ? 4 : 0)
-                  : 0;
-                const isGood = bucket.min >= GOOD_ACCURACY_PCT;
-                return (
-                  <View key={bucket.label} style={styles.distRow}>
-                    <Text style={styles.distLabel}>{bucket.label}%</Text>
-                    <View style={styles.distBarWrap}>
-                      <View style={[
-                        styles.distBarFill,
-                        { width: `${barPct}%` },
-                        isGood && styles.distBarGood,
-                      ]} />
-                    </View>
-                    <Text style={[styles.distCount, isGood && styles.distCountGood]}>{bucket.count}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          </Animated.View>
-        )}
-
         {/* ── RECENT CHALLENGES (clickable for detail) ── */}
         {displayChallenges.length > 0 && (
           <Animated.View style={{ opacity: restFade }}>
@@ -622,36 +542,6 @@ export default function StatsScreen() {
             </View>
           </Animated.View>
         )}
-
-        {/* ── BADGES (clickable for detail) ── */}
-        <Animated.View style={{ opacity: restFade }}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('stats.badges')}</Text>
-            <Text style={styles.sectionMeta}>{t('stats.badgesEarned', { earned: earnedBadges.length, total: BADGES.length })}</Text>
-          </View>
-          <View style={styles.badgeGrid}>
-            {sortedBadges.map(({ badge, earned, progress }) => {
-              const tierColor = TIER_COLORS[badge.tier];
-              return (
-                <PressableScale
-                  key={badge.id}
-                  style={styles.badgeCard}
-                  onPress={() => setSelectedBadge(badge)}
-                >
-                  <View style={[styles.badgeIconWrap, { backgroundColor: earned ? tierColor + '18' : colors.surfaceSecondary }]}>
-                    <BadgeIconView icon={badge.icon} size={14} color={earned ? tierColor : colors.textTertiary} />
-                  </View>
-                  <Text style={[styles.badgeName, !earned && styles.badgeNameLocked]} numberOfLines={1}>{getBadgeName(badge)}</Text>
-                  {progress && progress.progress > 0 && (
-                    <View style={styles.badgeProgressWrap}>
-                      <View style={[styles.badgeProgressFill, { width: `${progress.pct}%` }]} />
-                    </View>
-                  )}
-                </PressableScale>
-              );
-            })}
-          </View>
-        </Animated.View>
 
         {/* ── WEAK FLAGS ── */}
         {weakFlags.length > 0 && (
@@ -759,14 +649,6 @@ export default function StatsScreen() {
       </ScrollView>
       <BottomNav activeTab="Stats" onNavigate={onNavigate} />
 
-      <BadgeDetailModal
-        badge={selectedBadge}
-        onClose={() => setSelectedBadge(null)}
-        earnedBadges={earnedBadges}
-        badgeCtx={badgeCtx}
-        derived={derived}
-      />
-
       <ChallengeDetailModal
         challenge={selectedChallenge}
         onClose={() => setSelectedChallenge(null)}
@@ -819,7 +701,6 @@ const createStyles = (colors: ThemeColors) => {
   heroStatValue: {
     ...typography.statValue,
     color: colors.ink,
-    lineHeight: 26,
     marginBottom: spacing.xxs,
   },
   heroStatLabel: {
@@ -950,51 +831,6 @@ const createStyles = (colors: ThemeColors) => {
     color: colors.errorText,
   },
 
-  // ── Score Distribution
-  distCard: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.sm + spacing.xs,
-  },
-  distRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm + spacing.xs,
-  },
-  distLabel: {
-    ...typography.microMedium,
-    color: colors.textTertiary,
-    width: 56,
-    textAlign: 'right',
-  },
-  distBarWrap: {
-    flex: 1,
-    height: 10,
-    backgroundColor: colors.border,
-    borderRadius: borderRadius.full,
-    overflow: 'hidden',
-  },
-  distBarFill: {
-    height: '100%',
-    backgroundColor: colors.textTertiary,
-    borderRadius: borderRadius.full,
-  },
-  distBarGood: {
-    backgroundColor: colors.success,
-  },
-  distCount: {
-    ...typography.tag,
-    color: colors.textTertiary,
-    width: 24,
-    textAlign: 'right',
-  },
-  distCountGood: {
-    color: colors.successText,
-  },
-
   // ── Challenges
   challengeList: {
     gap: spacing.sm,
@@ -1048,47 +884,6 @@ const createStyles = (colors: ThemeColors) => {
     color: colors.ink,
   },
 
-  // ── Badges
-  badgeGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    justifyContent: 'center',
-  },
-  badgeCard: {
-    width: '23%',
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  badgeIconWrap: {
-    width: 28, height: 28, borderRadius: borderRadius.sm,
-    justifyContent: 'center', alignItems: 'center', marginBottom: spacing.sm,
-  },
-  badgeName: {
-    fontFamily: fontFamily.uiLabel,
-    fontSize: fontSize.xs,
-    color: colors.ink,
-    textAlign: 'center',
-  },
-  badgeNameLocked: { color: colors.textTertiary },
-  badgeProgressWrap: {
-    height: 3,
-    backgroundColor: colors.border,
-    borderRadius: borderRadius.full,
-    overflow: 'hidden',
-    marginTop: spacing.xs,
-    width: '100%',
-  },
-  badgeProgressFill: {
-    height: '100%',
-    backgroundColor: colors.warning,
-    borderRadius: borderRadius.full,
-  },
-
   // ── Activity Heatmap (wider ovals, full-width)
   heatmapCard: {
     flexDirection: 'column',
@@ -1104,7 +899,7 @@ const createStyles = (colors: ThemeColors) => {
     textAlign: 'center',
     ...typography.micro,
     fontFamily: fontFamily.uiLabel,
-    lineHeight: 14,
+    lineHeight: 18,
     color: colors.textTertiary,
   },
   heatmapGrid: {

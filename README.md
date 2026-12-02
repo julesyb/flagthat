@@ -1,6 +1,6 @@
 # Flag That
 
-A mobile flag quiz app built with React Native and Expo. Test your knowledge of 195+ country flags across multiple game modes on iOS, Android, and web.
+A mobile flag quiz app built with React Native and Expo. Test your knowledge of 197 country flags across multiple game modes on iPhone, iPad and the web.
 
 ## Game Modes
 
@@ -24,7 +24,7 @@ Filter by region (Africa, Asia, Europe, Americas, Oceania) or theme (Famous Flag
 - **React Native** 0.83.2 + **Expo** 55 + **TypeScript** 5.9 (strict)
 - **React Navigation** (native-stack) for routing
 - **AsyncStorage** for persistent stats
-- **expo-image** for performant flag loading via flagcdn.com
+- **expo-image** for flag images, bundled with the app (flagcdn.com only as a backup)
 - **expo-audio** / **expo-haptics** for sound and haptics
 - **Vercel** for web deployment
 
@@ -92,7 +92,7 @@ src/
     JoinChallengeScreen.tsx      # Join shared challenges via code
     ChallengeResponseScreen.tsx  # View shared challenge results
   components/            # Shared UI (FlagImage, MapImage, BottomNav, Icons, ErrorBoundary)
-  data/                  # Country database (195+ countries), capitals, neighbors, aliases, coordinates
+  data/                  # Country database (197 countries), capitals, neighbors, aliases, coordinates
   hooks/                 # Shared hooks (animations, countdown, keyboard, swipe, Reduce Motion)
   utils/                 # Game engine, storage, theme, audio/haptic feedback
   types/                 # TypeScript types and navigation params

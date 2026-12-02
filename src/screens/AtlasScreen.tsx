@@ -6,6 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../contexts/ThemeContext';
 import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
 import PressableScale from '../components/PressableScale';
+import BackBar from '../components/BackBar';
 import { hapticTap } from '../utils/feedback';
 import { RootStackParamList } from '../types/navigation';
 import { BASELINE_REGIONS, BaselineRegionId, CategoryId, FlagItem } from '../types';
@@ -90,6 +91,7 @@ export default function AtlasScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <ScreenContainer>
+          <BackBar />
           <View style={styles.body}>
           <PageHeader title={t('home.atlas')} subtitle={t('atlas.subtitle', { pct: overall })} />
 

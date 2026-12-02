@@ -107,6 +107,15 @@ export function CrossIcon({ size = 16, color, strokeWidth = 2.5 }: IconProps) {
   );
 }
 
+// Dash - a question that was never reached (neither right nor wrong)
+export function DashIcon({ size = 16, color, strokeWidth = 2.5 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>
+      <Line x1={7} y1={12} x2={17} y2={12} />
+    </Svg>
+  );
+}
+
 // Clock — time limit / time attack
 export function ClockIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (
@@ -248,31 +257,6 @@ export function CopyIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
       <Path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
     </Svg>
   );
-}
-
-// ── Badge icon renderer (shared by ResultsScreen + StatsScreen) ──
-import type { BadgeIcon as BadgeIconType } from '../utils/badges';
-
-interface BadgeIconViewProps {
-  icon: BadgeIconType;
-  size?: number;
-  color: string;
-}
-
-export function BadgeIconView({ icon, size = 18, color }: BadgeIconViewProps) {
-  switch (icon) {
-    case 'flag': return <FlagIcon size={size} color={color} />;
-    case 'globe': return <GlobeIcon size={size} color={color} />;
-    case 'check': return <CheckIcon size={size} color={color} />;
-    case 'play': return <PlayIcon size={size} color={color} />;
-    case 'lightning': return <LightningIcon size={size} color={color} />;
-    case 'calendar': return <CalendarIcon size={size} color={color} />;
-    case 'clock': return <ClockIcon size={size} color={color} />;
-    case 'crosshair': return <CrosshairIcon size={size} color={color} />;
-    case 'link': return <LinkIcon size={size} color={color} />;
-    case 'compass': return <CompassIcon size={size} color={color} />;
-    default: return <FlagIcon size={size} color={color} />;
-  }
 }
 
 // Light theme

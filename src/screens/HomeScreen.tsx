@@ -8,7 +8,7 @@ import { spacing, borderRadius, typography, buildButtons } from '../utils/theme'
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
-import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getBadgeData, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
+import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
 import AtlasMap from '../components/AtlasMap';
@@ -87,8 +87,14 @@ export default function HomeScreen({ navigation }: Props) {
   // Track known skill level so we only update difficulty on actual promotions
   const lastSkillRef = useRef<string | null>(null);
 
+  // A new fact each time Home comes back into view (not on the first, which already has one)
+  const [factVisit, setFactVisit] = useState(0);
+  const firstFocus = useRef(true);
+
   useFocusEffect(
     useCallback(() => {
+      if (firstFocus.current) firstFocus.current = false;
+      else setFactVisit((n) => n + 1);
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
       // Sync difficulty when skill level changes (initial load or auto-promotion)
       getSkillLevel().then((skill) => {
@@ -98,8 +104,8 @@ export default function HomeScreen({ navigation }: Props) {
         }
       }).catch(() => {});
       setToday(getTodayDateString());
-      Promise.all([getStats(), getFlagStats(), getBadgeData(), getDayStreakInfo(), getPersistedLevel()]).then(
-        ([s, fs, bd, dsi, pl]) => {
+      Promise.all([getStats(), getFlagStats(), getDayStreakInfo(), getPersistedLevel()]).then(
+        ([s, fs, dsi, pl]) => {
           const a = computeAtlas(fs);
           setAtlas(a);
           setCountryStandings(countryStandingsOf(fs));
@@ -107,7 +113,7 @@ export default function HomeScreen({ navigation }: Props) {
           setRoundCategory(category);
           setWaveKey((k) => k + 1);
           setDayStreak(dsi.current);
-          const lp = computeLevelProgress({ stats: s, flagStats: fs, badgeData: bd, dayStreakInfo: dsi }, pl);
+          const lp = computeLevelProgress({ stats: s, flagStats: fs, dayStreakInfo: dsi }, pl);
           persistLevel(lp.currentLevel);
         },
       ).catch(() => {});
@@ -225,7 +231,8 @@ export default function HomeScreen({ navigation }: Props) {
                   accessibilityState={{ disabled: !!m.disabled }}
                 >
                   {m.done ? <CheckIcon size={22} color={glyph} /> : m.icon(glyph, 22)}
-                  <Text style={[styles.actionText, { color: ink }]} numberOfLines={2}>{m.title}</Text>
+                  {/* A long single word (German Herausforderung) shrinks to fit rather than being cut */}
+                  <Text style={[styles.actionText, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>{m.title}</Text>
                 </PressableScale>
               );
             })}
@@ -268,9 +275,9 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
         )}
 
-        {/* ── FACT OF THE DAY ── */}
+        {/* ── A QUICK FACT, new on every visit ── */}
         <View style={styles.sectionWrap}>
-          <FactOfDay onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
+          <FactOfDay key={factVisit} onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
         </View>
 
         <View style={{ height: spacing.md }} />

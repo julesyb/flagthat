@@ -17,6 +17,8 @@ import {
   getQuizTakeaway,
   generateGeoQuiz,
   getGeoQuizBankSize,
+  pickFreshFact,
+  getFactCard,
 } from '../facts';
 import { GENERATED_QUESTIONS } from '../generatedQuestions';
 import { countryCities } from '../countryCities';
@@ -220,5 +222,76 @@ describe('seeded GeoFacts rounds', () => {
     const b = generateSeededGeoQuiz(10, 4242);
     expect(a.map((q) => q.id + q.options.join('|'))).toEqual(b.map((q) => q.id + q.options.join('|')));
     expect(a).toHaveLength(10);
+  });
+});
+
+describe('GeoFacts difficulty', () => {
+  it('Easy gives two options with the answer among them', () => {
+    for (let round = 0; round < 5; round++) {
+      for (const q of generateGeoQuiz(10, undefined, 'easy')) {
+        expect(q.options).toHaveLength(2);
+        expect(q.answerIndex).toBeGreaterThanOrEqual(0);
+        expect(q.answerIndex).toBeLessThan(2);
+        if (q.optionFlags) expect(q.optionFlags).toHaveLength(2);
+        expect(q.typed).toBeUndefined();
+      }
+    }
+  });
+
+  it('Medium gives four options and types nothing', () => {
+    for (const q of generateGeoQuiz(10, undefined, 'medium')) {
+      expect(q.options).toHaveLength(4);
+      expect(q.typed).toBeUndefined();
+    }
+  });
+
+  it('Hard types every answer, and each has one clear answer', () => {
+    for (let round = 0; round < 10; round++) {
+      const quiz = generateGeoQuiz(10, undefined, 'hard');
+      expect(quiz).toHaveLength(10);
+      for (const q of quiz) {
+        expect(q.typed).toBeDefined();
+        expect(q.optionFlags).toBeUndefined();
+        expect(q.prompt).not.toMatch(/\b(these|following|not)\b/i);
+      }
+    }
+  });
+
+  it('Mixed types about half, with no question twice', () => {
+    const quiz = generateGeoQuiz(10, undefined, 'mixed');
+    expect(quiz).toHaveLength(10);
+    expect(quiz.filter((q) => q.typed)).toHaveLength(5);
+    expect(new Set(quiz.map((q) => q.id)).size).toBe(10);
+  });
+
+  it('Hard has a big enough bank for long rounds', () => {
+    expect(getGeoQuizBankSize('hard')).toBeGreaterThanOrEqual(500);
+  });
+
+  it('a seed makes the same round at every difficulty', () => {
+    for (const d of ['easy', 'hard', 'mixed'] as const) {
+      const a = generateSeededGeoQuiz(10, 99, d);
+      const b = generateSeededGeoQuiz(10, 99, d);
+      expect(a.map((q) => q.id + q.options.join('|') + (q.typed?.answer ?? ''))).toEqual(b.map((q) => q.id + q.options.join('|') + (q.typed?.answer ?? '')));
+    }
+  });
+});
+
+describe('Home fact', () => {
+  it('never repeats a fact until every one has been shown', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < FACT_POOL.length; i++) {
+      const f = pickFreshFact(seen);
+      expect(seen.has(f.id)).toBe(false);
+      seen.add(f.id);
+    }
+    expect(seen.size).toBe(FACT_POOL.length);
+    expect(FACT_POOL.map((f) => f.id)).toContain(pickFreshFact(seen).id);
+  });
+
+  it('shows four options with the answer among them', () => {
+    const card = getFactCard(FACT_POOL[0]);
+    expect(card.options).toHaveLength(4);
+    expect(card.options[card.answerIndex]).toBe(getFactContent(FACT_POOL[0]).options[0]);
   });
 });
