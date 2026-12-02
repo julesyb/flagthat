@@ -362,7 +362,7 @@ const es: DeepPartial<TranslationStrings> = {
     qCountryCity: '¿Cuál de estas ciudades está en {country}?',
     qLandlocked: '¿Cuál de estos países no tiene salida al mar?',
     qIsland: '¿Cuál de estos países es un país insular?',
-    tNeighbours: 'Países vecinos: {list}.',
+    tNeighbours: '{country} limita con {list}.',
     tLandlocked: '{country} no tiene costa en ningún mar ni océano.',
     listSep: ', ',
   },

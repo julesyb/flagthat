@@ -362,7 +362,7 @@ const de: DeepPartial<TranslationStrings> = {
     qCountryCity: 'Welche dieser Städte liegt in {country}?',
     qLandlocked: 'Welches dieser Länder ist ein Binnenstaat?',
     qIsland: 'Welches dieser Länder ist ein Inselstaat?',
-    tNeighbours: 'Nachbarländer: {list}.',
+    tNeighbours: '{country} grenzt an {list}.',
     tLandlocked: '{country} hat keine Küste an einem Meer oder Ozean.',
     listSep: ', ',
   },

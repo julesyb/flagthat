@@ -84,8 +84,10 @@ async function persistGameData(
   // toward knowing a flag: per-flag stats only come from naming it.
   if (config.mode !== 'impostor' && config.mode !== 'neighbors') {
     await updateFlagResults(results);
-    // Record that these flags were just shown so the rotation engine surfaces
-    // other flags next time.
+  }
+  // Every flag shown moves to the back of the rotation, so the next rounds
+  // bring the ones not seen for longest (Impostor records its own set).
+  if (config.mode !== 'impostor') {
     await recordFlagsShown(results.map((r) => r.question.flag.id));
   }
   await addGameHistoryEntry(accuracy, config.mode);
