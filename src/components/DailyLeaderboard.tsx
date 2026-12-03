@@ -15,7 +15,8 @@ interface Props {
   count?: number;
 }
 
-function formatTime(ms: number): string {
+/** A round's time: 57.9s, or 1:05 past a minute. */
+export function formatTime(ms: number): string {
   const totalSeconds = ms / 1000;
   if (totalSeconds < 60) {
     return `${Math.round(totalSeconds * 10) / 10}s`;
@@ -71,7 +72,7 @@ export default function DailyLeaderboard({ entries, title, count }: Props) {
                 numberOfLines={1}
               >
                 {entry.name}
-                {entry.isMe ? ` (${t('challenge.you')})` : ''}
+                {entry.isMe && entry.name !== t('challenge.you') ? ` (${t('challenge.you')})` : ''}
               </Text>
             </View>
             <View style={styles.statsContainer}>
