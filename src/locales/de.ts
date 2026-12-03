@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const de: DeepPartial<TranslationStrings> = {
   common: {
+    copyLink: 'Link kopieren',
     linkCopied: 'Link kopiert',
     loading: 'Laden...',
     correct: 'Richtig',
@@ -90,7 +91,7 @@ const de: DeepPartial<TranslationStrings> = {
     changeGame: 'anderes Spiel wählen',
     flagImpostor: 'Flaggen-Hochstapler',
     flagImpostorDesc: 'Erkenne die falsche Flagge',
-    live: 'Mehrspieler',
+    live: 'Mit Freunden',
     play: 'Spielen',
     solo: 'Einzelspieler',
     stepRules: 'Regeln festlegen',
@@ -556,6 +557,7 @@ const de: DeepPartial<TranslationStrings> = {
     leaveTitle: 'Spiel verlassen?',
     leaveBody: 'Du steigst aus dieser Runde aus.',
     answered: '{count} von {total} haben geantwortet',
+    youAnswered: 'Du hast geantwortet, warte auf die anderen',
   },
   challenge: {
     startTag: 'Spiel 10 Flaggen und schick sie an Freunde',
@@ -576,7 +578,7 @@ const de: DeepPartial<TranslationStrings> = {
     nameBlockedTitle: 'Name nicht erlaubt',
     nameBlockedDesc: 'Bitte w\u00e4hle einen anderen Namen.',
     unsupportedCode: 'Dieser Code wurde mit einer neueren Version von Flag That erstellt. Aktualisiere die App, um diese Challenge zu spielen.',
-    challengeFriend: 'Freund herausfordern',
+    challengeFriend: 'Mit Freunden spielen',
     seeFriend: 'Was schafft ein Freund?',
     enterName: 'Dein Name',
     headToHead: 'Kopf an Kopf',

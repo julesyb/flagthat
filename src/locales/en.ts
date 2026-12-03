@@ -1,6 +1,7 @@
 const en = {
   // ─── Common ──────────────────────────────────────────────
   common: {
+    copyLink: 'Copy link',
     linkCopied: 'Link copied',
     loading: 'Loading...',
     correct: 'Correct',
@@ -93,7 +94,7 @@ const en = {
     changeGame: 'pick another game',
     flagImpostor: 'Flag Impostor',
     flagImpostorDesc: 'Spot the fake flag',
-    live: 'Multiplayer',
+    live: 'With friends',
     play: 'Play',
     solo: 'Single player',
     stepRules: 'Set the rules',
@@ -454,6 +455,7 @@ const en = {
     leaveTitle: 'Leave the game?',
     leaveBody: 'You\'ll drop out of this round.',
     answered: '{count} of {total} answered',
+    youAnswered: 'You\'ve answered, just waiting on others',
   },
   challenge: {
     startTag: 'Play 10 flags, then send them to friends',
@@ -474,7 +476,7 @@ const en = {
     nameBlockedTitle: 'Name not allowed',
     nameBlockedDesc: 'Please choose a different name.',
     unsupportedCode: 'This code was created with a newer version of Flag That. Update the app to play this challenge.',
-    challengeFriend: 'Challenge a friend',
+    challengeFriend: 'Play with friends',
     seeFriend: 'See how a friend does',
     enterName: 'Your name',
     shareCardHeader: 'Flag That {correct}/{total}',

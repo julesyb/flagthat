@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const fr: DeepPartial<TranslationStrings> = {
   common: {
+    copyLink: 'Copier le lien',
     linkCopied: 'Lien copi\u00e9',
     loading: 'Chargement...',
     correct: 'Correct',
@@ -90,7 +91,7 @@ const fr: DeepPartial<TranslationStrings> = {
     changeGame: 'choisir un autre jeu',
     flagImpostor: 'Faux drapeau',
     flagImpostorDesc: 'Rep\u00e9rez le faux drapeau',
-    live: 'Multijoueur',
+    live: 'Entre amis',
     play: 'Jouer',
     solo: 'Solo',
     stepRules: 'Fixer les règles',
@@ -556,6 +557,7 @@ const fr: DeepPartial<TranslationStrings> = {
     leaveTitle: 'Quitter la partie ?',
     leaveBody: 'Tu sortiras de cette manche.',
     answered: '{count} sur {total} ont répondu',
+    youAnswered: 'R\u00e9ponse envoy\u00e9e, on attend les autres',
   },
   challenge: {
     startTag: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis',
@@ -576,7 +578,7 @@ const fr: DeepPartial<TranslationStrings> = {
     nameBlockedTitle: 'Nom non autoris\u00e9',
     nameBlockedDesc: 'Veuillez choisir un autre nom.',
     unsupportedCode: 'Ce code a \u00e9t\u00e9 cr\u00e9\u00e9 avec une version plus r\u00e9cente de Flag That. Mets \u00e0 jour l\u2019appli pour jouer ce d\u00e9fi.',
-    challengeFriend: 'D\u00e9fier un ami',
+    challengeFriend: 'Jouer entre amis',
     seeFriend: 'Voir le score d’un ami',
     enterName: 'Ton nom',
     headToHead: 'Face \u00e0 face',

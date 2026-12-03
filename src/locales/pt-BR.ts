@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const ptBR: DeepPartial<TranslationStrings> = {
   common: {
+    copyLink: 'Copiar link',
     linkCopied: 'Link copiado',
     loading: 'Carregando...',
     correct: 'Correto',
@@ -90,7 +91,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     changeGame: 'escolher outro jogo',
     flagImpostor: 'Bandeira falsa',
     flagImpostorDesc: 'Encontre a bandeira falsa',
-    live: 'Multijogador',
+    live: 'Com amigos',
     play: 'Jogar',
     solo: 'Um jogador',
     stepRules: 'Defina as regras',
@@ -556,6 +557,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     leaveTitle: 'Sair da partida?',
     leaveBody: 'Você vai sair desta rodada.',
     answered: '{count} de {total} responderam',
+    youAnswered: 'Voc\u00ea respondeu, aguardando os outros',
   },
   challenge: {
     startTag: 'Jogue 10 bandeiras e envie para amigos',
@@ -576,7 +578,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     nameBlockedTitle: 'Nome n\u00e3o permitido',
     nameBlockedDesc: 'Por favor, escolha outro nome.',
     unsupportedCode: 'Este c\u00f3digo foi criado com uma vers\u00e3o mais nova do Flag That. Atualize o app para jogar este desafio.',
-    challengeFriend: 'Desafiar um amigo',
+    challengeFriend: 'Jogar com amigos',
     seeFriend: 'Veja quanto um amigo faz',
     enterName: 'Seu nome',
     headToHead: 'Frente a frente',

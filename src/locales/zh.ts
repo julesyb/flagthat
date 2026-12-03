@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const zh: DeepPartial<TranslationStrings> = {
   common: {
+    copyLink: '\u590d\u5236\u94fe\u63a5',
     linkCopied: '\u94fe\u63a5\u5df2\u590d\u5236',
     loading: '\u52a0\u8f7d\u4e2d...',
     correct: '\u6b63\u786e\uff01',
@@ -90,7 +91,7 @@ const zh: DeepPartial<TranslationStrings> = {
     changeGame: '换一个游戏',
     flagImpostor: '\u5047\u56fd\u65d7',
     flagImpostorDesc: '\u627e\u51fa\u5047\u56fd\u65d7',
-    live: '多人',
+    live: '和朋友玩',
     play: '玩法',
     solo: '单人',
     stepRules: '设置规则',
@@ -555,6 +556,7 @@ const zh: DeepPartial<TranslationStrings> = {
     leaveTitle: '离开游戏？',
     leaveBody: '你将退出这一局。',
     answered: '{count}/{total} 已作答',
+    youAnswered: '\u4f60\u5df2\u4f5c\u7b54\uff0c\u6b63\u5728\u7b49\u5f85\u5176\u4ed6\u4eba',
   },
   challenge: {
     startTag: '\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb',
@@ -575,7 +577,7 @@ const zh: DeepPartial<TranslationStrings> = {
     nameBlockedTitle: '\u540d\u79f0\u4e0d\u5141\u8bb8',
     nameBlockedDesc: '\u8bf7\u9009\u62e9\u5176\u4ed6\u540d\u79f0\u3002',
     unsupportedCode: '\u6b64\u4ee3\u7801\u7531\u8f83\u65b0\u7248\u672c\u7684 Flag That \u521b\u5efa\u3002\u8bf7\u66f4\u65b0\u5e94\u7528\u4ee5\u73a9\u6b64\u6311\u6218\u3002',
-    challengeFriend: '\u6311\u6218\u670b\u53cb',
+    challengeFriend: '\u548c\u670b\u53cb\u4e00\u8d77\u73a9',
     seeFriend: '看看朋友能答几题',
     enterName: '\u4f60\u7684\u540d\u5b57',
     headToHead: '\u5bf9\u51b3',
