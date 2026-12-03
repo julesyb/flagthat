@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { Modal, TextInput, Text, StyleSheet, Keyboard, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
 import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
@@ -6,6 +6,9 @@ import { useTheme } from '../contexts/ThemeContext';
 import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
 import { isNameBlocked } from '../utils/nameFilter';
 import { t } from '../utils/i18n';
+
+/** If iOS never reports the dialog gone, submit anyway after this long. */
+const DISMISS_FALLBACK_MS = 700;
 
 interface Props {
   visible: boolean;
@@ -20,17 +23,33 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const canSubmit = value.trim().length > 0;
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleSubmit = () => {
     if (isNameBlocked(value)) {
       Alert.alert(t('challenge.nameBlockedTitle'), t('challenge.nameBlockedDesc'));
       return;
     }
+    if (Platform.OS !== 'ios') {
+      onSubmit();
+      return;
+    }
+    // iOS won't open the share sheet while this dialog is still closing, so
+    // the name would be saved and nothing shared. Close first, then submit.
+    if (pending.current) return;
+    pending.current = setTimeout(runPending, DISMISS_FALLBACK_MS);
+    onClose();
+  };
+
+  const runPending = () => {
+    if (!pending.current) return;
+    clearTimeout(pending.current);
+    pending.current = null;
     onSubmit();
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} onDismiss={runPending}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable
           style={styles.overlay}

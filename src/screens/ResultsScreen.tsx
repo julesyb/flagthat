@@ -258,6 +258,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
       ? results.flatMap((r) => r.question.options.map((name) => getFlagByName(name)?.id ?? ''))
       : results.map((r) => r.question.flag.id);
     const hostResults = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
+    // Out of lives: the friend still gets the whole round, and the flags never reached count as missed
+    if (config.mode !== 'impostor' && notReached?.length) {
+      flagIds.push(...notReached);
+      hostResults.push(...notReached.map(() => ({ correct: false, timeMs: 0 })));
+    }
     const challengeData: ChallengeData = {
       hostName: name,
       mode: config.mode,
@@ -291,12 +296,12 @@ export default function ResultsScreen({ route, navigation }: Props) {
       date: new Date().toISOString(),
       myName: name,
       myScore: correct,
-      totalFlags: results.length,
+      totalFlags: hostResults.length,
       opponentName: null,
       opponentScore: null,
       direction: 'sent',
       fullCode: code,
-      myResults: results.map((r) => r.correct),
+      myResults: hostResults.map((r) => r.correct),
     });
     await shareMessage(message);
   };
