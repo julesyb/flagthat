@@ -437,18 +437,21 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <View style={styles.whoRow}>
               <SegBtn
                 label={t('setup.solo')}
+                sublabel={t('setup.soloDesc')}
                 active={!friends}
                 onPress={() => setWithFriends(false)}
               />
               {canPlayLive && (
                 <SegBtn
                   label={t('setup.live')}
+                sublabel={t('setup.liveDesc')}
                   active={isLive}
                   onPress={() => { setWithFriends(true); setLive(true); }}
                 />
               )}
               <SegBtn
                 label={t('setup.challenge')}
+                sublabel={t('setup.challengeDesc')}
                 active={friends && !isLive}
                 onPress={() => { setWithFriends(true); setLive(false); }}
               />
