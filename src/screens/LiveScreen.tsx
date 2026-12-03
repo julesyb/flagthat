@@ -248,6 +248,8 @@ export default function LiveScreen({ navigation, route }: Props) {
   if (phase.kind === 'countdown') {
     return (
       <Shell styles={styles} onLeave={leave} centered>
+        {/* Which flag is coming, then 3, 2, 1 */}
+        <Text style={styles.note}>{t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })}</Text>
         <Text style={styles.countdown} accessibilityLiveRegion="polite">{Math.ceil(phase.msLeft / 1000)}</Text>
       </Shell>
     );
