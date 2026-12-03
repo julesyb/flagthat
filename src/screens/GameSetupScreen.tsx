@@ -39,6 +39,7 @@ import {
   InfinityIcon,
   MapIcon,
   ListIcon,
+  ChevronDownIcon,
   HashIcon,
   ClockIcon,
 } from '../components/Icons';
@@ -175,6 +176,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [listKind, setListKind] = useState<ListKind | 'all'>('all');
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
+  // Rules start folded: the defaults are good, Start is right there
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   const isFacts = setupMode === 'facts';
   const isFlagPuzzle = setupMode === 'flagpuzzle';
@@ -459,20 +462,32 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           </>
         )}
 
+        {/* Start straight away with the defaults; Rules below for anyone who wants to change them */}
+        <PressableScale
+          style={[styles.startButton, !canStart && styles.startButtonOff]}
+          onPress={startGame}
+          disabled={!canStart}
+          accessibilityRole="button"
+          accessibilityLabel={startButtonLabel}
+          accessibilityState={{ disabled: !canStart }}
+        >
+          <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
+        </PressableScale>
+
         {/* 4. Rules */}
 
 
         {/* One compact card: a row per setting. Live games pick difficulty, length and region. */}
         {(() => {
-          const rows: { key: string; label: string; node: React.ReactNode }[] = [];
-          if (!isLive && isFacts) rows.push({ key: 'geoDifficulty', label: t('home.difficulty'), node: <SegTrack>{GEO_DIFFICULTIES.map((d) => (
+          const rows: { key: string; label: string; node: React.ReactNode; value?: string }[] = [];
+          if (!isLive && isFacts) rows.push({ key: 'geoDifficulty', label: t('home.difficulty'), value: t(GEO_DIFFICULTY_LABELS[geoDifficulty]), node: <SegTrack>{GEO_DIFFICULTIES.map((d) => (
             <SegBtn variant="compact" key={d} label={t(GEO_DIFFICULTY_LABELS[d])} active={geoDifficulty === d} onPress={() => setGeoDifficulty(d)} />
           ))}</SegTrack> });
-          if ((showDifficulty && !isLive) || (isLive && isQuiz)) rows.push({ key: 'difficulty', label: t('home.difficulty'), node: <SegTrack>{DIFFICULTIES.map((d) => (
+          if ((showDifficulty && !isLive) || (isLive && isQuiz)) rows.push({ key: 'difficulty', label: t('home.difficulty'), value: t(DIFFICULTIES.find((d) => d.key === difficulty)?.labelKey ?? ''), node: <SegTrack>{DIFFICULTIES.map((d) => (
             <SegBtn variant="compact" key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
           ))}</SegTrack> });
           // Right under difficulty, so turning the clock on doesn't move it
-          if (!isLive && hasTimeLimit) rows.push({ key: 'time', label: t('setup.timeLimit'), node: <SegTrack>
+          if (!isLive && hasTimeLimit) rows.push({ key: 'time', label: t('setup.timeLimit'), value: t('setup.timeSuffix', { t: timeLimit }), node: <SegTrack>
             {getTimeLimitOptions().map((seconds) => (
             <SegBtn variant="compact"
               key={seconds}
@@ -486,11 +501,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <SegBtn variant="compact" label={t('common.off')} active={!autocomplete} onPress={() => setAutocomplete(false)} accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`} />
             <SegBtn variant="compact" label={t('common.on')} active={autocomplete} onPress={() => setAutocomplete(true)} accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`} />
           </SegTrack>) });
-          if (!isLive && showMapToggle) rows.push({ key: 'display', label: t('setup.display'), node: (<SegTrack>
+          if (!isLive && showMapToggle) rows.push({ key: 'display', label: t('setup.display'), value: displayMode === 'map' ? t('setup.displayMap') : undefined, node: (<SegTrack>
             <SegBtn variant="compact" label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />
             <SegBtn variant="compact" label={t('setup.displayMap')} icon={(c, sz) => <MapIcon size={sz} color={c} />} active={displayMode === 'map'} onPress={() => setDisplayMode('map')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayMap')}`} />
           </SegTrack>) });
-          if (!isLive && usesLives) rows.push({ key: 'lives', label: t('setup.lives'), node: (
+          if (!isLive && usesLives) rows.push({ key: 'lives', label: t('setup.lives'), value: livesUnlimited ? `${t('setup.lives')} ∞` : soloLives === 1 ? t('game.life', { count: 1 }) : t('game.lives', { count: livesText }), node: (
             <View style={styles.livesRow}>
               <NumberBox
                 value={livesUnlimited ? '' : livesText}
@@ -512,7 +527,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             </View>
           ) });
           // Question count: never more than the chosen region or theme has
-          if (!isLive && (showQuestionCount || (hasTimeLimit && isFlagPuzzle))) rows.push({ key: 'questions', label: t('setup.questions'), node: (
+          if (!isLive && (showQuestionCount || (hasTimeLimit && isFlagPuzzle))) rows.push({ key: 'questions', label: t('setup.questions'), value: questionsAll ? t('common.allQuestions') : t('common.nQuestions', { n: questionText }), node: (
             <QuestionCount
               text={questionText}
               onText={(v) => { setQuestionText(v); setQuestionsAll(false); }}
@@ -524,7 +539,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             />
           ) });
           // Live: how long everyone has to answer each question, and how many questions, both typed
-          if (isLive) rows.push({ key: 'liveTime', label: t('setup.timePerQuestion'), node: (
+          if (isLive) rows.push({ key: 'liveTime', label: t('setup.timePerQuestion'), value: t('setup.timeSuffix', { t: liveSecondsText }), node: (
             <NumberBox
               value={liveSecondsText}
               onChange={setLiveSecondsText}
@@ -534,7 +549,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               accessibilityHint={t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
             />
           ) });
-          if (isLive) rows.push({ key: 'liveQuestions', label: t('setup.questions'), node: (
+          if (isLive) rows.push({ key: 'liveQuestions', label: t('setup.questions'), value: liveQuestionsAll ? t('common.allQuestions') : t('common.nQuestions', { n: liveCountText }), node: (
             <QuestionCount
               text={liveCountText}
               onText={(v) => { setLiveCountText(v); setLiveQuestionsAll(false); }}
@@ -546,13 +561,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             />
           ) });
           // GeoFacts filters by topic; live Impostor and live GeoFacts deal from everything
-          if (!isLive && isFacts) rows.push({ key: 'topic', label: t('setup.filter'), node: (
+          if (!isLive && isFacts) rows.push({ key: 'topic', label: t('setup.filter'), value: geoTopic === 'all' ? undefined : topicOptions.find((o) => o.key === geoTopic)?.label, node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={geoTopic} options={topicOptions} onChange={setGeoTopic} />
             </View>
           ) });
           // Name them all filters by the kind of list (starting letters only where names use letters)
-          if (isList) rows.push({ key: 'listKind', label: t('setup.filter'), node: (
+          if (isList) rows.push({ key: 'listKind', label: t('setup.filter'), value: listKind === 'all' ? undefined : t(LIST_KIND_LABELS[listKind]), node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={listKind} onChange={setListKind} options={[
                 { key: 'all' as const, label: t('common.all'), meta: String(allListSpecs().length) },
@@ -560,21 +575,40 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               ]} />
             </View>
           ) });
-          if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), node: (
+          if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), value: selectedCategory === 'all' ? undefined : filterOptions.find((o) => o.key === selectedCategory)?.label, node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>
           ) });
           // Nothing to set (e.g. a live round): no Rules at all
           if (rows.length === 0) return null;
+          // Folded: the settings in a line ("Medium · 10 questions · 3 lives"). Open while anything needs fixing.
+          const summary = rows.map((row) => row.value).filter(Boolean).join(' · ');
+          const showRules = rulesOpen || !canStart;
           return (
             <>
-              <Text style={styles.stepLabel}>{t('setup.stepRules')}</Text>
-              <ConfigCard>
-                {rows.map((r, i) => (
-                  <ConfigRow key={r.key} label={r.label} compact showDivider={i > 0}>{r.node}</ConfigRow>
-                ))}
-              </ConfigCard>
+              <PressableScale
+                style={styles.rulesToggle}
+                onPress={() => setRulesOpen((o) => !o)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showRules }}
+                accessibilityLabel={`${t('setup.stepRules')}: ${summary}`}
+              >
+                <View style={styles.rulesToggleText}>
+                  <Text style={styles.rulesTitle}>{t('setup.stepRules')}</Text>
+                  {!showRules && <Text style={styles.rulesSummary} numberOfLines={2}>{summary}</Text>}
+                </View>
+                <View style={showRules ? styles.chevronUp : undefined}>
+                  <ChevronDownIcon size={18} color={colors.textSecondary} />
+                </View>
+              </PressableScale>
+              {showRules && (
+                <ConfigCard>
+                  {rows.map((r, i) => (
+                    <ConfigRow key={r.key} label={r.label} compact showDivider={i > 0}>{r.node}</ConfigRow>
+                  ))}
+                </ConfigCard>
+              )}
               {isLive && liveQuestionMs === null && (
                 <Text style={styles.ruleError} accessibilityLiveRegion="polite">
                   {t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
@@ -605,22 +639,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         <View style={{ height: spacing.md }} />
         </ScreenContainer>
       </ScrollView>
-
-      {/* Pinned start button, once a game is picked */}
-      {step === 'setup' && <View style={styles.startButtonWrap}>
-        <ScreenContainer>
-          <PressableScale
-            style={[styles.startButton, !canStart && styles.startButtonOff]}
-            onPress={startGame}
-            disabled={!canStart}
-            accessibilityRole="button"
-            accessibilityLabel={startButtonLabel}
-            accessibilityState={{ disabled: !canStart }}
-          >
-            <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
-          </PressableScale>
-        </ScreenContainer>
-      </View>}
 
       <BottomNav activeTab="Modes" onNavigate={onNavigate} />
     </SafeAreaView>
@@ -771,18 +789,21 @@ const createStyles = (colors: ThemeColors) => {
     maxWidth: '70%',
   },
 
-  // Pinned start button
-  startButtonWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.rule,
-    backgroundColor: colors.background,
-  },
   startButton: {
     ...btn.primary,
+    marginTop: spacing.lg,
   },
+  rulesToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.xl,
+    marginBottom: spacing.sm,
+  },
+  rulesToggleText: { flex: 1, gap: spacing.xxs },
+  rulesTitle: { ...typography.heading, color: colors.text },
+  rulesSummary: { ...typography.caption, color: colors.textSecondary },
+  chevronUp: { transform: [{ rotate: '180deg' }] },
   startButtonText: {
     ...btn.primaryText,
   },
