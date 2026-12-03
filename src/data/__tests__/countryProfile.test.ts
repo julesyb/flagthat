@@ -21,10 +21,10 @@ describe('country profiles', () => {
     expect(lone).toEqual([]);
   });
 
-  it('every country has a population, rounded to a few figures', () => {
+  it('every country has a population, rounded to three figures', () => {
     for (const id of ids) {
       const n = countryPopulation[id];
-      expect({ id, ok: n > 0 && Number(n.toPrecision(4)) === n }).toEqual({ id, ok: true });
+      expect({ id, ok: n > 0 && Number(n.toPrecision(3)) === n }).toEqual({ id, ok: true });
     }
   });
 
