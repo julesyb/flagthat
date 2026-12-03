@@ -1,9 +1,9 @@
 import { useState, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, Animated } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Animated, type ScrollViewInstance } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors, MAP_SERIES } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
 import { shuffleArray, selectFlagsForGame } from '../utils/gameEngine';
@@ -23,6 +23,7 @@ import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import MapImage from '../components/MapImage';
 import { NATIVE_DRIVER } from '../utils/motion';
+import { useReduceMotion } from '../hooks/useReduceMotion';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Neighbors'>;
 
@@ -97,8 +98,10 @@ function generateRounds(count: number, category: CategoryId, challengeFlagIds?: 
 }
 
 export default function NeighborsScreen({ navigation, route }: Props) {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const reduceMotion = useReduceMotion();
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { config, challenge, playerName } = route.params;
   const rounds = useMemo(
     () => generateRounds(config.questionCount, config.category, challenge?.flagIds),
@@ -107,6 +110,8 @@ export default function NeighborsScreen({ navigation, route }: Props) {
   const [roundIndex, setRoundIndex] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [submitted, setSubmitted] = useState(false);
+  // A neighbour tapped in the list: only that one stays coloured on the map
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [results, setResults] = useState<GameResult[]>([]);
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const roundStartTime = useRef(Date.now());
@@ -152,6 +157,8 @@ export default function NeighborsScreen({ navigation, route }: Props) {
   const wrongCount = countWrong(results);
 
   const round = rounds[roundIndex];
+  const series = isDark ? MAP_SERIES.dark : MAP_SERIES.light;
+  const highlights = round.allNeighborIds.map((id, i) => ({ id, color: series[i % series.length] }));
   const isLastRound = roundIndex >= rounds.length - 1;
   const neighborSet = new Set(round.neighborIds);
   const correctCount = countCorrect(results);
@@ -202,6 +209,8 @@ export default function NeighborsScreen({ navigation, route }: Props) {
       setRoundIndex((i) => i + 1);
       setSelected(new Set());
       setSubmitted(false);
+      setFocusId(null);
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
       roundStartTime.current = Date.now();
       advancingRef.current = false;
       Animated.timing(fadeAnim, { toValue: 1, duration: 180, useNativeDriver: NATIVE_DRIVER }).start();
@@ -228,7 +237,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
         }
       />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View style={{ opacity: fadeAnim }}>
           <Text style={styles.prompt}>{t('neighbors.selectAll')}</Text>
 
@@ -322,20 +331,33 @@ export default function NeighborsScreen({ navigation, route }: Props) {
           </View>
 
           {submitted && (
-            <View style={styles.mapSection}>
+            <View
+              style={styles.mapSection}
+              // Bring the answer into view; the marked picks are just above
+              onLayout={(e) => scrollRef.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y), animated: !reduceMotion })}
+            >
               <Text style={styles.mapLabel}>
                 {round.allNeighborIds.length === 1 ? t('neighbors.neighborCount', { name: flagName(round.country), count: round.allNeighborIds.length }) : t('neighbors.neighborCountPlural', { name: flagName(round.country), count: round.allNeighborIds.length })}
               </Text>
-              <MapImage countryCode={round.country.id} size="hero" />
+              <MapImage countryCode={round.country.id} size="hero" highlights={highlights} focusId={focusId} />
               <View style={styles.neighborList}>
-                {round.allNeighborIds.map((id) => {
+                {highlights.map(({ id, color }) => {
                   const f = flagById.get(id);
                   if (!f) return null;
+                  const on = focusId === id;
                   return (
-                    <View key={id} style={styles.neighborChip}>
+                    <PressableScale
+                      key={id}
+                      style={[styles.neighborChip, on && { borderColor: color }]}
+                      onPress={() => setFocusId(on ? null : id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={flagName(f)}
+                      accessibilityState={{ selected: on }}
+                    >
+                      <View style={[styles.swatch, { backgroundColor: color }]} />
                       <FlagImage countryCode={f.id} size="small" />
                       <Text style={styles.neighborChipText}>{flagName(f)}</Text>
-                    </View>
+                    </PressableScale>
                   );
                 })}
               </View>
@@ -429,13 +451,14 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.success,
+    borderColor: colors.lineControl,
     borderRadius: borderRadius.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     gap: spacing.xs,
   },
-  neighborChipText: { ...typography.microMedium, color: colors.successText },
+  neighborChipText: { ...typography.microMedium, color: colors.text },
+  swatch: { width: spacing.sm + spacing.xs, height: spacing.sm + spacing.xs, borderRadius: borderRadius.sm },
   bottomBar: {
     position: 'absolute',
     bottom: 0, left: 0, right: 0,

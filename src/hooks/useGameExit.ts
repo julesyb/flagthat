@@ -29,6 +29,7 @@ interface Options {
  * - otherwise ask first, then score the round as it stands and show Results.
  *   Practice rounds are scored out of the questions answered; Daily and friend
  *   challenges out of the whole round (so they can't be previewed and replayed).
+ * Running out of lives scores practice the same way: out of the questions answered.
  * Finishing normally goes through `finish`, which never asks.
  */
 export function useGameExit({ navigation, config, challenge, playerName, getResults, questionTotal, onLeave }: Options) {
@@ -37,14 +38,16 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
   const scoredOnLeave = config.mode === 'daily' || !!challenge;
 
   // notReached: the questions left when the lives ran out, so Results can show what they were
+  // Out of lives in practice: score what was answered (56 of 59), the rest is shown but not counted
   const finish = useCallback((results: GameResult[], total: number | undefined = questionTotal, notReached?: string[]) => {
     allowRef.current = true;
     onLeave?.();
+    const scoredTotal = notReached && notReached.length > 0 && !scoredOnLeave ? results.length : total;
     navigation.replace('Results', {
-      results, config, ...(total ? { questionTotal: total } : null), ...(challenge && { challenge, playerName }),
+      results, config, ...(scoredTotal ? { questionTotal: scoredTotal } : null), ...(challenge && { challenge, playerName }),
       ...(notReached && notReached.length > 0 && { notReached }),
     });
-  }, [navigation, config, challenge, playerName, questionTotal, onLeave]);
+  }, [navigation, config, challenge, playerName, questionTotal, onLeave, scoredOnLeave]);
 
   const leaveNow = useCallback(() => {
     allowRef.current = true;

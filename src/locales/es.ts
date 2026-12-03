@@ -418,6 +418,12 @@ const es: DeepPartial<TranslationStrings> = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardTitle: 'Clasificación de hoy',
+    boardPost: 'Publicar mi puntuación',
+    boardAs: 'como {name}',
+    boardNewName: 'Nuevo nombre',
+    boardRank: 'Eres el n.º {rank} de {count}',
+    boardFailed: 'No se pudo cargar la clasificación. Inténtalo de nuevo.',
     leaderboard: 'Clasificaci\u00f3n',
     leaderboardCount: '{count} jugadores',
     enterName: 'Tu nombre para la clasificaci\u00f3n',
@@ -594,6 +600,40 @@ const es: DeepPartial<TranslationStrings> = {
     selectCountry: 'Seleccionar {name}',
     startBaseline: 'Comenzar test de {region}',
     regionCompleted: '{region} completado, {accuracy}% de precisi\u00f3n',
+  },
+
+  // Board names: an animal and a number
+  animals: {
+    otter: 'Nutria',
+    fox: 'Zorro',
+    owl: 'Búho',
+    panda: 'Panda',
+    koala: 'Koala',
+    tiger: 'Tigre',
+    falcon: 'Halcón',
+    dolphin: 'Delfín',
+    penguin: 'Pingüino',
+    lynx: 'Lince',
+    heron: 'Garza',
+    badger: 'Tejón',
+    bison: 'Bisonte',
+    camel: 'Camello',
+    eagle: 'Águila',
+    gecko: 'Geco',
+    jaguar: 'Jaguar',
+    kiwi: 'Kiwi',
+    lemur: 'Lémur',
+    llama: 'Llama',
+    moose: 'Alce',
+    orca: 'Orca',
+    puffin: 'Frailecillo',
+    raven: 'Cuervo',
+    seal: 'Foca',
+    swan: 'Cisne',
+    toucan: 'Tucán',
+    walrus: 'Morsa',
+    yak: 'Yak',
+    zebra: 'Cebra',
   },
 };
 

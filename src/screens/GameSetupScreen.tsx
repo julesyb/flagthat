@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, StyleProp, ViewStyle } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -152,6 +152,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     : CATEGORIES.find((c) => c.id === selectedCategory)?.type ?? null;
   const [livesText, setLivesText] = useState(String(DEFAULT_GUESS_LIMIT));
   const [livesUnlimited, setLivesUnlimited] = useState(false);
+  // All: every question the filter has, so nobody needs to know it is 14
+  const [questionsAll, setQuestionsAll] = useState(false);
+  const [liveQuestionsAll, setLiveQuestionsAll] = useState(false);
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
 
@@ -279,13 +282,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const soloMax = isFacts
     ? (withFriends ? Math.min(MAX_CHALLENGE_FLAGS, geoBank) : geoBank)
     : isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
-  const soloQuestions = parseWholeNumber(questionText, 1, soloMax);
+  const soloQuestions = questionsAll ? Math.max(1, soloMax) : parseWholeNumber(questionText, 1, soloMax);
   const soloLives = parseWholeNumber(livesText, 1, MAX_LIVES);
   // Live: never more questions than the picked region can deal (Impostor uses three flags a round)
   const liveMaxCount = isImpostor ? Math.floor(poolCount('all') / 3) : availableFlags;
   // The pick, or the most the region allows when the pick no longer fits
   const liveQuestionMs = parseLiveSeconds(liveSecondsText);
-  const liveQuestions = parseWholeNumber(liveCountText, 1, liveMaxCount);
+  const liveQuestions = liveQuestionsAll ? Math.max(1, liveMaxCount) : parseWholeNumber(liveCountText, 1, liveMaxCount);
 
   // The same questions every time: game, who, how, rules. Where you came from only preselects.
   const canPlayFriends = FRIEND_MODES.has(setupMode);
@@ -457,12 +460,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           ))}</SegTrack> });
           // Question count: never more than the chosen region or theme has
           if (!isLive && (showQuestionCount || (hasTimeLimit && isFlagPuzzle))) rows.push({ key: 'questions', label: t('setup.questions'), node: (
-            <NumberBox
-              value={questionText}
-              onChange={setQuestionText}
+            <QuestionCount
+              text={questionText}
+              onText={(v) => { setQuestionText(v); setQuestionsAll(false); }}
+              all={questionsAll}
+              onAll={() => setQuestionsAll((a) => !a)}
               invalid={soloQuestions === null}
-              accessibilityLabel={t('setup.questions')}
-              accessibilityHint={t('setup.questionsRange', { max: soloMax })}
+              max={soloMax}
+              style={styles.livesRow}
             />
           ) });
           // Live: how long everyone has to answer each question, and how many questions, both typed
@@ -477,12 +482,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             />
           ) });
           if (isLive) rows.push({ key: 'liveQuestions', label: t('setup.questions'), node: (
-            <NumberBox
-              value={liveCountText}
-              onChange={setLiveCountText}
+            <QuestionCount
+              text={liveCountText}
+              onText={(v) => { setLiveCountText(v); setLiveQuestionsAll(false); }}
+              all={liveQuestionsAll}
+              onAll={() => setLiveQuestionsAll((a) => !a)}
               invalid={liveQuestions === null}
-              accessibilityLabel={t('setup.questions')}
-              accessibilityHint={t('setup.questionsRange', { max: liveMaxCount })}
+              max={liveMaxCount}
+              style={styles.livesRow}
             />
           ) });
           // GeoFacts filters by topic; live Impostor and live GeoFacts deal from everything
@@ -555,6 +562,31 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
       <BottomNav activeTab="Modes" onNavigate={onNavigate} />
     </SafeAreaView>
+  );
+}
+
+/** Questions: a typed number, or All (every question the filter has). */
+function QuestionCount({ text, onText, all, onAll, invalid, max, style }: {
+  text: string; onText: (v: string) => void; all: boolean; onAll: () => void; invalid: boolean; max: number; style: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={style}>
+      <NumberBox
+        value={all ? '' : text}
+        onChange={onText}
+        invalid={!all && invalid}
+        accessibilityLabel={t('setup.questions')}
+        accessibilityHint={t('setup.questionsRange', { max })}
+      />
+      <SegTrack>
+        <SegBtn variant="compact"
+          label={t('common.all')}
+          active={all}
+          onPress={onAll}
+          accessibilityLabel={`${t('setup.questions')}: ${t('common.all')}`}
+        />
+      </SegTrack>
+    </View>
   );
 }
 

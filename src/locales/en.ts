@@ -515,6 +515,12 @@ const en = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardTitle: "Today's board",
+    boardPost: 'Post my score',
+    boardAs: 'as {name}',
+    boardNewName: 'New name',
+    boardRank: "You're #{rank} of {count}",
+    boardFailed: "Couldn't reach the board. Try again.",
     leaderboard: 'Leaderboard',
     leaderboardCount: '{count} players',
     enterName: 'Your name for the leaderboard',
@@ -615,6 +621,40 @@ const en = {
     selectCountry: 'Select {name}',
     startBaseline: 'Start {region} knowledge test',
     regionCompleted: '{region} completed, {accuracy}% accuracy',
+  },
+
+  // Board names: an animal and a number
+  animals: {
+    otter: 'Otter',
+    fox: 'Fox',
+    owl: 'Owl',
+    panda: 'Panda',
+    koala: 'Koala',
+    tiger: 'Tiger',
+    falcon: 'Falcon',
+    dolphin: 'Dolphin',
+    penguin: 'Penguin',
+    lynx: 'Lynx',
+    heron: 'Heron',
+    badger: 'Badger',
+    bison: 'Bison',
+    camel: 'Camel',
+    eagle: 'Eagle',
+    gecko: 'Gecko',
+    jaguar: 'Jaguar',
+    kiwi: 'Kiwi',
+    lemur: 'Lemur',
+    llama: 'Llama',
+    moose: 'Moose',
+    orca: 'Orca',
+    puffin: 'Puffin',
+    raven: 'Raven',
+    seal: 'Seal',
+    swan: 'Swan',
+    toucan: 'Toucan',
+    walrus: 'Walrus',
+    yak: 'Yak',
+    zebra: 'Zebra',
   },
 };
 

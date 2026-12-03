@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PressableScale from './PressableScale';
 import { fontFamily, fontSize, spacing, layout, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -35,9 +36,13 @@ export const TAB_ORDER: readonly TabId[] = TAB_KEYS.map((tab) => tab.id);
 export default function BottomNav({ activeTab, onNavigate }: BottomNavProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  // The screen's SafeAreaView already pads for the home indicator. Reach down into that
+  // space instead of stacking our own padding on top, so the bar is no taller than the system's.
+  const { bottom } = useSafeAreaInsets();
+  const edge = bottom > 0 ? { marginBottom: -bottom, paddingBottom: bottom } : null;
 
   return (
-    <View style={styles.container} accessibilityRole="tablist">
+    <View style={[styles.container, edge]} accessibilityRole="tablist">
       <View style={styles.inner}>
         {TAB_KEYS.map((tab) => {
           const isActive = activeTab === tab.id;

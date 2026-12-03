@@ -8,7 +8,11 @@ import { t } from '../utils/i18n';
 import { TrophyIcon } from './Icons';
 
 interface Props {
-  entries: DailyLeaderboardEntry[];
+  /** With `rank` set the rows are already in order (today's board); without, they are sorted here. */
+  entries: (DailyLeaderboardEntry & { rank?: number })[];
+  title?: string;
+  /** How many played, when there are more than the rows shown */
+  count?: number;
 }
 
 function formatTime(ms: number): string {
@@ -21,29 +25,31 @@ function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-export default function DailyLeaderboard({ entries }: Props) {
+export default function DailyLeaderboard({ entries, title, count }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const sorted = useMemo(() => sortLeaderboard(entries), [entries]);
+  const ranked = entries.some((e) => e.rank !== undefined);
+  const sorted: Props['entries'] = useMemo(() => (ranked ? entries : sortLeaderboard(entries)), [entries, ranked]);
+  const total = count ?? sorted.length;
 
   if (sorted.length === 0) return null;
 
   return (
     <View style={styles.container} accessibilityRole="list">
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">{t('daily.leaderboard')}</Text>
+        <Text style={styles.title} accessibilityRole="header">{title ?? t('daily.leaderboard')}</Text>
         <Text style={styles.meta}>
-          {sorted.length === 1
+          {total === 1
             ? t('daily.leaderboardCountSingle', { count: 1 })
-            : t('daily.leaderboardCount', { count: sorted.length })}
+            : t('daily.leaderboardCount', { count: total })}
         </Text>
       </View>
       {sorted.map((entry, index) => {
-        const rank = index + 1;
+        const rank = entry.rank ?? index + 1;
         const isTopThree = rank <= 3;
         return (
           <View
-            key={`${entry.name}-${entry.isMe ? 'me' : 'other'}`}
+            key={`${rank}-${entry.name}-${entry.isMe ? 'me' : 'other'}`}
             style={[
               styles.row,
               entry.isMe && styles.rowMe,

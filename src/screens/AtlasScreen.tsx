@@ -126,10 +126,11 @@ export default function AtlasScreen({ navigation, route }: Props) {
             {legend.map((l) => (
               <SegBtn
                 key={l.key}
-                label={l.label}
+                // The count on top with its swatch, the word under it, so all three fit a phone
+                label={String(groups[l.key].length)}
+                sublabel={l.label}
                 active={listed === l.key}
                 onPress={() => setListed((cur) => (cur === l.key ? null : l.key))}
-                trailing={(c) => <Text style={[styles.legendCount, { color: c }]}>{groups[l.key].length}</Text>}
                 accessibilityLabel={`${l.label}, ${groups[l.key].length}`}
                 leading={<View style={[styles.swatch, { backgroundColor: l.swatch }]} />}
               />
@@ -194,7 +195,6 @@ const createStyles = (colors: ThemeColors) =>
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
     legend: { flexDirection: 'row', gap: spacing.sm },
     swatch: { width: 14, height: 14, borderRadius: borderRadius.xs, borderWidth: 1, borderColor: colors.line },
-    legendCount: { ...typography.captionBold, fontVariant: ['tabular-nums'] },
     list: {
       backgroundColor: colors.surface,
       borderWidth: 1,
