@@ -1,6 +1,8 @@
 import { countries } from '../data/countries';
 import { countryNeighbors } from '../data/countryNeighbors';
 import { LANDLOCKED } from '../data/generatedQuestions';
+import { countryCapitals } from '../data/countryCapitals';
+import { placeName } from '../data/placeNames';
 import { getCountryName } from '../data/countryNames';
 import { BASELINE_REGIONS, FlagItem } from '../types';
 import { checkAnswer } from './gameEngine';
@@ -13,8 +15,45 @@ import { getLocale, t } from './i18n';
  * challenge link carries, so a friend gets the same list.
  */
 
-export type ListKind = 'letter' | 'borders' | 'landlocked' | 'islands' | 'neighbours';
-export const LIST_KINDS: readonly ListKind[] = ['letter', 'borders', 'landlocked', 'islands', 'neighbours'];
+export type ListKind = 'letter' | 'borders' | 'landlocked' | 'islands' | 'neighbours' | 'capital' | 'language' | 'group';
+export const LIST_KINDS: readonly ListKind[] = ['letter', 'capital', 'borders', 'neighbours', 'landlocked', 'islands', 'language', 'group'];
+
+/**
+ * Countries where a language is official (sole or shared). Only clear-cut
+ * cases: a language with special or regional status elsewhere is left out.
+ * New entries go at the end: a list's code is its place here.
+ */
+export const LIST_LANGUAGES: readonly { key: string; ids: readonly string[] }[] = [
+  { key: 'spanish', ids: ['es', 'mx', 'gt', 'hn', 'sv', 'ni', 'cr', 'pa', 'cu', 'do', 'co', 've', 'ec', 'pe', 'bo', 'cl', 'ar', 'uy', 'py', 'gq'] },
+  { key: 'portuguese', ids: ['pt', 'br', 'ao', 'mz', 'cv', 'gw', 'st', 'tl', 'gq'] },
+  { key: 'arabic', ids: ['dz', 'bh', 'td', 'km', 'dj', 'eg', 'iq', 'jo', 'kw', 'lb', 'ly', 'mr', 'ma', 'om', 'ps', 'qa', 'sa', 'so', 'sd', 'sy', 'tn', 'ae', 'ye'] },
+  { key: 'german', ids: ['de', 'at', 'ch', 'li', 'lu', 'be'] },
+  { key: 'dutch', ids: ['nl', 'be', 'sr'] },
+  { key: 'italian', ids: ['it', 'sm', 'ch', 'va'] },
+  { key: 'russian', ids: ['ru', 'by', 'kz', 'kg'] },
+  { key: 'swahili', ids: ['tz', 'ke', 'ug', 'rw'] },
+  { key: 'malay', ids: ['my', 'bn', 'sg'] },
+  { key: 'chinese', ids: ['cn', 'tw', 'sg'] },
+];
+
+/**
+ * Groups, alliances and shared currencies, as of 2026. New entries go at the
+ * end: a list's code is its place here.
+ */
+export const LIST_GROUPS: readonly { key: string; ids: readonly string[] }[] = [
+  { key: 'g7', ids: ['ca', 'fr', 'de', 'it', 'jp', 'gb', 'us'] },
+  { key: 'g20', ids: ['ar', 'au', 'br', 'ca', 'cn', 'fr', 'de', 'in', 'id', 'it', 'jp', 'kr', 'mx', 'ru', 'sa', 'za', 'tr', 'gb', 'us'] },
+  { key: 'unsc', ids: ['cn', 'fr', 'ru', 'gb', 'us'] },
+  { key: 'nordic', ids: ['dk', 'fi', 'is', 'no', 'se'] },
+  { key: 'euro', ids: ['at', 'be', 'bg', 'hr', 'cy', 'ee', 'fi', 'fr', 'de', 'gr', 'ie', 'it', 'lv', 'lt', 'lu', 'mt', 'nl', 'pt', 'sk', 'si', 'es'] },
+  { key: 'cfa', ids: ['bj', 'bf', 'ci', 'gw', 'ml', 'ne', 'sn', 'tg', 'cm', 'cf', 'td', 'cg', 'gq', 'ga'] },
+  { key: 'opec', ids: ['dz', 'cg', 'gq', 'ga', 'ir', 'iq', 'kw', 'ly', 'ng', 'sa', 'ae', 've'] },
+  { key: 'brics', ids: ['br', 'ru', 'in', 'cn', 'za', 'eg', 'et', 'ir', 'ae', 'id'] },
+  { key: 'asean', ids: ['bn', 'kh', 'id', 'la', 'my', 'mm', 'ph', 'sg', 'th', 'vn', 'tl'] },
+  { key: 'gulf', ids: ['bh', 'kw', 'om', 'qa', 'sa', 'ae'] },
+  { key: 'realms', ids: ['gb', 'ag', 'au', 'bs', 'bz', 'ca', 'gd', 'jm', 'nz', 'pg', 'kn', 'lc', 'vc', 'sb', 'tv'] },
+  { key: 'olympics', ids: ['gr', 'fr', 'us', 'gb', 'se', 'be', 'nl', 'de', 'fi', 'au', 'it', 'jp', 'mx', 'ca', 'ru', 'kr', 'es', 'cn', 'br'] },
+];
 
 /** The smallest and largest list worth playing. */
 export const LIST_MIN = 3;
@@ -22,7 +61,7 @@ export const LIST_MAX = 25;
 
 export interface ListSpec {
   kind: ListKind;
-  /** letter: 0-25 (a-z); borders: the country's id as a number; landlocked/islands: region index; neighbours: the count */
+  /** letter, capital: 0-25 (a-z); borders: the country's id as a number; landlocked/islands: region index; neighbours: the count; language, group: index in LIST_LANGUAGES / LIST_GROUPS */
   param: number;
 }
 
@@ -34,7 +73,7 @@ export interface GameList {
   answers: string[];
 }
 
-const KIND_DIGIT: Record<ListKind, number> = { letter: 1, borders: 2, landlocked: 3, islands: 4, neighbours: 5 };
+const KIND_DIGIT: Record<ListKind, number> = { letter: 1, borders: 2, landlocked: 3, islands: 4, neighbours: 5, capital: 6, language: 7, group: 8 };
 const DIGIT_KIND = new Map(Object.entries(KIND_DIGIT).map(([k, d]) => [d, k as ListKind]));
 
 export const listCode = (spec: ListSpec): number => KIND_DIGIT[spec.kind] * 1000 + spec.param;
@@ -75,6 +114,15 @@ function answersFor(spec: ListSpec): string[] {
     }
     case 'neighbours':
       return countries.filter((c) => (countryNeighbors[c.id]?.length ?? 0) >= spec.param).map((c) => c.id);
+    case 'capital': {
+      // The capital as the player reads it (München, not Munich), so the letter matches what they see
+      const letter = String.fromCharCode(97 + spec.param);
+      return countries.filter((c) => countryCapitals[c.id] && plain(placeName(countryCapitals[c.id])).startsWith(letter)).map((c) => c.id);
+    }
+    case 'language':
+      return [...(LIST_LANGUAGES[spec.param]?.ids ?? [])];
+    case 'group':
+      return [...(LIST_GROUPS[spec.param]?.ids ?? [])];
   }
 }
 
@@ -88,6 +136,9 @@ function promptFor(spec: ListSpec): string {
     case 'landlocked': return t('list.landlocked', { region: t(`categories.${BASELINE_REGIONS[spec.param]}`) });
     case 'islands': return t('list.islands', { region: t(`categories.${BASELINE_REGIONS[spec.param]}`) });
     case 'neighbours': return t('list.neighbours', { count: spec.param });
+    case 'capital': return t('list.capitalStarts', { letter: String.fromCharCode(65 + spec.param) });
+    case 'language': return t('list.language', { language: t(`list.lang.${LIST_LANGUAGES[spec.param].key}`) });
+    case 'group': return t(`list.group.${LIST_GROUPS[spec.param].key}`);
   }
 }
 
@@ -95,7 +146,9 @@ function promptFor(spec: ListSpec): string {
 export function buildList(spec: ListSpec, answers?: string[]): GameList | null {
   if (spec.kind === 'borders' && !byId.has(numToId(spec.param))) return null;
   if ((spec.kind === 'landlocked' || spec.kind === 'islands') && !BASELINE_REGIONS[spec.param]) return null;
-  if (spec.kind === 'letter' && spec.param > 25) return null;
+  if ((spec.kind === 'letter' || spec.kind === 'capital') && spec.param > 25) return null;
+  if (spec.kind === 'language' && !LIST_LANGUAGES[spec.param]) return null;
+  if (spec.kind === 'group' && !LIST_GROUPS[spec.param]) return null;
   // A challenge brings its own answers, so a friend names exactly the same countries
   const ids = (answers ?? answersFor(spec)).filter((id) => byId.has(id));
   if (ids.length === 0) return null;
@@ -112,6 +165,9 @@ export function allListSpecs(kinds: readonly ListKind[] = LIST_KINDS): ListSpec[
     if (kind === 'borders') for (const c of countries) if (countryNeighbors[c.id]) specs.push({ kind, param: idToNum(c.id) });
     if (kind === 'landlocked' || kind === 'islands') BASELINE_REGIONS.forEach((_, i) => specs.push({ kind, param: i }));
     if (kind === 'neighbours') for (let n = 4; n <= 10; n++) specs.push({ kind, param: n });
+    if (kind === 'capital' && lettersAvailable()) for (let i = 0; i < 26; i++) specs.push({ kind, param: i });
+    if (kind === 'language') LIST_LANGUAGES.forEach((_, i) => specs.push({ kind, param: i }));
+    if (kind === 'group') LIST_GROUPS.forEach((_, i) => specs.push({ kind, param: i }));
   }
   return specs.filter((s) => {
     const n = answersFor(s).length;

@@ -91,6 +91,7 @@ const GEO_DIFFICULTY_LABELS: Record<GeoDifficulty, string> = {
 const LIST_KIND_LABELS: Record<ListKind, string> = {
   letter: 'list.kindLetter', borders: 'list.kindBorders', landlocked: 'list.kindLandlocked',
   islands: 'list.kindIslands', neighbours: 'list.kindNeighbours',
+  capital: 'list.kindCapital', language: 'list.kindLanguage', group: 'list.kindGroup',
 };
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
@@ -466,7 +467,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <Text style={styles.listCategoryLabel}>{t('setup.filter')}</Text>
             <Dropdown label={t('setup.filter')} value={listKind} onChange={setListKind} options={[
               { key: 'all' as const, label: t('common.all'), meta: String(allListSpecs().length) },
-              ...LIST_KINDS.filter((k) => k !== 'letter' || lettersAvailable()).map((k) => ({ key: k, label: t(LIST_KIND_LABELS[k]), meta: String(allListSpecs([k]).length) })),
+              ...LIST_KINDS.filter((k) => (k !== 'letter' && k !== 'capital') || lettersAvailable()).map((k) => ({ key: k, label: t(LIST_KIND_LABELS[k]), meta: String(allListSpecs([k]).length) })),
             ]} />
           </View>
         )}

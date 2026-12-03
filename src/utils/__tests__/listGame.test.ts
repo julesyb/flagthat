@@ -1,4 +1,4 @@
-import { allListSpecs, buildList, guessList, listCode, pickList, specFromCode, LIST_MIN, LIST_MAX, LIST_KINDS } from '../listGame';
+import { allListSpecs, buildList, guessList, listCode, pickList, specFromCode, LIST_MIN, LIST_MAX, LIST_KINDS, LIST_LANGUAGES, LIST_GROUPS } from '../listGame';
 import { encodeChallenge, decodeChallenge } from '../challengeCode';
 
 describe('Name them all lists', () => {
@@ -64,5 +64,29 @@ describe('Name them all lists', () => {
     const again = buildList(specFromCode(back.data.seed!)!, back.data.flagIds)!;
     expect(again.answers).toEqual(list.answers);
     expect(again.prompt).toBe(list.prompt);
+  });
+});
+
+describe('capital, language and group lists', () => {
+  it('each new kind has at least ten playable lists', () => {
+    for (const kind of ['capital', 'language', 'group'] as const) {
+      expect(allListSpecs([kind]).length).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it('every language and group list is playable and names real countries', () => {
+    for (const kind of ['language', 'group'] as const) {
+      const all = kind === 'language' ? LIST_LANGUAGES : LIST_GROUPS;
+      expect(allListSpecs([kind])).toHaveLength(all.length);
+      all.forEach((entry, i) => {
+        const list = buildList({ kind, param: i });
+        expect(list?.answers.length).toBe(new Set(entry.ids).size);
+      });
+    }
+  });
+
+  it('round-trips through a code', () => {
+    const list = buildList({ kind: 'group', param: 4 });
+    expect(list && specFromCode(list.code)).toEqual({ kind: 'group', param: 4 });
   });
 });
