@@ -197,9 +197,9 @@ export function getTodayDateString(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-// Daily challenge mode variants — deterministic per day.
-// Each day rotates through difficulty, display mode, and game type combinations.
-// Excludes neighbors and flash flag for daily challenges.
+// Daily challenge mode variants. Each day takes the next one in this list, so
+// the game changes every day: no two days in a row are the same kind of game,
+// and difficulty and flag/map move around too. Excludes neighbors and flash flag.
 export type DailyGameType = 'quiz' | 'flagpuzzle' | 'capitalconnection';
 
 export type DailyVariant = {
@@ -208,28 +208,33 @@ export type DailyVariant = {
   displayMode: 'flag' | 'map';
 };
 
-const DAILY_VARIANTS: DailyVariant[] = [
+export const DAILY_VARIANTS: DailyVariant[] = [
   { gameType: 'quiz', difficulty: 'easy', displayMode: 'flag' },
-  { gameType: 'quiz', difficulty: 'medium', displayMode: 'flag' },
-  { gameType: 'quiz', difficulty: 'hard', displayMode: 'flag' },
-  { gameType: 'quiz', difficulty: 'easy', displayMode: 'map' },
-  { gameType: 'quiz', difficulty: 'medium', displayMode: 'map' },
+  { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'flag' },
   { gameType: 'quiz', difficulty: 'hard', displayMode: 'map' },
   { gameType: 'flagpuzzle', difficulty: 'medium', displayMode: 'flag' },
-  { gameType: 'flagpuzzle', difficulty: 'hard', displayMode: 'flag' },
-  { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'medium', displayMode: 'flag' },
   { gameType: 'capitalconnection', difficulty: 'medium', displayMode: 'flag' },
-  { gameType: 'capitalconnection', difficulty: 'hard', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'medium', displayMode: 'map' },
   { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'map' },
+  { gameType: 'quiz', difficulty: 'hard', displayMode: 'flag' },
+  { gameType: 'flagpuzzle', difficulty: 'hard', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'easy', displayMode: 'map' },
+  { gameType: 'capitalconnection', difficulty: 'hard', displayMode: 'flag' },
 ];
+
+/** Days since 1970-01-01 for a "yyyy-mm-dd" date, the same on every phone. */
+function dayNumber(dateStr: string): number {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
 
 /** Get the daily challenge variant for a given date. Deterministic per day. */
 export function getDailyVariant(dateStr?: string): DailyVariant {
   const date = dateStr || getTodayDateString();
-  const seed = dateSeed(date);
-  // Use absolute value and mod to pick a variant
-  const idx = Math.abs(seed) % DAILY_VARIANTS.length;
-  return DAILY_VARIANTS[idx];
+  const n = dayNumber(date);
+  if (!Number.isFinite(n)) return DAILY_VARIANTS[0];
+  return DAILY_VARIANTS[((n % DAILY_VARIANTS.length) + DAILY_VARIANTS.length) % DAILY_VARIANTS.length];
 }
 
 /** Build the GameConfig for today's daily challenge. */
