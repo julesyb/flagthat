@@ -16,7 +16,7 @@ import type { FlagItem, GeoDifficulty } from '../types';
 //      player sees the same one (mirrors the daily challenge).
 //   2. GeoFacts browse - the whole pool as a feed, filtered by category.
 //   3. GeoFacts quiz - rounds drawn by Difficulty (Easy mostly easy, Medium
-//      mostly medium and hard, Hard mostly hard and expert), mixing curated
+//      one easy a round then mostly hard, Hard mostly hard and expert), mixing curated
 //      facts with data-built questions (./generatedQuestions).
 //
 // Facts are authored with the correct option first. Every surface here
@@ -75,15 +75,16 @@ type LevelWeights = Record<FactLevel, number>;
 const LEVEL_WEIGHTS: LevelWeights = { easy: 0.3, medium: 0.4, hard: 0.2, expert: 0.1 };
 
 /**
- * Quiz rounds by Difficulty: Easy is mostly easy facts, Medium mostly medium
- * and hard, Hard mostly hard and expert. Difficulty sets what is asked, not
+ * Quiz rounds by Difficulty: Easy is mostly easy facts, Medium about one easy
+ * question a round and the rest mostly hard, Hard mostly hard and expert. Difficulty sets what is asked, not
  * just how many options there are.
  */
 const QUIZ_WEIGHTS: Record<GeoDifficulty, LevelWeights> = {
   easy: { easy: 0.6, medium: 0.3, hard: 0.1, expert: 0 },
-  medium: { easy: 0.15, medium: 0.45, hard: 0.3, expert: 0.1 },
-  mixed: { easy: 0.15, medium: 0.45, hard: 0.3, expert: 0.1 },
-  hard: { easy: 0.05, medium: 0.3, hard: 0.4, expert: 0.25 },
+  // About one easy question a round, the rest mostly hard
+  medium: { easy: 0.1, medium: 0.3, hard: 0.4, expert: 0.2 },
+  mixed: { easy: 0.1, medium: 0.3, hard: 0.4, expert: 0.2 },
+  hard: { easy: 0, medium: 0.15, hard: 0.45, expert: 0.4 },
 };
 
 const factsByLevel: Record<FactLevel, Fact[]> = { easy: [], medium: [], hard: [], expert: [] };
@@ -432,6 +433,11 @@ function makeDrawers(topic: GeoTopic = 'all') {
   return { all: makePool(b.facts, b.recipes), typed: makePool(b.typedFacts, b.typedRecipes) };
 }
 type Drawers = ReturnType<typeof makeDrawers>;
+
+/** Fresh question queues for a topic, nothing asked yet (tests start from a clean slate). */
+export function freshGeoDrawers(topic: GeoTopic = 'all'): Drawers {
+  return makeDrawers(topic);
+}
 // Solo rounds share these per topic, so questions don't repeat until a level is used up
 const soloDrawers = new Map<GeoTopic, Drawers>();
 function soloDrawersFor(topic: GeoTopic): Drawers {

@@ -4,6 +4,7 @@
  * translations are checked in factText.test.ts.
  */
 import {
+  freshGeoDrawers,
   generateSeededGeoQuiz,
   FACT_POOL,
   FACT_CATEGORIES,
@@ -203,14 +204,16 @@ describe('quiz rounds', () => {
     const medium = easyShare('medium');
     const hard = easyShare('hard');
     expect(easy).toBeGreaterThan(0.45);
-    expect(medium).toBeLessThan(0.3);
+    expect(medium).toBeLessThan(0.2);
     expect(hard).toBeLessThan(medium);
   });
 
   it('does not repeat a curated fact until its level is used up', () => {
+    // Fresh queues: earlier tests have used levels up and started them over
+    const pools = freshGeoDrawers();
     const seen = new Set<string>();
     for (let round = 0; round < 6; round++) {
-      for (const q of generateGeoQuiz(10)) {
+      for (const q of generateGeoQuiz(10, pools)) {
         if (!q.id.startsWith('q-tr-')) continue;
         expect(seen.has(q.id)).toBe(false);
         seen.add(q.id);
