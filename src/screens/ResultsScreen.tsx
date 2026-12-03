@@ -221,8 +221,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Review items
   const reviewAnims = useRef(results.map(() => new Animated.Value(0))).current;
   // Progress data
-  const [overallStats, setOverallStats] = useState<UserStats | null>(null);
-  const [dayStreakCount, setDayStreakCount] = useState(0);
   const [isNewBestStreak, setIsNewBestStreak] = useState(false);
   const [newCountriesCount, setNewCountriesCount] = useState(0);
   const [levelUpTo, setLevelUpTo] = useState<number | null>(null);
@@ -396,12 +394,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
         setNextBaselineRegion(BASELINE_REGIONS.find((r) => !baseline?.regions[r]) ?? null);
       }
 
-      const { postStats, postFlagStats, postDayStreakCount, levelUp } =
+      const { postFlagStats, levelUp } =
         await evaluatePostGameProgression(!!reviewOnly);
 
       // ── Update component state ──
-      setOverallStats(postStats);
-      setDayStreakCount(postDayStreakCount);
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
       setIsNewBestStreak(wasNewBestStreak && !reviewOnly);
       setNewCountriesCount(reviewOnly ? 0 : seen - preSeen);
@@ -594,14 +590,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Contextual Play CTA text (not used for daily - daily only has Share)
   const playCtaText = isBaseline
     ? (nextBaselineRegion ? t('onboarding.next') : t('common.home'))
-    : overallStats && accuracy < (overallStats.totalAnswered > 0
-        ? Math.round((overallStats.totalCorrect / overallStats.totalAnswered) * 100) : 100)
-      ? t('results.beatYourScore')
-      : dayStreakCount > 0
-        ? t('results.keepTheStreak')
-        : config.mode === 'easy' && accuracy >= 90
-          ? t('results.tryHardMode')
-          : t('results.playAgain');
+    // A fresh round with the same settings, so the button says so
+    : config.mode === 'easy' && accuracy >= 90
+      ? t('results.tryHardMode')
+      : t('results.newRound');
 
   return (
     <SafeAreaView style={styles.container}>

@@ -460,6 +460,17 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           </>
         )}
 
+        {/* Name them all: which kind of list is the game itself, not a rule, so it sits above Start */}
+        {isList && (
+          <View style={styles.listCategory}>
+            <Text style={styles.listCategoryLabel}>{t('setup.filter')}</Text>
+            <Dropdown label={t('setup.filter')} value={listKind} onChange={setListKind} options={[
+              { key: 'all' as const, label: t('common.all'), meta: String(allListSpecs().length) },
+              ...LIST_KINDS.filter((k) => k !== 'letter' || lettersAvailable()).map((k) => ({ key: k, label: t(LIST_KIND_LABELS[k]), meta: String(allListSpecs([k]).length) })),
+            ]} />
+          </View>
+        )}
+
         {/* Start straight away with the defaults; Rules below for anyone who wants to change them */}
         <PressableScale
           style={[styles.startButton, !canStart && styles.startButtonOff]}
@@ -562,15 +573,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           if (!isLive && isFacts) rows.push({ key: 'topic', label: t('setup.filter'), value: geoTopic === 'all' ? undefined : topicOptions.find((o) => o.key === geoTopic)?.label, node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={geoTopic} options={topicOptions} onChange={setGeoTopic} />
-            </View>
-          ) });
-          // Name them all filters by the kind of list (starting letters only where names use letters)
-          if (isList) rows.push({ key: 'listKind', label: t('setup.filter'), value: listKind === 'all' ? undefined : t(LIST_KIND_LABELS[listKind]), node: (
-            <View style={styles.filterBox}>
-              <Dropdown compact label={t('setup.filter')} value={listKind} onChange={setListKind} options={[
-                { key: 'all' as const, label: t('common.all'), meta: String(allListSpecs().length) },
-                ...LIST_KINDS.filter((k) => k !== 'letter' || lettersAvailable()).map((k) => ({ key: k, label: t(LIST_KIND_LABELS[k]), meta: String(allListSpecs([k]).length) })),
-              ]} />
             </View>
           ) });
           if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), value: selectedCategory === 'all' ? undefined : filterOptions.find((o) => o.key === selectedCategory)?.label, node: (
@@ -800,6 +802,8 @@ const createStyles = (colors: ThemeColors) => {
   },
   rulesToggleText: { flex: 1, gap: spacing.xxs },
   rulesTitle: { ...typography.heading, color: colors.text },
+  listCategory: { gap: spacing.sm, marginTop: spacing.md },
+  listCategoryLabel: { ...typography.bodyBold, color: colors.text },
   rulesSummary: { ...typography.caption, color: colors.textSecondary },
   chevronUp: { transform: [{ rotate: '180deg' }] },
   startButtonText: {
