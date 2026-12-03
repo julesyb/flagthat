@@ -39,6 +39,8 @@ import {
   InfinityIcon,
   MapIcon,
   ListIcon,
+  HashIcon,
+  ClockIcon,
 } from '../components/Icons';
 import {
   FLAGPUZZLE_TIMES,
@@ -65,6 +67,12 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
   { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
   { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
   { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc', icon: (c, s) => <ListIcon size={s} color={c} /> },
+];
+
+/** Classic Quiz is played to a number of questions, or against the clock. */
+const QUIZ_WAYS: { key: string; timed: boolean; labelKey: string; icon: (color: string, size: number) => React.ReactNode }[] = [
+  { key: 'questions', timed: false, labelKey: 'setup.byQuestions', icon: (c, s) => <HashIcon size={s} color={c} /> },
+  { key: 'time', timed: true, labelKey: 'setup.byTime', icon: (c, s) => <ClockIcon size={s} color={c} /> },
 ];
 
 /** Every game can be played with friends. */
@@ -345,6 +353,33 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               {group.map((m) => {
                 const isActive = setupMode === m.key;
                 const wide = gi === 0;
+                // Classic Quiz: by a number of questions, or as many as you can against the clock
+                if (wide) return (
+                  <View key={m.key} style={[styles.modeCard, styles.quizCard]}>
+                    <View style={styles.quizHead}>
+                      <IconTile size="lg">{(c, size) => m.icon(c, size, false)}</IconTile>
+                      <View style={styles.modeTextWide}>
+                        <Text style={[styles.modeLabel, styles.modeLabelWide]}>{t(m.labelKey)}</Text>
+                        <Text style={[styles.modeDesc, styles.modeDescWide]}>{t(m.descKey)}</Text>
+                      </View>
+                    </View>
+                    <View style={styles.quizWays}>
+                      {QUIZ_WAYS.map((way) => (
+                        <PressableScale
+                          key={way.key}
+                          style={styles.quizWay}
+                          haptic={false}
+                          onPress={() => { hapticSelect(); setSetupMode('quiz'); setTimed(way.timed); setStep('setup'); }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`${t(m.labelKey)}: ${t(way.labelKey)}`}
+                        >
+                          {way.icon(colors.text, 18)}
+                          <Text style={styles.quizWayText}>{t(way.labelKey)}</Text>
+                        </PressableScale>
+                      ))}
+                    </View>
+                  </View>
+                );
                 return (
                   <PressableScale
                     key={m.key}
@@ -381,7 +416,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
           <View style={styles.pickedText}>
             <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
-            <Text style={styles.pickedDesc} numberOfLines={2}>{t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
+            <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
           </View>
         </PressableScale>
 
@@ -434,21 +469,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <SegBtn variant="compact" key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
           ))}</SegTrack> });
           // Right under difficulty, so turning the clock on doesn't move it
-          if (!isLive && (hasTimeLimit || isQuiz)) rows.push({ key: 'time', label: t('setup.timeLimit'), node: <SegTrack>
-            {isQuiz && (
-              <SegBtn variant="compact"
-                label={t('common.off')}
-                active={!timed}
-                onPress={() => setTimed(false)}
-                accessibilityLabel={`${t('setup.timeLimit')}: ${t('common.off')}`}
-              />
-            )}
+          if (!isLive && hasTimeLimit) rows.push({ key: 'time', label: t('setup.timeLimit'), node: <SegTrack>
             {getTimeLimitOptions().map((seconds) => (
             <SegBtn variant="compact"
               key={seconds}
               label={t('setup.timeSuffix', { t: seconds })}
-              active={hasTimeLimit && timeLimit === seconds}
-              onPress={() => { setTimeLimit(seconds); if (isQuiz) setTimed(true); }}
+              active={timeLimit === seconds}
+              onPress={() => setTimeLimit(seconds)}
               accessibilityLabel={t('a11y.timeLimitSeconds', { label: t('setup.timeLimit'), seconds })}
             />
           ))}</SegTrack> });
@@ -706,6 +733,11 @@ const createStyles = (colors: ThemeColors) => {
   modeCardActive: {
     ...btn.cardOn,
   },
+  quizCard: { width: '100%', alignItems: 'stretch', gap: spacing.md },
+  quizHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  quizWays: { flexDirection: 'row', gap: spacing.sm },
+  quizWay: { ...btn.secondary, flex: 1, flexDirection: 'row', gap: spacing.sm },
+  quizWayText: { ...btn.secondaryText },
   modeText: { alignItems: 'center' },
   modeTextWide: { flex: 1 },
   modeLabelWide: { ...typography.heading },

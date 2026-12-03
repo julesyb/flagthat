@@ -107,6 +107,8 @@ const zh: DeepPartial<TranslationStrings> = {
     neighborsDesc: '\u627e\u51fa\u76f8\u90bb\u56fd\u5bb6',
     listGame: '全部说出',
     listGameDesc: '输入列表中的每个国家',
+    byQuestions: '按题数',
+    byTime: '限时',
     capitalQuiz: '\u9996\u90fd\u7b54\u9898',
     capitalQuizDesc: '\u5c06\u56fd\u65d7\u4e0e\u9996\u90fd\u5339\u914d',
     display: '\u663e\u793a',

@@ -110,6 +110,8 @@ const en = {
     neighborsDesc: 'Find bordering countries',
     listGame: 'Name them all',
     listGameDesc: 'Type every country on a list',
+    byQuestions: 'Questions',
+    byTime: 'Timed',
     capitalQuiz: 'Capital Quiz',
     capitalQuizDesc: 'Match flags to capitals',
     display: 'Display',

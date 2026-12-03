@@ -107,6 +107,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
     neighborsDesc: 'Encontre os pa\u00edses vizinhos',
     listGame: 'Diga todos',
     listGameDesc: 'Digite cada país de uma lista',
+    byQuestions: 'Perguntas',
+    byTime: 'Cronometrado',
     capitalQuiz: 'Quiz de capitais',
     capitalQuizDesc: 'Associe bandeiras a capitais',
     display: 'Exibir',

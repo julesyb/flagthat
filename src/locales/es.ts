@@ -107,6 +107,8 @@ const es: DeepPartial<TranslationStrings> = {
     neighborsDesc: 'Encuentra pa\u00edses fronterizos',
     listGame: 'Nómbralos todos',
     listGameDesc: 'Escribe cada país de una lista',
+    byQuestions: 'Preguntas',
+    byTime: 'Contrarreloj',
     capitalQuiz: 'Quiz capitales',
     capitalQuizDesc: 'Asocia banderas con capitales',
     display: 'Mostrar',
