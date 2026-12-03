@@ -13,7 +13,7 @@ const MAX_CHALLENGE_TIME_LIMIT = 600;
 /** Modes that support the challenge feature */
 // New modes are only ever added at the end: the position is in every challenge link.
 export const CHALLENGE_MODES: GameMode[] = [
-  'flagpuzzle', 'easy', 'medium', 'hard', 'timeattack', 'neighbors', 'capitalconnection', 'impostor', 'geofacts',
+  'flagpuzzle', 'easy', 'medium', 'hard', 'timeattack', 'neighbors', 'capitalconnection', 'impostor', 'geofacts', 'list',
 ];
 
 /** Real flags shown per question: Flag Impostor shows three next to one fake. */
@@ -24,7 +24,7 @@ export function flagsPerQuestion(mode: GameMode): number {
 /** Modes whose round is rebuilt from a seed alone (no flags in the link). */
 const SEED_ONLY_MODES: GameMode[] = ['geofacts'];
 /** Modes whose link carries a seed. */
-const SEEDED_MODES: GameMode[] = ['impostor', ...SEED_ONLY_MODES];
+const SEEDED_MODES: GameMode[] = ['impostor', 'list', ...SEED_ONLY_MODES];
 
 /** Questions in a challenge. */
 export function challengeLength(c: Pick<ChallengeData, 'mode' | 'flagIds' | 'questionCount'>): number {
@@ -39,7 +39,7 @@ export interface ChallengeData {
   flagIds: string[];
   hostResults: { correct: boolean; timeMs: number }[];
   difficulty?: 'easy' | 'medium' | 'hard';
-  /** Flag Impostor: the seed that makes the fakes. GeoFacts: the seed that makes the questions. */
+  /** Flag Impostor: the seed that makes the fakes. GeoFacts: the seed that makes the questions. Name them all: the list's code. */
   seed?: number;
   /** GeoFacts: how many questions (its link carries no flags). */
   questionCount?: number;
@@ -363,7 +363,7 @@ export function buildChallengeQuestions(flagIds: string[], mode: GameMode, diffi
 }
 
 /** Screen names that support challenge play */
-export type ChallengeScreenName = 'Game' | 'FlagPuzzle' | 'Neighbors' | 'CapitalConnection' | 'FlagImpostor' | 'GeoFacts';
+export type ChallengeScreenName = 'Game' | 'FlagPuzzle' | 'Neighbors' | 'CapitalConnection' | 'FlagImpostor' | 'GeoFacts' | 'ListGame';
 
 export function getScreenForMode(mode: GameMode): ChallengeScreenName {
   const map: Partial<Record<GameMode, ChallengeScreenName>> = {
@@ -372,6 +372,7 @@ export function getScreenForMode(mode: GameMode): ChallengeScreenName {
     capitalconnection: 'CapitalConnection',
     impostor: 'FlagImpostor',
     geofacts: 'GeoFacts',
+    list: 'ListGame',
   };
   return map[mode] || 'Game';
 }

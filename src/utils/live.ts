@@ -35,7 +35,7 @@ export function parseLiveSeconds(input: string): number | null {
 }
 /** Time the answer and standings show before the next flag. */
 export const LIVE_REVEAL_MS = 4_000;
-/** 3, 2, 1 before the first flag. */
+/** 3, 2, 1 before every flag. */
 export const LIVE_COUNTDOWN_MS = 3_000;
 /** Flags in a live round. */
 export const LIVE_ROUND_SIZE = 10;
@@ -186,27 +186,28 @@ export function pointsFor(correct: boolean, ms: number, questionMs: number = LIV
 }
 
 export type LivePhase =
-  | { kind: 'countdown'; msLeft: number }
+  | { kind: 'countdown'; index: number; msLeft: number }
   | { kind: 'question'; index: number; msLeft: number; msIn: number }
   | { kind: 'reveal'; index: number; msLeft: number }
   | { kind: 'done' };
 
 /** Where a round is, given when it started on this phone. */
 export function phaseAt(now: number, startedAt: number, count: number, questionMs: number = LIVE_QUESTION_MS): LivePhase {
-  const t = now - startedAt;
-  if (t < LIVE_COUNTDOWN_MS) return { kind: 'countdown', msLeft: LIVE_COUNTDOWN_MS - t };
-  const slot = questionMs + LIVE_REVEAL_MS;
-  const tq = t - LIVE_COUNTDOWN_MS;
-  const index = Math.floor(tq / slot);
+  const t = Math.max(0, now - startedAt);
+  // Each flag: 3, 2, 1, the question, then its answer and the standings
+  const slot = LIVE_COUNTDOWN_MS + questionMs + LIVE_REVEAL_MS;
+  const index = Math.floor(t / slot);
   if (index >= count) return { kind: 'done' };
-  const inSlot = tq - index * slot;
-  if (inSlot < questionMs) return { kind: 'question', index, msLeft: questionMs - inSlot, msIn: inSlot };
+  const inSlot = t - index * slot;
+  if (inSlot < LIVE_COUNTDOWN_MS) return { kind: 'countdown', index, msLeft: LIVE_COUNTDOWN_MS - inSlot };
+  const inQuestion = inSlot - LIVE_COUNTDOWN_MS;
+  if (inQuestion < questionMs) return { kind: 'question', index, msLeft: questionMs - inQuestion, msIn: inQuestion };
   return { kind: 'reveal', index, msLeft: slot - inSlot };
 }
 
 /** Milliseconds from the start of the round to the end of the last reveal. */
 export function roundLengthMs(count: number, questionMs: number = LIVE_QUESTION_MS): number {
-  return LIVE_COUNTDOWN_MS + count * (questionMs + LIVE_REVEAL_MS);
+  return count * (LIVE_COUNTDOWN_MS + questionMs + LIVE_REVEAL_MS);
 }
 
 export interface Standing {

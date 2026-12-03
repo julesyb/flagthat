@@ -9,6 +9,7 @@ import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, 
 import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
+import { buildList, specFromCode } from '../utils/listGame';
 import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS } from '../utils/storage';
 import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
 import { t } from '../utils/i18n';
@@ -76,14 +77,14 @@ async function persistGameData(
   // Lifetime stats count only the questions that were answered, so leaving
   // early or running out of lives does not log the rest as wrong.
   await updateStats(correct, results.length, streak, config.mode, config.category, speedData);
-  // Impostor and Neighbours show the flag with its name, so they don't count
+  // Impostor and Neighbours show the flag with its name (Name them all shows no flag), so they don't count
   // toward knowing a flag: per-flag stats only come from naming it.
-  if (config.mode !== 'impostor' && config.mode !== 'neighbors') {
+  if (config.mode !== 'impostor' && config.mode !== 'neighbors' && config.mode !== 'list') {
     await updateFlagResults(results);
   }
   // Every flag shown moves to the back of the rotation, so the next rounds
   // bring the ones not seen for longest (Impostor records its own set).
-  if (config.mode !== 'impostor') {
+  if (config.mode !== 'impostor' && config.mode !== 'list') {
     await recordFlagsShown(results.map((r) => r.question.flag.id));
   }
   await addGameHistoryEntry(accuracy, config.mode);
@@ -177,6 +178,12 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS;
   const correct = countCorrect(results);
   const isDaily = config.mode === 'daily';
+  // Name them all: the list played leads the card; order and speed mean little in a list
+  const isList = config.mode === 'list';
+  const listPrompt = useMemo(() => {
+    const spec = isList && config.seed !== undefined ? specFromCode(config.seed) : null;
+    return spec ? buildList(spec, results.map((r) => r.question.flag.id))?.prompt : undefined;
+  }, [isList, config.seed, results]);
   const isBaseline = config.mode === 'baseline';
   // After a region test: the next region still to do, or null when all are done
   const [nextBaselineRegion, setNextBaselineRegion] = useState<BaselineRegionId | null>(null);
@@ -488,6 +495,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   }, []);
 
   const modeLabel = t(modeLabelKey(config.mode));
+  const sendsChallenge = canChallenge && !reviewOnly;
+  const shareLabel = sendsChallenge ? t('challenge.seeFriend') : t('common.share');
+  // "See how a friend does" is too long to share a row: the two buttons stack
+  const stackButtons = sendsChallenge && !config.hostChallenge;
 
   // One Share: where the round can be played by a friend, it sends the
   // challenge link (same flags, scores compared); otherwise just the result.
@@ -555,9 +566,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
     }
     const map: Partial<Record<GameMode, keyof RootStackParamList>> = {
       flagpuzzle: 'FlagPuzzle', neighbors: 'Neighbors',
-      impostor: 'FlagImpostor', capitalconnection: 'CapitalConnection',
+      impostor: 'FlagImpostor', capitalconnection: 'CapitalConnection', list: 'ListGame',
     };
-    navigation.replace((map[config.mode] || 'Game') as 'Game', { config });
+    // Name them all deals a new list each time (the code only names the one just played)
+    const again = config.mode === 'list' ? { ...config, seed: undefined } : config;
+    navigation.replace((map[config.mode] || 'Game') as 'Game', { config: again });
   }, [isDaily, isBaseline, nextBaselineRegion, config, navigation]);
 
   const playAgain = () => {
@@ -603,7 +616,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {!isChallenge && (
         <Animated.View style={[styles.heroCard, { transform: [{ scale: heroPop }] }]}>
           <Text style={styles.heroEyebrow}>
-            {isDaily ? t('results.dailyTitle') : modeLabel}
+            {isDaily ? t('results.dailyTitle') : listPrompt ?? modeLabel}
           </Text>
 
           {/* Count-up number */}
@@ -740,7 +753,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
               />
             ))}
           </View>
-          <Animated.View style={[styles.timelineStats, { opacity: statsFade }]}>
+          {!isList && <Animated.View style={[styles.timelineStats, { opacity: statsFade }]}>
             <View style={styles.timelineStat}>
               <Text style={styles.timelineStatValue}>{streak}</Text>
               <Text style={styles.timelineStatLabel}>{t('results.bestStreak')}</Text>
@@ -766,7 +779,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 </View>
               </>
             )}
-          </Animated.View>
+          </Animated.View>}
         </View>}
 
         {/* ── INSIGHT CHIPS (hidden for challenges) ── */}
@@ -793,7 +806,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Animated.View>
         )}
         {!isDaily && !isChallenge && (
-        <Animated.View style={[styles.buttonRow, { opacity: restFade }]}>
+        <Animated.View style={[styles.buttonRow, stackButtons && styles.buttonStack, { opacity: restFade }]}>
           {config.hostChallenge ? (
             <>
               {/* Started from Challenge a friend: sending it is the point */}
@@ -806,12 +819,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
             </>
           ) : (
             <>
-              <PressableScale style={[styles.primaryButton, !isBaseline && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
+              <PressableScale style={[styles.primaryButton, !isBaseline && !stackButtons && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
                 <Text style={styles.primaryButtonText}>{playCtaText}</Text>
               </PressableScale>
               {!isBaseline && (
-                <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('common.share')}>
-                  <Text style={styles.secondaryButtonText}>{t('common.share')}</Text>
+                // Where a friend can play the same round, sharing is a challenge: can they beat you?
+                <PressableScale style={[styles.secondaryButton, !stackButtons && styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={shareLabel}>
+                  <Text style={styles.secondaryButtonText}>{shareLabel}</Text>
                 </PressableScale>
               )}
             </>
@@ -882,7 +896,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
               <FlagImageSmall countryCode={result.question.flag.id} />
               <View style={styles.reviewContent}>
                 <Text style={styles.reviewName}>{flagName(result.question.flag)}</Text>
-                {!result.correct && result.userAnswer !== 'SKIPPED' && (() => {
+                {!result.correct && result.userAnswer !== 'SKIPPED' && result.userAnswer !== '' && (() => {
                   const wrongFlag = getFlagByName(result.userAnswer);
                   return (
                     <View style={styles.reviewAnswerRow}>
@@ -913,7 +927,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 </>
               ) : (
                 <View style={styles.reviewRight}>
-                  <Text style={[styles.reviewTime, isFastest && styles.reviewTimeFastest]}>{itemTime}s</Text>
+                  {(!isList || result.correct) && <Text style={[styles.reviewTime, isFastest && styles.reviewTimeFastest]}>{itemTime}s</Text>}
                   {result.correct ? <CheckIcon size={18} color={colors.success} /> : <CrossIcon size={18} color={colors.error} />}
                 </View>
               )}
@@ -1070,6 +1084,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   // ── Buttons
   buttonRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   buttonHalf: { flex: 1 },
+  buttonStack: { flexDirection: 'column' },
   secondaryButton: { ...btn.secondary, paddingHorizontal: spacing.md },
   secondaryButtonText: { ...btn.secondaryText, textAlign: 'center' },
   primaryButton: { ...btn.primary, paddingHorizontal: spacing.md },

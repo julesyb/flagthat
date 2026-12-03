@@ -9,6 +9,7 @@ import { t } from '../utils/i18n';
 import { APP_URL } from '../utils/config';
 import { getChallengeName, saveChallengeName, getPlayerId } from '../utils/storage';
 import { shareMessage } from '../utils/share';
+import * as Clipboard from 'expo-clipboard';
 import { confirmAction } from '../utils/confirm';
 import { hapticCorrect, hapticWrong, hapticTap } from '../utils/feedback';
 import { translateName } from '../data/countryNames';
@@ -139,9 +140,22 @@ export default function LiveScreen({ navigation, route }: Props) {
     if (navigation.canGoBack()) navigation.goBack(); else navigation.replace('Home');
   };
 
+  const link = `${APP_URL}/l/${pin}`;
   const invite = () => {
     hapticTap();
-    shareMessage(t('live.inviteMessage', { pin, link: `${APP_URL}/l/${pin}` }));
+    shareMessage(t('live.inviteMessage', { pin, link }));
+  };
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(id);
+  }, [copied]);
+  const copyLink = async () => {
+    try {
+      await Clipboard.setStringAsync(link);
+      setCopied(true);
+    } catch { /* nothing copied, the button stays as it was */ }
   };
 
   // The name box shows its focus with the app's own edge, not the browser ring
@@ -206,9 +220,14 @@ export default function LiveScreen({ navigation, route }: Props) {
         <PressableScale style={[styles.primary, !canStart && styles.disabled]} disabled={!canStart} onPress={deal} accessibilityRole="button" accessibilityLabel={final ? t('live.again') : t('live.start')} accessibilityState={{ disabled: !canStart }}>
           <Text style={[styles.primaryText, !canStart && styles.disabledText]}>{final ? t('live.again') : t('live.start')}</Text>
         </PressableScale>
-        <PressableScale style={styles.secondary} onPress={invite} accessibilityRole="button" accessibilityLabel={t('live.invite')}>
-          <Text style={styles.secondaryText}>{t('live.invite')}</Text>
-        </PressableScale>
+        <View style={styles.shareRow}>
+          <PressableScale style={[styles.secondary, styles.half]} onPress={invite} accessibilityRole="button" accessibilityLabel={t('live.invite')}>
+            <Text style={styles.secondaryText}>{t('live.invite')}</Text>
+          </PressableScale>
+          <PressableScale style={[styles.secondary, styles.half]} onPress={copyLink} accessibilityRole="button" accessibilityLabel={copied ? t('common.linkCopied') : t('common.copyLink')}>
+            <Text style={styles.secondaryText}>{copied ? t('common.linkCopied') : t('common.copyLink')}</Text>
+          </PressableScale>
+        </View>
       </View>
     ) : undefined;
     return (
@@ -248,6 +267,8 @@ export default function LiveScreen({ navigation, route }: Props) {
   if (phase.kind === 'countdown') {
     return (
       <Shell styles={styles} onLeave={leave} centered>
+        {/* Which flag is coming, then 3, 2, 1 */}
+        <Text style={styles.note}>{t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })}</Text>
         <Text style={styles.countdown} accessibilityLiveRegion="polite">{Math.ceil(phase.msLeft / 1000)}</Text>
       </Shell>
     );
@@ -359,7 +380,10 @@ export default function LiveScreen({ navigation, route }: Props) {
           {checkIn && <StandingsList rows={rows.slice(0, REVEAL_ROWS)} meId={playerId} styles={styles} />}
         </>
       ) : (
-        <Text style={styles.note}>{t('live.answered', { count: answeredCount, total: players.length })}</Text>
+        <View style={styles.waitBlock}>
+          {mine !== undefined && <Text style={styles.waitTitle} accessibilityLiveRegion="polite">{t('live.youAnswered')}</Text>}
+          <Text style={styles.note}>{t('live.answered', { count: answeredCount, total: players.length })}</Text>
+        </View>
       )}
     </Shell>
   );
@@ -432,6 +456,10 @@ const createStyles = (colors: ThemeColors) => {
     disabled: { ...btn.disabled },
     disabledText: { ...btn.disabledText },
     actions: { gap: spacing.sm },
+    waitBlock: { gap: spacing.xs, alignItems: 'center' },
+    waitTitle: { ...typography.bodyBold, color: colors.text, textAlign: 'center' },
+    shareRow: { flexDirection: 'row', gap: spacing.sm },
+    half: { flex: 1 },
     note: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },
     countRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
     count: { ...typography.bodyBold, color: colors.textSecondary, fontVariant: ['tabular-nums'] },

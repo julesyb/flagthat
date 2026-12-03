@@ -267,7 +267,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                   <Text style={styles.detailValue}>{challengeLength(preview)}</Text>
                   <Text style={styles.detailLabel}>{t('common.flags')}</Text>
                 </View>
-                {preview.timeLimit > 0 && (<>
+                {preview.timeLimit > 0 && preview.mode !== 'list' && (<>
                   <View style={styles.detailDivider} />
                   <View style={styles.detailItem}>
                     <Text style={styles.detailValue}>{preview.timeLimit}s</Text>

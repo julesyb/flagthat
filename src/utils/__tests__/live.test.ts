@@ -38,7 +38,10 @@ describe('phaseAt', () => {
     expect(q0).toMatchObject({ kind: 'question', index: 0 });
     const r0 = phaseAt(start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + 10, start, 2);
     expect(r0).toMatchObject({ kind: 'reveal', index: 0 });
-    const q1 = phaseAt(start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + LIVE_REVEAL_MS + 10, start, 2);
+    // 3, 2, 1 again before the next flag
+    const c1 = phaseAt(start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + LIVE_REVEAL_MS + 10, start, 2);
+    expect(c1).toMatchObject({ kind: 'countdown', index: 1 });
+    const q1 = phaseAt(start + 2 * LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + LIVE_REVEAL_MS + 10, start, 2);
     expect(q1).toMatchObject({ kind: 'question', index: 1 });
     expect(phaseAt(start + roundLengthMs(2) + 1, start, 2).kind).toBe('done');
   });
@@ -164,7 +167,7 @@ describe('time per question', () => {
     const q = 30_000;
     expect(phaseAt(start + LIVE_COUNTDOWN_MS + 20_000, start, 2, q)).toMatchObject({ kind: 'question', index: 0 });
     expect(phaseAt(start + LIVE_COUNTDOWN_MS + q + 10, start, 2, q)).toMatchObject({ kind: 'reveal', index: 0 });
-    expect(roundLengthMs(2, q)).toBe(LIVE_COUNTDOWN_MS + 2 * (q + LIVE_REVEAL_MS));
+    expect(roundLengthMs(2, q)).toBe(2 * (LIVE_COUNTDOWN_MS + q + LIVE_REVEAL_MS));
     expect(pointsFor(true, q, q)).toBe(LIVE_MAX_POINTS / 2);
   });
 });
