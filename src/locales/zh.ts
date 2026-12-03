@@ -103,8 +103,6 @@ const zh: DeepPartial<TranslationStrings> = {
     geoFactsDesc: '浏览冷知识或测试自己',
     flagPuzzle: '\u56fd\u65d7\u62fc\u56fe',
     flagPuzzleDesc: '\u56fd\u65d7\u9010\u6b65\u63ed\u793a',
-    timedQuiz: '\u9650\u65f6\u7b54\u9898',
-    timedQuizDesc: '\u4e0e\u65f6\u95f4\u8d5b\u8dd1',
     neighbors: '\u90bb\u56fd',
     neighborsDesc: '\u627e\u51fa\u76f8\u90bb\u56fd\u5bb6',
     listGame: '全部说出',

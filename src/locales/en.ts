@@ -106,8 +106,6 @@ const en = {
     geoFactsDesc: 'Browse facts or quiz yourself',
     flagPuzzle: 'Flag Puzzle',
     flagPuzzleDesc: 'Flag reveals over time',
-    timedQuiz: 'Timed Quiz',
-    timedQuizDesc: 'Race the clock',
     neighbors: 'Neighbors',
     neighborsDesc: 'Find bordering countries',
     listGame: 'Name them all',

@@ -103,8 +103,6 @@ const es: DeepPartial<TranslationStrings> = {
     geoFactsDesc: 'Explora datos o ponte a prueba',
     flagPuzzle: 'Puzzle bandera',
     flagPuzzleDesc: 'La bandera se revela gradualmente',
-    timedQuiz: 'Contrarreloj',
-    timedQuizDesc: 'Contra el reloj',
     neighbors: 'Vecinos',
     neighborsDesc: 'Encuentra pa\u00edses fronterizos',
     listGame: 'Nómbralos todos',

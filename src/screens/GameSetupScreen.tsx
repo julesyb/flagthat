@@ -33,7 +33,6 @@ import {
   FlagIcon,
   GlobeIcon,
   PuzzleIcon,
-  ClockIcon,
   ChevronLeftIcon,
   LinkIcon,
   CrosshairIcon,
@@ -55,25 +54,23 @@ import { LIST_KINDS, LIST_MAX, ListKind, allListSpecs, lettersAvailable } from '
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
-type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list';
+type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
 const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (color: string, size: number, active: boolean) => React.ReactNode }[] = [
   { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc', icon: (c, s, a) => <FlagIcon size={s} color={c} filled={a} /> },
   { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc', icon: (c, s) => <GlobeIcon size={s} color={c} /> },
   { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (c, s) => <PuzzleIcon size={s} color={c} /> },
-  { key: 'timeattack', labelKey: 'setup.timedQuiz', descKey: 'setup.timedQuizDesc', icon: (c, s) => <ClockIcon size={s} color={c} /> },
   { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <MapIcon size={s} color={c} /> },
   { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
   { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
   { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc', icon: (c, s) => <ListIcon size={s} color={c} /> },
 ];
 
-/** Games a friend can play from a challenge link. */
 /** Every game can be played with friends. */
-const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor', 'list']);
+const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'neighbors', 'capitalconnection', 'impostor', 'list']);
 /** Games that can be played live, everyone at once (Name them all is not, yet). */
-const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
+const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'neighbors', 'capitalconnection', 'impostor']);
 
 const GEO_TOPIC_LABELS: Record<FactCategory, string> = {
   flags: 'geofacts.catFlags', records: 'geofacts.catRecords', nature: 'geofacts.catNature',
@@ -128,7 +125,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     switch (initialMode) {
       case 'easy': case 'medium': case 'hard': return 'quiz';
       case 'flagpuzzle': return 'flagpuzzle';
-      case 'timeattack': return 'timeattack';
+      // Timed Quiz is Classic Quiz against the clock
+      case 'timeattack': return 'quiz';
       case 'neighbors': return 'neighbors';
       case 'capitalconnection': return 'capitalconnection';
       case 'impostor': return 'impostor';
@@ -154,6 +152,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Live: seconds per question, typed; 15 to start
   const [liveSecondsText, setLiveSecondsText] = useState(String(LIVE_QUESTION_MS / 1000));
   const [timeLimit, setTimeLimit] = useState(60);
+  // Classic Quiz against the clock: as many as you can before time runs out
+  const [timed, setTimed] = useState(initialMode === 'timeattack');
   // Region or theme, read from the one chosen
   const filterType: CategoryType | null = selectedCategory === 'all'
     ? null
@@ -170,29 +170,29 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const isFacts = setupMode === 'facts';
   const isFlagPuzzle = setupMode === 'flagpuzzle';
-  const isTimeAttack = setupMode === 'timeattack';
-  const hasTimeLimit = isFlagPuzzle || isTimeAttack;
   const isQuiz = setupMode === 'quiz';
+  // The clock is for solo and challenge rounds; live has its own time per question
+  const isTimeAttack = isQuiz && timed && !(withFriends && live);
+  const hasTimeLimit = isFlagPuzzle || isTimeAttack;
 
   // Resolve the actual GameMode from setup selections
-  const resolvedMode: GameMode = isQuiz ? difficulty : (setupMode as GameMode);
+  const resolvedMode: GameMode = isTimeAttack ? 'timeattack' : isQuiz ? difficulty : (setupMode as GameMode);
 
   const isList = setupMode === 'list';
-  const showGuessLimit = setupMode !== 'timeattack' && setupMode !== 'flagpuzzle' && !isFacts && !isList;
+  const showGuessLimit = !isTimeAttack && setupMode !== 'flagpuzzle' && !isFacts && !isList;
   const isCapitalConnection = setupMode === 'capitalconnection';
   // Impostor draws from every flag, so it has no region or theme filter
   const isImpostor = setupMode === 'impostor';
-  const showDifficulty = isQuiz || isTimeAttack || isCapitalConnection;
-  const showMapToggle = isQuiz;
+  const showDifficulty = isQuiz || isCapitalConnection;
+  const showMapToggle = isQuiz && !isTimeAttack;
 
   // Set sensible defaults when mode changes
   useEffect(() => {
     if (setupMode === 'flagpuzzle') {
       setTimeLimit(15);
       setDisplayMode('flag');
-    } else if (setupMode === 'timeattack') {
+    } else if (setupMode === 'quiz') {
       setTimeLimit(60);
-      setDisplayMode('flag');
     } else if (setupMode === 'neighbors' || setupMode === 'capitalconnection') {
       setDisplayMode('flag');
     }
@@ -232,16 +232,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     questionCount: isTimeAttack ? (friends ? MAX_CHALLENGE_FLAGS : UNLIMITED_QUESTIONS) : effectiveQuestionCount,
       ...(showMapToggle && { displayMode }),
       ...(hasTimeLimit && { timeLimit }),
-      ...(difficulty === 'hard' && isQuiz && { autocomplete }),
+      ...(difficulty === 'hard' && isQuiz && !isTimeAttack && { autocomplete }),
       ...(usesLives && !livesUnlimited && soloLives && { guessLimit: soloLives }),
       ...((isTimeAttack || isCapitalConnection) && { difficulty }),
       // Results then leads with Send challenge
       ...(friends && { hostChallenge: true }),
     };
 
-    if (isTimeAttack) {
-      navigation.navigate('Game', { config });
-    } else if (isFlagPuzzle) {
+    if (isFlagPuzzle) {
       navigation.navigate('FlagPuzzle', { config });
     } else if (setupMode === 'neighbors') {
       navigation.navigate('Neighbors', { config });
@@ -257,7 +255,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const getTimeLimitOptions = () => {
     if (isFlagPuzzle) return FLAGPUZZLE_TIMES;
-    return TIMEATTACK_TIMES; // Used for both Flash Flag and Timed Quiz
+    return TIMEATTACK_TIMES;
   };
 
   // Neighbours can only use countries with neighbours, so it counts and offers those
@@ -344,27 +342,25 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           <View key={gi}>
             {gi === 1 && <Text style={styles.moreLabel}>{t('setup.moreGames')}</Text>}
             <View style={styles.modeGrid}>
-              {group.map((m, i) => {
+              {group.map((m) => {
                 const isActive = setupMode === m.key;
                 const wide = gi === 0;
-                // An odd one out at the end of the grid lies flat across the row, like Classic Quiz but smaller
-                const row = !wide && i === group.length - 1 && group.length % 2 === 1;
                 return (
                   <PressableScale
                     key={m.key}
-                    style={[styles.modeCard, (wide || row) && styles.modeCardWide, isActive && styles.modeCardActive]}
+                    style={[styles.modeCard, wide && styles.modeCardWide, isActive && styles.modeCardActive]}
                     haptic={false}
                     onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                     accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
                   >
-                    <View style={wide || row ? undefined : styles.modeIconBadge}>
+                    <View style={wide ? undefined : styles.modeIconBadge}>
                       <IconTile size={wide ? 'lg' : 'md'}>{(c, size) => m.icon(c, size, isActive)}</IconTile>
                     </View>
-                    <View style={wide || row ? styles.modeTextWide : styles.modeText}>
-                      <Text style={[styles.modeLabel, wide && styles.modeLabelWide, row && styles.modeLabelRow]}>{t(m.labelKey)}</Text>
-                      <Text style={[styles.modeDesc, (wide || row) && styles.modeDescWide]}>{t(m.descKey)}</Text>
+                    <View style={wide ? styles.modeTextWide : styles.modeText}>
+                      <Text style={[styles.modeLabel, wide && styles.modeLabelWide]}>{t(m.labelKey)}</Text>
+                      <Text style={[styles.modeDesc, wide && styles.modeDescWide]}>{t(m.descKey)}</Text>
                     </View>
                   </PressableScale>
                 );
@@ -437,7 +433,26 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           if ((showDifficulty && !isLive) || (isLive && isQuiz)) rows.push({ key: 'difficulty', label: t('home.difficulty'), node: <SegTrack>{DIFFICULTIES.map((d) => (
             <SegBtn variant="compact" key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
           ))}</SegTrack> });
-          if (!isLive && isQuiz && difficulty === 'hard') rows.push({ key: 'hints', label: t('home.hints'), node: (<SegTrack>
+          // Right under difficulty, so turning the clock on doesn't move it
+          if (!isLive && (hasTimeLimit || isQuiz)) rows.push({ key: 'time', label: t('setup.timeLimit'), node: <SegTrack>
+            {isQuiz && (
+              <SegBtn variant="compact"
+                label={t('common.off')}
+                active={!timed}
+                onPress={() => setTimed(false)}
+                accessibilityLabel={`${t('setup.timeLimit')}: ${t('common.off')}`}
+              />
+            )}
+            {getTimeLimitOptions().map((seconds) => (
+            <SegBtn variant="compact"
+              key={seconds}
+              label={t('setup.timeSuffix', { t: seconds })}
+              active={hasTimeLimit && timeLimit === seconds}
+              onPress={() => { setTimeLimit(seconds); if (isQuiz) setTimed(true); }}
+              accessibilityLabel={t('a11y.timeLimitSeconds', { label: t('setup.timeLimit'), seconds })}
+            />
+          ))}</SegTrack> });
+          if (!isLive && isQuiz && !isTimeAttack && difficulty === 'hard') rows.push({ key: 'hints', label: t('home.hints'), node: (<SegTrack>
             <SegBtn variant="compact" label={t('common.off')} active={!autocomplete} onPress={() => setAutocomplete(false)} accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`} />
             <SegBtn variant="compact" label={t('common.on')} active={autocomplete} onPress={() => setAutocomplete(true)} accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`} />
           </SegTrack>) });
@@ -466,15 +481,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               </SegTrack>
             </View>
           ) });
-          if (!isLive && hasTimeLimit) rows.push({ key: 'time', label: t('setup.timeLimit'), node: <SegTrack>{getTimeLimitOptions().map((seconds) => (
-            <SegBtn variant="compact"
-              key={seconds}
-              label={t('setup.timeSuffix', { t: seconds })}
-              active={timeLimit === seconds}
-              onPress={() => setTimeLimit(seconds)}
-              accessibilityLabel={t('a11y.timeLimitSeconds', { label: t('setup.timeLimit'), seconds })}
-            />
-          ))}</SegTrack> });
           // Question count: never more than the chosen region or theme has
           if (!isLive && (showQuestionCount || (hasTimeLimit && isFlagPuzzle))) rows.push({ key: 'questions', label: t('setup.questions'), node: (
             <QuestionCount
@@ -704,7 +710,6 @@ const createStyles = (colors: ThemeColors) => {
   modeTextWide: { flex: 1 },
   modeLabelWide: { ...typography.heading },
   modeDescWide: { textAlign: 'left' },
-  modeLabelRow: { textAlign: 'left' },
   moreLabel: {
     ...typography.bodyBold,
     color: colors.text,

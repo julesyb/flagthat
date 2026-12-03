@@ -103,8 +103,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     geoFactsDesc: 'Explore curiosidades ou teste-se',
     flagPuzzle: 'Puzzle bandeira',
     flagPuzzleDesc: 'A bandeira \u00e9 revelada gradualmente',
-    timedQuiz: 'Quiz cronometrado',
-    timedQuizDesc: 'Contra o rel\u00f3gio',
     neighbors: 'Vizinhos',
     neighborsDesc: 'Encontre os pa\u00edses vizinhos',
     listGame: 'Diga todos',
