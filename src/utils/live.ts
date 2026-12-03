@@ -1,4 +1,5 @@
 import { GameConfig, BASELINE_REGIONS } from '../types';
+import { COUNT_IN_SECONDS } from './config';
 import { generateQuestions, shuffleArray } from './gameEngine';
 import { getFlagById, getFlagByName, getAllFlags } from '../data';
 import { countryNeighbors } from '../data/countryNeighbors';
@@ -38,7 +39,7 @@ export const LIVE_SETTLE_MS = 1_500;
 /** Time the answer and standings show before the next flag. */
 export const LIVE_REVEAL_MS = 4_000;
 /** 3, 2, 1 before every flag. */
-export const LIVE_COUNTDOWN_MS = 3_000;
+export const LIVE_COUNTDOWN_MS = COUNT_IN_SECONDS * 1000;
 /** Flags in a live round. */
 export const LIVE_ROUND_SIZE = 10;
 /** A live round needs someone to play against. */

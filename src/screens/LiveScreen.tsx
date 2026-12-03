@@ -29,6 +29,7 @@ import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 import AnswerMark from '../components/AnswerMark';
 import ProgressSegments from '../components/ProgressSegments';
+import CountIn from '../components/CountIn';
 import { CrossIcon, UsersIcon, ChevronDownIcon, CheckIcon } from '../components/Icons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
@@ -277,8 +278,7 @@ export default function LiveScreen({ navigation, route }: Props) {
     return (
       <Shell styles={styles} onLeave={leave} centered>
         {/* Which flag is coming, then 3, 2, 1 */}
-        <Text style={styles.note}>{t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })}</Text>
-        <Text style={styles.countdown} accessibilityLiveRegion="polite">{Math.ceil(phase.msLeft / 1000)}</Text>
+        <CountIn seconds={Math.ceil(phase.msLeft / 1000)} note={t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })} />
       </Shell>
     );
   }
@@ -503,7 +503,6 @@ const createStyles = (colors: ThemeColors) => {
     title: { ...typography.title, color: colors.text, textAlign: 'center' },
     pinLabel: { ...typography.bodyBold, color: colors.textSecondary, textAlign: 'center' },
     pin: { fontFamily: fontFamily.display, fontSize: fontSize.hero, letterSpacing: spacing.sm, color: colors.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
-    countdown: { fontFamily: fontFamily.display, fontSize: fontSize.hero * 1.5, color: colors.text, textAlign: 'center' },
     input: {
       ...typography.body, color: colors.text, textAlign: 'center',
       minHeight: 56, paddingHorizontal: spacing.md,
