@@ -615,7 +615,6 @@ const de: DeepPartial<TranslationStrings> = {
     penguin: 'Pinguin',
     lynx: 'Luchs',
     heron: 'Reiher',
-    beaver: 'Biber',
     badger: 'Dachs',
     bison: 'Bison',
     camel: 'Kamel',

@@ -636,7 +636,6 @@ const en = {
     penguin: 'Penguin',
     lynx: 'Lynx',
     heron: 'Heron',
-    beaver: 'Beaver',
     badger: 'Badger',
     bison: 'Bison',
     camel: 'Camel',

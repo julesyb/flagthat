@@ -615,7 +615,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     penguin: 'Pinguim',
     lynx: 'Lince',
     heron: 'Garça',
-    beaver: 'Castor',
     badger: 'Texugo',
     bison: 'Bisão',
     camel: 'Camelo',

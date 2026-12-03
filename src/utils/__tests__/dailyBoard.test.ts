@@ -22,7 +22,7 @@ describe('board names', () => {
   });
 
   it('reject anything typed by hand', () => {
-    for (const bad of ['otter', 'otter-0', 'otter-100', 'Otter-4', 'dragon-4', 'otter-4 ', '']) expect(isBoardName(bad)).toBe(false);
+    for (const bad of ['otter', 'otter-0', 'otter-100', 'Otter-4', 'dragon-4', 'otter-4 ', '', 'otter-69', 'beaver-4']) expect(isBoardName(bad)).toBe(false);
   });
 
   it('read as a word and a number', () => {
@@ -31,7 +31,9 @@ describe('board names', () => {
 
   it('match the list the server accepts', () => {
     const dir = path.join(__dirname, '..', '..', '..', 'supabase', 'migrations');
-    const sql = fs.readdirSync(dir).filter((f) => f.includes('daily_board')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('');
+    // The newest migration that sets the list is the one the server runs
+    const files = fs.readdirSync(dir).filter((f) => /daily_board|board_names/.test(f)).sort();
+    const sql = fs.readFileSync(path.join(dir, files[files.length - 1]), 'utf8');
     const list = /any \(array\[([\s\S]*?)\]\)/.exec(sql)?.[1] ?? '';
     const server = [...list.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
     expect(server).toEqual([...BOARD_ANIMALS]);

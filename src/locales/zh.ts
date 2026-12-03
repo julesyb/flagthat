@@ -614,7 +614,6 @@ const zh: DeepPartial<TranslationStrings> = {
     penguin: '企鹅',
     lynx: '猞猁',
     heron: '苍鹭',
-    beaver: '河狸',
     badger: '獾',
     bison: '野牛',
     camel: '骆驼',

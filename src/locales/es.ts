@@ -615,7 +615,6 @@ const es: DeepPartial<TranslationStrings> = {
     penguin: 'Pingüino',
     lynx: 'Lince',
     heron: 'Garza',
-    beaver: 'Castor',
     badger: 'Tejón',
     bison: 'Bisonte',
     camel: 'Camello',
