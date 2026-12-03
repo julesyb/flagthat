@@ -632,6 +632,22 @@ const en = {
   },
 
   // ─── Categories ─────────────────────────────────────────
+  country: {
+    capital: 'Capital',
+    population: 'Population',
+    popYear: 'Estimate for {year}',
+    popBig: '{n} billion',
+    popBigMany: '{n} billion',
+    popMid: '{n} million',
+    popMidMany: '{n} million',
+    largestCities: 'Largest cities',
+    region: 'Region',
+    landlocked: 'Landlocked',
+    island: 'Island nation',
+    facts: 'Facts',
+    progress: 'Your progress',
+    openHint: 'Shows the capital, people, cities and facts',
+  },
   atlas: {
     keepLearning: 'Keep learning',
     subtitle: '{pct}% of the world\'s flags known',

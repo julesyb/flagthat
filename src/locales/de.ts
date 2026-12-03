@@ -526,6 +526,22 @@ const de: DeepPartial<TranslationStrings> = {
     baseline: 'Einstufung',
   },
 
+  country: {
+    capital: 'Hauptstadt',
+    population: 'Einwohner',
+    popYear: 'Schätzung {year}',
+    popBig: '{n} Milliarden',
+    popBigMany: '{n} Milliarden',
+    popMid: '{n} Millionen',
+    popMidMany: '{n} Millionen',
+    largestCities: 'Größte Städte',
+    region: 'Region',
+    landlocked: 'Binnenstaat',
+    island: 'Inselstaat',
+    facts: 'Fakten',
+    progress: 'Dein Fortschritt',
+    openHint: 'Zeigt Hauptstadt, Einwohner, Städte und Fakten',
+  },
   atlas: {
     keepLearning: 'Weiterlernen',
     subtitle: '{pct} % der Flaggen der Welt bekannt',

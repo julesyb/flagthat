@@ -30,6 +30,7 @@ import { placeName } from '../data/placeNames';
 import ModeRow, { ModeItem } from '../components/ModeRow';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
+import PressableScale from '../components/PressableScale';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Browse'>;
 
@@ -124,11 +125,21 @@ export default function BrowseScreen({ navigation, route }: Props) {
   const cardWidth = (availableWidth - cardGap * (NUM_COLUMNS - 1)) / NUM_COLUMNS;
   const flagHeight = Math.round(cardWidth * 0.67); // ~3:2 aspect ratio
 
+  // Any country opens its profile: capital, people, cities, neighbours, facts
+  const openCountry = (id: string) => {
+    hapticTap();
+    navigation.navigate('Country', { id });
+  };
+
   const renderItem = ({ item, index }: { item: FlagItem; index: number }) => {
     const isLastRow =
       index >= filteredFlags.length - (filteredFlags.length % NUM_COLUMNS || NUM_COLUMNS);
     return (
-      <View
+      <PressableScale
+        onPress={() => openCountry(item.id)}
+        accessibilityRole="button"
+        accessibilityLabel={flagName(item)}
+        accessibilityHint={t('country.openHint')}
         style={[
           styles.card,
           {
@@ -149,7 +160,7 @@ export default function BrowseScreen({ navigation, route }: Props) {
         <Text style={styles.countryName} numberOfLines={3}>
           {flagName(item)}
         </Text>
-      </View>
+      </PressableScale>
     );
   };
 
@@ -178,7 +189,13 @@ export default function BrowseScreen({ navigation, route }: Props) {
     const neighbours = section === 'neighbours' ? (countryNeighbors[item.id] ?? []).filter((id) => flagById.has(id)) : [];
     const capital = countryCapitals[item.id];
     return (
-      <View style={styles.row}>
+      <PressableScale
+        style={styles.row}
+        onPress={() => openCountry(item.id)}
+        accessibilityRole="button"
+        accessibilityLabel={flagName(item)}
+        accessibilityHint={t('country.openHint')}
+      >
         <View style={styles.rowFlag}><FlagImage countryCode={item.id} size="small" fill /></View>
         <View style={styles.rowText}>
           <Text style={styles.rowName} numberOfLines={2}>{flagName(item)}</Text>
@@ -194,7 +211,7 @@ export default function BrowseScreen({ navigation, route }: Props) {
             <Text style={styles.rowMeta}>{t('browse.noNeighbours')}</Text>
           )}
         </View>
-      </View>
+      </PressableScale>
     );
   };
   const isList = section === 'capitals' || section === 'neighbours';

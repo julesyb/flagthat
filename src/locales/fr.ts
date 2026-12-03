@@ -526,6 +526,22 @@ const fr: DeepPartial<TranslationStrings> = {
     baseline: 'Test initial',
   },
 
+  country: {
+    capital: 'Capitale',
+    population: 'Population',
+    popYear: 'Estimation {year}',
+    popBig: '{n} milliard',
+    popBigMany: '{n} milliards',
+    popMid: '{n} million',
+    popMidMany: '{n} millions',
+    largestCities: 'Plus grandes villes',
+    region: 'Région',
+    landlocked: 'Sans accès à la mer',
+    island: 'État insulaire',
+    facts: 'Le saviez-vous',
+    progress: 'Votre progression',
+    openHint: 'Affiche la capitale, la population, les villes et les faits',
+  },
   atlas: {
     keepLearning: 'Continuer à apprendre',
     subtitle: '{pct} % des drapeaux du monde connus',

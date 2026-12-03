@@ -526,6 +526,22 @@ const es: DeepPartial<TranslationStrings> = {
     baseline: 'L\u00ednea base',
   },
 
+  country: {
+    capital: 'Capital',
+    population: 'Población',
+    popYear: 'Estimación de {year}',
+    popBig: '{n} mil millones',
+    popBigMany: '{n} mil millones',
+    popMid: '{n} millones',
+    popMidMany: '{n} millones',
+    largestCities: 'Ciudades más grandes',
+    region: 'Región',
+    landlocked: 'Sin litoral',
+    island: 'Nación insular',
+    facts: 'Datos',
+    progress: 'Tu progreso',
+    openHint: 'Muestra la capital, la población, las ciudades y los datos',
+  },
   atlas: {
     keepLearning: 'Seguir aprendiendo',
     subtitle: '{pct} % de las banderas del mundo dominadas',

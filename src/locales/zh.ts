@@ -525,6 +525,22 @@ const zh: DeepPartial<TranslationStrings> = {
     baseline: '\u57fa\u7ebf\u6d4b\u8bd5',
   },
 
+  country: {
+    capital: '首都',
+    population: '人口',
+    popYear: '{year}年估计',
+    popBig: '{n}亿',
+    popBigMany: '{n}亿',
+    popMid: '{n}万',
+    popMidMany: '{n}万',
+    largestCities: '最大的城市',
+    region: '地区',
+    landlocked: '内陆国',
+    island: '岛国',
+    facts: '知识',
+    progress: '你的进度',
+    openHint: '显示首都、人口、城市和知识',
+  },
   atlas: {
     keepLearning: '继续学习',
     subtitle: '\u5df2\u8ba4\u8bc6\u4e16\u754c {pct}% \u7684\u56fd\u65d7',

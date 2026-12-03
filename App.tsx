@@ -15,6 +15,7 @@ import GameSetupScreen from './src/screens/GameSetupScreen';
 import GameScreen from './src/screens/GameScreen';
 import ResultsScreen from './src/screens/ResultsScreen';
 import AtlasScreen from './src/screens/AtlasScreen';
+import CountryScreen from './src/screens/CountryScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import BrowseScreen from './src/screens/BrowseScreen';
@@ -313,6 +314,10 @@ function AppContent() {
         <Stack.Screen
           name="Atlas"
           component={AtlasScreen}
+        />
+        <Stack.Screen
+          name="Country"
+          component={CountryScreen}
         />
       </Stack.Navigator>
     </NavigationContainer>

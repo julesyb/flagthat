@@ -1,10 +1,12 @@
 import { PLACE_NAMES } from '../placeNames';
 import { countryCapitals } from '../countryCapitals';
 import { countryCities } from '../countryCities';
+import { countryLargestCities } from '../countryLargestCities';
 
 const SOURCE_NAMES = new Set<string>([
   ...Object.values(countryCapitals),
   ...Object.values(countryCities).flat(),
+  ...Object.values(countryLargestCities).flat(),
 ]);
 
 const DASHES = /[–—]/;

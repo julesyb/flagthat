@@ -24,6 +24,7 @@ import PageHeader from '../components/PageHeader';
 import ScreenContainer from '../components/ScreenContainer';
 import BottomNav from '../components/BottomNav';
 import { useNavTabs } from '../hooks/useNavTabs';
+import { ChevronRightIcon } from '../components/Icons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Atlas'>;
 type Standings = Record<string, { standing: CountryStanding; level: number }>;
@@ -62,6 +63,11 @@ export default function AtlasScreen({ navigation, route }: Props) {
     return `${flag ? flagName(flag) : id}, ${standingText(id)}`;
   };
   const selectedFlag = selected ? getFlagById(selected) : undefined;
+
+  const openCountry = (id: string) => {
+    hapticTap();
+    navigation.navigate('Country', { id });
+  };
 
   const keepLearning = () => {
     hapticTap();
@@ -137,22 +143,29 @@ export default function AtlasScreen({ navigation, route }: Props) {
             ))}
           </View>
 
-          {/* The country tapped, or how to use the map */}
-          <View style={styles.detail} accessibilityLiveRegion="polite">
-            {selectedFlag ? (
-              <>
-                <FlagImage countryCode={selectedFlag.id} size="small" style={styles.detailFlag} />
-                <View style={styles.detailText}>
-                  <Text style={styles.detailName}>{flagName(selectedFlag)}</Text>
-                  <Text style={styles.detailStanding}>{standingText(selectedFlag.id)}</Text>
-                </View>
-              </>
-            ) : (
+          {/* The country tapped (tap again for all about it), or how to use the map */}
+          {selectedFlag ? (
+            <PressableScale
+              style={styles.detail}
+              onPress={() => openCountry(selectedFlag.id)}
+              accessibilityRole="button"
+              accessibilityLabel={labelFor(selectedFlag.id)}
+              accessibilityHint={t('country.openHint')}
+            >
+              <FlagImage countryCode={selectedFlag.id} size="small" style={styles.detailFlag} />
+              <View style={styles.detailText}>
+                <Text style={styles.detailName}>{flagName(selectedFlag)}</Text>
+                <Text style={styles.detailStanding}>{standingText(selectedFlag.id)}</Text>
+              </View>
+              <ChevronRightIcon size={18} color={colors.textTertiary} />
+            </PressableScale>
+          ) : (
+            <View style={styles.detail} accessibilityLiveRegion="polite">
               <Text style={styles.hint}>{t('atlas.tapHint')}</Text>
-            )}
-          </View>
+            </View>
+          )}
 
-          {/* The countries in the picked legend group; a row shows that country on the map */}
+          {/* The countries in the picked legend group; a row opens that country */}
           {listed && (
             <View style={styles.list}>
               {groups[listed].length === 0 ? (
@@ -160,11 +173,11 @@ export default function AtlasScreen({ navigation, route }: Props) {
               ) : groups[listed].map((f, i) => (
                 <PressableScale
                   key={f.id}
-                  style={[styles.listRow, i > 0 && styles.listRowLine, selected === f.id && styles.listRowOn]}
-                  onPress={() => setSelected((cur) => (cur === f.id ? null : f.id))}
+                  style={[styles.listRow, i > 0 && styles.listRowLine]}
+                  onPress={() => openCountry(f.id)}
                   accessibilityRole="button"
                   accessibilityLabel={labelFor(f.id)}
-                  accessibilityState={{ selected: selected === f.id }}
+                  accessibilityHint={t('country.openHint')}
                 >
                   <View style={styles.listFlag}>
                     <FlagImage countryCode={f.id} size="small" fill />
@@ -172,6 +185,7 @@ export default function AtlasScreen({ navigation, route }: Props) {
                   <Text style={styles.listName} numberOfLines={1}>{flagName(f)}</Text>
                   {/* Learning rows say how far along; Known and Not yet say it in the heading chip */}
                   {listed === 'learning' && <Text style={styles.listMeta}>{standingText(f.id)}</Text>}
+                  <ChevronRightIcon size={16} color={colors.textTertiary} />
                 </PressableScale>
               ))}
             </View>
@@ -204,7 +218,6 @@ const createStyles = (colors: ThemeColors) =>
     },
     listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.md },
     listRowLine: { borderTopWidth: 1, borderTopColor: colors.line },
-    listRowOn: { backgroundColor: colors.accentSoft },
     listFlag: { width: 36, aspectRatio: 3 / 2 },
     listName: { ...typography.body, color: colors.text, flex: 1 },
     listMeta: { ...typography.caption, color: colors.textSecondary },
