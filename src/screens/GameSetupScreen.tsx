@@ -344,25 +344,27 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           <View key={gi}>
             {gi === 1 && <Text style={styles.moreLabel}>{t('setup.moreGames')}</Text>}
             <View style={styles.modeGrid}>
-              {group.map((m) => {
+              {group.map((m, i) => {
                 const isActive = setupMode === m.key;
                 const wide = gi === 0;
+                // An odd one out at the end of the grid lies flat across the row, like Classic Quiz but smaller
+                const row = !wide && i === group.length - 1 && group.length % 2 === 1;
                 return (
                   <PressableScale
                     key={m.key}
-                    style={[styles.modeCard, wide && styles.modeCardWide, isActive && styles.modeCardActive]}
+                    style={[styles.modeCard, (wide || row) && styles.modeCardWide, isActive && styles.modeCardActive]}
                     haptic={false}
                     onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                     accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
                   >
-                    <View style={wide ? undefined : styles.modeIconBadge}>
+                    <View style={wide || row ? undefined : styles.modeIconBadge}>
                       <IconTile size={wide ? 'lg' : 'md'}>{(c, size) => m.icon(c, size, isActive)}</IconTile>
                     </View>
-                    <View style={wide ? styles.modeTextWide : styles.modeText}>
-                      <Text style={[styles.modeLabel, wide && styles.modeLabelWide]}>{t(m.labelKey)}</Text>
-                      <Text style={[styles.modeDesc, wide && styles.modeDescWide]}>{t(m.descKey)}</Text>
+                    <View style={wide || row ? styles.modeTextWide : styles.modeText}>
+                      <Text style={[styles.modeLabel, wide && styles.modeLabelWide, row && styles.modeLabelRow]}>{t(m.labelKey)}</Text>
+                      <Text style={[styles.modeDesc, (wide || row) && styles.modeDescWide]}>{t(m.descKey)}</Text>
                     </View>
                   </PressableScale>
                 );
@@ -702,6 +704,7 @@ const createStyles = (colors: ThemeColors) => {
   modeTextWide: { flex: 1 },
   modeLabelWide: { ...typography.heading },
   modeDescWide: { textAlign: 'left' },
+  modeLabelRow: { textAlign: 'left' },
   moreLabel: {
     ...typography.bodyBold,
     color: colors.text,
