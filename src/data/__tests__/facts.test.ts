@@ -150,11 +150,10 @@ describe('quiz rounds', () => {
     expect(getGeoQuizBankSize()).toBeGreaterThanOrEqual(2000);
   });
 
-  it('returns well formed rounds that open on an easy question', () => {
+  it('returns well formed rounds', () => {
     for (let round = 0; round < 3000; round++) {
       const quiz = generateGeoQuiz(10);
       expect(quiz).toHaveLength(10);
-      expect(quiz[0].level).toBe('easy');
       expect(new Set(quiz.map((q) => q.id)).size).toBe(10);
       for (const q of quiz) {
         expect(q.options).toHaveLength(4);
@@ -176,21 +175,36 @@ describe('quiz rounds', () => {
     expect(positions.size).toBe(4);
   });
 
-  it('mixes curated facts with data-built questions, mostly easy', () => {
-    const levels: Record<string, number> = {};
+  it('mixes curated facts with data-built questions', () => {
     let curated = 0;
     let total = 0;
     for (let round = 0; round < 50; round++) {
       for (const q of generateGeoQuiz(10)) {
         total++;
         if (q.id.startsWith('q-tr-')) curated++;
-        levels[q.level] = (levels[q.level] ?? 0) + 1;
       }
     }
     expect(curated / total).toBeGreaterThan(0.4);
     expect(curated / total).toBeLessThan(0.8);
-    expect(levels.easy).toBeGreaterThan(levels.hard ?? 0);
-    expect(levels.easy).toBeGreaterThan(levels.expert ?? 0);
+  });
+
+  it('asks harder facts as Difficulty goes up, and opens Easy on an easy one', () => {
+    const easyShare = (difficulty: 'easy' | 'medium' | 'hard') => {
+      let easy = 0;
+      let total = 0;
+      for (let round = 0; round < 60; round++) {
+        const quiz = generateGeoQuiz(10, undefined, difficulty);
+        if (difficulty === 'easy') expect(quiz[0].level).toBe('easy');
+        for (const q of quiz) { total++; if (q.level === 'easy') easy++; }
+      }
+      return easy / total;
+    };
+    const easy = easyShare('easy');
+    const medium = easyShare('medium');
+    const hard = easyShare('hard');
+    expect(easy).toBeGreaterThan(0.45);
+    expect(medium).toBeLessThan(0.3);
+    expect(hard).toBeLessThan(medium);
   });
 
   it('does not repeat a curated fact until its level is used up', () => {
