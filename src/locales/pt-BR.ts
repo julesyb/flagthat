@@ -67,7 +67,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     playSummary: '{count} bandeiras · {difficulty}',
     roundSummary: '{count} bandeiras · {difficulty} · {region}',
     nameToStart: 'Nomeie esta bandeira para começar',
-    atlas: 'Seu atlas',
+    atlas: 'Seu atlas de bandeiras',
     atlasEmpty: 'Responda para preencher seu atlas',
     atlasKnown: '{known} de {total} países conhecidos',
     difficulty: 'Dificuldade',

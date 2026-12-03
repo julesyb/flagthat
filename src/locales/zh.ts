@@ -67,7 +67,7 @@ const zh: DeepPartial<TranslationStrings> = {
     playSummary: '{count} 面旗帜 · {difficulty}',
     roundSummary: '{count} 面旗帜 · {difficulty} · {region}',
     nameToStart: '说出这面旗帜的国家即可开始',
-    atlas: '你的地图集',
+    atlas: '你的国旗地图集',
     atlasEmpty: '回答问题来填满你的地图集',
     atlasKnown: '已认识 {known}/{total} 个国家',
     difficulty: '\u96be\u5ea6',

@@ -69,7 +69,7 @@ const en = {
     playSummary: '{count} flags · {difficulty}',
     roundSummary: '{count} flags · {difficulty} · {region}',
     nameToStart: 'Name this flag to start',
-    atlas: 'Your atlas',
+    atlas: 'Your flag atlas',
     atlasEmpty: 'Answer flags to fill in your atlas',
     atlasKnown: '{known} of {total} countries known',
     difficulty: 'Difficulty',

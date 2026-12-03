@@ -67,7 +67,7 @@ const de: DeepPartial<TranslationStrings> = {
     playSummary: '{count} Flaggen · {difficulty}',
     roundSummary: '{count} Flaggen · {difficulty} · {region}',
     nameToStart: 'Benenne diese Flagge, um zu starten',
-    atlas: 'Dein Atlas',
+    atlas: 'Dein Flaggenatlas',
     atlasEmpty: 'Beantworte Flaggen, um deinen Atlas zu füllen',
     atlasKnown: '{known} von {total} Ländern bekannt',
     difficulty: 'Schwierigkeit',

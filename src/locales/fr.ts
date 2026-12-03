@@ -67,7 +67,7 @@ const fr: DeepPartial<TranslationStrings> = {
     playSummary: '{count} drapeaux · {difficulty}',
     roundSummary: '{count} drapeaux · {difficulty} · {region}',
     nameToStart: 'Nommez ce drapeau pour commencer',
-    atlas: 'Votre atlas',
+    atlas: 'Votre atlas des drapeaux',
     atlasEmpty: 'Répondez pour remplir votre atlas',
     atlasKnown: '{known} sur {total} pays connus',
     difficulty: 'Difficult\u00e9',
