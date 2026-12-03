@@ -419,7 +419,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
           <View style={styles.pickedText}>
             <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
-            <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
+            <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(isTimeAttack ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
           </View>
         </PressableScale>
 
