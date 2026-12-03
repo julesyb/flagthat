@@ -97,7 +97,7 @@ const en = {
     play: 'Play',
     solo: 'Solo',
     challenge: 'Challenge',
-    stepRules: 'Rules',
+    stepRules: 'Set the rules',
     chooseYourGame: 'Choose your game',
     quiz: 'Classic Quiz',
     quizDesc: 'Name the flag',

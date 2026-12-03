@@ -94,7 +94,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     play: 'Jogar',
     solo: 'Solo',
     challenge: 'Desafio',
-    stepRules: 'Regras',
+    stepRules: 'Defina as regras',
     chooseYourGame: 'Escolha seu jogo',
     quiz: 'Quiz clássico',
     quizDesc: 'Diga de quem é a bandeira',

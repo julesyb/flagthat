@@ -94,7 +94,7 @@ const fr: DeepPartial<TranslationStrings> = {
     play: 'Jouer',
     solo: 'Solo',
     challenge: 'Défi',
-    stepRules: 'Règles',
+    stepRules: 'Fixer les règles',
     chooseYourGame: 'Choisissez votre jeu',
     quiz: 'Quiz classique',
     quizDesc: 'Nommez le drapeau',

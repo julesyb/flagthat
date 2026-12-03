@@ -94,7 +94,7 @@ const zh: DeepPartial<TranslationStrings> = {
     play: '玩法',
     solo: '单人',
     challenge: '挑战',
-    stepRules: '规则',
+    stepRules: '设置规则',
     chooseYourGame: '\u9009\u62e9\u4f60\u7684\u6e38\u620f',
     quiz: '经典答题',
     quizDesc: '认出国旗',
