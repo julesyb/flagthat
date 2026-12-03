@@ -15,6 +15,7 @@ import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } f
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
 import FlagImage, { FlagImageSmall } from '../components/FlagImage';
+import FakeFlagSvg from '../components/FakeFlagSvg';
 import { CheckIcon, CrossIcon, ChevronRightIcon, GlobeIcon, UsersIcon, DashIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
@@ -890,9 +891,16 @@ export default function ResultsScreen({ route, navigation }: Props) {
                   {index + 1}
                 </Text>
               )}
-              <FlagImageSmall countryCode={result.question.flag.id} />
+              {/* Flag Impostor: the answer is the fake, not one of the real flags */}
+              {result.question.fake ? (
+                <View style={styles.reviewFake}>
+                  <FakeFlagSvg flag={result.question.fake} width={56} height={37} edgeColor={colors.flagEdge} />
+                </View>
+              ) : (
+                <FlagImageSmall countryCode={result.question.flag.id} />
+              )}
               <View style={styles.reviewContent}>
-                <Text style={styles.reviewName}>{flagName(result.question.flag)}</Text>
+                <Text style={styles.reviewName}>{result.question.fake ? t('impostor.fakeFlag') : flagName(result.question.flag)}</Text>
                 {!result.correct && result.userAnswer !== 'SKIPPED' && result.userAnswer !== '' && (() => {
                   const wrongFlag = getFlagByName(result.userAnswer);
                   return (
@@ -1113,6 +1121,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   reviewContent: { flex: 1 },
   reviewName: { ...typography.bodyBold, color: colors.text },
   reviewAnswerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  reviewFake: { width: 56, height: 37 },
   reviewWrongFlag: { width: 28, height: 19, borderWidth: 1, borderColor: colors.ruleDark },
   reviewAnswer: { ...typography.micro, color: colors.errorText, marginTop: spacing.xxs, flexShrink: 1 },
   reviewRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

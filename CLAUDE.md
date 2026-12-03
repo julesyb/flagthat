@@ -140,6 +140,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/color.ts` - contrast maths used to derive the palette from `brand.json`
 - `brand.json` + `scripts/generate-brand-assets.js` (`npm run brand`) - brand colour and generated icons
 - `src/components/LearnCard.tsx` - after a miss: picked flag next to the answer, waits for "Got it"; the miss that loses the last life always shows it, and Results follows "Got it". A round that ended out of lives still sends the whole round as a challenge (flags never reached count as missed)
+- Flag Impostor results: each `GameResult` carries the round's fake (`question.fake`), so the Results review shows the fake flag as the answer ("Fake flag") and the real flag picked as "You said"
 - `src/components/ReminderPrompt.tsx` - one-time daily reminder offer after a good round
 - `src/contexts/ThemeContext.tsx` — theme provider with light/dark/system support
 
