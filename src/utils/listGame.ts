@@ -1,0 +1,164 @@
+import { countries } from '../data/countries';
+import { countryNeighbors } from '../data/countryNeighbors';
+import { LANDLOCKED } from '../data/generatedQuestions';
+import { getCountryName } from '../data/countryNames';
+import { BASELINE_REGIONS, FlagItem } from '../types';
+import { checkAnswer } from './gameEngine';
+import { getLocale, t } from './i18n';
+
+/*
+ * Name them all: one list ("countries starting with J", "every country that
+ * borders Brazil"), typed from memory. Every list is built from country data,
+ * so nothing here is hand-kept. A list has a code (a whole number) that a
+ * challenge link carries, so a friend gets the same list.
+ */
+
+export type ListKind = 'letter' | 'borders' | 'landlocked' | 'islands' | 'neighbours';
+export const LIST_KINDS: readonly ListKind[] = ['letter', 'borders', 'landlocked', 'islands', 'neighbours'];
+
+/** The smallest and largest list worth playing. */
+export const LIST_MIN = 3;
+export const LIST_MAX = 25;
+
+export interface ListSpec {
+  kind: ListKind;
+  /** letter: 0-25 (a-z); borders: the country's id as a number; landlocked/islands: region index; neighbours: the count */
+  param: number;
+}
+
+export interface GameList {
+  spec: ListSpec;
+  code: number;
+  prompt: string;
+  /** Country ids, in a fixed order (alphabetical in the player's language, or the host's order in a challenge) */
+  answers: string[];
+}
+
+const KIND_DIGIT: Record<ListKind, number> = { letter: 1, borders: 2, landlocked: 3, islands: 4, neighbours: 5 };
+const DIGIT_KIND = new Map(Object.entries(KIND_DIGIT).map(([k, d]) => [d, k as ListKind]));
+
+export const listCode = (spec: ListSpec): number => KIND_DIGIT[spec.kind] * 1000 + spec.param;
+
+export function specFromCode(code: number): ListSpec | null {
+  if (!Number.isInteger(code) || code < 0) return null;
+  const kind = DIGIT_KIND.get(Math.floor(code / 1000));
+  return kind ? { kind, param: code % 1000 } : null;
+}
+
+const byId = new Map(countries.map((c) => [c.id, c]));
+const idToNum = (id: string) => (id.charCodeAt(0) - 97) * 26 + (id.charCodeAt(1) - 97);
+const numToId = (n: number) => String.fromCharCode(97 + Math.floor(n / 26), 97 + (n % 26));
+
+const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, "'").replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+const nameOf = (c: FlagItem) => getCountryName(c.id, c.name);
+const regionOf = (c: FlagItem) => BASELINE_REGIONS.find((r) => c.tags.includes(r));
+
+/** Starting letters only make sense where names are written in letters. */
+export const lettersAvailable = () => getLocale() !== 'zh';
+
+function answersFor(spec: ListSpec): string[] {
+  switch (spec.kind) {
+    case 'letter': {
+      const letter = String.fromCharCode(97 + spec.param);
+      return countries.filter((c) => plain(nameOf(c)).startsWith(letter)).map((c) => c.id);
+    }
+    case 'borders':
+      return (countryNeighbors[numToId(spec.param)] ?? []).filter((id) => byId.has(id));
+    case 'landlocked': {
+      const region = BASELINE_REGIONS[spec.param];
+      return countries.filter((c) => LANDLOCKED.has(c.id) && regionOf(c) === region).map((c) => c.id);
+    }
+    case 'islands': {
+      const region = BASELINE_REGIONS[spec.param];
+      // Australia is a continent, not an island country
+      return countries.filter((c) => c.tags.includes('island_nations') && c.id !== 'au' && regionOf(c) === region).map((c) => c.id);
+    }
+    case 'neighbours':
+      return countries.filter((c) => (countryNeighbors[c.id]?.length ?? 0) >= spec.param).map((c) => c.id);
+  }
+}
+
+function promptFor(spec: ListSpec): string {
+  switch (spec.kind) {
+    case 'letter': return t('list.startsWith', { letter: String.fromCharCode(65 + spec.param) });
+    case 'borders': {
+      const c = byId.get(numToId(spec.param));
+      return t('list.borders', { country: c ? nameOf(c) : '' });
+    }
+    case 'landlocked': return t('list.landlocked', { region: t(`categories.${BASELINE_REGIONS[spec.param]}`) });
+    case 'islands': return t('list.islands', { region: t(`categories.${BASELINE_REGIONS[spec.param]}`) });
+    case 'neighbours': return t('list.neighbours', { count: spec.param });
+  }
+}
+
+/** A list from its spec, with its answers in the player's alphabetical order. Null if it can't be played. */
+export function buildList(spec: ListSpec, answers?: string[]): GameList | null {
+  if (spec.kind === 'borders' && !byId.has(numToId(spec.param))) return null;
+  if ((spec.kind === 'landlocked' || spec.kind === 'islands') && !BASELINE_REGIONS[spec.param]) return null;
+  if (spec.kind === 'letter' && spec.param > 25) return null;
+  // A challenge brings its own answers, so a friend names exactly the same countries
+  const ids = (answers ?? answersFor(spec)).filter((id) => byId.has(id));
+  if (ids.length === 0) return null;
+  // A challenge keeps the host's order, so each answer lines up with theirs
+  const ordered = answers ? ids : [...ids].sort((a, b) => nameOf(byId.get(a)!).localeCompare(nameOf(byId.get(b)!)));
+  return { spec, code: listCode(spec), prompt: promptFor(spec), answers: ordered };
+}
+
+/** Every list worth playing of the given kinds, in the player's language. */
+export function allListSpecs(kinds: readonly ListKind[] = LIST_KINDS): ListSpec[] {
+  const specs: ListSpec[] = [];
+  for (const kind of kinds) {
+    if (kind === 'letter' && lettersAvailable()) for (let i = 0; i < 26; i++) specs.push({ kind, param: i });
+    if (kind === 'borders') for (const c of countries) if (countryNeighbors[c.id]) specs.push({ kind, param: idToNum(c.id) });
+    if (kind === 'landlocked' || kind === 'islands') BASELINE_REGIONS.forEach((_, i) => specs.push({ kind, param: i }));
+    if (kind === 'neighbours') for (let n = 4; n <= 10; n++) specs.push({ kind, param: n });
+  }
+  return specs.filter((s) => {
+    const n = answersFor(s).length;
+    return n >= LIST_MIN && n <= LIST_MAX;
+  });
+}
+
+/** A list to play, of one kind or any, avoiding the codes in `recent` while others remain. */
+export function pickList(kind: ListKind | 'all', recent: readonly number[] = [], rand: () => number = Math.random): GameList | null {
+  const specs = allListSpecs(kind === 'all' ? LIST_KINDS : [kind]);
+  if (specs.length === 0) return null;
+  const fresh = specs.filter((s) => !recent.includes(listCode(s)));
+  const pool = fresh.length > 0 ? fresh : specs;
+  // Any kind: pick the kind first, so 84 borders lists don't drown out 5 landlocked ones
+  const kinds = [...new Set(pool.map((s) => s.kind))];
+  const k = kinds[Math.floor(rand() * kinds.length)];
+  const ofKind = pool.filter((s) => s.kind === k);
+  return buildList(ofKind[Math.floor(rand() * ofKind.length)]);
+}
+
+export type GuessOutcome =
+  | { status: 'found'; id: string }
+  | { status: 'already'; id: string }
+  | { status: 'notOnList' };
+
+/** The country a typed name means, if any: an exact name first, then a small slip. */
+function countryFor(text: string, exactOnly: boolean): FlagItem | null {
+  const typed = plain(text);
+  if (!typed) return null;
+  const exact = countries.find((c) => plain(c.name) === typed || plain(nameOf(c)) === typed);
+  if (exactOnly) {
+    // "Niger" waits for Enter: it may still become "Nigeria"
+    const longer = countries.some((c) => [c.name, nameOf(c)].some((n) => { const p = plain(n); return p !== typed && p.startsWith(typed); }));
+    return exact && !longer ? exact : null;
+  }
+  if (exact) return exact;
+  return countries.find((c) => checkAnswer(text, c.name)) ?? null;
+}
+
+/**
+ * Checks a typed name against the list. `exactOnly` is for checking while
+ * typing: the name counts as soon as it is spelled out, without a slip.
+ */
+export function guessList(list: GameList, found: ReadonlySet<string>, text: string, exactOnly = false): GuessOutcome | null {
+  const c = countryFor(text, exactOnly);
+  if (!c) return exactOnly ? null : { status: 'notOnList' };
+  if (!list.answers.includes(c.id)) return exactOnly ? null : { status: 'notOnList' };
+  return found.has(c.id) ? (exactOnly ? null : { status: 'already', id: c.id }) : { status: 'found', id: c.id };
+}
+

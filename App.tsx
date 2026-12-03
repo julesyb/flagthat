@@ -20,6 +20,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import BrowseScreen from './src/screens/BrowseScreen';
 import FlagPuzzleScreen from './src/screens/FlagPuzzleScreen';
 import NeighborsScreen from './src/screens/NeighborsScreen';
+import ListGameScreen from './src/screens/ListGameScreen';
 import FlagImpostorScreen from './src/screens/FlagImpostorScreen';
 import CapitalConnectionScreen from './src/screens/CapitalConnectionScreen';
 import GeoFactsScreen from './src/screens/GeoFactsScreen';
@@ -92,6 +93,7 @@ const linking = {
       Game: { path: 'Game', ...gameScreenConfig },
       FlagPuzzle: { path: 'FlagPuzzle', ...gameScreenConfig },
       Neighbors: { path: 'Neighbors', ...gameScreenConfig },
+      ListGame: { path: 'ListGame', ...gameScreenConfig },
       FlagImpostor: { path: 'FlagImpostor', ...gameScreenConfig },
       CapitalConnection: { path: 'CapitalConnection', ...gameScreenConfig },
       GeoFacts: { path: 'GeoFacts' },
@@ -138,7 +140,7 @@ function useScreenOptions() {
 configureNotificationHandler();
 
 /** Game screens handle Esc themselves (it exits the round, like the X button). */
-const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection']);
+const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame']);
 
 /**
  * App-wide web keys: '?' opens the shortcuts sheet, Esc closes it or goes back.
@@ -174,6 +176,7 @@ function useGlobalShortcuts(navigationRef: NavigationContainerRefWithCurrent<Roo
 const GuardedGame = withConfigGuard(GameScreen);
 const GuardedFlagPuzzle = withConfigGuard(FlagPuzzleScreen);
 const GuardedNeighbors = withConfigGuard(NeighborsScreen);
+const GuardedListGame = withConfigGuard(ListGameScreen);
 const GuardedFlagImpostor = withConfigGuard(FlagImpostorScreen);
 const GuardedCapitalConnection = withConfigGuard(CapitalConnectionScreen);
 const GuardedResults = withConfigGuard(ResultsScreen);
@@ -251,6 +254,11 @@ function AppContent() {
         <Stack.Screen
           name="Neighbors"
           component={GuardedNeighbors}
+          options={{ headerShown: false, gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="ListGame"
+          component={GuardedListGame}
           options={{ headerShown: false, gestureEnabled: false }}
         />
         <Stack.Screen

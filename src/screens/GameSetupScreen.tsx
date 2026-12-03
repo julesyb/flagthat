@@ -39,6 +39,7 @@ import {
   CrosshairIcon,
   InfinityIcon,
   MapIcon,
+  ListIcon,
 } from '../components/Icons';
 import {
   FLAGPUZZLE_TIMES,
@@ -50,10 +51,11 @@ import {
 } from '../utils/config';
 import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds, parseWholeNumber } from '../utils/live';
 import NumberBox from '../components/NumberBox';
+import { LIST_KINDS, LIST_MAX, ListKind, allListSpecs, lettersAvailable } from '../utils/listGame';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
-type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'capitalconnection' | 'impostor';
+type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
 const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (color: string, size: number, active: boolean) => React.ReactNode }[] = [
@@ -64,13 +66,13 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (c
   { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <MapIcon size={s} color={c} /> },
   { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
   { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
+  { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc', icon: (c, s) => <ListIcon size={s} color={c} /> },
 ];
 
 /** Games a friend can play from a challenge link. */
 /** Every game can be played with friends. */
-const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
-/** Games that can be played live, everyone at once. */
-/** Every game can be played live. */
+const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor', 'list']);
+/** Games that can be played live, everyone at once (Name them all is not, yet). */
 const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'timeattack', 'neighbors', 'capitalconnection', 'impostor']);
 
 const GEO_TOPIC_LABELS: Record<FactCategory, string> = {
@@ -80,6 +82,11 @@ const GEO_TOPIC_LABELS: Record<FactCategory, string> = {
 
 const GEO_DIFFICULTY_LABELS: Record<GeoDifficulty, string> = {
   easy: 'common.easy', medium: 'common.medium', hard: 'common.hard', mixed: 'common.mixed',
+};
+
+const LIST_KIND_LABELS: Record<ListKind, string> = {
+  letter: 'list.kindLetter', borders: 'list.kindBorders', landlocked: 'list.kindLandlocked',
+  islands: 'list.kindIslands', neighbours: 'list.kindNeighbours',
 };
 
 const DIFFICULTIES: { key: QuizDifficulty; labelKey: string }[] = [
@@ -125,6 +132,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       case 'neighbors': return 'neighbors';
       case 'capitalconnection': return 'capitalconnection';
       case 'impostor': return 'impostor';
+      case 'list': return 'list';
       default: return 'quiz';
     }
   });
@@ -155,6 +163,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // All: every question the filter has, so nobody needs to know it is 14
   const [questionsAll, setQuestionsAll] = useState(false);
   const [liveQuestionsAll, setLiveQuestionsAll] = useState(false);
+  // Name them all: one kind of list, or any
+  const [listKind, setListKind] = useState<ListKind | 'all'>('all');
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
 
@@ -167,7 +177,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Resolve the actual GameMode from setup selections
   const resolvedMode: GameMode = isQuiz ? difficulty : (setupMode as GameMode);
 
-  const showGuessLimit = setupMode !== 'timeattack' && setupMode !== 'flagpuzzle' && !isFacts;
+  const isList = setupMode === 'list';
+  const showGuessLimit = setupMode !== 'timeattack' && setupMode !== 'flagpuzzle' && !isFacts && !isList;
   const isCapitalConnection = setupMode === 'capitalconnection';
   // Impostor draws from every flag, so it has no region or theme filter
   const isImpostor = setupMode === 'impostor';
@@ -206,6 +217,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     if (isFacts) {
       // Straight into the quiz; with friends, a round that can be sent on
       navigation.navigate('GeoFacts', { tab: 'quiz', difficulty: geoDifficulty, topic: geoTopic, questionCount: soloQuestions ?? 10, ...(friends && { hostChallenge: true }) });
+      return;
+    }
+    if (isList) {
+      navigation.navigate('ListGame', { config: { mode: 'list', category: 'all', questionCount: LIST_MAX, listKind, ...(friends && { hostChallenge: true }) } });
       return;
     }
     const effectiveQuestionCount = soloQuestions ?? Math.min(10, soloMax);
@@ -297,7 +312,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const isLive = friends && live && canPlayLive;
   // A challenge is always the whole round, so the friend plays every question you did
   const usesLives = showGuessLimit && !friends;
-  const showQuestionCount = isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme');
+  const showQuestionCount = !isList && (isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme'));
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
   // A live game needs a time per question in range
@@ -498,7 +513,16 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               <Dropdown compact label={t('setup.filter')} value={geoTopic} options={topicOptions} onChange={setGeoTopic} />
             </View>
           ) });
-          if (!isFacts && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), node: (
+          // Name them all filters by the kind of list (starting letters only where names use letters)
+          if (isList) rows.push({ key: 'listKind', label: t('setup.filter'), node: (
+            <View style={styles.filterBox}>
+              <Dropdown compact label={t('setup.filter')} value={listKind} onChange={setListKind} options={[
+                { key: 'all' as const, label: t('common.all'), meta: String(allListSpecs().length) },
+                ...LIST_KINDS.filter((k) => k !== 'letter' || lettersAvailable()).map((k) => ({ key: k, label: t(LIST_KIND_LABELS[k]), meta: String(allListSpecs([k]).length) })),
+              ]} />
+            </View>
+          ) });
+          if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>

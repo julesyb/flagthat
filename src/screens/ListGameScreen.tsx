@@ -1,0 +1,266 @@
+import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+import { View, Text, StyleSheet, ScrollView, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import PressableScale from '../components/PressableScale';
+import GameTopBar from '../components/GameTopBar';
+import ScreenContainer from '../components/ScreenContainer';
+import FlagImage from '../components/FlagImage';
+import { RootStackParamList } from '../types/navigation';
+import { GameConfig, GameResult } from '../types';
+import { countries } from '../data/countries';
+import { flagName } from '../data/countryNames';
+import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
+import { useTheme } from '../contexts/ThemeContext';
+import { t } from '../utils/i18n';
+import { hapticCorrect, hapticWrong } from '../utils/feedback';
+import { useGameControls } from '../hooks/useGameControls';
+import { useGameExit } from '../hooks/useGameExit';
+import { buildList, guessList, pickList, specFromCode, GameList } from '../utils/listGame';
+
+type Props = NativeStackScreenProps<RootStackParamList, 'ListGame'>;
+
+const byId = new Map(countries.map((c) => [c.id, c]));
+/** A short pause on the full list before Results. */
+const FULL_LIST_MS = 900;
+/** Lists played this session, so the next one is a different list. */
+const recentLists: number[] = [];
+const RECENT_KEEP = 20;
+
+function listFor(config: GameConfig, challengeIds?: string[]): GameList | null {
+  if (config.seed !== undefined) {
+    const spec = specFromCode(config.seed);
+    return spec ? buildList(spec, challengeIds) : null;
+  }
+  return pickList(config.listKind ?? 'all', recentLists);
+}
+
+/**
+ * Name them all: one list, typed from memory. A name counts as soon as it is
+ * spelled out (or on Enter, which also forgives a small slip). Give up, or
+ * name the last one, and Results shows every country on the list.
+ */
+export default function ListGameScreen({ navigation, route }: Props) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { config, challenge, playerName } = route.params;
+  // Picked once for the life of the screen
+  const [list] = useState(() => listFor(config, challenge?.flagIds));
+  const playConfig = useMemo<GameConfig>(() => ({ ...config, ...(list && { seed: list.code }) }), [config, list]);
+  const [found, setFound] = useState<string[]>([]);
+  const foundAt = useRef(new Map<string, number>());
+  const [text, setText] = useState('');
+  const [note, setNote] = useState<'notOnList' | 'already' | null>(null);
+  const startedAt = useRef(Date.now());
+  const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const finishedRef = useRef(false);
+
+  useEffect(() => {
+    if (!list || challenge) return;
+    recentLists.push(list.code);
+    if (recentLists.length > RECENT_KEEP) recentLists.shift();
+  }, [list, challenge]);
+
+  // Every country on the list, in the list's order: named or missed
+  const buildResults = useCallback((): GameResult[] => {
+    if (!list) return [];
+    return list.answers.map((id) => {
+      const flag = byId.get(id)!;
+      const at = foundAt.current.get(id);
+      return {
+        question: { flag, options: [] },
+        userAnswer: at !== undefined ? flagName(flag) : '',
+        correct: at !== undefined,
+        timeTaken: at !== undefined ? at - startedAt.current : 0,
+      };
+    });
+  }, [list]);
+
+  const { exit, finish } = useGameExit({
+    navigation,
+    config: playConfig,
+    challenge,
+    playerName,
+    // Nothing named yet: leaving needs no question
+    getResults: () => (foundAt.current.size > 0 ? buildResults() : []),
+    questionTotal: list?.answers.length,
+    onLeave: () => { if (doneTimer.current) clearTimeout(doneTimer.current); },
+  });
+
+  const end = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    finish(buildResults());
+  }, [finish, buildResults]);
+
+  useEffect(() => () => { if (doneTimer.current) clearTimeout(doneTimer.current); }, []);
+
+  // Typing owns the keys; Esc still leaves through the top bar
+  const controls = useGameControls({ canPick: false, canContinue: false, canSwipe: false });
+
+  const accept = (id: string) => {
+    if (!list) return;
+    foundAt.current.set(id, Date.now());
+    const next = [...found, id];
+    setFound(next);
+    setText('');
+    setNote(null);
+    hapticCorrect();
+    if (next.length === list.answers.length) {
+      doneTimer.current = setTimeout(end, FULL_LIST_MS);
+    }
+  };
+
+  const onChange = (value: string) => {
+    setText(value);
+    if (note) setNote(null);
+    if (!list) return;
+    // Spelled out in full: counts straight away
+    const outcome = guessList(list, new Set(found), value, true);
+    if (outcome?.status === 'found') accept(outcome.id);
+  };
+
+  const onSubmit = () => {
+    if (!list || !text.trim()) return;
+    const outcome = guessList(list, new Set(found), text);
+    if (!outcome) return;
+    if (outcome.status === 'found') { accept(outcome.id); return; }
+    hapticWrong();
+    setNote(outcome.status);
+  };
+
+  if (!list) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.empty}>
+          <Text style={styles.emptyTitle}>{t('list.noList')}</Text>
+          <PressableScale style={styles.secondary} onPress={exit} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
+            <Text style={styles.secondaryText}>{t('common.goBack')}</Text>
+          </PressableScale>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const total = list.answers.length;
+  const complete = found.length === total;
+  const counter = t('list.found', { found: found.length, total });
+
+  return (
+    <SafeAreaView style={styles.container} {...controls}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScreenContainer flex game>
+          <GameTopBar
+            onExit={exit}
+            center={<Text style={styles.counter} accessibilityLiveRegion="polite">{counter}</Text>}
+          />
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <Text style={styles.prompt} accessibilityRole="header">{list.prompt}</Text>
+
+            <TextInput
+              style={styles.input}
+              value={text}
+              onChangeText={onChange}
+              onSubmitEditing={onSubmit}
+              placeholder={t('list.placeholder')}
+              placeholderTextColor={colors.textTertiary}
+              autoFocus
+              autoCapitalize="words"
+              autoCorrect={false}
+              spellCheck={false}
+              autoComplete="off"
+              textContentType="none"
+              returnKeyType="done"
+              blurOnSubmit={false}
+              editable={!complete}
+              accessibilityLabel={t('list.placeholder')}
+            />
+            <Text style={[styles.note, note === 'notOnList' && styles.noteWrong]} accessibilityLiveRegion="polite">
+              {note ? t(`list.${note}`) : ' '}
+            </Text>
+
+            {/* Named so far, newest first, then a blank slot for each one left */}
+            <View style={styles.grid}>
+              {[...found].reverse().map((id) => {
+                const flag = byId.get(id)!;
+                return (
+                  <View key={id} style={[styles.slot, styles.slotFound]} accessibilityLabel={flagName(flag)}>
+                    <FlagImage countryCode={id} size="small" />
+                    <Text style={styles.slotName} numberOfLines={2}>{flagName(flag)}</Text>
+                  </View>
+                );
+              })}
+              {Array.from({ length: total - found.length }, (_, i) => (
+                <View key={`empty-${i}`} style={styles.slot} accessible={false} />
+              ))}
+            </View>
+          </ScrollView>
+
+          <View style={styles.bottomBar}>
+            <PressableScale
+              style={styles.secondary}
+              onPress={end}
+              disabled={complete}
+              accessibilityRole="button"
+              accessibilityLabel={t('list.giveUp')}
+            >
+              <Text style={styles.secondaryText}>{t('list.giveUp')}</Text>
+            </PressableScale>
+          </View>
+        </ScreenContainer>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const createStyles = (colors: ThemeColors) => {
+  const btn = buildButtons(colors);
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    flex: { flex: 1 },
+    counter: { fontFamily: fontFamily.display, fontSize: fontSize.lg + 2, fontVariant: ['tabular-nums'], color: colors.text },
+    content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+    prompt: { ...typography.heading, color: colors.text, textAlign: 'center', marginBottom: spacing.lg },
+    input: {
+      outlineWidth: 0,
+      outlineStyle: 'solid',
+      backgroundColor: colors.surface,
+      padding: spacing.lg,
+      ...typography.body,
+      color: colors.text,
+      borderWidth: 1,
+      borderColor: colors.lineControl,
+      borderRadius: borderRadius.md,
+      textAlign: 'center',
+    },
+    note: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm, marginBottom: spacing.md },
+    noteWrong: { color: colors.errorText },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    slot: {
+      width: '31%',
+      flexGrow: 1,
+      minHeight: spacing.xxl + spacing.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: borderRadius.sm,
+      backgroundColor: colors.surfaceSecondary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.sm,
+      gap: spacing.xs,
+    },
+    slotFound: { backgroundColor: colors.surface, borderColor: colors.lineControl },
+    slotName: { ...typography.caption, color: colors.text, textAlign: 'center' },
+    bottomBar: {
+      padding: spacing.lg,
+      paddingBottom: spacing.xl,
+      borderTopWidth: 1,
+      borderTopColor: colors.line,
+      backgroundColor: colors.background,
+    },
+    secondary: { ...btn.secondary },
+    secondaryText: { ...btn.secondaryText },
+    empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl, gap: spacing.lg },
+    emptyTitle: { ...typography.heading, color: colors.text, textAlign: 'center' },
+  });
+};
