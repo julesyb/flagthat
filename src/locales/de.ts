@@ -558,6 +558,10 @@ const de: DeepPartial<TranslationStrings> = {
     leaveBody: 'Du steigst aus dieser Runde aus.',
     answered: '{count} von {total} haben geantwortet',
     youAnswered: 'Du hast geantwortet, warte auf die anderen',
+    pctRight: '{pct}% richtig',
+    rightOf: '{right} von {total}',
+    scorecard: 'Deine Antworten',
+    noAnswer: 'Keine Antwort',
   },
   challenge: {
     startTag: 'Spiel 10 Flaggen und schick sie an Freunde',

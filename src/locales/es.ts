@@ -558,6 +558,10 @@ const es: DeepPartial<TranslationStrings> = {
     leaveBody: 'Saldrás de esta ronda.',
     answered: '{count} de {total} han respondido',
     youAnswered: 'Ya respondiste, esperando a los dem\u00e1s',
+    pctRight: '{pct}% de aciertos',
+    rightOf: '{right} de {total}',
+    scorecard: 'Tus respuestas',
+    noAnswer: 'Sin respuesta',
   },
   challenge: {
     startTag: 'Juega 10 banderas y env\u00edaselas a tus amigos',

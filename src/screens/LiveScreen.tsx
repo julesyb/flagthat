@@ -16,7 +16,7 @@ import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
   generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
-  LivePlayer, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS,
+  LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
 import { recordLiveGame } from '../utils/liveStats';
@@ -29,7 +29,7 @@ import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 import AnswerMark from '../components/AnswerMark';
 import ProgressSegments from '../components/ProgressSegments';
-import { CrossIcon, UsersIcon } from '../components/Icons';
+import { CrossIcon, UsersIcon, ChevronDownIcon, CheckIcon } from '../components/Icons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
 
@@ -236,6 +236,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           <>
             <Text style={styles.title}>{t('live.standings')}</Text>
             <StandingsList rows={final} meId={playerId} styles={styles} />
+            {round && <Scorecard questions={round.questions} picks={picks} styles={styles} />}
           </>
         ) : (
           <View style={styles.pinBlock}>
@@ -408,6 +409,63 @@ function Shell({ children, styles, onLeave, centered, footer }: {
   );
 }
 
+/** How you did: the share you got right, and each question when opened. */
+function Scorecard({ questions, picks, styles }: {
+  questions: LiveQuestion[]; picks: Record<number, string>; styles: ReturnType<typeof createStyles>;
+}) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const right = questions.filter((q, i) => picks[i] !== undefined && isCorrect(q, picks[i])).length;
+  const pct = questions.length ? Math.round((right / questions.length) * 100) : 0;
+  // The words for an option on this phone: GeoFacts rebuilt in its language, capitals and countries translated
+  const label = (q: LiveQuestion, opt: string | undefined) => {
+    if (opt === undefined) return '';
+    const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
+    if (fact) return fact.options[Number(opt)] ?? '';
+    return q.kind === 'capital' ? placeName(opt) : translateName(opt);
+  };
+  return (
+    <View style={styles.scoreCard}>
+      <PressableScale
+        style={styles.scoreHead}
+        onPress={() => setOpen((o) => !o)}
+        accessibilityRole="button"
+        accessibilityLabel={`${t('live.pctRight', { pct })}, ${t('live.scorecard')}`}
+        accessibilityState={{ expanded: open }}
+      >
+        <View style={styles.scoreHeadText}>
+          <Text style={styles.scorePct}>{t('live.pctRight', { pct })}</Text>
+          <Text style={styles.note}>{t('live.rightOf', { right, total: questions.length })}</Text>
+        </View>
+        <View style={open ? styles.chevronUp : undefined}><ChevronDownIcon size={20} color={colors.textSecondary} /></View>
+      </PressableScale>
+      {open && questions.map((q, i) => {
+        const mine = picks[i];
+        const ok = mine !== undefined && isCorrect(q, mine);
+        const impostor = q.kind === 'impostor';
+        const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
+        const flagId = impostor ? undefined : fact ? fact.flagId : q.flagId;
+        const name = impostor ? t('impostor.spotImpostor') : label(q, correctName(q));
+        return (
+          <View key={i} style={styles.scoreRow}>
+            <Text style={[styles.scoreIndex, ok ? styles.scoreOk : styles.scoreMiss]}>{i + 1}</Text>
+            {flagId ? <View style={styles.scoreFlag}><FlagImage countryCode={flagId} size="small" fill hideLabel transition={0} /></View> : null}
+            <View style={styles.scoreText}>
+              <Text style={styles.scoreName} numberOfLines={2}>{name}</Text>
+              {!ok && (
+                <Text style={styles.scoreMine} numberOfLines={2}>
+                  {mine === undefined ? t('live.noAnswer') : impostor ? null : t('results.youSaid', { answer: label(q, mine) })}
+                </Text>
+              )}
+            </View>
+            {ok ? <CheckIcon size={16} color={colors.successText} /> : <CrossIcon size={16} color={colors.errorText} />}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 function StandingsList({ rows, meId, styles }: {
   rows: ReturnType<typeof standings>; meId: string | null; styles: ReturnType<typeof createStyles>;
 }) {
@@ -495,7 +553,7 @@ const createStyles = (colors: ThemeColors) => {
       flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
       borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md,
     },
-    optionPicked: { borderColor: colors.accentMark },
+    optionPicked: { ...btn.cardOn },
     optionRight: { backgroundColor: colors.successBg, borderColor: colors.success },
     optionWrong: { backgroundColor: colors.errorBg, borderColor: colors.error },
     optionText: { ...typography.bodyBold, color: colors.text, flex: 1 },
@@ -507,6 +565,19 @@ const createStyles = (colors: ThemeColors) => {
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.md,
     },
     standRowMe: { borderColor: colors.accentMark },
+    scoreCard: { ...btn.card, marginTop: spacing.md, paddingHorizontal: spacing.md },
+    scoreHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+    chevronUp: { transform: [{ rotate: '180deg' }] },
+    scoreHeadText: { flex: 1, gap: spacing.xxs, alignItems: 'flex-start' },
+    scorePct: { ...typography.heading, color: colors.text },
+    scoreRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.line },
+    scoreIndex: { ...typography.captionBold, width: spacing.lg, textAlign: 'center' },
+    scoreOk: { color: colors.successText },
+    scoreMiss: { color: colors.errorText },
+    scoreFlag: { width: spacing.xxl, height: spacing.xxl * 2 / 3 },
+    scoreText: { flex: 1 },
+    scoreName: { ...typography.bodyBold, color: colors.text },
+    scoreMine: { ...typography.caption, color: colors.errorText },
     standRank: { ...typography.bodyBold, color: colors.textSecondary, width: spacing.lg, fontVariant: ['tabular-nums'] },
     standName: { ...typography.bodyBold, color: colors.text, flex: 1 },
     standPoints: { fontFamily: fontFamily.uiLabel, fontSize: fontSize.body, color: colors.text, fontVariant: ['tabular-nums'] },

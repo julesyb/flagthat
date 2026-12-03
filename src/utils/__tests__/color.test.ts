@@ -40,8 +40,8 @@ describe('derived theme stays accessible', () => {
   for (const [name, c] of [['dark', darkColors], ['light', lightColors]] as const) {
     // Every text colour on every ground it is drawn on. 4.5:1 for text.
     const text: Record<string, [string, string[]]> = {
-      text: [c.text, ['background', 'surface', 'surfaceSecondary', 'successBg', 'errorBg', 'warningBg']],
-      textSecondary: [c.textSecondary, ['background', 'surface', 'surfaceSecondary']],
+      text: [c.text, ['background', 'surface', 'surfaceSecondary', 'successBg', 'errorBg', 'warningBg', 'accentSoft']],
+      textSecondary: [c.textSecondary, ['background', 'surface', 'surfaceSecondary', 'accentSoft']], // accentSoft: picked option cards
       textTertiary: [c.textTertiary, ['background', 'surface']], // never on surfaceSecondary
       accentText: [c.accentText, ['background', 'surface', 'surfaceSecondary', 'warningBg']],
       successText: [c.successText, ['background', 'surface', 'successBg']],

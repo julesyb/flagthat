@@ -456,6 +456,10 @@ const en = {
     leaveBody: 'You\'ll drop out of this round.',
     answered: '{count} of {total} answered',
     youAnswered: 'You\'ve answered, just waiting on others',
+    pctRight: '{pct}% right',
+    rightOf: '{right} of {total}',
+    scorecard: 'Your answers',
+    noAnswer: 'No answer',
   },
   challenge: {
     startTag: 'Play 10 flags, then send them to friends',
