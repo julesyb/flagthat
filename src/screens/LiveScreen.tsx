@@ -16,7 +16,7 @@ import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
   generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
-  LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS,
+  LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
 import { recordLiveGame } from '../utils/liveStats';
@@ -29,6 +29,7 @@ import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 import AnswerMark from '../components/AnswerMark';
 import ProgressSegments from '../components/ProgressSegments';
+import CountIn from '../components/CountIn';
 import { CrossIcon, UsersIcon, ChevronDownIcon, CheckIcon } from '../components/Icons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
@@ -106,10 +107,18 @@ export default function LiveScreen({ navigation, route }: Props) {
   // Host: once everyone in the room has answered, reveal now instead of waiting out the clock
   const currentIndex = phase?.kind === 'question' ? phase.index : -1;
   const answeredNow = currentIndex >= 0 ? new Set(answers.filter((a) => a.index === currentIndex).map((a) => a.playerId)).size : 0;
+  // A short pause first, so the last pick shows before right and wrong do
+  const settled = useRef(-1);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (settleTimer.current) clearTimeout(settleTimer.current); }, []);
   useEffect(() => {
     if (!isHost || !phase || phase.kind !== 'question' || players.length === 0) return;
-    if (answeredNow < players.length || phase.msLeft < EARLY_END_MIN_MS) return;
-    endQuestionEarly(phase.index, phase.msLeft);
+    if (answeredNow < players.length || settled.current === phase.index) return;
+    const cut = phase.msLeft - LIVE_SETTLE_MS;
+    if (cut < EARLY_END_MIN_MS) return;
+    settled.current = phase.index;
+    const index = phase.index;
+    settleTimer.current = setTimeout(() => endQuestionEarly(index, cut), LIVE_SETTLE_MS);
   }, [isHost, phase, players.length, answeredNow, endQuestionEarly]);
 
   // The right/wrong haptic fires once, when the answer is shown
@@ -269,8 +278,7 @@ export default function LiveScreen({ navigation, route }: Props) {
     return (
       <Shell styles={styles} onLeave={leave} centered>
         {/* Which flag is coming, then 3, 2, 1 */}
-        <Text style={styles.note}>{t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })}</Text>
-        <Text style={styles.countdown} accessibilityLiveRegion="polite">{Math.ceil(phase.msLeft / 1000)}</Text>
+        <CountIn seconds={Math.ceil(phase.msLeft / 1000)} note={t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })} />
       </Shell>
     );
   }
@@ -495,7 +503,6 @@ const createStyles = (colors: ThemeColors) => {
     title: { ...typography.title, color: colors.text, textAlign: 'center' },
     pinLabel: { ...typography.bodyBold, color: colors.textSecondary, textAlign: 'center' },
     pin: { fontFamily: fontFamily.display, fontSize: fontSize.hero, letterSpacing: spacing.sm, color: colors.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
-    countdown: { fontFamily: fontFamily.display, fontSize: fontSize.hero * 1.5, color: colors.text, textAlign: 'center' },
     input: {
       ...typography.body, color: colors.text, textAlign: 'center',
       minHeight: 56, paddingHorizontal: spacing.md,

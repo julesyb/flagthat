@@ -40,6 +40,8 @@ export const DEFAULT_GUESS_LIMIT = 3;
 export const MAX_LIVES = 99;
 
 // ---- Default mode configs ----
+/** 3, 2, 1 before a timed start (Timed Quiz, every live flag). */
+export const COUNT_IN_SECONDS = 3;
 export const UNLIMITED_QUESTIONS = 999; // sentinel: generate as many as the pool allows
 export const TIMEATTACK_DEFAULT_TIME = 60;
 

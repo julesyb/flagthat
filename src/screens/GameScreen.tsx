@@ -23,7 +23,8 @@ import { useGameExit } from '../hooks/useGameExit';
 import { useGameControls } from '../hooks/useGameControls';
 import { getFlagByName, getFlagsForCategory } from '../data';
 import { RootStackParamList } from '../types/navigation';
-import { AFTER_LEARN_MS, UNLIMITED_QUESTIONS } from '../utils/config';
+import { AFTER_LEARN_MS, UNLIMITED_QUESTIONS, COUNT_IN_SECONDS } from '../utils/config';
+import CountIn from '../components/CountIn';
 import GameTopBar from '../components/GameTopBar';
 import LearnCard from '../components/LearnCard';
 import ScreenContainer from '../components/ScreenContainer';
@@ -57,7 +58,18 @@ export default function GameScreen({ route, navigation }: Props) {
   const guessLimit = config.guessLimit ?? 0; // 0 = unlimited
   const livesRemaining = guessLimit > 0 ? guessLimit - wrongCount : null;
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
-  const timeLeft = useCountdown(config.timeLimit || 60, isTimeAttack);
+  // Timed Quiz: 3, 2, 1, then the clock starts
+  const [countIn, setCountIn] = useState(isTimeAttack ? COUNT_IN_SECONDS : 0);
+  const counting = countIn > 0;
+  useEffect(() => {
+    if (!counting) return;
+    const id = setTimeout(() => {
+      setCountIn((n) => n - 1);
+      if (countIn === 1) setQuestionStartTime(Date.now());
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [countIn, counting]);
+  const timeLeft = useCountdown(config.timeLimit || 60, isTimeAttack && !counting);
   const { fadeAnim, streakScale, animateStreak, animateTransition } = useGameAnimations();
 
   // Leave when there is nothing to play, instead of loading forever
@@ -277,7 +289,7 @@ export default function GameScreen({ route, navigation }: Props) {
   const isOut = guessLimit > 0 && wrongCount >= guessLimit;
   const gameSwipe = useGameControls({
     optionCount: currentQuestion?.options.length ?? 0,
-    canPick: !showFeedback && learnPick === null && !typing && !!currentQuestion,
+    canPick: !counting && !showFeedback && learnPick === null && !typing && !!currentQuestion,
     onPick: (index) => handleAnswer(currentQuestion.options[index]),
     canContinue: showFeedback && learnPick === null && !isOut,
     onContinue: goToNext,
@@ -301,6 +313,17 @@ export default function GameScreen({ route, navigation }: Props) {
           <ActivityIndicator size="large" color={colors.ink} />
           <Text style={styles.loadingText}>{t('common.loading')}</Text>
         </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (counting) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScreenContainer flex game>
+          <GameTopBar onExit={exit} />
+          <CountIn seconds={countIn} />
+        </ScreenContainer>
       </SafeAreaView>
     );
   }
