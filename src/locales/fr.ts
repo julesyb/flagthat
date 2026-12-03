@@ -90,7 +90,7 @@ const fr: DeepPartial<TranslationStrings> = {
     changeGame: 'choisir un autre jeu',
     flagImpostor: 'Faux drapeau',
     flagImpostorDesc: 'Rep\u00e9rez le faux drapeau',
-    live: 'En direct',
+    live: 'Multijoueur',
     play: 'Jouer',
     solo: 'Solo',
     stepRules: 'Fixer les règles',

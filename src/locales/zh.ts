@@ -90,7 +90,7 @@ const zh: DeepPartial<TranslationStrings> = {
     changeGame: '换一个游戏',
     flagImpostor: '\u5047\u56fd\u65d7',
     flagImpostorDesc: '\u627e\u51fa\u5047\u56fd\u65d7',
-    live: '实时',
+    live: '多人',
     play: '玩法',
     solo: '单人',
     stepRules: '设置规则',
