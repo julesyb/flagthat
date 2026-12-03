@@ -220,6 +220,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : setupMode;
       // Live rounds use the region (where the game has one) and a short question count
       const category = isImpostor || isFacts ? 'all' : selectedCategory;
+      if (isRace) {
+        navigation.navigate('Live', { host: true, config: { mode: liveMode, category, raceMs: timeLimit * 1000 } });
+        return;
+      }
       navigation.navigate('Live', { host: true, config: { mode: liveMode, category, questionCount: liveQuestions ?? LIVE_ROUND_SIZE, questionMs: liveQuestionMs ?? LIVE_QUESTION_MS } });
       return;
     }
@@ -317,6 +321,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // With friends is live: a round sent to play later is just Solo, shared from Results
   const isLive = withFriends && live && canPlayLive;
   const friends = isLive;
+  // Timed Quiz with friends is a race: one clock, the same flags, everyone at their own speed
+  const isRace = isLive && isQuiz && timed;
   // A challenge is always the whole round, so the friend plays every question you did
   const usesLives = showGuessLimit && !friends;
   const showQuestionCount = !isList && (isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme'));
@@ -324,7 +330,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
   // A live game needs a time per question in range
   const showsSoloQuestions = showQuestionCount || (hasTimeLimit && isFlagPuzzle);
-  const canStart = isLive
+  const canStart = isRace
+    ? true
+    : isLive
     ? liveQuestionMs !== null && liveQuestions !== null
     : (!showsSoloQuestions || soloQuestions !== null) && (!usesLives || livesUnlimited || soloLives !== null);
   const startButtonLabel = isLive
@@ -417,7 +425,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
           <View style={styles.pickedText}>
             <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
-            <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(isTimeAttack ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
+            <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
           </View>
         </PressableScale>
 
@@ -477,7 +485,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <SegBtn variant="compact" key={d.key} label={t(d.labelKey)} active={difficulty === d.key} onPress={() => setDifficulty(d.key)} />
           ))}</SegTrack> });
           // Right under difficulty, so turning the clock on doesn't move it
-          if (!isLive && hasTimeLimit) rows.push({ key: 'time', label: t('setup.timeLimit'), value: t('setup.timeSuffix', { t: timeLimit }), node: <SegTrack>
+          if ((!isLive && hasTimeLimit) || isRace) rows.push({ key: 'time', label: t('setup.timeLimit'), value: t('setup.timeSuffix', { t: timeLimit }), node: <SegTrack>
             {getTimeLimitOptions().map((seconds) => (
             <SegBtn variant="compact"
               key={seconds}
@@ -529,7 +537,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             />
           ) });
           // Live: how long everyone has to answer each question, and how many questions, both typed
-          if (isLive) rows.push({ key: 'liveTime', label: t('setup.timePerQuestion'), value: t('setup.timeSuffix', { t: liveSecondsText }), node: (
+          if (isLive && !isRace) rows.push({ key: 'liveTime', label: t('setup.timePerQuestion'), value: t('setup.timeSuffix', { t: liveSecondsText }), node: (
             <NumberBox
               value={liveSecondsText}
               onChange={setLiveSecondsText}
@@ -539,7 +547,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               accessibilityHint={t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
             />
           ) });
-          if (isLive) rows.push({ key: 'liveQuestions', label: t('setup.questions'), value: liveQuestionsAll ? t('common.allQuestions') : t('common.nQuestions', { n: liveCountText }), node: (
+          if (isLive && !isRace) rows.push({ key: 'liveQuestions', label: t('setup.questions'), value: liveQuestionsAll ? t('common.allQuestions') : t('common.nQuestions', { n: liveCountText }), node: (
             <QuestionCount
               text={liveCountText}
               onText={(v) => { setLiveCountText(v); setLiveQuestionsAll(false); }}

@@ -3,7 +3,7 @@ import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
+  LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
 } from '../live';
 
 describe('PINs', () => {
@@ -169,5 +169,37 @@ describe('time per question', () => {
     expect(phaseAt(start + LIVE_COUNTDOWN_MS + q + 10, start, 2, q)).toMatchObject({ kind: 'reveal', index: 0 });
     expect(roundLengthMs(2, q)).toBe(2 * (LIVE_COUNTDOWN_MS + q + LIVE_REVEAL_MS));
     expect(pointsFor(true, q, q)).toBe(LIVE_MAX_POINTS / 2);
+  });
+});
+
+describe('timed race with friends', () => {
+  const race = 60_000;
+  it('counts in, then runs one clock for the whole deck', () => {
+    expect(racePhaseAt(1000, 1000, race)).toEqual({ kind: 'countdown', index: 0, msLeft: LIVE_COUNTDOWN_MS });
+    expect(racePhaseAt(1000 + LIVE_COUNTDOWN_MS + 5000, 1000, race)).toEqual({ kind: 'race', msLeft: race - 5000, msIn: 5000 });
+    expect(racePhaseAt(1000 + LIVE_COUNTDOWN_MS + race, 1000, race)).toEqual({ kind: 'done' });
+  });
+  it('deals more flags than anyone can answer, within what a broadcast carries', () => {
+    expect(raceDeckSize(10_000)).toBe(LIVE_RACE_DECK_MIN);
+    expect(raceDeckSize(60_000)).toBe(120);
+    expect(raceDeckSize(600_000)).toBe(LIVE_RACE_DECK_MAX);
+  });
+  it('ranks by most right, then by who got there first', () => {
+    const qs: LiveQuestion[] = ['France', 'Japan', 'Brazil'].map((n) => ({ flagId: getFlagByName(n)!.id, options: [n, 'Peru'] }));
+    const ps: LivePlayer[] = [{ id: 'a', name: 'Ann', host: true }, { id: 'b', name: 'Bo', host: false }, { id: 'c', name: 'Cy', host: false }];
+    const rows = raceStandings(ps, [
+      // Ann: two right, the second at 4s; Bo: two right, the second at 3s; Cy: one right of three
+      { playerId: 'a', index: 0, choice: 'France', ms: 1000 }, { playerId: 'a', index: 1, choice: 'Japan', ms: 4000 },
+      { playerId: 'b', index: 0, choice: 'France', ms: 2000 }, { playerId: 'b', index: 1, choice: 'Japan', ms: 3000 },
+      { playerId: 'c', index: 0, choice: 'Peru', ms: 500 }, { playerId: 'c', index: 1, choice: 'Japan', ms: 900 }, { playerId: 'c', index: 2, choice: 'Peru', ms: 1300 },
+      // A repeat of an answered flag never counts twice
+      { playerId: 'c', index: 0, choice: 'France', ms: 1400 },
+    ], qs);
+    expect(rows.map((r) => [r.player.name, r.right, r.rank])).toEqual([['Bo', 2, 1], ['Ann', 2, 2], ['Cy', 1, 3]]);
+    expect(rows[0].points).toBe(2);
+    // Time per answer is the gap since the last one
+    expect(rows[1].avgRightMs).toBe(2000);
+    expect(rows[2].answered).toBe(3);
+    expect(rows[2].avgWrongMs).toBe(450);
   });
 });

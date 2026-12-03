@@ -15,7 +15,7 @@ import { hapticCorrect, hapticWrong, hapticTap } from '../utils/feedback';
 import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
-  generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
+  generatePin, dealLiveRound, phaseAt, racePhaseAt, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
   LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
@@ -44,6 +44,8 @@ const TICK_MS = 100;
 const REVEAL_ROWS = 5;
 /** Standings show after every this many flags (and at the end), not after each one. */
 const STANDINGS_EVERY = 5;
+/** In a race, right or wrong shows this long before the next flag. */
+const RACE_FEEDBACK_MS = 600;
 
 /**
  * Live play: friends in one room answer the same flags at the same moment.
@@ -84,16 +86,40 @@ export default function LiveScreen({ navigation, route }: Props) {
     const id = setInterval(() => setNow(Date.now()), TICK_MS);
     return () => clearInterval(id);
   }, [running]);
-  const phase = round ? phaseAt(now, round.startedAt, round.questions.length, round.questionMs) : null;
+  // A race (Timed Quiz with friends) runs one clock for the whole deck
+  const isRace = !!round?.raceMs;
+  const phase = round
+    ? round.raceMs ? racePhaseAt(now, round.startedAt, round.raceMs) : phaseAt(now, round.startedAt, round.questions.length, round.questionMs)
+    : null;
+  const finalRows = (r: NonNullable<typeof round>) => (r.raceMs
+    ? raceStandings(players, answers, r.questions)
+    : standings(players, answers, r.questions, r.questions.length, r.questionMs));
 
   // My pick for each flag of this round
   const [picks, setPicks] = useState<Record<number, string>>({});
-  useEffect(() => { setPicks({}); }, [round?.id]);
+  // In a race, the flag just answered while its right or wrong shows
+  const [raceShown, setRaceShown] = useState<number | null>(null);
+  const raceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => { setPicks({}); setRaceShown(null); }, [round?.id]);
+  useEffect(() => () => { if (raceTimer.current) clearTimeout(raceTimer.current); }, []);
 
   const pick = (index: number, choice: string, msIn: number) => {
     if (picks[index] !== undefined) return;
     setPicks((p) => ({ ...p, [index]: choice }));
     answer(index, choice, Math.round(msIn));
+    if (round?.raceMs) {
+      // Right or wrong straight away, then the next flag
+      if (isCorrect(round.questions[index], choice)) hapticCorrect(); else hapticWrong();
+      setRaceShown(index);
+      raceTimer.current = setTimeout(() => setRaceShown(null), RACE_FEEDBACK_MS);
+    }
+  };
+  const answeredMine = Object.keys(picks).length;
+  // The flag on screen: in a race my next one (or the one just answered), otherwise the room's
+  const shownIndex = phase?.kind === 'race' ? raceShown ?? answeredMine : phase && 'index' in phase ? phase.index : -1;
+  const canAnswer = phase?.kind === 'question' || (phase?.kind === 'race' && raceShown === null);
+  const answerNow = (index: number, choice: string) => {
+    if (phase && (phase.kind === 'question' || phase.kind === 'race') && canAnswer) pick(index, choice, phase.msIn);
   };
 
   // Each finished round is saved once for the friends board (every phone sends; the first is kept)
@@ -101,7 +127,10 @@ export default function LiveScreen({ navigation, route }: Props) {
   useEffect(() => {
     if (!round || phase?.kind !== 'done' || saved.current === round.id) return;
     saved.current = round.id;
-    recordLiveGame(round.id, pin, round.questions.length, standings(players, answers, round.questions, round.questions.length, round.questionMs)).catch(() => {});
+    const rows = finalRows(round);
+    // A race counts the flags anyone reached, not the whole deck
+    const count = round.raceMs ? Math.max(1, ...rows.map((r) => r.answered)) : round.questions.length;
+    recordLiveGame(round.id, pin, count, rows).catch(() => {});
   }, [phase?.kind, round, players, answers, pin]);
 
   // Host: once everyone in the room has answered, reveal now instead of waiting out the clock
@@ -133,10 +162,10 @@ export default function LiveScreen({ navigation, route }: Props) {
 
   // Number keys answer, like solo rounds
   useKeyShortcuts((key) => {
-    if (!round || phase?.kind !== 'question') return false;
+    if (!round || !canAnswer) return false;
     const n = Number(key);
-    const q = round.questions[phase.index];
-    if (n >= 1 && n <= q.options.length) { pick(phase.index, q.options[n - 1], phase.msIn); return true; }
+    const q = round.questions[shownIndex];
+    if (q && n >= 1 && n <= q.options.length) { answerNow(shownIndex, q.options[n - 1]); return true; }
     return false;
   });
 
@@ -178,7 +207,11 @@ export default function LiveScreen({ navigation, route }: Props) {
     setNameDone(true);
   };
 
-  const deal = () => { hapticTap(); startRound(dealLiveRound(config, config.questionCount ?? LIVE_ROUND_SIZE), config.questionMs ?? LIVE_QUESTION_MS); };
+  const deal = () => {
+    hapticTap();
+    if (config.raceMs) startRound(dealLiveRound(config, raceDeckSize(config.raceMs)), LIVE_QUESTION_MS, config.raceMs);
+    else startRound(dealLiveRound(config, config.questionCount ?? LIVE_ROUND_SIZE), config.questionMs ?? LIVE_QUESTION_MS);
+  };
 
   // ── Name first ──
   if (!nameDone) {
@@ -222,7 +255,7 @@ export default function LiveScreen({ navigation, route }: Props) {
 
   // ── Lobby: before the first round, or after one ends ──
   if (!round || !phase || phase.kind === 'done') {
-    const final = round ? standings(players, answers, round.questions, round.questions.length, round.questionMs) : null;
+    const final = round ? finalRows(round) : null;
     const hostFooter = isHost ? (
       <View style={styles.actions}>
         {!canStart && <Text style={styles.note}>{t('live.waitingPlayers')}</Text>}
@@ -245,7 +278,8 @@ export default function LiveScreen({ navigation, route }: Props) {
           <>
             <Text style={styles.title}>{t('live.standings')}</Text>
             <StandingsList rows={final} meId={playerId} styles={styles} />
-            {round && <Scorecard questions={round.questions} picks={picks} styles={styles} />}
+            {/* A race scores only the flags reached */}
+            {round && <Scorecard questions={round.raceMs ? round.questions.slice(0, answeredMine) : round.questions} picks={picks} styles={styles} />}
           </>
         ) : (
           <View style={styles.pinBlock}>
@@ -278,22 +312,32 @@ export default function LiveScreen({ navigation, route }: Props) {
     return (
       <Shell styles={styles} onLeave={leave} centered>
         {/* Which flag is coming, then 3, 2, 1 */}
-        <CountIn seconds={Math.ceil(phase.msLeft / 1000)} note={t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })} />
+        <CountIn seconds={Math.ceil(phase.msLeft / 1000)} note={isRace ? undefined : t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })} />
+      </Shell>
+    );
+  }
+
+  // ── A race with every flag already answered: wait for the clock ──
+  if (phase.kind === 'race' && !round.questions[shownIndex]) {
+    return (
+      <Shell styles={styles} onLeave={leave} centered>
+        <Text style={styles.waitTitle}>{t('live.youAnswered')}</Text>
       </Shell>
     );
   }
 
   // ── A flag, then its answer and the standings ──
-  const index = phase.index;
+  const index = shownIndex;
   const q = round.questions[index];
   const answerName = correctName(q);
-  const showAnswer = phase.kind === 'reveal';
+  const showAnswer = phase.kind === 'reveal' || (phase.kind === 'race' && raceShown !== null);
   const mine = picks[index];
   const done = round.questions.map((qq, i) => (i < index || (i === index && showAnswer)) && picks[i] !== undefined && isCorrect(qq, picks[i]));
   const answeredCount = answers.filter((a) => a.index === index).length;
-  const pct = phase.kind === 'question' ? phase.msLeft / round.questionMs : 0;
-  const secondsLeft = phase.kind === 'question' ? Math.ceil(phase.msLeft / 1000) : 0;
-  const checkIn = showAnswer && ((index + 1) % STANDINGS_EVERY === 0 || index === round.questions.length - 1);
+  const pct = phase.kind === 'question' ? phase.msLeft / round.questionMs : phase.kind === 'race' && round.raceMs ? phase.msLeft / round.raceMs : 0;
+  const secondsLeft = phase.kind === 'question' || phase.kind === 'race' ? Math.ceil(phase.msLeft / 1000) : 0;
+  const myRight = round.questions.filter((qq, i) => picks[i] !== undefined && isCorrect(qq, picks[i])).length;
+  const checkIn = !isRace && showAnswer && ((index + 1) % STANDINGS_EVERY === 0 || index === round.questions.length - 1);
   const rows = checkIn ? standings(players, answers, round.questions, index + 1, round.questionMs) : [];
   // What this question looks like on this phone: GeoFacts are rebuilt here, in this phone's language
   const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
@@ -311,9 +355,13 @@ export default function LiveScreen({ navigation, route }: Props) {
     <Shell styles={styles} onLeave={leave}>
       {/* Where the round is, then the shared clock: a bar that runs down and the seconds left */}
       <View style={styles.timerBlock}>
-        <ProgressSegments flush total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />
+        {isRace
+          ? <Text style={styles.raceCount}>{t('game.correctCount', { count: myRight })}</Text>
+          : <ProgressSegments flush total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />}
         <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
-        {!showAnswer && (
+        {isRace ? (
+          <Text style={styles.timerText}>{t('game.timeLeft', { seconds: secondsLeft })}</Text>
+        ) : !showAnswer && (
           <Text style={styles.timerText} accessibilityLiveRegion="polite">{t('live.revealIn', { seconds: secondsLeft })}</Text>
         )}
       </View>
@@ -338,7 +386,7 @@ export default function LiveScreen({ navigation, route }: Props) {
                 haptic={false}
                 style={[styles.impostorTile, chosen && !showAnswer && styles.optionPicked, right && styles.optionRight, wrong && styles.optionWrong]}
                 disabled={showAnswer || mine !== undefined}
-                onPress={() => phase.kind === 'question' && pick(index, opt, phase.msIn)}
+                onPress={() => answerNow(index, opt)}
                 accessibilityRole="button"
                 accessibilityLabel={t('a11y.flagOption', { number: i + 1 })}
                 accessibilityState={{ selected: chosen, disabled: showAnswer || mine !== undefined }}
@@ -362,7 +410,7 @@ export default function LiveScreen({ navigation, route }: Props) {
               haptic={false}
               style={[styles.option, chosen && !showAnswer && styles.optionPicked, right && styles.optionRight, wrong && styles.optionWrong]}
               disabled={showAnswer || mine !== undefined}
-              onPress={() => phase.kind === 'question' && pick(index, opt, phase.msIn)}
+              onPress={() => answerNow(index, opt)}
               accessibilityRole="button"
               accessibilityLabel={labelOf(opt, i)}
               accessibilityState={{ selected: chosen, disabled: showAnswer || mine !== undefined }}
@@ -381,7 +429,7 @@ export default function LiveScreen({ navigation, route }: Props) {
       </View>
       )}
 
-      {showAnswer ? (
+      {isRace ? null : showAnswer ? (
         <>
           {mine !== undefined && isCorrect(q, mine) && (
             <Text style={styles.gain}>+{pointsFor(true, answers.find((a) => a.playerId === playerId && a.index === index)?.ms ?? round.questionMs, round.questionMs)}</Text>
@@ -521,6 +569,7 @@ const createStyles = (colors: ThemeColors) => {
     disabled: { ...btn.disabled },
     disabledText: { ...btn.disabledText },
     actions: { gap: spacing.sm },
+    raceCount: { ...typography.bodyBold, color: colors.text, textAlign: 'center' },
     waitBlock: { gap: spacing.xs, alignItems: 'center' },
     waitTitle: { ...typography.bodyBold, color: colors.text, textAlign: 'center' },
     shareRow: { flexDirection: 'row', gap: spacing.sm },

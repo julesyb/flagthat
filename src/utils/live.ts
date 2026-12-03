@@ -190,6 +190,7 @@ export function pointsFor(correct: boolean, ms: number, questionMs: number = LIV
 
 export type LivePhase =
   | { kind: 'countdown'; index: number; msLeft: number }
+  | { kind: 'race'; msLeft: number; msIn: number }
   | { kind: 'question'; index: number; msLeft: number; msIn: number }
   | { kind: 'reveal'; index: number; msLeft: number }
   | { kind: 'done' };
@@ -206,6 +207,61 @@ export function phaseAt(now: number, startedAt: number, count: number, questionM
   const inQuestion = inSlot - LIVE_COUNTDOWN_MS;
   if (inQuestion < questionMs) return { kind: 'question', index, msLeft: questionMs - inQuestion, msIn: inQuestion };
   return { kind: 'reveal', index, msLeft: slot - inSlot };
+}
+
+/**
+ * A timed race (Timed Quiz with friends): 3, 2, 1, then one clock for the
+ * whole deck. Everyone goes through the same flags at their own speed.
+ */
+export function racePhaseAt(now: number, startedAt: number, raceMs: number): LivePhase {
+  const t = Math.max(0, now - startedAt);
+  if (t < LIVE_COUNTDOWN_MS) return { kind: 'countdown', index: 0, msLeft: LIVE_COUNTDOWN_MS - t };
+  const msIn = t - LIVE_COUNTDOWN_MS;
+  if (msIn < raceMs) return { kind: 'race', msLeft: raceMs - msIn, msIn };
+  return { kind: 'done' };
+}
+
+/** Flags dealt for a race: more than anyone gets through, two a second, within what a broadcast carries. */
+export const LIVE_RACE_DECK_MIN = 30;
+export const LIVE_RACE_DECK_MAX = 150;
+export function raceDeckSize(raceMs: number): number {
+  return Math.min(LIVE_RACE_DECK_MAX, Math.max(LIVE_RACE_DECK_MIN, Math.ceil(raceMs / 500)));
+}
+
+/**
+ * Race standings: most right wins; on a tie, whoever got there first.
+ * Each answer's ms is from the start of the race, so the time an answer took
+ * is the gap since that player's previous one.
+ */
+export function raceStandings(players: LivePlayer[], answers: LiveAnswer[], questions: LiveQuestion[]): Standing[] {
+  const list = players.map((player) => {
+    const mine = answers
+      .filter((a) => a.playerId === player.id && questions[a.index])
+      .filter((a, i, all) => all.findIndex((b) => b.index === a.index) === i)
+      .sort((a, b) => a.index - b.index);
+    let prev = 0;
+    let right = 0;
+    let lastRightMs = Infinity;
+    let rightMs = 0;
+    let wrongMs = 0;
+    for (const a of mine) {
+      const took = Math.max(0, a.ms - prev);
+      prev = a.ms;
+      if (isCorrect(questions[a.index], a.choice)) { right += 1; rightMs += took; lastRightMs = a.ms; } else { wrongMs += took; }
+    }
+    const wrong = mine.length - right;
+    return {
+      player, points: right, right, answered: mine.length, rank: 0, lastRightMs,
+      avgRightMs: right > 0 ? Math.round(rightMs / right) : null,
+      avgWrongMs: wrong > 0 ? Math.round(wrongMs / wrong) : null,
+    };
+  }).sort((a, b) => b.right - a.right || a.lastRightMs - b.lastRightMs || a.player.name.localeCompare(b.player.name));
+  // Only a dead heat shares a place
+  list.forEach((r, i) => {
+    const p = list[i - 1];
+    r.rank = p && p.right === r.right && p.lastRightMs === r.lastRightMs ? p.rank : i + 1;
+  });
+  return list.map(({ lastRightMs: _lastRightMs, ...r }) => r);
 }
 
 /** Milliseconds from the start of the round to the end of the last reveal. */
