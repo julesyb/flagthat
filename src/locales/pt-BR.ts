@@ -558,6 +558,10 @@ const ptBR: DeepPartial<TranslationStrings> = {
     leaveBody: 'Você vai sair desta rodada.',
     answered: '{count} de {total} responderam',
     youAnswered: 'Voc\u00ea respondeu, aguardando os outros',
+    pctRight: '{pct}% de acertos',
+    rightOf: '{right} de {total}',
+    scorecard: 'Suas respostas',
+    noAnswer: 'Sem resposta',
   },
   challenge: {
     startTag: 'Jogue 10 bandeiras e envie para amigos',

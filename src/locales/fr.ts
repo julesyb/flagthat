@@ -558,6 +558,10 @@ const fr: DeepPartial<TranslationStrings> = {
     leaveBody: 'Tu sortiras de cette manche.',
     answered: '{count} sur {total} ont répondu',
     youAnswered: 'R\u00e9ponse envoy\u00e9e, on attend les autres',
+    pctRight: '{pct}% de bonnes r\u00e9ponses',
+    rightOf: '{right} sur {total}',
+    scorecard: 'Tes r\u00e9ponses',
+    noAnswer: 'Pas de r\u00e9ponse',
   },
   challenge: {
     startTag: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis',

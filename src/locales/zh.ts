@@ -557,6 +557,10 @@ const zh: DeepPartial<TranslationStrings> = {
     leaveBody: '你将退出这一局。',
     answered: '{count}/{total} 已作答',
     youAnswered: '\u4f60\u5df2\u4f5c\u7b54\uff0c\u6b63\u5728\u7b49\u5f85\u5176\u4ed6\u4eba',
+    pctRight: '\u7b54\u5bf9 {pct}%',
+    rightOf: '{right}/{total}',
+    scorecard: '\u4f60\u7684\u7b54\u6848',
+    noAnswer: '\u672a\u4f5c\u7b54',
   },
   challenge: {
     startTag: '\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb',

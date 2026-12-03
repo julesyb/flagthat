@@ -403,7 +403,8 @@ export function buildButtons(c: ThemeColors) {
       borderColor: c.lineControl,
       borderRadius: borderRadius.md,
     },
-    // Larger option cards (game modes, theme previews) keep their ground and take an amber outline.
+    // Larger option cards (game modes, answers picked in a live round) fill with soft amber
+    // and take an amber edge, so a pick reads at a glance in both themes.
     card: {
       backgroundColor: c.surface,
       borderWidth: 1,
@@ -411,6 +412,7 @@ export function buildButtons(c: ThemeColors) {
       borderRadius: borderRadius.md,
     },
     cardOn: {
+      backgroundColor: c.accentSoft,
       borderColor: c.accentMark,
     },
   };
