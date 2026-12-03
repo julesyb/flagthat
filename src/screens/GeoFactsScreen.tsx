@@ -24,7 +24,7 @@ import { checkAnswer, checkPlaceAnswer, suggestCountries } from '../utils/gameEn
 import { getAllFlags } from '../data';
 import { translateName } from '../data/countryNames';
 import { GeoDifficulty } from '../types';
-import IconTile from '../components/IconTile';
+import CornerFrame from '../components/CornerFrame';
 import { confirmAction } from '../utils/confirm';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { useGameControls } from '../hooks/useGameControls';
@@ -53,6 +53,9 @@ const CATEGORY_META: CategoryMeta[] = [
   { id: 'history', labelKey: 'geofacts.catHistory', Icon: CalendarIcon },
   { id: 'culture', labelKey: 'geofacts.catCulture', Icon: UsersIcon },
 ];
+
+/** Bracket arms around a question with no flag, shorter than Home's */
+const BRACKET_ARM = 20;
 
 const CATEGORY_BY_ID = CATEGORY_META.reduce(
   (acc, m) => { acc[m.id] = m; return acc; },
@@ -427,7 +430,6 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
     const q = questions[index];
     const answered = picked !== null;
     const takeaway = answered ? getQuizTakeaway(q.id) : null;
-    const meta = CATEGORY_BY_ID[q.category];
     const flagGrid = !!q.optionFlags;
     // The takeaway's flag, unless that flag is already on screen
     const laterFlag = q.laterFlagId && q.laterFlagId !== q.flagId && !q.optionCountries?.includes(q.laterFlagId)
@@ -435,20 +437,22 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
     return (
       <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.quizContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        {/* Every question has a picture: the country's flag, or the topic */}
-        {!flagGrid && (
+        {/* The country's flag where the question has one; otherwise the question sits in the brackets */}
+        {!flagGrid && q.flagId && (
           <View style={styles.visual}>
-            {q.flagId ? (
-              <View style={styles.heroFlag}>
-                <FlagImage countryCode={q.flagId} size="hero" transition={0} />
-              </View>
-            ) : meta ? (
-              <IconTile size="xl">{(color, size) => <meta.Icon size={size} color={color} />}</IconTile>
-            ) : null}
+            <View style={styles.heroFlag}>
+              <FlagImage countryCode={q.flagId} size="hero" transition={0} />
+            </View>
           </View>
         )}
 
-        <Text style={styles.prompt}>{q.prompt}</Text>
+        {!flagGrid && !q.flagId ? (
+          <CornerFrame arm={BRACKET_ARM} style={styles.promptFrame}>
+            <Text style={[styles.prompt, styles.promptFramed]}>{q.prompt}</Text>
+          </CornerFrame>
+        ) : (
+          <Text style={styles.prompt}>{q.prompt}</Text>
+        )}
 
         {q.typed ? renderTyped(q) : flagGrid ? (
           <View style={styles.optsGrid}>
@@ -727,6 +731,15 @@ const createStyles = (colors: ThemeColors) => {
       width: '100%',
       maxWidth: layout.maxFlagWidth,
       alignItems: 'center',
+    },
+    promptFrame: {
+      alignSelf: 'stretch',
+      marginBottom: spacing.lg,
+    },
+    promptFramed: {
+      paddingVertical: spacing.xl,
+      paddingHorizontal: spacing.lg,
+      marginBottom: 0,
     },
     prompt: {
       ...typography.heading,
