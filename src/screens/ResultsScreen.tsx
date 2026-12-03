@@ -495,6 +495,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   }, []);
 
   const modeLabel = t(modeLabelKey(config.mode));
+  const sendsChallenge = canChallenge && !reviewOnly;
+  const shareLabel = sendsChallenge ? t('challenge.seeFriend') : t('common.share');
+  // "See how a friend does" is too long to share a row: the two buttons stack
+  const stackButtons = sendsChallenge && !config.hostChallenge;
 
   // One Share: where the round can be played by a friend, it sends the
   // challenge link (same flags, scores compared); otherwise just the result.
@@ -802,7 +806,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Animated.View>
         )}
         {!isDaily && !isChallenge && (
-        <Animated.View style={[styles.buttonRow, { opacity: restFade }]}>
+        <Animated.View style={[styles.buttonRow, stackButtons && styles.buttonStack, { opacity: restFade }]}>
           {config.hostChallenge ? (
             <>
               {/* Started from Challenge a friend: sending it is the point */}
@@ -815,12 +819,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
             </>
           ) : (
             <>
-              <PressableScale style={[styles.primaryButton, !isBaseline && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
+              <PressableScale style={[styles.primaryButton, !isBaseline && !stackButtons && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
                 <Text style={styles.primaryButtonText}>{playCtaText}</Text>
               </PressableScale>
               {!isBaseline && (
-                <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('common.share')}>
-                  <Text style={styles.secondaryButtonText}>{t('common.share')}</Text>
+                // Where a friend can play the same round, sharing is a challenge: can they beat you?
+                <PressableScale style={[styles.secondaryButton, !stackButtons && styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={shareLabel}>
+                  <Text style={styles.secondaryButtonText}>{shareLabel}</Text>
                 </PressableScale>
               )}
             </>
@@ -1079,6 +1084,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   // ── Buttons
   buttonRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   buttonHalf: { flex: 1 },
+  buttonStack: { flexDirection: 'column' },
   secondaryButton: { ...btn.secondary, paddingHorizontal: spacing.md },
   secondaryButtonText: { ...btn.secondaryText, textAlign: 'center' },
   primaryButton: { ...btn.primary, paddingHorizontal: spacing.md },

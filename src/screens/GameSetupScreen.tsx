@@ -76,8 +76,6 @@ const QUIZ_WAYS: { key: string; timed: boolean; labelKey: string; icon: (color: 
   { key: 'time', timed: true, labelKey: 'setup.byTime', icon: (c, s) => <ClockIcon size={s} color={c} /> },
 ];
 
-/** Every game can be played with friends. */
-const FRIEND_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'neighbors', 'capitalconnection', 'impostor', 'list']);
 /** Games that can be played live, everyone at once (Name them all is not, yet). */
 const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'neighbors', 'capitalconnection', 'impostor']);
 
@@ -315,10 +313,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const liveQuestions = liveQuestionsAll ? Math.max(1, liveMaxCount) : parseWholeNumber(liveCountText, 1, liveMaxCount);
 
   // The same questions every time: game, who, how, rules. Where you came from only preselects.
-  const canPlayFriends = FRIEND_MODES.has(setupMode);
   const canPlayLive = LIVE_MODES.has(setupMode);
-  const friends = withFriends && canPlayFriends;
-  const isLive = friends && live && canPlayLive;
+  // With friends is live: a round sent to play later is just Solo, shared from Results
+  const isLive = withFriends && live && canPlayLive;
+  const friends = isLive;
   // A challenge is always the whole round, so the friend plays every question you did
   const usesLives = showGuessLimit && !friends;
   const showQuestionCount = !isList && (isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme'));
@@ -423,8 +421,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           </View>
         </PressableScale>
 
-        {/* 2. Play: on your own, live with friends, or a challenge friends play later */}
-        {canPlayFriends && (
+        {/* 2. Play: on your own, or live with friends. Results sends any solo round on as a challenge. */}
+        {canPlayLive && (
           <>
             <View style={styles.stepRow}>
               <Text style={[styles.stepLabel, styles.stepLabelInRow]}>{t('setup.play')}</Text>
@@ -441,22 +439,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               <SegBtn
                 label={t('setup.solo')}
                 sublabel={t('setup.soloDesc')}
-                active={!friends}
+                active={!isLive}
                 onPress={() => setWithFriends(false)}
               />
-              {canPlayLive && (
-                <SegBtn
-                  label={t('setup.live')}
-                sublabel={t('setup.liveDesc')}
-                  active={isLive}
-                  onPress={() => { setWithFriends(true); setLive(true); }}
-                />
-              )}
               <SegBtn
-                label={t('setup.challenge')}
-                sublabel={t('setup.challengeDesc')}
-                active={friends && !isLive}
-                onPress={() => { setWithFriends(true); setLive(false); }}
+                label={t('setup.live')}
+                sublabel={t('setup.liveDesc')}
+                active={isLive}
+                onPress={() => { setWithFriends(true); setLive(true); }}
               />
             </View>
           </>
