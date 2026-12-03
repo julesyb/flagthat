@@ -197,9 +197,10 @@ export function getTodayDateString(): string {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-// Daily challenge mode variants. Each day takes the next one in this list, so
-// the game changes every day: no two days in a row are the same kind of game,
-// and difficulty and flag/map move around too. Excludes neighbors and flash flag.
+// Daily challenge mode variants. Each day takes the next one in this list:
+// the kind of game changes every day (a quiz every other day), and the
+// difficulty steps medium, hard, easy, so no two days in a row are as hard.
+// Excludes neighbors and flash flag.
 export type DailyGameType = 'quiz' | 'flagpuzzle' | 'capitalconnection';
 
 export type DailyVariant = {
@@ -209,19 +210,43 @@ export type DailyVariant = {
 };
 
 export const DAILY_VARIANTS: DailyVariant[] = [
-  { gameType: 'quiz', difficulty: 'easy', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'medium', displayMode: 'flag' },
+  { gameType: 'capitalconnection', difficulty: 'hard', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'easy', displayMode: 'map' },
+  { gameType: 'flagpuzzle', difficulty: 'medium', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'hard', displayMode: 'flag' },
   { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'medium', displayMode: 'map' },
+  { gameType: 'flagpuzzle', difficulty: 'hard', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'easy', displayMode: 'flag' },
+  { gameType: 'capitalconnection', difficulty: 'medium', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'hard', displayMode: 'map' },
+  { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'map' },
+];
+
+/**
+ * The first day of this schedule. Earlier days keep the old one, so a past
+ * daily's review still shows the flags that were played.
+ */
+export const DAILY_SCHEDULE_FROM = '2026-12-04';
+
+// The old schedule: a variant and a flag shuffle from a hash of the date.
+const LEGACY_DAILY_VARIANTS: DailyVariant[] = [
+  { gameType: 'quiz', difficulty: 'easy', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'medium', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'hard', displayMode: 'flag' },
+  { gameType: 'quiz', difficulty: 'easy', displayMode: 'map' },
+  { gameType: 'quiz', difficulty: 'medium', displayMode: 'map' },
   { gameType: 'quiz', difficulty: 'hard', displayMode: 'map' },
   { gameType: 'flagpuzzle', difficulty: 'medium', displayMode: 'flag' },
-  { gameType: 'quiz', difficulty: 'medium', displayMode: 'flag' },
-  { gameType: 'capitalconnection', difficulty: 'medium', displayMode: 'flag' },
-  { gameType: 'quiz', difficulty: 'medium', displayMode: 'map' },
-  { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'map' },
-  { gameType: 'quiz', difficulty: 'hard', displayMode: 'flag' },
   { gameType: 'flagpuzzle', difficulty: 'hard', displayMode: 'flag' },
-  { gameType: 'quiz', difficulty: 'easy', displayMode: 'map' },
+  { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'flag' },
+  { gameType: 'capitalconnection', difficulty: 'medium', displayMode: 'flag' },
   { gameType: 'capitalconnection', difficulty: 'hard', displayMode: 'flag' },
+  { gameType: 'capitalconnection', difficulty: 'easy', displayMode: 'map' },
 ];
+
+const isLegacyDay = (date: string) => date < DAILY_SCHEDULE_FROM;
 
 /** Days since 1970-01-01 for a "yyyy-mm-dd" date, the same on every phone. */
 function dayNumber(dateStr: string): number {
@@ -229,12 +254,56 @@ function dayNumber(dateStr: string): number {
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 }
 
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+
 /** Get the daily challenge variant for a given date. Deterministic per day. */
 export function getDailyVariant(dateStr?: string): DailyVariant {
   const date = dateStr || getTodayDateString();
+  if (isLegacyDay(date)) return LEGACY_DAILY_VARIANTS[Math.abs(dateSeed(date)) % LEGACY_DAILY_VARIANTS.length];
   const n = dayNumber(date);
   if (!Number.isFinite(n)) return DAILY_VARIANTS[0];
-  return DAILY_VARIANTS[((n % DAILY_VARIANTS.length) + DAILY_VARIANTS.length) % DAILY_VARIANTS.length];
+  return DAILY_VARIANTS[mod(n, DAILY_VARIANTS.length)];
+}
+
+// Decks of every flag, one after another from DAILY_SCHEDULE_FROM. Each deck
+// shuffles the first half of the one before among themselves, then the second
+// half, so a flag dealt late in one deck is dealt late in the next too and
+// never comes back within days.
+const dailyDecks: FlagItem[][] = [];
+function dailyDeck(c: number): FlagItem[] {
+  if (dailyDecks.length === 0) dailyDecks.push(seededShuffle(getAllFlags(), 0x5eed));
+  while (dailyDecks.length <= c) {
+    const i = dailyDecks.length;
+    const prev = dailyDecks[i - 1];
+    const half = Math.ceil(prev.length / 2);
+    dailyDecks.push([
+      ...seededShuffle(prev.slice(0, half), Math.imul(i, 0x9e3779b1)),
+      ...seededShuffle(prev.slice(half), Math.imul(i, 0x85ebca6b)),
+    ]);
+  }
+  return dailyDecks[c];
+}
+
+/**
+ * The day's flags. Every flag is dealt once before any comes back: the days
+ * walk through decks of all flags, ten at a time. `keep` narrows what is
+ * dealt (capitals need a known capital); flags it leaves out are skipped.
+ */
+export function getDailyFlags(dateStr: string, keep?: (f: FlagItem) => boolean): FlagItem[] {
+  const all = getAllFlags();
+  if (isLegacyDay(dateStr)) {
+    return seededShuffle(keep ? all.filter(keep) : all, dateSeed(dateStr)).slice(0, DAILY_QUESTION_COUNT);
+  }
+  const picked: FlagItem[] = [];
+  const seen = new Set<string>();
+  let k = (dayNumber(dateStr) - dayNumber(DAILY_SCHEDULE_FROM)) * DAILY_QUESTION_COUNT;
+  for (let tries = 0; picked.length < DAILY_QUESTION_COUNT && tries < all.length * 2; tries++, k++) {
+    const f = dailyDeck(Math.floor(k / all.length))[k % all.length];
+    if (seen.has(f.id) || (keep && !keep(f))) continue;
+    seen.add(f.id);
+    picked.push(f);
+  }
+  return picked;
 }
 
 /** Build the GameConfig for today's daily challenge. */
@@ -250,17 +319,12 @@ export function getDailyConfig(dateStr?: string): GameConfig {
     difficulty: variant.difficulty,
   };
 
-  // For flagpuzzle/capitalconnection, pre-generate deterministic flag IDs
-  // so every player gets the same flags on the same day.
+  // For flagpuzzle/capitalconnection, pre-pick the day's flags so every
+  // player gets the same flags on the same day.
   if (variant.gameType !== 'quiz') {
-    const seed = dateSeed(date);
-    let pool = getAllFlags();
     // Capital connection needs flags with known capitals
-    if (variant.gameType === 'capitalconnection') {
-      pool = pool.filter((f) => countryCapitals[f.id]);
-    }
-    const shuffled = seededShuffle(pool, seed);
-    config.dailyFlagIds = shuffled.slice(0, DAILY_QUESTION_COUNT).map((f) => f.id);
+    const keep = variant.gameType === 'capitalconnection' ? (f: FlagItem) => !!countryCapitals[f.id] : undefined;
+    config.dailyFlagIds = getDailyFlags(date, keep).map((f) => f.id);
     if (variant.gameType === 'flagpuzzle') {
       config.timeLimit = 15;
     }
@@ -279,8 +343,7 @@ export function generateDailyQuestions(dateStr?: string): GameQuestion[] {
   const seed = dateSeed(date);
   const variant = getDailyVariant(date);
   const allFlags = getAllFlags();
-  const shuffled = seededShuffle(allFlags, seed);
-  const selected = shuffled.slice(0, DAILY_QUESTION_COUNT);
+  const selected = getDailyFlags(date);
 
   const optionSeed = seed + 1000;
 
