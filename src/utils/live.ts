@@ -33,6 +33,8 @@ export function parseLiveSeconds(input: string): number | null {
   const n = parseWholeNumber(input, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX);
   return n === null ? null : n * 1000;
 }
+/** Once everyone has answered, the picks stay on screen this long before the answer shows. */
+export const LIVE_SETTLE_MS = 1_500;
 /** Time the answer and standings show before the next flag. */
 export const LIVE_REVEAL_MS = 4_000;
 /** 3, 2, 1 before every flag. */

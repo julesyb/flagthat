@@ -16,7 +16,7 @@ import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
   generatePin, dealLiveRound, phaseAt, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
-  LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS,
+  LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
 import { recordLiveGame } from '../utils/liveStats';
@@ -106,10 +106,18 @@ export default function LiveScreen({ navigation, route }: Props) {
   // Host: once everyone in the room has answered, reveal now instead of waiting out the clock
   const currentIndex = phase?.kind === 'question' ? phase.index : -1;
   const answeredNow = currentIndex >= 0 ? new Set(answers.filter((a) => a.index === currentIndex).map((a) => a.playerId)).size : 0;
+  // A short pause first, so the last pick shows before right and wrong do
+  const settled = useRef(-1);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (settleTimer.current) clearTimeout(settleTimer.current); }, []);
   useEffect(() => {
     if (!isHost || !phase || phase.kind !== 'question' || players.length === 0) return;
-    if (answeredNow < players.length || phase.msLeft < EARLY_END_MIN_MS) return;
-    endQuestionEarly(phase.index, phase.msLeft);
+    if (answeredNow < players.length || settled.current === phase.index) return;
+    const cut = phase.msLeft - LIVE_SETTLE_MS;
+    if (cut < EARLY_END_MIN_MS) return;
+    settled.current = phase.index;
+    const index = phase.index;
+    settleTimer.current = setTimeout(() => endQuestionEarly(index, cut), LIVE_SETTLE_MS);
   }, [isHost, phase, players.length, answeredNow, endQuestionEarly]);
 
   // The right/wrong haptic fires once, when the answer is shown
