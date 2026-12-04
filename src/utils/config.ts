@@ -24,6 +24,10 @@ export const MAX_CHALLENGE_HISTORY = 10;
 // A fast Timed Quiz at the longest time limit stays well under this
 export const MAX_CHALLENGE_FLAGS = 300;
 export const MAX_CHALLENGE_NAME_LENGTH = 15;
+/** The longest name the server keeps (challenge plays, live rooms). Kept in step with the migrations by serverLimits.test.ts */
+export const SERVER_NAME_MAX = 20;
+/** Give up on a server call after this long (challenges fall back to the long link) */
+export const SERVER_TIMEOUT_MS = 6000;
 export const MAX_HOSTNAME_LENGTH = 50;
 export const SHORT_CODE_LENGTH = 6;
 

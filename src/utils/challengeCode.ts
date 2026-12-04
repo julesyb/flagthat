@@ -422,7 +422,8 @@ export function getScreenForMode(mode: GameMode): ChallengeScreenName {
 // ── Short challenge code ──
 // Short-code alphabet: omits easily-confused characters (I, O, 0, 1) so codes
 // stay unambiguous when read aloud or typed by hand.
-const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/** The letters a challenge code uses (no I, O, 0 or 1). The server uses the same set */
+export const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 // djb2 string hash: deterministic, fast, non-cryptographic. Used only to spread
 // challenge content across the short-code space, so collision-resistance is not a goal.

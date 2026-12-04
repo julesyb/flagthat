@@ -74,7 +74,7 @@ Why:
   six-letter code, and each friend's name and result when they play it.
   Anyone with the link sees everyone's names and scores. Deleted after a year.
 - Today's board saves a Daily Challenge score only when the player taps Post
-  my score, under a name the app makes up (an animal and a number).
+  my score, under a name the app makes up (an animal and a number). Deleted after 30 days.
 - There are no accounts, so none of it is tied to who the player is, and
   Reset all data in Settings deletes all of it from the server.
 - This matches the privacy manifest in `app.json` and `public/privacy.html`.

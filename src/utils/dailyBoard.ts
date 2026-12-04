@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { supabase } from './supabase';
-import { getPlayerSecret } from './playerSecret';
+import { callServer } from './server';
 import { t } from './i18n';
 
 /*
@@ -93,16 +92,15 @@ export async function clearPostedDaily(): Promise<void> {
 }
 
 export async function postDailyScore(day: string, playerId: string, name: string, correct: number, timeMs: number): Promise<void> {
-  const { error } = await supabase().rpc('flagthat_daily_post', {
-    p_day: day, p_player_id: playerId, p_secret: await getPlayerSecret(), p_name: name, p_correct: correct, p_time_ms: Math.max(0, Math.round(timeMs)),
-  });
-  if (error) throw new Error(error.message);
+  await callServer('flagthat_daily_post', {
+    p_day: day, p_name: name, p_correct: correct, p_time_ms: Math.max(0, Math.round(timeMs)),
+  }, playerId);
   try { await AsyncStorage.setItem(POSTED_KEY, day); } catch { /* ignore */ }
 }
 
 export async function fetchDailyBoard(day: string, playerId: string): Promise<Board> {
-  const { data, error } = await supabase().rpc('flagthat_daily_board', { p_day: day, p_player_id: playerId, p_secret: await getPlayerSecret() });
-  if (error || !Array.isArray(data)) throw new Error(error?.message ?? 'no board');
+  const data = await callServer('flagthat_daily_board', { p_day: day }, playerId);
+  if (!Array.isArray(data)) throw new Error('no board');
   const rows: BoardRow[] = (data as Record<string, unknown>[]).map((r) => ({
     rank: Number(r.rank),
     name: String(r.name),

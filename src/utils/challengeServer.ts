@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { supabase } from './supabase';
-import { getPlayerSecret } from './playerSecret';
+import { callServer } from './server';
+import { SERVER_NAME_MAX } from './config';
 import { packBits, unpackBits } from './challengeCode';
 
 /*
@@ -12,8 +12,6 @@ import { packBits, unpackBits } from './challengeCode';
  */
 
 const USED_KEY = '@flagsareus_challenge_server';
-/** Give up on the server after this long and send the long link instead. */
-const SERVER_TIMEOUT_MS = 6000;
 
 export interface ChallengePlay {
   name: string;
@@ -39,16 +37,6 @@ export interface PlaySummary {
   results: { correct: boolean; timeMs: number }[];
 }
 
-function withTimeout<T>(p: PromiseLike<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), SERVER_TIMEOUT_MS);
-    Promise.resolve(p).then(
-      (v) => { clearTimeout(timer); resolve(v); },
-      (e) => { clearTimeout(timer); reject(e); },
-    );
-  });
-}
-
 async function markUsed(): Promise<void> {
   try { await AsyncStorage.setItem(USED_KEY, '1'); } catch { /* ignore */ }
 }
@@ -62,11 +50,9 @@ export async function clearUsedChallengeServer(): Promise<void> {
   try { await AsyncStorage.removeItem(USED_KEY); } catch { /* ignore */ }
 }
 
-async function playArgs(playerId: string, play: PlaySummary) {
+function playArgs(play: PlaySummary) {
   return {
-    p_player_id: playerId,
-    p_secret: await getPlayerSecret(),
-    p_name: play.name.slice(0, 20) || 'Player',
+    p_name: play.name.slice(0, SERVER_NAME_MAX) || 'Player',
     p_correct: play.results.filter((r) => r.correct).length,
     p_total: play.results.length,
     p_time_ms: Math.max(0, Math.round(play.results.reduce((s, r) => s + r.timeMs, 0))),
@@ -77,33 +63,29 @@ async function playArgs(playerId: string, play: PlaySummary) {
 /** Save a round (its encoded string) with the sender's play. Returns the six-letter code. */
 export async function createServerChallenge(playerId: string, payload: string, play: PlaySummary): Promise<string> {
   await markUsed();
-  const { data, error } = await withTimeout(supabase().rpc('flagthat_challenge_create', {
-    p_payload: payload, ...(await playArgs(playerId, play)),
-  }));
-  if (error || typeof data !== 'string') throw new Error(error?.message ?? 'no code');
+  const data = await callServer('flagthat_challenge_create', { p_payload: payload, ...playArgs(play) }, playerId);
+  if (typeof data !== 'string') throw new Error('no code');
   return data;
 }
 
 /** The round behind a code: its encoded string, or null when there is no such challenge. Throws when offline. */
 export async function fetchServerChallenge(code: string): Promise<string | null> {
-  const { data, error } = await withTimeout(supabase().rpc('flagthat_challenge_get', { p_code: code }));
-  if (error) throw new Error(error.message);
+  const data = await callServer('flagthat_challenge_get', { p_code: code });
   return typeof data === 'string' ? data : null;
 }
 
 /** A friend's play. The first one counts. */
 export async function postChallengePlay(code: string, playerId: string, play: PlaySummary): Promise<void> {
   await markUsed();
-  const { error } = await withTimeout(supabase().rpc('flagthat_challenge_play', { p_code: code, ...(await playArgs(playerId, play)) }));
-  if (error) throw new Error(error.message);
+  await callServer('flagthat_challenge_play', { p_code: code, ...playArgs(play) }, playerId);
 }
 
 /** Everyone who played each challenge, best first, by code. */
 export async function fetchChallengeBoards(codes: string[], playerId: string): Promise<Map<string, ChallengePlay[]>> {
   const boards = new Map<string, ChallengePlay[]>();
   if (codes.length === 0) return boards;
-  const { data, error } = await withTimeout(supabase().rpc('flagthat_challenge_boards', { p_codes: codes, p_player_id: playerId, p_secret: await getPlayerSecret() }));
-  if (error || !Array.isArray(data)) throw new Error(error?.message ?? 'no boards');
+  const data = await callServer('flagthat_challenge_boards', { p_codes: codes }, playerId);
+  if (!Array.isArray(data)) throw new Error('no boards');
   for (const r of data as Record<string, unknown>[]) {
     const total = Number(r.total) || 0;
     const play: ChallengePlay = {

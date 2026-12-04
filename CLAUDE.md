@@ -77,7 +77,8 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
   - Challenges (`flagthat.challenges` + `challenge_plays`, `src/utils/challengeServer.ts`): sending one saves the round's encoded string under a six-letter code with the sender's play, and every friend's play is saved with it, so nobody sends results back. Old long links and /r/ links still work.
   - Today's board (`flagthat.daily_scores`, `src/utils/dailyBoard.ts`).
   - Player keys: every call that takes a player id also sends a per-device secret (`src/utils/playerSecret.ts`); the server keeps its hash in `flagthat.player_keys` (first use claims the id) and refuses a wrong one. Reset data calls `flagthat_forget`.
-  - Kept only for builds already on phones: the older signatures without `p_secret`, and the friends-board functions (`flagthat_record_game`, `flagthat_my_summary`, `flagthat_board`). Drop them once those builds have updated.
+  - Calls: every server call goes through `callServer` (`src/utils/server.ts`): the one list of function names, a timeout (`SERVER_TIMEOUT_MS`), and the player id with its secret added for any call made as a player. Limits both sides hold (name length, code letters and length, most answers in a challenge) live in `config.ts`, and `serverLimits.test.ts` fails if they drift from the migrations.
+  - A friend's challenge play counts only out of the sender's round size. The live-game tables (`flagthat.games`, `game_players`) are from the removed friends board: nothing writes them, and `flagthat_forget` still clears them.
   - Any change to what is sent or saved must update `public/privacy.html`, the iOS privacy manifest and the App Store label
 - Orientation: iPhone is portrait only, iPad turns freely (`ios.infoPlist` in `app.json`; no top-level `orientation`, which would fight it)
 - iOS privacy manifest (`app.json`) lists what challenges and Daily posts save: a display name and gameplay content, not linked, not tracking. Keep it in step with `public/privacy.html` and the App Store label (`docs/app-store-connect.md`)
@@ -102,6 +103,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/notifications.ts` - daily reminder scheduling (`notifications.web.ts` is the no-op web twin)
 - `src/utils/challengeCode.ts` - URL-safe challenge encoding/decoding; `serverCodeOf` reads a six-letter server code from a code or link
 - `src/utils/challengeServer.ts` - challenges on the server: create, fetch a round, post a play, boards for many codes at once
+- `src/utils/server.ts` - `callServer`, the one way the app calls a `flagthat_*` function
 - `src/utils/challengeSend.ts` - sending and recording a challenge (server code or long link, history entries, posting a friend's play and fetching the board); used by GeoFacts. A friend's play that fails to post is queued in storage and resent when Stats opens
 - `src/utils/linking.ts` - deep link config for /c/, /r/, /l/ and /d/ links (unit tested)
 - `src/components/StatsModals.tsx` - a challenge on Stats: the game and date, everyone who played best first (or your score once and "Waiting for a friend"), each question with its flag and your marks (and your friend's when there is one), and Send

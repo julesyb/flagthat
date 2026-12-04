@@ -6,7 +6,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { spacing, typography, borderRadius, buildButtons, ThemeColors, fontFamily, fontSize } from '../utils/theme';
 import { RootStackParamList } from '../types/navigation';
 import { t } from '../utils/i18n';
-import { APP_URL } from '../utils/config';
+import { APP_URL, SERVER_NAME_MAX } from '../utils/config';
 import { getChallengeName, saveChallengeName, getPlayerId } from '../utils/storage';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
@@ -36,7 +36,6 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
 
 /** Not worth ending a question early with less than this left. */
 const EARLY_END_MIN_MS = 600;
-const NAME_MAX = 20;
 /** Flag width in a Flag Impostor tile; the fake is drawn at the same size. */
 const IMPOSTOR_FLAG_W = 136;
 const TICK_MS = 100;
@@ -201,7 +200,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   const [nameFocused, setNameFocused] = useState(false);
 
   const saveName = () => {
-    const n = name.trim().slice(0, NAME_MAX);
+    const n = name.trim().slice(0, SERVER_NAME_MAX);
     if (!n) return;
     setName(n);
     saveChallengeName(n);
@@ -227,7 +226,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           onBlur={() => setNameFocused(false)}
           value={name}
           onChangeText={setName}
-          maxLength={NAME_MAX}
+          maxLength={SERVER_NAME_MAX}
           autoFocus
           returnKeyType="go"
           onSubmitEditing={saveName}
