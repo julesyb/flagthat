@@ -9,7 +9,7 @@ import PressableScale from '../components/PressableScale';
 import BackBar from '../components/BackBar';
 import { hapticTap } from '../utils/feedback';
 import { RootStackParamList } from '../types/navigation';
-import { BASELINE_REGIONS, BaselineRegionId, CategoryId, FlagItem } from '../types';
+import { REGION_IDS, RegionId, CategoryId, FlagItem } from '../types';
 import { getFlagStats } from '../utils/storage';
 import { computeAtlas, standings as getStandings, CountryStanding } from '../utils/atlas';
 import { getFlagById, getCategoryCount, getFlagsForCategory } from '../data';
@@ -37,7 +37,7 @@ export default function AtlasScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
-  const [region, setRegion] = useState<BaselineRegionId | 'all'>(route.params?.region ?? 'all');
+  const [region, setRegion] = useState<RegionId | 'all'>(route.params?.region ?? 'all');
   const [standings, setStandings] = useState<Standings>({});
   const [overall, setOverall] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
@@ -148,7 +148,7 @@ export default function AtlasScreen({ navigation, route }: Props) {
 
           <View style={styles.chips}>
             <SegBtn variant="chip" label={t('common.all')} active={region === 'all'} onPress={() => setRegion('all')} />
-            {BASELINE_REGIONS.map((r) => (
+            {REGION_IDS.map((r) => (
               <SegBtn key={r} variant="chip" label={t(`categories.${r}`)} active={region === r} onPress={() => setRegion((cur) => (cur === r ? 'all' : r))} />
             ))}
           </View>

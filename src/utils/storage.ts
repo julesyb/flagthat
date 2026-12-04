@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { UserStats, GameMode, CategoryId, GameResult, BaselineRegionId, BASELINE_REGIONS } from '../types';
-import { MS_PER_DAY, MASTERED_STREAK, UNLOCK_THRESHOLD, MAX_GAME_HISTORY, MAX_CHALLENGE_HISTORY, DAILY_LEADERBOARD_MAX_AGE_DAYS } from './config';
+import { UserStats, GameMode, CategoryId, GameResult, RegionId } from '../types';
+import { MS_PER_DAY, MASTERED_STREAK, UNLOCK_THRESHOLD, MAX_CHALLENGE_HISTORY, DAILY_LEADERBOARD_MAX_AGE_DAYS } from './config';
 
 // Re-export for existing consumers
 export { MASTERED_STREAK, UNLOCK_THRESHOLD };
@@ -13,6 +13,8 @@ const DAILY_LOG_KEY = '@flagsareus_daily_log';
 const SETTINGS_KEY = '@flagsareus_settings';
 // Badges were removed; Reset data still clears what older versions saved
 const LEGACY_BADGE_DATA_KEY = '@flagsareus_badge_data';
+// Neither is kept any more (game history, the old region tests); Reset data
+// still clears what older builds saved
 const GAME_HISTORY_KEY = '@flagsareus_game_history';
 const BASELINE_KEY = '@flagsareus_baseline';
 const CHALLENGE_NAME_KEY = '@flagsareus_challenge_name';
@@ -26,11 +28,11 @@ const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
 const SEEN_FACTS_KEY = '@flagsareus_seen_facts';
 const PLAYER_ID_KEY = '@flagsareus_player_id';
+// No longer kept (the activity grid is gone); Reset data still clears what older builds saved
 const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
 const PENDING_CHALLENGE_PLAYS_KEY = '@flagsareus_pending_challenge_plays';
 
 /** Days of games kept for the activity grid: well past the 28 it shows. */
-const DAY_GAME_COUNTS_MAX_AGE_DAYS = 60;
 
 // ─── Challenge Name ─────────────────────────────────────────
 export async function getChallengeName(): Promise<string> {
@@ -135,7 +137,6 @@ const defaultStats = (): UserStats => ({
     capitalconnection: { correct: 0, total: 0 },
     daily: { correct: 0, total: 0 },
     practice: { correct: 0, total: 0 },
-    baseline: { correct: 0, total: 0 },
     geofacts: { correct: 0, total: 0 },
     list: { correct: 0, total: 0 },
   },
@@ -233,10 +234,6 @@ export async function resetStats(): Promise<void> {
 export interface DayStreakInfo {
   current: number;
   best: number;
-}
-
-export async function getDayStreak(): Promise<number> {
-  return (await getDayStreakInfo()).current;
 }
 
 export async function getDayStreakInfo(): Promise<DayStreakInfo> {
@@ -524,144 +521,6 @@ export async function getMissedFlagIds(): Promise<string[]> {
     .map(([id]) => id);
 }
 
-// ─── Game History (last 50 games for score distribution) ─────
-export interface GameHistoryEntry {
-  accuracy: number; // 0-100
-  mode: GameMode;
-  date: string;
-}
-
-export async function getGameHistory(): Promise<GameHistoryEntry[]> {
-  try {
-    const json = await AsyncStorage.getItem(GAME_HISTORY_KEY);
-    if (json) return JSON.parse(json);
-    return [];
-  } catch {
-    return [];
-  }
-}
-
-export async function addGameHistoryEntry(accuracy: number, mode: GameMode): Promise<void> {
-  try {
-    const history = await getGameHistory();
-    history.push({ accuracy, mode, date: getTodayDate() });
-    // Keep only the most recent entries
-    const trimmed = history.slice(-MAX_GAME_HISTORY);
-    await AsyncStorage.setItem(GAME_HISTORY_KEY, JSON.stringify(trimmed));
-    await recordDayGame(history.slice(0, -1));
-  } catch {
-    // Silently fail
-  }
-}
-
-// ─── Games per day (activity grid) ─────────────────────────
-// How many games were played each day, kept by age rather than by count, so a
-// busy week never pushes the days before it off the grid.
-export type DayGameCounts = Record<string, number>;
-
-/** Drop days older than the grid ever looks back. */
-export function trimDayGameCounts(counts: DayGameCounts, today: Date = new Date()): DayGameCounts {
-  const cutoff = new Date(today);
-  cutoff.setHours(0, 0, 0, 0);
-  cutoff.setDate(cutoff.getDate() - DAY_GAME_COUNTS_MAX_AGE_DAYS);
-  const from = dateString(cutoff);
-  const out: DayGameCounts = {};
-  for (const [day, n] of Object.entries(counts)) {
-    if (day >= from && n > 0) out[day] = n;
-  }
-  return out;
-}
-
-function countsFromHistory(history: GameHistoryEntry[]): DayGameCounts {
-  const counts: DayGameCounts = {};
-  for (const e of history) counts[e.date] = (counts[e.date] || 0) + 1;
-  return counts;
-}
-
-/** Games per day. Before this was kept, the recent game history stands in. */
-export async function getDayGameCounts(): Promise<DayGameCounts> {
-  try {
-    const json = await AsyncStorage.getItem(DAY_GAME_COUNTS_KEY);
-    if (json) return trimDayGameCounts(JSON.parse(json));
-    return trimDayGameCounts(countsFromHistory(await getGameHistory()));
-  } catch {
-    return {};
-  }
-}
-
-/** One more game today. `earlier` seeds the counts the first time. */
-async function recordDayGame(earlier: GameHistoryEntry[]): Promise<void> {
-  try {
-    const json = await AsyncStorage.getItem(DAY_GAME_COUNTS_KEY);
-    const counts: DayGameCounts = json ? JSON.parse(json) : countsFromHistory(earlier);
-    const today = getTodayDate();
-    counts[today] = (counts[today] || 0) + 1;
-    await AsyncStorage.setItem(DAY_GAME_COUNTS_KEY, JSON.stringify(trimDayGameCounts(counts)));
-  } catch {
-    // Silently fail
-  }
-}
-
-// ─── Baseline Data ────────────────────────────────────────
-export interface BaselineRegionResult {
-  accuracy: number;
-  correct: number;
-  total: number;
-  completedAt: string;
-}
-
-export interface BaselineData {
-  regions: Partial<Record<BaselineRegionId, BaselineRegionResult>>;
-  startedAt: string;
-  completedAt: string | null;
-  skipped?: boolean;
-}
-
-// Use the canonical BASELINE_REGIONS from types
-
-export async function getBaselineData(): Promise<BaselineData | null> {
-  try {
-    const json = await AsyncStorage.getItem(BASELINE_KEY);
-    if (json) return JSON.parse(json);
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export async function saveBaselineResult(
-  region: BaselineRegionId,
-  results: GameResult[],
-  regionTotal?: number,
-): Promise<BaselineData> {
-  const existing = await getBaselineData();
-  const correct = results.filter((r) => r.correct).length;
-  const total = regionTotal ?? results.length;
-  const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
-
-  const data: BaselineData = existing ?? {
-    regions: {},
-    startedAt: new Date().toISOString(),
-    completedAt: null,
-  };
-
-  data.regions[region] = {
-    accuracy,
-    correct,
-    total,
-    completedAt: new Date().toISOString(),
-  };
-
-  // Check if all 5 regions are done
-  const allDone = BASELINE_REGIONS.every((r) => data.regions[r]);
-  if (allDone && !data.completedAt) {
-    data.completedAt = new Date().toISOString();
-  }
-
-  await AsyncStorage.setItem(BASELINE_KEY, JSON.stringify(data));
-  return data;
-}
-
 // ─── Challenge History ────────────────────────────────────
 export interface ChallengeOpponent {
   name: string;
@@ -850,7 +709,7 @@ export interface RegionScores {
   mostRecent: RegionScoreEntry;
 }
 
-export type RegionScoreHistory = Partial<Record<BaselineRegionId, RegionScores>>;
+export type RegionScoreHistory = Partial<Record<RegionId, RegionScores>>;
 
 export async function getRegionScoreHistory(): Promise<RegionScoreHistory> {
   try {
@@ -863,7 +722,7 @@ export async function getRegionScoreHistory(): Promise<RegionScoreHistory> {
 }
 
 export async function recordRegionScore(
-  region: BaselineRegionId,
+  region: RegionId,
   correct: number,
   total: number,
 ): Promise<void> {

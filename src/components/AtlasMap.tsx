@@ -9,12 +9,12 @@ import { COUNTRY_SHAPES, COUNTRY_DOTS, WORLD_VIEWBOX } from '../data/worldShapes
 import { Box, WORLD_BOX, boxOf, fitAspect, viewBoxString, zoomedView, MAX_ZOOM, countryAt, framePointToMap } from '../utils/worldMap';
 import { CountryStanding } from '../utils/atlas';
 import { getFlagsForCategory } from '../data';
-import { BaselineRegionId } from '../types';
+import { RegionId } from '../types';
 
 interface Props {
   standings: Record<string, { standing: CountryStanding }>;
   /** Zoom to one region, or show the whole world. */
-  region: BaselineRegionId | 'all';
+  region: RegionId | 'all';
   selected?: string | null;
   /** A country tapped, or null for a tap on the sea. */
   onSelect?: (id: string | null) => void;
@@ -38,7 +38,7 @@ const FRAME_ASPECT = 4 / 3;
  * far-flung country such as Russia or an island chain doesn't flatten the
  * zoom), padded, kept to the map's shape.
  */
-function regionView(region: BaselineRegionId | 'all'): Box {
+function regionView(region: RegionId | 'all'): Box {
   const world = WORLD_BOX;
   if (region === 'all') return fitAspect(world, FRAME_ASPECT);
   const centres = getFlagsForCategory(region)

@@ -68,8 +68,8 @@ exactly these two, and nothing else:
 Why:
 - Solo play never touches a server. Progress lives in AsyncStorage on the device.
 - Live games with friends send the display name a player types and their
-  answers, scores and times to the room, and save the final standings
-  (Supabase, `flagthat` schema).
+  answers, scores and times to the room (Supabase). Nothing is saved once the
+  game ends.
 - Challenges save the round, the sender's typed name and result under a
   six-letter code, and each friend's name and result when they play it.
   Anyone with the link sees everyone's names and scores. Deleted after a year.
@@ -150,7 +150,7 @@ LEARN AS YOU GO
 TRACK YOUR PROGRESS
 - Day streaks and accuracy.
 - See which countries you know, are still learning, or haven't met yet.
-- Head-to-head stats against the friends you play live.
+- A log of every challenge you sent and how your friends did.
 
 BUILT TO RESPECT YOU
 - No account needed. Solo play stays on your device.

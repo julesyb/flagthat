@@ -15,10 +15,6 @@ export function getCategoryCount(categoryId: CategoryId): number {
   return getFlagsForCategory(categoryId).length;
 }
 
-export function getTotalFlagCount(): number {
-  return countries.length;
-}
-
 const flagByName = new Map<string, FlagItem>(countries.map((c) => [c.name, c]));
 
 const flagById = new Map<string, FlagItem>(countries.map((c) => [c.id, c]));

@@ -25,15 +25,6 @@ export function HomeIcon({ size = 16, color, strokeWidth = 1.5, filled = false }
   );
 }
 
-// Lightning bolt — Quick Play / action icon
-export function LightningIcon({ size = 18, color, strokeWidth = 1.5, filled = false }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? color : 'none'} stroke={color} strokeWidth={strokeWidth}>
-      <Path d="M13 2L4.5 13.5H11L10 22L19.5 10H13L13 2Z" />
-    </Svg>
-  );
-}
-
 // Crosshair — Custom Game / Modes icon
 export function CrosshairIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (
@@ -146,17 +137,6 @@ export function FlagIcon({ size = 16, color, strokeWidth = 1.5, filled = false }
   );
 }
 
-// Users/Neighbors — people/connection icon
-// One person: playing on your own
-export function UserIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>
-      <Path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <Circle cx={12} cy={7} r={4} />
-    </Svg>
-  );
-}
-
 export function UsersIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}>
@@ -256,15 +236,6 @@ export function ChevronDownIcon({ size = 16, color, strokeWidth = 2 }: IconProps
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       <Polyline points="6 9 12 15 18 9" />
-    </Svg>
-  );
-}
-
-export function CopyIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-      <Rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-      <Path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
     </Svg>
   );
 }

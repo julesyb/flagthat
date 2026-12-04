@@ -30,7 +30,7 @@ import { confirmAction } from '../utils/confirm';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { useGameControls } from '../hooks/useGameControls';
 import { ChallengeData, challengeLength, generateChallengeShareCard } from '../utils/challengeCode';
-import { getChallengeName, saveChallengeName, updateStats, addGameHistoryEntry } from '../utils/storage';
+import { getChallengeName, saveChallengeName, updateStats } from '../utils/storage';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
 import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
@@ -307,11 +307,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     let best = 0;
     answers.reduce((run, a) => { const n = a.correct ? run + 1 : 0; best = Math.max(best, n); return n; }, 0);
     const speed = right.length > 0 ? { correctTimeMs: right.reduce((s, a) => s + a.timeMs, 0), correctCount: right.length } : undefined;
-    const outOf = challenge ? Math.max(questions.length, answers.length) : answers.length;
-    (async () => {
-      await updateStats(right.length, answers.length, best, 'geofacts', 'all', speed);
-      await addGameHistoryEntry(Math.round((right.length / outOf) * 100), 'geofacts');
-    })().catch(() => {});
+    updateStats(right.length, answers.length, best, 'geofacts', 'all', speed).catch(() => {});
   }, [phase]);
 
   // A friend's play: kept in history (so it can't be played again) and saved

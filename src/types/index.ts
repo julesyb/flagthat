@@ -1,9 +1,9 @@
-export type GameMode = 'easy' | 'medium' | 'hard' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'impostor' | 'capitalconnection' | 'daily' | 'practice' | 'baseline' | 'geofacts' | 'list';
+export type GameMode = 'easy' | 'medium' | 'hard' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'impostor' | 'capitalconnection' | 'daily' | 'practice' | 'geofacts' | 'list';
 
-export type BaselineRegionId = 'africa' | 'asia' | 'europe' | 'americas' | 'oceania';
+export type RegionId = 'africa' | 'asia' | 'europe' | 'americas' | 'oceania';
 
-/** Canonical list of baseline regions — single source of truth. */
-export const BASELINE_REGIONS: BaselineRegionId[] = ['africa', 'asia', 'europe', 'americas', 'oceania'];
+/** The five regions, in the order they are shown. */
+export const REGION_IDS: RegionId[] = ['africa', 'asia', 'europe', 'americas', 'oceania'];
 
 export type DisplayMode = 'flag' | 'map';
 

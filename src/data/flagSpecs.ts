@@ -55,7 +55,6 @@ export interface FlagSpec {
   elements: FlagElement[];
 }
 
-export type ElementKind = FlagElement['kind'];
 export type StarElement = Extract<FlagElement, { kind: 'star' }>;
 
 // ── Builders (keep the table below readable) ──
@@ -418,5 +417,3 @@ export const FLAG_SPECS: FlagSpec[] = [
   f('vu', 5 / 3, h(['#D21034', '#009543']), pall(0.16, 0.46, 0.11, K), pall(0.09, 0.44, 0.045, '#FDCE12'),
     poly(K, [[0, 0.13], [0.37, 0.5], [0, 0.87]])),
 ];
-
-export const FLAG_SPEC_BY_ID: ReadonlyMap<string, FlagSpec> = new Map(FLAG_SPECS.map((s) => [s.id, s]));

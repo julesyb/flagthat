@@ -9,7 +9,7 @@ const rpc = jest.fn();
 jest.mock('../supabase', () => ({ supabase: () => ({ rpc }) }));
 jest.mock('../i18n', () => ({ t: (k: string) => k }));
 
-import { forgetLivePlayer, hasPlayedLive, recordLiveGame } from '../liveStats';
+import { forgetLivePlayer, hasPlayedLive } from '../liveStats';
 
 const PLAYED = '@flagsareus_played_live';
 
@@ -29,17 +29,5 @@ describe('forgetLivePlayer', () => {
     await forgetLivePlayer('p1');
     expect(await hasPlayedLive()).toBe(false);
     expect(rpc).toHaveBeenCalledWith('flagthat_forget', expect.objectContaining({ p_player_id: 'p1', p_secret: expect.any(String) }));
-  });
-});
-
-describe('recordLiveGame', () => {
-  it('sends the device id and secret, and fails when the server refuses', async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: 'bad player' } });
-    const row = { player: { id: 'dev1.abc', name: 'A', host: true }, points: 1, right: 1, answered: 1, avgRightMs: 1, avgWrongMs: null, rank: 1 };
-    await expect(recordLiveGame('round1', 'ABCDE', 1, [row], 'dev1.abc')).rejects.toThrow('bad player');
-    expect(rpc).toHaveBeenCalledWith('flagthat_record_game', expect.objectContaining({
-      p_player_id: 'dev1', p_secret: expect.any(String),
-      p_players: [expect.objectContaining({ player_id: 'dev1' })],
-    }));
   });
 });

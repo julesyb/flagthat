@@ -4,7 +4,7 @@ import { LANDLOCKED } from '../data/generatedQuestions';
 import { countryCapitals } from '../data/countryCapitals';
 import { placeName } from '../data/placeNames';
 import { getCountryName } from '../data/countryNames';
-import { BASELINE_REGIONS, FlagItem } from '../types';
+import { REGION_IDS, FlagItem } from '../types';
 import { checkAnswer, editDistance } from './gameEngine';
 import { getLocale, t } from './i18n';
 
@@ -90,7 +90,7 @@ const numToId = (n: number) => String.fromCharCode(97 + Math.floor(n / 26), 97 +
 
 const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’]/g, "'").replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
 const nameOf = (c: FlagItem) => getCountryName(c.id, c.name);
-const regionOf = (c: FlagItem) => BASELINE_REGIONS.find((r) => c.tags.includes(r));
+const regionOf = (c: FlagItem) => REGION_IDS.find((r) => c.tags.includes(r));
 
 /** Starting letters only make sense where names are written in letters. */
 export const lettersAvailable = () => getLocale() !== 'zh';
@@ -104,11 +104,11 @@ function answersFor(spec: ListSpec): string[] {
     case 'borders':
       return (countryNeighbors[numToId(spec.param)] ?? []).filter((id) => byId.has(id));
     case 'landlocked': {
-      const region = BASELINE_REGIONS[spec.param];
+      const region = REGION_IDS[spec.param];
       return countries.filter((c) => LANDLOCKED.has(c.id) && regionOf(c) === region).map((c) => c.id);
     }
     case 'islands': {
-      const region = BASELINE_REGIONS[spec.param];
+      const region = REGION_IDS[spec.param];
       // Australia is a continent, not an island country
       return countries.filter((c) => c.tags.includes('island_nations') && c.id !== 'au' && regionOf(c) === region).map((c) => c.id);
     }
@@ -133,8 +133,8 @@ function promptFor(spec: ListSpec): string {
       const c = byId.get(numToId(spec.param));
       return t('list.borders', { country: c ? nameOf(c) : '' });
     }
-    case 'landlocked': return t('list.landlocked', { region: t(`categories.${BASELINE_REGIONS[spec.param]}`) });
-    case 'islands': return t('list.islands', { region: t(`categories.${BASELINE_REGIONS[spec.param]}`) });
+    case 'landlocked': return t('list.landlocked', { region: t(`categories.${REGION_IDS[spec.param]}`) });
+    case 'islands': return t('list.islands', { region: t(`categories.${REGION_IDS[spec.param]}`) });
     case 'neighbours': return t('list.neighbours', { count: spec.param });
     case 'capital': return t('list.capitalStarts', { letter: String.fromCharCode(65 + spec.param) });
     case 'language': return t('list.language', { language: t(`list.lang.${LIST_LANGUAGES[spec.param].key}`) });
@@ -145,7 +145,7 @@ function promptFor(spec: ListSpec): string {
 /** A list from its spec, with its answers in the player's alphabetical order. Null if it can't be played. */
 export function buildList(spec: ListSpec, answers?: string[]): GameList | null {
   if (spec.kind === 'borders' && !byId.has(numToId(spec.param))) return null;
-  if ((spec.kind === 'landlocked' || spec.kind === 'islands') && !BASELINE_REGIONS[spec.param]) return null;
+  if ((spec.kind === 'landlocked' || spec.kind === 'islands') && !REGION_IDS[spec.param]) return null;
   if ((spec.kind === 'letter' || spec.kind === 'capital') && spec.param > 25) return null;
   if (spec.kind === 'language' && !LIST_LANGUAGES[spec.param]) return null;
   if (spec.kind === 'group' && !LIST_GROUPS[spec.param]) return null;
@@ -163,7 +163,7 @@ export function allListSpecs(kinds: readonly ListKind[] = LIST_KINDS): ListSpec[
   for (const kind of kinds) {
     if (kind === 'letter' && lettersAvailable()) for (let i = 0; i < 26; i++) specs.push({ kind, param: i });
     if (kind === 'borders') for (const c of countries) if (countryNeighbors[c.id]) specs.push({ kind, param: idToNum(c.id) });
-    if (kind === 'landlocked' || kind === 'islands') BASELINE_REGIONS.forEach((_, i) => specs.push({ kind, param: i }));
+    if (kind === 'landlocked' || kind === 'islands') REGION_IDS.forEach((_, i) => specs.push({ kind, param: i }));
     if (kind === 'neighbours') for (let n = 4; n <= 10; n++) specs.push({ kind, param: n });
     if (kind === 'capital' && lettersAvailable()) for (let i = 0; i < 26; i++) specs.push({ kind, param: i });
     if (kind === 'language') LIST_LANGUAGES.forEach((_, i) => specs.push({ kind, param: i }));

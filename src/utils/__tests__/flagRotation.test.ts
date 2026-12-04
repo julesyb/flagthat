@@ -14,7 +14,6 @@ jest.mock('../config', () => ({
   MS_PER_DAY: 86400000,
   MASTERED_STREAK: 3,
   UNLOCK_THRESHOLD: 3,
-  MAX_GAME_HISTORY: 50,
   MAX_CHALLENGE_HISTORY: 20,
   DAILY_LEADERBOARD_MAX_AGE_DAYS: 30,
   DAILY_QUESTION_COUNT: 10,
@@ -25,7 +24,7 @@ jest.mock('../config', () => ({
 }));
 
 jest.mock('../../types', () => ({
-  BASELINE_REGIONS: [],
+  REGION_IDS: [],
 }));
 
 jest.mock('../../data', () => ({

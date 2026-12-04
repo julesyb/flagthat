@@ -8,8 +8,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
-import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getDayGameCounts, DayGameCounts, dateString, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId, getPendingChallengePlays, removePendingChallengePlay, getDailyLogScores } from '../utils/storage';
+import { UserStats, CategoryId, REGION_IDS } from '../types';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId, getPendingChallengePlays, removePendingChallengePlay, getDailyLogScores } from '../utils/storage';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
@@ -23,7 +23,6 @@ import { ChevronRightIcon, UsersIcon } from '../components/Icons';
 import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
-import FriendsBoard from '../components/FriendsBoard';
 import { ChallengeDetailModal, ChallengeDisplayRow, challengePlayers } from '../components/StatsModals';
 import { fetchChallengeBoards, postChallengePlay, ChallengePlay } from '../utils/challengeServer';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
@@ -42,7 +41,6 @@ interface StatsData {
   flagStats: FlagStats;
   dayStreakInfo: DayStreakInfo;
   weakFlagCount: number;
-  dayGameCounts: DayGameCounts;
   challengeHistory: ChallengeHistoryEntry[];
   regionScoreHistory: RegionScoreHistory;
   dailyLeaderboard: Record<string, DailyLeaderboardEntry[]>;
@@ -51,10 +49,10 @@ interface StatsData {
 }
 
 async function loadStatsData(): Promise<StatsData> {
-  const [stats, flagStats, dayStreakInfo, missed, dayGameCounts, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
+  const [stats, flagStats, dayStreakInfo, missed, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
     await Promise.all([
       getStats(), getFlagStats(), getDayStreakInfo(),
-      getMissedFlagIds(), getDayGameCounts(), getChallengeHistory(), getRegionScoreHistory(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
+      getMissedFlagIds(), getChallengeHistory(), getRegionScoreHistory(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
     ]);
   // Ensure user's own daily score appears in the leaderboard if they completed today
   const today = getTodayDateString();
@@ -78,7 +76,7 @@ async function loadStatsData(): Promise<StatsData> {
     dailyLeaderboard[date] = await addDailyLeaderboardEntry(date, { name: challengeName || t('challenge.you'), score, totalTimeMs: 0, isMe: true });
   }
 
-  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, dayGameCounts, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
+  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
 }
 
 /** Send again every challenge play that failed to post; each one leaves the queue once the server has it. */
@@ -114,7 +112,6 @@ export default function StatsScreen() {
   const heroFade = useRef(new Animated.Value(0)).current;
   const heroSlide = useRef(new Animated.Value(12)).current;
   const countAnim = useRef(new Animated.Value(0)).current;
-  const progressFade = useRef(new Animated.Value(0)).current;
   const regionFade = useRef(new Animated.Value(0)).current;
   const restFade = useRef(new Animated.Value(0)).current;
 
@@ -154,7 +151,6 @@ export default function StatsScreen() {
           heroFade.setValue(0);
           heroSlide.setValue(12);
           countAnim.setValue(0);
-          progressFade.setValue(0);
           regionFade.setValue(0);
           restFade.setValue(0);
 
@@ -169,9 +165,6 @@ export default function StatsScreen() {
           }).start();
 
           const progressDelay = 500;
-          Animated.timing(progressFade, {
-            toValue: 1, duration: 300, delay: progressDelay, useNativeDriver: NATIVE_DRIVER,
-          }).start();
           Animated.timing(regionFade, {
             toValue: 1, duration: 300, delay: progressDelay + 300, useNativeDriver: NATIVE_DRIVER,
           }).start();
@@ -182,7 +175,6 @@ export default function StatsScreen() {
           heroFade.setValue(1);
           heroSlide.setValue(0);
           countAnim.setValue(acc);
-          progressFade.setValue(1);
           regionFade.setValue(1);
           restFade.setValue(1);
         }
@@ -193,7 +185,6 @@ export default function StatsScreen() {
         heroFade.stopAnimation();
         heroSlide.stopAnimation();
         countAnim.stopAnimation();
-        progressFade.stopAnimation();
         regionFade.stopAnimation();
         restFade.stopAnimation();
       };
@@ -260,34 +251,6 @@ export default function StatsScreen() {
       .reverse();
   }, [data]);
 
-  const activityGrid = React.useMemo(() => {
-    const counts = data?.dayGameCounts ?? {};
-    const end = new Date();
-    end.setHours(0, 0, 0, 0);
-
-    // Four weeks ending today; the labels follow the real weekdays of the first row
-    const start = new Date(end);
-    start.setDate(start.getDate() - 27);
-    // By getDay(): Sunday first
-    const weekdays = [
-      t('stats.daySun'), t('stats.dayMon'), t('stats.dayTue'), t('stats.dayWed'),
-      t('stats.dayThu'), t('stats.dayFri'), t('stats.daySat'),
-    ];
-    const cells: { date: string; count: number; dayLabel: string }[] = [];
-    let hasActivity = false;
-    for (let i = 0; i < 28; i++) {
-      const d = new Date(start);
-      d.setDate(d.getDate() + i);
-      const dateStr = dateString(d);
-      const count = counts[dateStr] || 0;
-      if (count > 0) hasActivity = true;
-      cells.push({ date: dateStr, count, dayLabel: weekdays[d.getDay()] });
-    }
-
-    const maxCount = Math.max(...cells.map((c) => c.count), 1);
-    return { cells, maxCount, hasActivity };
-  }, [data]);
-
   // Expand multi-opponent sent challenges into separate 1v1 display rows.
   // Each opponent becomes its own row; sent challenges with no responses yet
   // fall through to the else branch and show a single "awaiting" row.
@@ -330,7 +293,7 @@ export default function StatsScreen() {
   const { stats, regionScoreHistory, dayStreakInfo } = data;
 
   // Region data - show all regions regardless of whether played
-  const regionData = BASELINE_REGIONS.map((regionId) => {
+  const regionData = REGION_IDS.map((regionId) => {
     const scores = regionScoreHistory[regionId];
     return { id: regionId, scores };
   });
@@ -391,47 +354,6 @@ export default function StatsScreen() {
             </View>
           </View>
         </Animated.View>
-
-        {/* ── FRIENDS: live games, head to head (only after playing live) ── */}
-        <FriendsBoard />
-
-        {/* ── ACTIVITY HEATMAP (last 28 days, 7x4 grid) ── */}
-        {activityGrid.hasActivity && (
-          <Animated.View style={{ opacity: progressFade }}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('stats.activityTitle')}</Text>
-              <Text style={styles.sectionMeta}>{t('stats.last28Days')}</Text>
-            </View>
-            <View style={styles.heatmapCard}>
-              <View style={styles.heatmapDayRow}>
-                {activityGrid.cells.slice(0, 7).map((cell) => (
-                  <Text key={`lbl-${cell.date}`} style={styles.heatmapDayLabel}>{cell.dayLabel}</Text>
-                ))}
-              </View>
-              <View style={styles.heatmapGrid}>
-                {activityGrid.cells.map((cell) => {
-                  const level = cell.count === 0 ? 0
-                    : cell.count <= activityGrid.maxCount * 0.25 ? 1
-                    : cell.count <= activityGrid.maxCount * 0.5 ? 2
-                    : cell.count <= activityGrid.maxCount * 0.75 ? 3
-                    : 4;
-                  return (
-                    <View
-                      key={cell.date}
-                      style={[
-                        styles.heatmapDot,
-                        level === 1 && styles.heatmapL1,
-                        level === 2 && styles.heatmapL2,
-                        level === 3 && styles.heatmapL3,
-                        level === 4 && styles.heatmapL4,
-                      ]}
-                    />
-                  );
-                })}
-              </View>
-            </View>
-          </Animated.View>
-        )}
 
         {/* ══════════════════════════════════════════════════════════
             REGION SCORES: first / best / most recent per region
@@ -819,50 +741,6 @@ const createStyles = (colors: ThemeColors) => {
   challengeScore: {
     ...typography.microBold,
     color: colors.ink,
-  },
-
-  // ── Activity Heatmap (wider ovals, full-width)
-  heatmapCard: {
-    flexDirection: 'column',
-    gap: spacing.xs,
-    paddingVertical: spacing.xxs,
-  },
-  heatmapDayRow: {
-    flexDirection: 'row',
-    gap: spacing.xs,
-  },
-  heatmapDayLabel: {
-    flex: 1,
-    textAlign: 'center',
-    ...typography.micro,
-    fontFamily: fontFamily.uiLabel,
-    lineHeight: 18,
-    color: colors.textTertiary,
-  },
-  heatmapGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-  },
-  heatmapDot: {
-    // ~14.28% minus gap share = approx 1/7th of row
-    flexBasis: '12.5%',
-    flexGrow: 1,
-    height: 14,
-    borderRadius: 5,
-    backgroundColor: colors.surfaceSecondary,
-  },
-  heatmapL1: {
-    backgroundColor: colors.goldBright + '40',
-  },
-  heatmapL2: {
-    backgroundColor: colors.goldBright + '73',
-  },
-  heatmapL3: {
-    backgroundColor: colors.goldBright + 'B3',
-  },
-  heatmapL4: {
-    backgroundColor: colors.goldBright,
   },
 
   // ── Daily Leaderboard

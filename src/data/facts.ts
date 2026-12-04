@@ -90,26 +90,6 @@ const QUIZ_WEIGHTS: Record<GeoDifficulty, LevelWeights> = {
 const factsByLevel: Record<FactLevel, Fact[]> = { easy: [], medium: [], hard: [], expert: [] };
 for (const f of FACT_POOL) factsByLevel[f.level].push(f);
 
-// Numeric seed from a string like "2026-06-19".
-function seedFrom(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
-  }
-  return hash;
-}
-
-// Small seeded generator (mulberry32) for anything that must repeat per day.
-function seededRandom(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let x = Math.imul(a ^ (a >>> 15), 1 | a);
-    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 function shuffle<T>(array: T[], rand: () => number = random): T[] {
   const out = [...array];
   for (let i = out.length - 1; i > 0; i--) {
@@ -133,52 +113,19 @@ function pickLevel(available: FactLevel[], random: () => number, weights: LevelW
   return live[live.length - 1];
 }
 
-function todayDateString(): string {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
-
-/** The fact for a given day. Same date, same fact, for everyone. */
-export function getFactForDate(dateStr?: string): Fact {
-  const random = seededRandom(seedFrom(dateStr || todayDateString()));
-  const level = pickLevel(FACT_LEVELS.filter((l) => factsByLevel[l].length > 0), random);
-  const pool = factsByLevel[level];
-  return pool[Math.floor(random() * pool.length)];
-}
-
-export interface DailyFactView {
+export interface FactCardView {
   id: string;
   flagId?: string;
   level: FactLevel;
   question: string;
-  /** Options in the order to show them. The order is fixed for the day. */
+  /** Options in the order to show them. */
   options: string[];
   answerIndex: number;
   fact: string;
 }
 
-/** Today's fact, ready to show. The option order depends only on the date. */
-export function getDailyFact(dateStr?: string): DailyFactView {
-  const date = dateStr || todayDateString();
-  const fact = getFactForDate(date);
-  const content = getFactContent(fact);
-  const order = shuffle([0, 1, 2, 3], seededRandom(seedFrom(`${date}:${fact.id}`)));
-  return {
-    id: fact.id,
-    flagId: promptFlag(fact),
-    level: fact.level,
-    question: content.question,
-    options: order.map((i) => content.options[i]),
-    answerIndex: order.indexOf(0),
-    fact: content.fact,
-  };
-}
-
 /** A fact as the Home card shows it, options in a fresh order. */
-export function getFactCard(fact: Fact): DailyFactView {
+export function getFactCard(fact: Fact): FactCardView {
   const content = getFactContent(fact);
   const order = shuffle([0, 1, 2, 3]);
   return {
@@ -231,10 +178,6 @@ const geoFacts: GeoFact[] = FACT_POOL.map((f) => ({
 
 export function getGeoFacts(): GeoFact[] {
   return geoFacts;
-}
-
-export function getGeoFactCount(): number {
-  return geoFacts.length;
 }
 
 /** The takeaway sentence for a fact card in the current locale. */

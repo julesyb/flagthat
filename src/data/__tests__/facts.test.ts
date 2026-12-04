@@ -9,11 +9,8 @@ import {
   FACT_POOL,
   FACT_CATEGORIES,
   FACT_LEVELS,
-  getFactForDate,
-  getDailyFact,
   getFactContent,
   getGeoFacts,
-  getGeoFactCount,
   renderGeoFact,
   getQuizTakeaway,
   generateGeoQuiz,
@@ -31,40 +28,6 @@ const LOCALES: LocaleCode[] = ['en', 'fr', 'es', 'de', 'pt-BR', 'zh'];
 const flagIds = new Set(getAllFlags().map((f) => f.id));
 
 afterEach(() => setLocale('en'));
-
-describe('Fact of the Day', () => {
-  it('is the same fact for everyone on a given date', () => {
-    expect(getFactForDate('2026-12-24').id).toBe(getFactForDate('2026-12-24').id);
-    expect(getDailyFact('2026-12-24')).toEqual(getDailyFact('2026-12-24'));
-  });
-
-  it('changes from day to day and comes from the pool', () => {
-    const poolIds = new Set(FACT_POOL.map((f) => f.id));
-    const ids = Array.from({ length: 31 }, (_, i) => getFactForDate(`2026-12-${String(i + 1).padStart(2, '0')}`).id);
-    for (const id of ids) expect(poolIds.has(id)).toBe(true);
-    expect(new Set(ids).size).toBeGreaterThan(20);
-  });
-
-  it('leans easy across a year', () => {
-    const counts: Record<string, number> = {};
-    for (let d = 0; d < 365; d++) {
-      const date = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10);
-      const level = getFactForDate(date).level;
-      counts[level] = (counts[level] ?? 0) + 1;
-    }
-    expect(counts.easy).toBeGreaterThan(counts.hard ?? 0);
-    expect(counts.easy).toBeGreaterThan(100);
-  });
-
-  it('shuffles the options but keeps the answer pointing at the right one', () => {
-    for (let d = 1; d <= 28; d++) {
-      const date = `2027-02-${String(d).padStart(2, '0')}`;
-      const view = getDailyFact(date);
-      const correct = getFactContent(getFactForDate(date)).options[0];
-      expect(view.options[view.answerIndex]).toBe(correct);
-    }
-  });
-});
 
 describe('getFactContent', () => {
   const fact = FACT_POOL.find((f) => f.c) ?? FACT_POOL[0];
@@ -86,7 +49,6 @@ describe('GeoFacts browse', () => {
 
   it('has one card per curated fact, each with text and a known category', () => {
     expect(facts.length).toBe(FACT_POOL.length);
-    expect(getGeoFactCount()).toBe(facts.length);
     for (const f of facts) {
       expect(FACT_CATEGORIES).toContain(f.category);
       expect(FACT_LEVELS).toContain(f.level);

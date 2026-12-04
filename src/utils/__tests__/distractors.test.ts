@@ -5,7 +5,6 @@ jest.mock('../config', () => ({
   MS_PER_DAY: 86400000,
   MASTERED_STREAK: 3,
   UNLOCK_THRESHOLD: 3,
-  MAX_GAME_HISTORY: 50,
   MAX_CHALLENGE_HISTORY: 20,
   DAILY_LEADERBOARD_MAX_AGE_DAYS: 30,
   DAILY_QUESTION_COUNT: 10,
@@ -14,7 +13,7 @@ jest.mock('../config', () => ({
   STANDARD_CHOICE_COUNT: 4,
   APP_DOMAIN: 'flagthat.test',
 }));
-jest.mock('../../types', () => ({ BASELINE_REGIONS: [] }));
+jest.mock('../../types', () => ({ REGION_IDS: [] }));
 jest.mock('../../data', () => ({ getFlagsForCategory: jest.fn(), getAllFlags: jest.fn() }));
 jest.mock('../../data/countryAliases', () => ({ countryAliases: {}, twinPairs: {} }));
 jest.mock('../../data/countryNames', () => ({ translateName: (s: string) => s }));

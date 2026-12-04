@@ -199,11 +199,9 @@
         <strong>Live games</strong> - when you create or join a live game, the app connects to
         <strong>Supabase</strong> (supabase.com), which runs our game server. It carries, to the
         other players in that game only: the display name you type, a random player id made on
-        your device (not linked to you), and your answers and answer times. When a game ends, its
-        final scores are saved: for each player, the display name, the random player id, points,
-        place, how many flags they got right, and their average answer times. These are used only
-        to show the friends board on the Stats screen. Reset all data in Settings deletes your scores.
-        Individual answers are not saved. Like any web request, the connection includes your
+        your device (not linked to you), and your answers and answer times. Nothing from a live
+        game is saved once it ends. Earlier versions of the app saved each game's final scores for
+        a friends board; Reset all data in Settings deletes any of those. Like any web request, the connection includes your
         IP address. See <a href="https://supabase.com/privacy">Supabase's privacy policy</a>.
       </p>
       <p>
@@ -274,8 +272,7 @@
     <p>
       Your progress is stored on your device using standard platform storage. Everything sent
       to the server travels over an encrypted connection (HTTPS/WSS). The server's tables can
-      only be reached through a few fixed functions. Live game
-      scores are read only through the friends board, by a player who was in those games. A
+      only be reached through a few fixed functions. A
       challenge's scores are read by anyone with its link. Today's board shows its top ten to
       anyone who plays the Daily Challenge that day.
     </p>
@@ -286,7 +283,7 @@
     </p>
     <ul>
       <li><strong>View your data</strong> - visit the Stats screen in the app</li>
-      <li><strong>Delete your data</strong> - use Reset all data on the Settings screen. It clears your device and deletes your saved live game scores, the challenges you sent, your plays of other challenges, and your Daily Challenge posts. Clearing the app's storage in your device settings clears the device only; to have server data deleted after that, contact us.</li>
+      <li><strong>Delete your data</strong> - use Reset all data on the Settings screen. It clears your device and deletes any live game scores an earlier version saved, the challenges you sent, your plays of other challenges, and your Daily Challenge posts. Clearing the app's storage in your device settings clears the device only; to have server data deleted after that, contact us.</li>
       <li><strong>Export your data</strong> - not supported. There is no account, so there is nothing to export beyond what the Stats screen shows</li>
     </ul>
 

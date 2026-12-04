@@ -18,7 +18,6 @@ export const MASTERED_STREAK = 3;
 /** Each stretch this long without a right answer takes a flag down one level (3 known, 0 forgotten). */
 export const FADE_STEP_MS = 14 * 24 * 60 * 60 * 1000;
 export const UNLOCK_THRESHOLD = 3;
-export const MAX_GAME_HISTORY = 50;
 export const MAX_CHALLENGE_HISTORY = 10;
 
 // ---- Challenge constants ----

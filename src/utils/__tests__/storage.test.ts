@@ -9,18 +9,17 @@ jest.mock('../config', () => ({
   MS_PER_DAY: 86400000,
   MASTERED_STREAK: 5,
   UNLOCK_THRESHOLD: 0.8,
-  MAX_GAME_HISTORY: 50,
   MAX_CHALLENGE_HISTORY: 20,
   DAILY_LEADERBOARD_MAX_AGE_DAYS: 30,
 }));
 
 jest.mock('../../types', () => ({
-  BASELINE_REGIONS: [],
+  REGION_IDS: [],
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  getDayStreakInfo, trimDayGameCounts, getDayGameCounts, addGameHistoryEntry, addChallengeToHistory, getChallengeHistory,
+  getDayStreakInfo, addChallengeToHistory, getChallengeHistory,
   ChallengeHistoryEntry, addPendingChallengePlay, getPendingChallengePlays, removePendingChallengePlay,
   recordGameForProgression, saveSkillLevel, getSkillLevel, getDailyLogScores, sortLeaderboard,
 } from '../storage';
@@ -126,27 +125,6 @@ describe('getDayStreakInfo', () => {
     const info = await getDayStreakInfo();
     // Even around DST, the T00:00:00 approach should give diffDays = 1
     expect(info.current).toBe(2);
-  });
-});
-
-describe('games per day', () => {
-  it('drops days older than sixty', () => {
-    const today = new OriginalDate('2026-12-04T12:00:00');
-    expect(trimDayGameCounts({ '2026-12-04': 3, '2026-10-05': 1, '2026-10-04': 2, '2026-09-01': 9 }, today))
-      .toEqual({ '2026-12-04': 3, '2026-10-05': 1 });
-  });
-
-  it('counts every game, past the history cap', async () => {
-    for (let i = 0; i < 60; i++) await addGameHistoryEntry(100, 'easy');
-    const counts = await getDayGameCounts();
-    expect(Object.values(counts)).toEqual([60]);
-  });
-
-  it('starts from the game history the first time', async () => {
-    await AsyncStorage.setItem('@flagsareus_game_history', JSON.stringify([{ accuracy: 50, mode: 'easy', date: '2099-01-01' }]));
-    await addGameHistoryEntry(100, 'easy');
-    const counts = await getDayGameCounts();
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(2);
   });
 });
 

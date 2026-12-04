@@ -441,21 +441,11 @@ const createStyles = (colors: ThemeColors) => {
     alignItems: 'center',
     paddingTop: spacing.xl,
   },
-  iconCircle: {
-    marginBottom: spacing.lg,
-  },
   title: {
     ...typography.title,
     color: colors.ink,
     textAlign: 'center',
     marginBottom: spacing.sm,
-  },
-  subtitle: {
-    ...typography.body,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.xl,
-    paddingHorizontal: spacing.md,
   },
   codeInput: {
     width: '100%',
@@ -472,12 +462,6 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.micro,
     color: colors.errorText,
     marginTop: spacing.sm,
-    textAlign: 'center',
-  },
-  hint: {
-    ...typography.micro,
-    color: colors.textTertiary,
-    marginTop: spacing.md,
     textAlign: 'center',
   },
 
@@ -651,12 +635,6 @@ const createStyles = (colors: ThemeColors) => {
   },
   startButtonText: {
     ...btn.primaryText,
-  },
-  haveCode: {
-    ...typography.heading,
-    color: colors.text,
-    marginTop: spacing.xl,
-    marginBottom: spacing.xs,
   },
   playButton: {
     ...btn.primary,

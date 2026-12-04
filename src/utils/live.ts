@@ -1,4 +1,4 @@
-import { GameConfig, BASELINE_REGIONS } from '../types';
+import { GameConfig, REGION_IDS } from '../types';
 import { COUNT_IN_SECONDS } from './config';
 import { generateQuestions, shuffleArray } from './gameEngine';
 import { getFlagById, getFlagByName, getAllFlags } from '../data';
@@ -153,7 +153,7 @@ function dealNeighbors(count: number, category: GameConfig['category'] = 'all'):
     const country = byId.get(id)!;
     const borders = new Set(countryNeighbors[id] ?? []);
     const answer = byId.get(shuffleArray([...borders].filter((n) => byId.has(n)))[0])!;
-    const region = BASELINE_REGIONS.find((r) => country.tags.includes(r));
+    const region = REGION_IDS.find((r) => country.tags.includes(r));
     const notBorders = all.filter((f) => f.id !== id && !borders.has(f.id));
     const near = shuffleArray(notBorders.filter((f) => !!region && f.tags.includes(region)));
     const far = shuffleArray(notBorders.filter((f) => !(region && f.tags.includes(region))));

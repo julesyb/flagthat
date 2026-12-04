@@ -5,7 +5,7 @@ import { fontFamily, fontSize, spacing, borderRadius, typography, ThemeColors } 
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { getFactCard, pickFreshFact, DailyFactView, FACT_POOL } from '../data/facts';
+import { getFactCard, pickFreshFact, FactCardView, FACT_POOL } from '../data/facts';
 import { getSeenFacts, saveSeenFacts } from '../utils/storage';
 import { GlobeIcon, CheckIcon, ChevronRightIcon } from './Icons';
 import { buildButtons } from '../utils/theme';
@@ -22,7 +22,7 @@ export default function FactOfDay({ onMore }: { onMore?: () => void }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   // Home remounts the card each time it comes into view, so each visit draws a new fact
-  const [fact, setFact] = useState<DailyFactView | null>(null);
+  const [fact, setFact] = useState<FactCardView | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const optAnims = useRef([0, 1, 2, 3].map(() => new Animated.Value(0))).current;
 

@@ -1,6 +1,6 @@
 import { APP_URL } from './config';
 import { getFlagById } from '../data';
-import { BASELINE_REGIONS } from '../types';
+import { REGION_IDS } from '../types';
 
 /**
  * Web URLs and app links for every screen. Params that are objects (a round,
@@ -63,7 +63,7 @@ export const linking = {
       Stats: { path: 'stats' },
       Settings: { path: 'settings' },
       Browse: { path: 'browse' },
-      Atlas: { path: 'atlas', parse: { region: (r: string) => ((BASELINE_REGIONS as string[]).includes(r) ? r : undefined) } },
+      Atlas: { path: 'atlas', parse: { region: (r: string) => ((REGION_IDS as string[]).includes(r) ? r : undefined) } },
       // A bad id comes back as nothing; the page then only offers the way back
       Country: { path: 'country/:id', parse: { id: (id: string) => (getFlagById(id) ? id : '') } },
       // A round's results can't live in a URL: a refreshed Results page goes Home

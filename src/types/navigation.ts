@@ -24,7 +24,7 @@ export type RootStackParamList = {
   Stats: { highlightChallenge?: string } | undefined;
   Settings: undefined;
   Browse: { region?: string } | undefined;
-  Atlas: { region?: import('./index').BaselineRegionId } | undefined;
+  Atlas: { region?: import('./index').RegionId } | undefined;
   /** One country's profile: capital, people, cities, neighbours and facts. */
   Country: { id: string };
   JoinChallenge: { code?: string } | undefined;

@@ -20,7 +20,6 @@ import {
   LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
-import { recordLiveGame } from '../utils/liveStats';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import ScreenContainer from '../components/ScreenContainer';
 import PressableScale from '../components/PressableScale';
@@ -131,16 +130,6 @@ export default function LiveScreen({ navigation, route }: Props) {
     if (phase && (phase.kind === 'question' || phase.kind === 'race') && canAnswer) pick(index, choice, phase.msIn);
   };
 
-  // Each finished round is saved once for the friends board (every phone sends; the first is kept)
-  const saved = useRef<string | null>(null);
-  useEffect(() => {
-    if (!round || phase?.kind !== 'done' || saved.current === round.id) return;
-    saved.current = round.id;
-    const rows = finalRows(round);
-    // A race counts the flags anyone reached, not the whole deck
-    const count = round.raceMs ? Math.max(1, ...rows.map((r) => r.answered)) : round.questions.length;
-    if (playerId) recordLiveGame(round.id, pin, count, rows, playerId).catch(() => {});
-  }, [phase?.kind, round, players, answers, pin, playerId]);
 
   // Host: once everyone in the room has answered, reveal now instead of waiting out the clock
   const currentIndex = phase?.kind === 'question' ? phase.index : -1;
