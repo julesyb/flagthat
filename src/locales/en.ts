@@ -487,6 +487,7 @@ const en = {
     tie: 'Tie',
     previewMode: 'Mode',
     playName: 'Play {name}',
+    dare: 'Challenge',
     challengeBack: 'Challenge back',
     sendResultsBack: 'Send results back',
     sendResultsBackDesc: 'Let them see how you did',

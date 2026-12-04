@@ -636,6 +636,7 @@ const de: DeepPartial<TranslationStrings> = {
     shareCardAvg: '{time}s Durchschnitt',
     shareCardCta: 'Kannst du {name} schlagen?',
     playName: 'Gegen {name} spielen',
+    dare: 'Herausfordern',
     challengeBack: 'Revanche',
     sendResultsBack: 'Ergebnisse senden',
     sendResultsBackDesc: 'Zeig ihnen, wie du abgeschnitten hast',

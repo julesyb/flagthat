@@ -217,7 +217,7 @@ Live play with friends needs two players. To try it with one device:
 2. Open the link shown with Invite (https://flagthat.app/l/ followed by the PIN) in Safari on any device or computer, and type a second name.
 3. Back in the app, tap Start. Everyone answers the same flags at once; the answer shows when the timer ends or when everyone has answered.
 
-Challenge links (https://flagthat.app/c/...) open a friend challenge: finish any solo round (Single player) and tap Invite or Copy link on Results to get one. The link opens the same round for the friend, and both see everyone's scores.
+Challenge links (https://flagthat.app/c/...) open a friend challenge: finish any solo round (Single player) and tap Challenge or Copy link on Results to get one. The link opens the same round for the friend, and both see everyone's scores.
 
 Notifications are optional. The app only asks for permission if the player turns on the daily reminder in Settings, or accepts the one-time reminder offer after a good round.
 

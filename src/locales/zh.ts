@@ -635,6 +635,7 @@ const zh: DeepPartial<TranslationStrings> = {
     shareCardAvg: '{time}s \u5e73\u5747',
     shareCardCta: '\u4f60\u80fd\u6253\u8d25 {name} \u5417\uff1f',
     playName: '\u6311\u6218 {name}',
+    dare: '挑战好友',
     challengeBack: '\u53cd\u51fb\u6311\u6218',
     sendResultsBack: '发送结果',
     sendResultsBackDesc: '让他们看看你的成绩',

@@ -305,7 +305,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
     }
   }, [isDaily]);
 
-  // Invite opens the share sheet; Copy link puts the same link on the clipboard
+  // Challenge opens the share sheet; Copy link puts the same link on the clipboard
   const doShareChallenge = async (name: string, how: 'share' | 'copy' = 'share') => {
     // Flag Impostor: all three real flags of each round (kept as the options), plus the seed for the fakes
     const flagIds = config.mode === 'impostor'
@@ -923,11 +923,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
             </View>
           )}
           {!isBaseline && sendsChallenge && (
-            // The same two words as the live room: Invite opens the share sheet, Copy link copies it.
-            // Started from Challenge a friend, sending it is the point, so Invite is the amber one
+            // Challenge opens the share sheet with the challenge message, Copy link copies the link (as in the live room).
+            // Started from Challenge a friend, sending it is the point, so Challenge is the amber one
             <View style={styles.buttonRow}>
-              <PressableScale style={[config.hostChallenge ? styles.primaryButton : styles.secondaryButton, styles.buttonHalf]} onPress={() => handleChallengeTap('share')} accessibilityRole="button" accessibilityLabel={t('live.invite')}>
-                <Text style={config.hostChallenge ? styles.primaryButtonText : styles.secondaryButtonText}>{t('live.invite')}</Text>
+              <PressableScale style={[config.hostChallenge ? styles.primaryButton : styles.secondaryButton, styles.buttonHalf]} onPress={() => handleChallengeTap('share')} accessibilityRole="button" accessibilityLabel={t('challenge.dare')}>
+                <Text style={config.hostChallenge ? styles.primaryButtonText : styles.secondaryButtonText}>{t('challenge.dare')}</Text>
               </PressableScale>
               <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={() => handleChallengeTap('copy')} accessibilityRole="button" accessibilityLabel={copyLabel}>
                 <Text style={styles.secondaryButtonText}>{copyLabel}</Text>

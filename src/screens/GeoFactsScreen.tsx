@@ -364,7 +364,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     }
   };
 
-  // Invite opens the share sheet; Copy link puts the same link on the clipboard
+  // Challenge opens the share sheet; Copy link puts the same link on the clipboard
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -467,16 +467,16 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
               placeholderTextColor={colors.textTertiary}
               accessibilityLabel={t('live.yourName')}
             />
-            {/* The same two words as the live room */}
+            {/* Challenge shares the message, Copy link copies the link */}
             <View style={styles.btnRow}>
               <PressableScale
                 style={[styles.primaryBtn, styles.btnHalf, !name.trim() && styles.primaryBtnOff]}
                 disabled={!name.trim()}
                 onPress={() => sendChallenge('share')}
                 accessibilityRole="button"
-                accessibilityLabel={t('live.invite')}
+                accessibilityLabel={t('challenge.dare')}
               >
-                <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('live.invite')}</Text>
+                <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.dare')}</Text>
               </PressableScale>
               <PressableScale
                 style={[styles.secondaryBtn, styles.btnHalf, !name.trim() && styles.primaryBtnOff]}
