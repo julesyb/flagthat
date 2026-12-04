@@ -38,6 +38,7 @@ import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
+import * as Clipboard from 'expo-clipboard';
 import CountUpText from '../components/CountUpText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
@@ -304,7 +305,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
     }
   }, [isDaily]);
 
-  const doShareChallenge = async (name: string) => {
+  // Invite opens the share sheet; Copy link puts the same link on the clipboard
+  const doShareChallenge = async (name: string, how: 'share' | 'copy' = 'share') => {
     // Flag Impostor: all three real flags of each round (kept as the options), plus the seed for the fakes
     const flagIds = config.mode === 'impostor'
       ? results.flatMap((r) => r.question.options.map((name) => getFlagByName(name)?.id ?? ''))
@@ -375,8 +377,24 @@ export default function ResultsScreen({ route, navigation }: Props) {
       myResults: hostResults.map((r) => r.correct),
       ...(serverCode && { server: true }),
     }, replaces);
+    if (how === 'copy') {
+      try {
+        await Clipboard.setStringAsync(link);
+        setCopied(true);
+      } catch { /* nothing copied, the button stays as it was */ }
+      return;
+    }
     await shareMessage(message);
   };
+
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(id);
+  }, [copied]);
+  // Which button asked for a name first, so the name box goes on to do that
+  const pendingHowRef = useRef<'share' | 'copy'>('share');
 
   const handleChallengeShare = async () => {
     if (challengeName.trim().length === 0) return;
@@ -384,14 +402,15 @@ export default function ResultsScreen({ route, navigation }: Props) {
     setShowChallengeModal(false);
     hapticTap();
     saveChallengeName(challengeName.trim());
-    await doShareChallenge(challengeName.trim());
+    await doShareChallenge(challengeName.trim(), pendingHowRef.current);
   };
 
-  const handleChallengeTap = () => {
+  const handleChallengeTap = (how: 'share' | 'copy' = 'share') => {
     hapticTap();
+    pendingHowRef.current = how;
     if (challengeName.trim().length > 0) {
       // Name already saved, share directly
-      doShareChallenge(challengeName.trim());
+      doShareChallenge(challengeName.trim(), how);
     } else {
       // Need name first
       setShowChallengeModal(true);
@@ -571,9 +590,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   const modeLabel = t(modeLabelKey(config.mode));
   const sendsChallenge = canChallenge && !reviewOnly;
-  const shareLabel = sendsChallenge ? t('challenge.seeFriend') : t('common.share');
-  // "See how a friend does" is too long to share a row: the two buttons stack
-  const stackButtons = sendsChallenge && !config.hostChallenge;
+  const copyLabel = copied ? t('common.linkCopied') : t('common.copyLink');
 
   // One Share: where the round can be played by a friend, it sends the
   // challenge link (same flags, scores compared); otherwise just the result.
@@ -891,29 +908,38 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Animated.View>
         )}
         {!isDaily && !isChallenge && (
-        <Animated.View style={[styles.buttonRow, stackButtons && styles.buttonStack, { opacity: restFade }]}>
-          {config.hostChallenge ? (
-            <>
-              {/* Started from Challenge a friend: sending it is the point */}
-              <PressableScale style={[styles.primaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('challenge.sendChallenge')}>
-                <Text style={styles.primaryButtonText}>{t('challenge.sendChallenge')}</Text>
+        <Animated.View style={{ opacity: restFade }}>
+          {!config.hostChallenge && (
+            // New round leads; the friend buttons sit under it
+            <View style={styles.buttonRow}>
+              <PressableScale style={[styles.primaryButton, styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
+                <Text style={styles.primaryButtonText}>{playCtaText}</Text>
               </PressableScale>
+              {!isBaseline && !sendsChallenge && (
+                <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('common.share')}>
+                  <Text style={styles.secondaryButtonText}>{t('common.share')}</Text>
+                </PressableScale>
+              )}
+            </View>
+          )}
+          {!isBaseline && sendsChallenge && (
+            // The same two words as the live room: Invite opens the share sheet, Copy link copies it.
+            // Started from Challenge a friend, sending it is the point, so Invite is the amber one
+            <View style={styles.buttonRow}>
+              <PressableScale style={[config.hostChallenge ? styles.primaryButton : styles.secondaryButton, styles.buttonHalf]} onPress={() => handleChallengeTap('share')} accessibilityRole="button" accessibilityLabel={t('live.invite')}>
+                <Text style={config.hostChallenge ? styles.primaryButtonText : styles.secondaryButtonText}>{t('live.invite')}</Text>
+              </PressableScale>
+              <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={() => handleChallengeTap('copy')} accessibilityRole="button" accessibilityLabel={copyLabel}>
+                <Text style={styles.secondaryButtonText}>{copyLabel}</Text>
+              </PressableScale>
+            </View>
+          )}
+          {config.hostChallenge && (
+            <View style={styles.buttonRow}>
               <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={t('results.playAgain')}>
                 <Text style={styles.secondaryButtonText}>{t('results.playAgain')}</Text>
               </PressableScale>
-            </>
-          ) : (
-            <>
-              <PressableScale style={[styles.primaryButton, !isBaseline && !stackButtons && styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
-                <Text style={styles.primaryButtonText}>{playCtaText}</Text>
-              </PressableScale>
-              {!isBaseline && (
-                // Where a friend can play the same round, sharing is a challenge: can they beat you?
-                <PressableScale style={[styles.secondaryButton, !stackButtons && styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={shareLabel}>
-                  <Text style={styles.secondaryButtonText}>{shareLabel}</Text>
-                </PressableScale>
-              )}
-            </>
+            </View>
           )}
         </Animated.View>
         )}
