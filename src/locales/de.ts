@@ -240,7 +240,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Dein Fortschritt bleibt auf diesem Gerät. Nur Ergebnisse von Live-Spielen werden online gespeichert. Zurücksetzen löscht beides.',
+    dataLocal: 'Dein Fortschritt bleibt auf diesem Gerät. Nur Live-Spiele, Herausforderungen und gepostete Ergebnisse werden online gespeichert. Zurücksetzen löscht beides.',
     title: 'Einstellungen',
     subtitle: 'Passe dein Erlebnis an',
     appearance: 'Erscheinungsbild',
@@ -654,6 +654,13 @@ const de: DeepPartial<TranslationStrings> = {
     codeCopied: 'Kopiert',
     alreadyPlayed: 'Bereits gespielt',
     yourPreviousScore: 'Du hattest {correct}/{total}',
+    everyone: 'Alle, die gespielt haben',
+    notFound: 'Keine Herausforderung mit diesem Code.',
+    offline: 'Die Herausforderung lädt nicht. Prüfe deine Verbindung.',
+    waitingFriend: 'Wartet auf Freunde',
+    playedCount: '{count} haben gespielt',
+    send: 'Senden',
+    questionN: 'Frage {n}',
   },
   a11y: {
     opensStats: '\u00d6ffnet deine Statistiken',

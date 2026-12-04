@@ -10,7 +10,7 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId } from '../utils/storage';
 import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -27,6 +27,7 @@ import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
 import { computeLevelProgress } from '../utils/levels';
+import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard from '../components/DailyLeaderboard';
@@ -111,7 +112,7 @@ async function persistGameData(
     }
   }
   if (isChallenge && challenge && playerName) {
-    const shortCode = generateShortCode(challenge);
+    const shortCode = challenge.serverCode ?? generateShortCode(challenge);
     const hostScore = challenge.hostResults.filter((r) => r.correct).length;
     await addChallengeToHistory({
       shortCode,
@@ -126,6 +127,7 @@ async function persistGameData(
       fullCode: encodeChallenge(challenge) || '',
       myResults: results.map((r) => r.correct),
       opponentResults: challenge.hostResults.map((r) => r.correct),
+      ...(challenge.serverCode && { server: true }),
     });
   }
   return skillUp;
@@ -235,6 +237,28 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Challenge modal state
   const [showChallengeModal, setShowChallengeModal] = useState(false);
+  // One server challenge per round, however many times it is sent
+  const sendingRef = useRef(false);
+  const sentCodeRef = useRef<string | null>(null);
+  // A server challenge: everyone who played it, once this play is saved
+  const serverCode = isChallenge ? challenge?.serverCode : undefined;
+  const [challengeBoard, setChallengeBoard] = useState<ChallengePlay[] | null>(null);
+  useEffect(() => {
+    if (!serverCode || !challenge || !playerName) return;
+    let live = true;
+    (async () => {
+      const playerId = await getPlayerId();
+      if (!reviewOnly) {
+        // Questions never reached count as missed, so the play is out of the whole round
+        const played = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
+        const missing = Math.max(0, challengeLength(challenge) - played.length);
+        await postChallengePlay(serverCode, playerId, { name: playerName, results: [...played, ...Array.from({ length: missing }, () => ({ correct: false, timeMs: 0 }))] });
+      }
+      const boards = await fetchChallengeBoards([serverCode], playerId);
+      if (live) setChallengeBoard(boards.get(serverCode) ?? []);
+    })().catch(() => {});
+    return () => { live = false; };
+  }, [serverCode]);
   const [challengeName, setChallengeName] = useState('');
 
   // Load saved challenge name + daily leaderboard
@@ -281,8 +305,20 @@ export default function ResultsScreen({ route, navigation }: Props) {
       }
       return;
     }
-    const shortCode = generateShortCode(challengeData);
-    const link = `${APP_URL}/c/${code}`;
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    // Saved on the server the link is six letters and the sender sees everyone
+    // who plays; offline it carries the whole round as before
+    let serverCode = sentCodeRef.current;
+    if (!serverCode) {
+      try {
+        serverCode = await createServerChallenge(await getPlayerId(), code, { name, results: hostResults });
+        sentCodeRef.current = serverCode;
+      } catch { /* offline: send the long link */ }
+    }
+    sendingRef.current = false;
+    const shortCode = serverCode ?? generateShortCode(challengeData);
+    const link = `${APP_URL}/c/${serverCode ?? code}`;
     const message = generateChallengeShareCard(
       hostResults,
       name,
@@ -301,6 +337,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       direction: 'sent',
       fullCode: code,
       myResults: hostResults.map((r) => r.correct),
+      ...(serverCode && { server: true }),
     });
     await shareMessage(message);
   };
@@ -698,6 +735,18 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* ── SEND RESULTS BACK (for received challenges — shown first) ── */}
         {isChallenge && challenge && playerName && !reviewOnly && (
           <Animated.View style={{ opacity: scoreFade }}>
+            {serverCode ? (
+              // Saved on the server: the sender already sees this play, so show everyone's
+              challengeBoard && challengeBoard.length > 1 && (
+                <View style={styles.challengeBoard}>
+                  <DailyLeaderboard
+                    title={t('challenge.everyone')}
+                    total={challengeLength(challenge)}
+                    entries={challengeBoard.map((p, i, all) => ({ name: p.isMe ? playerName : p.name, score: p.correct, totalTimeMs: p.timeMs, isMe: p.isMe, rank: placesOf(all)[i] }))}
+                  />
+                </View>
+              )
+            ) : (
             <PressableScale
               style={styles.challengeButton}
               onPress={() => { hapticTap(); doShareResponse(); }}
@@ -713,6 +762,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 <ChevronRightIcon size={14} color={colors.textTertiary} />
               </View>
             </PressableScale>
+            )}
             {/* Challenge Back as text link underneath */}
             {canChallenge && (
               <PressableScale
@@ -1230,6 +1280,9 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     borderRadius: 4,
   },
 
+  challengeBoard: {
+    marginBottom: spacing.md,
+  },
   // ── Challenge button
   challengeButton: {
     backgroundColor: colors.surface,

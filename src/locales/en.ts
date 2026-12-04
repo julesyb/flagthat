@@ -248,7 +248,7 @@ const en = {
 
   // ─── Settings Screen ────────────────────────────────────
   settings: {
-    dataLocal: 'Your progress stays on this device. Only live game scores are saved online. Reset clears both.',
+    dataLocal: 'Your progress stays on this device. Only live games, challenges and posted scores are saved online. Reset clears both.',
     title: 'Settings',
     subtitle: 'Customize your experience',
     skillLevel: 'Skill level',
@@ -505,6 +505,13 @@ const en = {
     codeCopied: 'Copied',
     alreadyPlayed: 'Already played',
     yourPreviousScore: 'You scored {correct}/{total}',
+    everyone: 'Everyone who played',
+    notFound: 'No challenge with that code.',
+    offline: "Can't reach the challenge. Check your connection.",
+    waitingFriend: 'Waiting for a friend',
+    playedCount: '{count} played',
+    send: 'Send',
+    questionN: 'Question {n}',
   },
 
   // ─── Notifications ─────────────────────────────────────

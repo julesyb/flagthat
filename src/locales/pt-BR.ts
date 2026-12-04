@@ -240,7 +240,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Seu progresso fica neste aparelho. Só as pontuações das partidas ao vivo ficam salvas online. Redefinir apaga tudo.',
+    dataLocal: 'Seu progresso fica neste aparelho. Só as partidas ao vivo, os desafios e as pontuações publicadas ficam salvos online. Redefinir apaga tudo.',
     title: 'Configurações',
     subtitle: 'Personalize sua experiência',
     appearance: 'Aparência',
@@ -654,6 +654,13 @@ const ptBR: DeepPartial<TranslationStrings> = {
     codeCopied: 'Copiado',
     alreadyPlayed: 'Já jogado',
     yourPreviousScore: 'Você fez {correct}/{total}',
+    everyone: 'Todos que jogaram',
+    notFound: 'Nenhum desafio com esse código.',
+    offline: 'Não foi possível carregar o desafio. Verifique sua conexão.',
+    waitingFriend: 'Esperando um amigo',
+    playedCount: '{count} jogaram',
+    send: 'Enviar',
+    questionN: 'Pergunta {n}',
   },
   a11y: {
     opensStats: 'Abre suas estat\u00edsticas',

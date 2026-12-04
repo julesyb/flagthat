@@ -240,7 +240,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: 'Ta progression reste sur cet appareil. Seuls les scores des parties en direct sont enregistrés en ligne. Réinitialiser efface tout.',
+    dataLocal: 'Ta progression reste sur cet appareil. Seuls les défis, les parties en direct et les scores publiés sont enregistrés en ligne. Réinitialiser efface tout.',
     title: 'Paramètres',
     subtitle: 'Personnalisez votre expérience',
     appearance: 'Apparence',
@@ -654,6 +654,13 @@ const fr: DeepPartial<TranslationStrings> = {
     codeCopied: 'Copi\u00e9',
     alreadyPlayed: 'Déjà joué',
     yourPreviousScore: 'Vous avez obtenu {correct}/{total}',
+    everyone: 'Tous les joueurs',
+    notFound: 'Aucun défi avec ce code.',
+    offline: 'Impossible de charger le défi. Vérifie ta connexion.',
+    waitingFriend: "En attente d'un ami",
+    playedCount: '{count} joueurs',
+    send: 'Envoyer',
+    questionN: 'Question {n}',
   },
   a11y: {
     opensStats: 'Ouvre vos statistiques',

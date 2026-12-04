@@ -9,7 +9,7 @@ import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry } from '../utils/storage';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId } from '../utils/storage';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
@@ -25,7 +25,8 @@ import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
 import FriendsBoard from '../components/FriendsBoard';
-import { ChallengeDetailModal, ChallengeDisplayRow } from '../components/StatsModals';
+import { ChallengeDetailModal, ChallengeDisplayRow, challengePlayers } from '../components/StatsModals';
+import { fetchChallengeBoards, ChallengePlay } from '../utils/challengeServer';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -91,6 +92,8 @@ export default function StatsScreen() {
 
   const [data, setData] = useState<StatsData | null>(null);
   const [selectedChallenge, setSelectedChallenge] = useState<ChallengeDisplayRow | null>(null);
+  // Everyone who played each server challenge, by code
+  const [boards, setBoards] = useState<Map<string, ChallengePlay[]>>(new Map());
 
   // ── Animation values ──
   const hasAnimated = useRef(false);
@@ -118,6 +121,14 @@ export default function StatsScreen() {
         if (cancelled) return;
 
         setData(loaded);
+
+        const codes = loaded.challengeHistory.filter((h) => h.server).map((h) => h.shortCode);
+        if (codes.length > 0) {
+          getPlayerId()
+            .then((id) => fetchChallengeBoards(codes, id))
+            .then((b) => { if (!cancelled) setBoards(b); })
+            .catch(() => { /* offline: what this phone saved still shows */ });
+        }
 
         const acc = loaded.stats.totalAnswered > 0
           ? Math.round((loaded.stats.totalCorrect / loaded.stats.totalAnswered) * 100) : 0;
@@ -292,6 +303,13 @@ export default function StatsScreen() {
   const displayChallenges = useMemo(() => {
     const rows: ChallengeDisplayRow[] = [];
     for (const ch of challengeHistory) {
+      // Server challenges are one row with everyone on it; the best other player leads
+      const players = ch.server ? boards.get(ch.shortCode) : undefined;
+      if (players) {
+        const top = players.find((p) => !p.isMe);
+        rows.push({ ...ch, players, displayOpponentName: top?.name ?? null, displayOpponentScore: top?.correct ?? null, displayOpponentResults: top?.results ?? undefined });
+        continue;
+      }
       const opps = ch.opponents && ch.opponents.length > 0 ? ch.opponents : [];
       if (ch.direction === 'sent' && opps.length > 0) {
         for (const opp of opps) {
@@ -302,7 +320,7 @@ export default function StatsScreen() {
       }
     }
     return rows;
-  }, [data]);
+  }, [data, boards]);
 
   // ── Loading gate: single check, all hooks above ──
   if (!data) {
@@ -528,6 +546,11 @@ export default function StatsScreen() {
               {displayChallenges.map((ch, i) => {
                 const hasOpponent = ch.displayOpponentName !== null && ch.displayOpponentScore !== null;
                 const won = hasOpponent && ch.myScore > ch.displayOpponentScore!;
+                const playerCount = ch.players ? ch.players.length : challengePlayers(ch).length;
+                // Who it was against: one friend by name, more as a count, nobody yet as waiting
+                const against = !hasOpponent ? t('challenge.waitingFriend')
+                  : playerCount > 2 ? t('challenge.playedCount', { count: playerCount })
+                  : `${t('common.vs')} ${ch.displayOpponentName}`;
                 const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                 return (
                   <PressableScale
@@ -538,10 +561,10 @@ export default function StatsScreen() {
                     <IconTile size="sm" muted={!won}>{(c, sz) => <UsersIcon size={sz} color={c} />}</IconTile>
                     <View style={styles.challengeContent}>
                       <View style={styles.challengeTopRow}>
-                        <Text style={styles.challengeCode}>{ch.shortCode}</Text>
+                        <Text style={styles.challengeCode}>{t(modeLabelKey(ch.mode))}</Text>
                         <Text style={styles.challengeDate}>{dateStr}</Text>
                       </View>
-                      <Text style={styles.challengeMode}>{t(modeLabelKey(ch.mode))}{hasOpponent ? ` - ${t('common.vs')} ${ch.displayOpponentName}` : ''}</Text>
+                      <Text style={styles.challengeMode}>{against}</Text>
                       <View style={styles.challengeScoreRow}>
                         <Text style={styles.challengeScoreLabel}>{t('challenge.you')}:</Text>
                         <Text style={[styles.challengeScore, won && { color: colors.accentText }]}>

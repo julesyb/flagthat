@@ -13,6 +13,8 @@ interface Props {
   title?: string;
   /** How many played, when there are more than the rows shown */
   count?: number;
+  /** Questions in the round (the Daily Challenge's ten unless given) */
+  total?: number;
 }
 
 /** A round's time: 57.9s, or 1:05 past a minute. */
@@ -26,7 +28,7 @@ export function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-export default function DailyLeaderboard({ entries, title, count }: Props) {
+export default function DailyLeaderboard({ entries, title, count, total: questions = DAILY_QUESTION_COUNT }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const ranked = entries.some((e) => e.rank !== undefined);
@@ -55,7 +57,7 @@ export default function DailyLeaderboard({ entries, title, count }: Props) {
               styles.row,
               entry.isMe && styles.rowMe,
             ]}
-            accessibilityLabel={t('daily.leaderboardEntry', { rank, name: entry.name, score: entry.score, total: DAILY_QUESTION_COUNT, time: formatTime(entry.totalTimeMs) })}
+            accessibilityLabel={t('daily.leaderboardEntry', { rank, name: entry.name, score: entry.score, total: questions, time: formatTime(entry.totalTimeMs) })}
           >
             <View style={[styles.rankBadge, isTopThree && styles.rankBadgeTop]}>
               {rank === 1 ? (
@@ -77,7 +79,7 @@ export default function DailyLeaderboard({ entries, title, count }: Props) {
             </View>
             <View style={styles.statsContainer}>
               <Text style={styles.score}>
-                {entry.score}/{DAILY_QUESTION_COUNT}
+                {entry.score}/{questions}
               </Text>
               <Text style={styles.time}>
                 {formatTime(entry.totalTimeMs)}

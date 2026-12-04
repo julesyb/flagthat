@@ -240,7 +240,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
-    dataLocal: '你的进度只保存在这台设备上。只有实时游戏的得分会保存在线上。重置会全部清除。',
+    dataLocal: '你的进度只保存在这台设备上。只有实时游戏、挑战和发布的得分会保存在线上。重置会全部清除。',
     title: '设置',
     subtitle: '自定义你的体验',
     appearance: '外观',
@@ -653,6 +653,13 @@ const zh: DeepPartial<TranslationStrings> = {
     codeCopied: '\u5df2\u590d\u5236',
     alreadyPlayed: '已经玩过',
     yourPreviousScore: '你的成绩: {correct}/{total}',
+    everyone: '所有玩过的人',
+    notFound: '没有这个代码的挑战。',
+    offline: '无法加载挑战，请检查网络连接。',
+    waitingFriend: '等待好友',
+    playedCount: '{count} 人玩过',
+    send: '发送',
+    questionN: '第 {n} 题',
   },
   a11y: {
     opensStats: '\u6253\u5f00\u4f60\u7684\u7edf\u8ba1\u6570\u636e',
