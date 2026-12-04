@@ -13,8 +13,6 @@ import { countryLargestCities } from '../data/countryLargestCities';
 import { countryPopulation, POPULATION_YEAR } from '../data/countryPopulation';
 import { countryNeighbors } from '../data/countryNeighbors';
 import { LANDLOCKED } from '../data/generatedQuestions';
-import { factsForCountry } from '../data/countryFacts';
-import { getFactContent } from '../data/facts';
 import { placeName } from '../data/placeNames';
 import { getFlagStats } from '../utils/storage';
 import { standings as getStandings } from '../utils/atlas';
@@ -32,8 +30,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Country'>;
 
 /**
  * Everything the app knows about one country, to study from: flag, map,
- * capital, population, largest cities, neighbours and every curated fact
- * that mentions it. Neighbours open their own page.
+ * capital, population, largest cities and neighbours. Neighbours open
+ * their own page.
  */
 export default function CountryScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
@@ -57,7 +55,6 @@ export default function CountryScreen({ navigation, route }: Props) {
   const population = countryPopulation[id];
   const cities = countryLargestCities[id] ?? [];
   const neighbours = (countryNeighbors[id] ?? []).filter((n) => getFlagById(n));
-  const facts = useMemo(() => (flag ? factsForCountry(id) : []).map((f) => ({ id: f.id, text: getFactContent(f).fact })), [flag, id]);
   if (!flag) {
     return (
       <SafeAreaView style={styles.container}>
@@ -149,17 +146,6 @@ export default function CountryScreen({ navigation, route }: Props) {
               )}
             </View>
 
-            {facts.length > 0 && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>{t('country.facts')}</Text>
-                {facts.map((f) => (
-                  <View key={f.id} style={styles.fact}>
-                    <Text style={styles.factText}>{f.text}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-
             {standingText && (
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>{t('country.progress')}</Text>
@@ -210,12 +196,4 @@ const createStyles = (colors: ThemeColors) =>
     rowFlag: { width: 36, aspectRatio: 3 / 2 },
     rowText: { ...typography.body, color: colors.text, flex: 1 },
     rowMeta: { ...typography.caption, color: colors.textSecondary },
-    fact: {
-      padding: spacing.md,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.line,
-      borderRadius: borderRadius.lg,
-    },
-    factText: { ...typography.body, color: colors.text },
   });

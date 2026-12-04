@@ -558,9 +558,8 @@ const en = {
     region: 'Region',
     landlocked: 'Landlocked',
     island: 'Island nation',
-    facts: 'Facts',
     progress: 'Your progress',
-    openHint: 'Shows the capital, people, cities and facts',
+    openHint: 'Shows the capital, people and cities',
   },
   atlas: {
     keepLearning: 'Keep learning',
