@@ -183,6 +183,10 @@ export function BrowseView({ colors }: { colors: ThemeColors }) {
         style={styles.list}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        // Only a few screens of facts (and their flags) stay drawn at a time
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={5}
         ListHeaderComponent={
           <>
             {/* One dropdown for the category, the count beside it */}
