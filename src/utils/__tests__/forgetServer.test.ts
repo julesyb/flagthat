@@ -9,25 +9,31 @@ const rpc = jest.fn();
 jest.mock('../supabase', () => ({ supabase: () => ({ rpc }) }));
 jest.mock('../i18n', () => ({ t: (k: string) => k }));
 
-import { forgetLivePlayer, hasPlayedLive } from '../liveStats';
+import { forgetServerData } from '../forgetServer';
+import { hasUsedChallengeServer } from '../challengeServer';
 
-const PLAYED = '@flagsareus_played_live';
+const USED = '@flagsareus_challenge_server';
 
 beforeEach(() => { store.clear(); rpc.mockReset(); });
 
-describe('forgetLivePlayer', () => {
+describe('forgetServerData', () => {
+  it('asks nothing of the server when this phone never used it', async () => {
+    await forgetServerData('p1');
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it('keeps the flags when the server call fails, so the next Reset asks again', async () => {
-    store.set(PLAYED, '1');
+    store.set(USED, '1');
     rpc.mockResolvedValue({ data: null, error: { message: 'offline' } });
-    await expect(forgetLivePlayer('p1')).rejects.toThrow('offline');
-    expect(await hasPlayedLive()).toBe(true);
+    await expect(forgetServerData('p1')).rejects.toThrow('offline');
+    expect(await hasUsedChallengeServer()).toBe(true);
   });
 
   it('clears the flags once the server forgot, sending the secret', async () => {
-    store.set(PLAYED, '1');
+    store.set(USED, '1');
     rpc.mockResolvedValue({ data: null, error: null });
-    await forgetLivePlayer('p1');
-    expect(await hasPlayedLive()).toBe(false);
+    await forgetServerData('p1');
+    expect(await hasUsedChallengeServer()).toBe(false);
     expect(rpc).toHaveBeenCalledWith('flagthat_forget', expect.objectContaining({ p_player_id: 'p1', p_secret: expect.any(String) }));
   });
 });

@@ -7,7 +7,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, buildButtons } from '../utils/theme';
 import { confirmAction, showNotice } from '../utils/confirm';
-import { forgetLivePlayer } from '../utils/liveStats';
+import { forgetServerData } from '../utils/forgetServer';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId } from '../utils/storage';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
@@ -133,7 +133,7 @@ export default function SettingsScreen() {
   // Offline: local data still goes, and the next Reset asks the server again
   const resetEverything = async () => {
     let serverDone = true;
-    try { await forgetLivePlayer(await getPlayerId()); } catch { serverDone = false; }
+    try { await forgetServerData(await getPlayerId()); } catch { serverDone = false; }
     await resetStats();
     if (!serverDone) showNotice(t('settings.resetOfflineTitle'), t('settings.resetOfflineMsg'));
   };

@@ -23,6 +23,8 @@ const CHALLENGE_HISTORY_KEY = '@flagsareus_challenge_history';
 const REGION_SCORES_KEY = '@flagsareus_region_scores';
 // Player levels are gone; the key stays so Reset data still clears what older builds saved
 const LEVEL_KEY = '@flagsareus_level';
+// Older builds set this after a live game; nothing reads it now
+const LEGACY_PLAYED_LIVE_KEY = '@flagsareus_played_live';
 const DAILY_LEADERBOARD_KEY = '@flagsareus_daily_leaderboard';
 // Skill level is gone (difficulty is picked per game); the keys stay so Reset data clears them
 const SKILL_LEVEL_KEY = '@flagsareus_skill_level';
@@ -180,6 +182,7 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(PERFECT_STREAK_KEY);
     await AsyncStorage.removeItem(DAY_GAME_COUNTS_KEY);
     await AsyncStorage.removeItem(PENDING_CHALLENGE_PLAYS_KEY);
+    await AsyncStorage.removeItem(LEGACY_PLAYED_LIVE_KEY);
     // Kept: which flags were shown lately and today's answered fact, so a fresh
     // start carries on with new flags instead of the same opening questions
     cachedFlagStats = {};
