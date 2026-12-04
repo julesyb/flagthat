@@ -17,8 +17,9 @@ interface Props {
   total?: number;
 }
 
-/** A round's time: 57.9s (57.9秒 in Chinese), or 1:05 past a minute. */
+/** A round's time: 57.9s (57.9秒 in Chinese), or 1:05 past a minute. A day from before times were kept shows "-". */
 export function formatTime(ms: number): string {
+  if (!(ms > 0)) return '-';
   const totalSeconds = ms / 1000;
   if (totalSeconds < 60) {
     return `${Math.round(totalSeconds * 10) / 10}${t('common.secondsAbbr')}`;

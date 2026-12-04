@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, buildButtons } from '../utils/theme';
-import { confirmAction } from '../utils/confirm';
+import { confirmAction, showNotice } from '../utils/confirm';
 import { forgetLivePlayer } from '../utils/liveStats';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
@@ -137,9 +137,12 @@ export default function SettingsScreen() {
   const currentLocaleName = SUPPORTED_LOCALES.find((l) => l.code === getLocale())?.name ?? 'English';
 
   // Reset also takes this player out of saved live games on the server
+  // Offline: local data still goes, and the next Reset asks the server again
   const resetEverything = async () => {
-    try { await forgetLivePlayer(await getPlayerId()); } catch { /* offline: local data still goes */ }
+    let serverDone = true;
+    try { await forgetLivePlayer(await getPlayerId()); } catch { serverDone = false; }
     await resetStats();
+    if (!serverDone) showNotice(t('settings.resetOfflineTitle'), t('settings.resetOfflineMsg'));
   };
 
   const handleReset = async () => {

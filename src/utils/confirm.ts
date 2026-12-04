@@ -29,3 +29,12 @@ export function confirmAction({ title, message, confirmLabel, cancelLabel, destr
     );
   });
 }
+
+/** Tell the player something that needs no answer: the native alert, or the browser's on web. */
+export function showNotice(title: string, message: string): void {
+  if (Platform.OS === 'web') {
+    if (typeof window !== 'undefined') window.alert(`${title}\n\n${message}`);
+    return;
+  }
+  Alert.alert(title, message);
+}

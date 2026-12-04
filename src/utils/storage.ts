@@ -374,6 +374,14 @@ async function getDailyLog(): Promise<DailyLog> {
   }
 }
 
+/** Each day's own Daily score from the log, for days played before Stats kept a row for every one. */
+export async function getDailyLogScores(): Promise<Record<string, number>> {
+  const log = await getDailyLog();
+  const out: Record<string, number> = {};
+  for (const [date, e] of Object.entries(log)) if (typeof e?.score === 'number') out[date] = e.score;
+  return out;
+}
+
 async function appendDailyLog(date: string, score: number, results: GameResult[]): Promise<void> {
   try {
     const log = await getDailyLog();
@@ -1057,7 +1065,9 @@ export async function getDailyLeaderboardForDate(date: string): Promise<DailyLea
 export function sortLeaderboard(entries: DailyLeaderboardEntry[]): DailyLeaderboardEntry[] {
   return [...entries].sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    return a.totalTimeMs - b.totalTimeMs;
+    // An unknown time (a day filled in from the log) goes after known ones
+    const time = (e: DailyLeaderboardEntry) => (e.totalTimeMs > 0 ? e.totalTimeMs : Infinity);
+    return time(a) - time(b);
   });
 }
 

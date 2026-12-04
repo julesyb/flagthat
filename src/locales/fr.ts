@@ -272,6 +272,8 @@ const fr: DeepPartial<TranslationStrings> = {
     resetAllData: 'R\u00e9initialiser les donn\u00e9es',
     resetConfirmTitle: 'R\u00e9initialiser les donn\u00e9es',
     resetConfirmMsg: "Toute votre progression sera effacée. C'est définitif.",
+    resetOfflineTitle: 'Scores en ligne non supprimés',
+    resetOfflineMsg: 'Cet appareil est effacé. Réinitialisez à nouveau une fois en ligne pour supprimer vos parties en direct, défis et scores publiés.',
     resetConfirmWeb: "Réinitialiser les données ?\n\nToute votre progression sera effacée. C'est définitif.",
     reset: 'Réinitialiser',
     termsOfService: 'Conditions d\'utilisation',

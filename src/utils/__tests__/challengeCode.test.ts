@@ -323,6 +323,22 @@ describe('generateShortCode', () => {
     const code2 = generateShortCode(makeChallengeData({ hostName: 'Bob' }));
     expect(code1).not.toBe(code2);
   });
+
+  it('tells two GeoFacts rounds apart by their seed', () => {
+    const geo = (seed: number) => makeChallengeData({ mode: 'geofacts', flagIds: [], seed, questionCount: 5 });
+    expect(generateShortCode(geo(1))).not.toBe(generateShortCode(geo(2)));
+    const sent = geo(7);
+    const decoded = decodeChallenge(encodeChallenge(sent)!);
+    expect(decoded.status).toBe('ok');
+    if (decoded.status !== 'ok') return;
+    expect(generateShortCode(decoded.data)).toBe(generateShortCode(sent));
+  });
+
+  it('keeps the code of a flag round as it was', () => {
+    // Codes already saved on phones must still match after an update
+    const data = makeChallengeData({ hostName: 'Alice' });
+    expect(generateShortCode({ ...data, seed: 99 })).toBe(generateShortCode(data));
+  });
 });
 
 describe('short code survives the trip through a link', () => {

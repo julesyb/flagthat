@@ -30,7 +30,7 @@ import { confirmAction } from '../utils/confirm';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { useGameControls } from '../hooks/useGameControls';
 import { ChallengeData, challengeLength, generateChallengeShareCard } from '../utils/challengeCode';
-import { getChallengeName, saveChallengeName } from '../utils/storage';
+import { getChallengeName, saveChallengeName, updateStats, addGameHistoryEntry } from '../utils/storage';
 import { shareMessage } from '../utils/share';
 import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
 import { makeChallengeLink, recordSentChallenge, recordReceivedChallenge, postPlayAndFetchBoard, boardEntries, padToRound } from '../utils/challengeSend';
@@ -259,6 +259,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     if (challenge) return;
     hapticTap();
     sentCodeRef.current = null;
+    statsSavedRef.current = false;
     setRound(deal());
     setIndex(0);
     setPicked(null);
@@ -290,6 +291,23 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     if (midRound) { askToEnd(); return; }
     onExit();
   };
+
+  // Every round played counts toward lifetime stats and the activity grid,
+  // out of the questions answered (a friend's challenge out of the whole round)
+  const statsSavedRef = useRef(false);
+  useEffect(() => {
+    if (phase !== 'done' || statsSavedRef.current || answers.length === 0) return;
+    statsSavedRef.current = true;
+    const right = answers.filter((a) => a.correct);
+    let best = 0;
+    answers.reduce((run, a) => { const n = a.correct ? run + 1 : 0; best = Math.max(best, n); return n; }, 0);
+    const speed = right.length > 0 ? { correctTimeMs: right.reduce((s, a) => s + a.timeMs, 0), correctCount: right.length } : undefined;
+    const outOf = challenge ? Math.max(questions.length, answers.length) : answers.length;
+    (async () => {
+      await updateStats(right.length, answers.length, best, 'geofacts', 'all', speed);
+      await addGameHistoryEntry(Math.round((right.length / outOf) * 100), 'geofacts');
+    })().catch(() => {});
+  }, [phase]);
 
   // A friend's play: kept in history (so it can't be played again) and saved
   // with the challenge, then everyone who played it

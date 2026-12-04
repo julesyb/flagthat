@@ -272,6 +272,8 @@ const zh: DeepPartial<TranslationStrings> = {
     resetAllData: '\u91cd\u7f6e\u6240\u6709\u6570\u636e',
     resetConfirmTitle: '\u91cd\u7f6e\u6240\u6709\u6570\u636e',
     resetConfirmMsg: '这会清除所有进度，无法撤销。',
+    resetOfflineTitle: '在线成绩未删除',
+    resetOfflineMsg: '本设备已清除。联网后再次重置，即可删除你的实时对战、挑战和已发布的成绩。',
     resetConfirmWeb: '重置所有数据？\n\n这会清除所有进度，无法撤销。',
     reset: '重置',
     termsOfService: '服务条款',

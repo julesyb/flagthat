@@ -272,6 +272,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
     resetAllData: 'Redefinir dados',
     resetConfirmTitle: 'Redefinir dados',
     resetConfirmMsg: 'Todo o seu progresso será apagado. Não dá para desfazer.',
+    resetOfflineTitle: 'Pontuações online não apagadas',
+    resetOfflineMsg: 'Este aparelho foi limpo. Redefina de novo quando estiver online para apagar suas partidas ao vivo, desafios e pontuações publicadas.',
     resetConfirmWeb: 'Redefinir dados?\n\nTodo o seu progresso será apagado. Não dá para desfazer.',
     reset: 'Redefinir',
     termsOfService: 'Termos de serviço',

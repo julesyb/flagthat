@@ -441,7 +441,9 @@ function simpleHash(str: string): number {
  */
 export function generateShortCode(data: ChallengeData): string {
   // The name as it travels in the link, so host and friend get the same code
-  const seed = `${sanitizeName(data.hostName)}|${data.mode}|${data.flagIds.join('')}|${data.hostResults.map((r) => r.correct ? '1' : '0').join('')}`;
+  // Seed-only rounds (GeoFacts) have no flags, so their seed and rules tell two rounds apart
+  const round = SEED_ONLY_MODES.includes(data.mode) ? `|${data.seed ?? ''}|${data.geoDifficulty ?? ''}|${data.geoTopic ?? ''}` : '';
+  const seed = `${sanitizeName(data.hostName)}|${data.mode}|${data.flagIds.join('')}|${data.hostResults.map((r) => r.correct ? '1' : '0').join('')}${round}`;
   let hash = simpleHash(seed);
   let code = '';
   for (let i = 0; i < SHORT_CODE_LENGTH; i++) {

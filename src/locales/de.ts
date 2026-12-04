@@ -272,6 +272,8 @@ const de: DeepPartial<TranslationStrings> = {
     resetAllData: 'Alle Daten zur\u00fccksetzen',
     resetConfirmTitle: 'Alle Daten zur\u00fccksetzen',
     resetConfirmMsg: 'Dein gesamter Fortschritt wird gelöscht. Das lässt sich nicht rückgängig machen.',
+    resetOfflineTitle: 'Online-Ergebnisse nicht gelöscht',
+    resetOfflineMsg: 'Dieses Gerät ist zurückgesetzt. Setze erneut zurück, wenn du online bist, um deine Live-Spiele, Herausforderungen und geteilten Ergebnisse zu löschen.',
     resetConfirmWeb: 'Alle Daten zurücksetzen?\n\nDein gesamter Fortschritt wird gelöscht. Das lässt sich nicht rückgängig machen.',
     reset: 'Zurücksetzen',
     termsOfService: 'Nutzungsbedingungen',
