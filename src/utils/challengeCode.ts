@@ -47,6 +47,8 @@ export interface ChallengeData {
   geoDifficulty?: GeoDifficulty;
   /** GeoFacts: one fact topic, or all (left out). */
   geoTopic?: GeoTopic;
+  /** The six-letter code a server challenge is saved under. Never part of the encoded round. */
+  serverCode?: string;
 }
 
 // GeoFacts topics by their place in a link (0 is all)
@@ -141,6 +143,15 @@ function stripUrlPrefix(input: string): string {
 }
 
 /**
+ * The six-letter code of a challenge saved on the server, from a code or a
+ * pasted link, or null. Long codes (the round itself) are never six letters.
+ */
+export function serverCodeOf(input: string): string | null {
+  const code = stripUrlPrefix(input.trim()).replace(/\/+$/, '').toUpperCase();
+  return new RegExp(`^[${CODE_CHARS}]{${SHORT_CODE_LENGTH}}$`).test(code) ? code : null;
+}
+
+/**
  * Decode a challenge code string back into ChallengeData.
  * Supports V3 raw (~-separated), V2 (FT2:base64), and V1 (FT:base64).
  * Also handles full URLs pasted into the input field.
@@ -214,10 +225,10 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const n = questionCount ?? flagIds.length / per;
   const correctBits = unpackBits(correctHex, n);
   if (!correctBits) return null;
-  const correctCount = correctBits.filter(Boolean).length;
-  const avgTimeMs = correctCount > 0 ? Math.round((totalDeci * 100) / correctCount) : 0;
-
-  const hostResults = correctBits.map((correct) => ({ correct, timeMs: correct ? avgTimeMs : 0 }));
+  // The link holds only the round's total time: spread it over every answer,
+  // so a round with nothing right still keeps its time
+  const avgTimeMs = n > 0 ? Math.round((totalDeci * 100) / n) : 0;
+  const hostResults = correctBits.map((correct) => ({ correct, timeMs: avgTimeMs }));
 
   const diffMap: Record<number, 'easy' | 'medium' | 'hard'> = { 0: 'easy', 1: 'medium', 2: 'hard' };
   const diffIdx = diffIdxStr !== undefined ? parseInt(diffIdxStr.charAt(0), 10) : NaN;

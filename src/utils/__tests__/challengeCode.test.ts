@@ -13,7 +13,7 @@ jest.mock('../gameEngine', () => ({
   shuffleArray: <T>(arr: T[]) => arr,
 }));
 
-import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength } from '../challengeCode';
+import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength, serverCodeOf } from '../challengeCode';
 import { generateImpostorFlag, mulberry32 } from '../fakeFlags';
 import { MAX_CHALLENGE_FLAGS } from '../config';
 
@@ -405,5 +405,21 @@ describe('GeoFacts challenges', () => {
 
   it('refuses a GeoFacts link without a seed', () => {
     expect(encodeChallenge({ ...data, seed: undefined })).toBeNull();
+  });
+});
+
+describe('serverCodeOf', () => {
+  it('reads a six-letter code, typed or in a link', () => {
+    expect(serverCodeOf('9Q53EE')).toBe('9Q53EE');
+    expect(serverCodeOf(' 9q53ee ')).toBe('9Q53EE');
+    expect(serverCodeOf('https://flagthat.app/c/9Q53EE')).toBe('9Q53EE');
+    expect(serverCodeOf('flagthat://c/9Q53EE/')).toBe('9Q53EE');
+  });
+
+  it('leaves long codes, live PINs and confusable letters alone', () => {
+    expect(serverCodeOf('Sam~0~15~frde~c0~123')).toBeNull();
+    expect(serverCodeOf('ABCDE')).toBeNull();
+    expect(serverCodeOf('ABCDE0')).toBeNull();
+    expect(serverCodeOf('ABCDEI')).toBeNull();
   });
 });

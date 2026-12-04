@@ -25,6 +25,8 @@ export type RootStackParamList = {
   Settings: undefined;
   Browse: { region?: string } | undefined;
   Atlas: { region?: import('./index').BaselineRegionId } | undefined;
+  /** One country's profile: capital, people, cities, neighbours and facts. */
+  Country: { id: string };
   JoinChallenge: { code?: string } | undefined;
   /** A live room. The host comes with the round's settings; guests with a PIN. */
   Live: { pin?: string; host?: boolean; config?: Pick<import('./index').GameConfig, 'mode' | 'category'> & { questionCount?: number; questionMs?: number; raceMs?: number } } | undefined;

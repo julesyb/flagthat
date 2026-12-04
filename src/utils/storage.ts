@@ -615,6 +615,7 @@ export interface ChallengeHistoryEntry {
   myResults?: boolean[];    // Per-question correct/wrong for me
   opponentResults?: boolean[]; // Per-question correct/wrong for opponent
   opponents?: ChallengeOpponent[]; // All opponents who responded (multiplayer)
+  server?: boolean;         // Saved on the server: shortCode is its code, and everyone who played is fetched from there
 }
 
 export async function getChallengeHistory(): Promise<ChallengeHistoryEntry[]> {

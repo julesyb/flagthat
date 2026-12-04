@@ -10,11 +10,12 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId } from '../utils/storage';
 import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
 import FlagImage, { FlagImageSmall } from '../components/FlagImage';
+import FakeFlagSvg from '../components/FakeFlagSvg';
 import { CheckIcon, CrossIcon, ChevronRightIcon, GlobeIcon, UsersIcon, DashIcon } from '../components/Icons';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
@@ -26,6 +27,7 @@ import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
 import { computeLevelProgress } from '../utils/levels';
+import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard from '../components/DailyLeaderboard';
@@ -110,7 +112,7 @@ async function persistGameData(
     }
   }
   if (isChallenge && challenge && playerName) {
-    const shortCode = generateShortCode(challenge);
+    const shortCode = challenge.serverCode ?? generateShortCode(challenge);
     const hostScore = challenge.hostResults.filter((r) => r.correct).length;
     await addChallengeToHistory({
       shortCode,
@@ -125,6 +127,7 @@ async function persistGameData(
       fullCode: encodeChallenge(challenge) || '',
       myResults: results.map((r) => r.correct),
       opponentResults: challenge.hostResults.map((r) => r.correct),
+      ...(challenge.serverCode && { server: true }),
     });
   }
   return skillUp;
@@ -221,8 +224,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Review items
   const reviewAnims = useRef(results.map(() => new Animated.Value(0))).current;
   // Progress data
-  const [overallStats, setOverallStats] = useState<UserStats | null>(null);
-  const [dayStreakCount, setDayStreakCount] = useState(0);
   const [isNewBestStreak, setIsNewBestStreak] = useState(false);
   const [newCountriesCount, setNewCountriesCount] = useState(0);
   const [levelUpTo, setLevelUpTo] = useState<number | null>(null);
@@ -236,6 +237,28 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Challenge modal state
   const [showChallengeModal, setShowChallengeModal] = useState(false);
+  // One server challenge per round, however many times it is sent
+  const sendingRef = useRef(false);
+  const sentCodeRef = useRef<string | null>(null);
+  // A server challenge: everyone who played it, once this play is saved
+  const serverCode = isChallenge ? challenge?.serverCode : undefined;
+  const [challengeBoard, setChallengeBoard] = useState<ChallengePlay[] | null>(null);
+  useEffect(() => {
+    if (!serverCode || !challenge || !playerName) return;
+    let live = true;
+    (async () => {
+      const playerId = await getPlayerId();
+      if (!reviewOnly) {
+        // Questions never reached count as missed, so the play is out of the whole round
+        const played = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
+        const missing = Math.max(0, challengeLength(challenge) - played.length);
+        await postChallengePlay(serverCode, playerId, { name: playerName, results: [...played, ...Array.from({ length: missing }, () => ({ correct: false, timeMs: 0 }))] });
+      }
+      const boards = await fetchChallengeBoards([serverCode], playerId);
+      if (live) setChallengeBoard(boards.get(serverCode) ?? []);
+    })().catch(() => {});
+    return () => { live = false; };
+  }, [serverCode]);
   const [challengeName, setChallengeName] = useState('');
 
   // Load saved challenge name + daily leaderboard
@@ -258,6 +281,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
       ? results.flatMap((r) => r.question.options.map((name) => getFlagByName(name)?.id ?? ''))
       : results.map((r) => r.question.flag.id);
     const hostResults = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
+    // Out of lives: the friend still gets the whole round, and the flags never reached count as missed
+    if (config.mode !== 'impostor' && notReached?.length) {
+      flagIds.push(...notReached);
+      hostResults.push(...notReached.map(() => ({ correct: false, timeMs: 0 })));
+    }
     const challengeData: ChallengeData = {
       hostName: name,
       mode: config.mode,
@@ -277,8 +305,20 @@ export default function ResultsScreen({ route, navigation }: Props) {
       }
       return;
     }
-    const shortCode = generateShortCode(challengeData);
-    const link = `${APP_URL}/c/${code}`;
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    // Saved on the server the link is six letters and the sender sees everyone
+    // who plays; offline it carries the whole round as before
+    let serverCode = sentCodeRef.current;
+    if (!serverCode) {
+      try {
+        serverCode = await createServerChallenge(await getPlayerId(), code, { name, results: hostResults });
+        sentCodeRef.current = serverCode;
+      } catch { /* offline: send the long link */ }
+    }
+    sendingRef.current = false;
+    const shortCode = serverCode ?? generateShortCode(challengeData);
+    const link = `${APP_URL}/c/${serverCode ?? code}`;
     const message = generateChallengeShareCard(
       hostResults,
       name,
@@ -291,12 +331,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
       date: new Date().toISOString(),
       myName: name,
       myScore: correct,
-      totalFlags: results.length,
+      totalFlags: hostResults.length,
       opponentName: null,
       opponentScore: null,
       direction: 'sent',
       fullCode: code,
-      myResults: results.map((r) => r.correct),
+      myResults: hostResults.map((r) => r.correct),
+      ...(serverCode && { server: true }),
     });
     await shareMessage(message);
   };
@@ -391,12 +432,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
         setNextBaselineRegion(BASELINE_REGIONS.find((r) => !baseline?.regions[r]) ?? null);
       }
 
-      const { postStats, postFlagStats, postDayStreakCount, levelUp } =
+      const { postFlagStats, levelUp } =
         await evaluatePostGameProgression(!!reviewOnly);
 
       // ── Update component state ──
-      setOverallStats(postStats);
-      setDayStreakCount(postDayStreakCount);
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
       setIsNewBestStreak(wasNewBestStreak && !reviewOnly);
       setNewCountriesCount(reviewOnly ? 0 : seen - preSeen);
@@ -589,14 +628,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Contextual Play CTA text (not used for daily - daily only has Share)
   const playCtaText = isBaseline
     ? (nextBaselineRegion ? t('onboarding.next') : t('common.home'))
-    : overallStats && accuracy < (overallStats.totalAnswered > 0
-        ? Math.round((overallStats.totalCorrect / overallStats.totalAnswered) * 100) : 100)
-      ? t('results.beatYourScore')
-      : dayStreakCount > 0
-        ? t('results.keepTheStreak')
-        : config.mode === 'easy' && accuracy >= 90
-          ? t('results.tryHardMode')
-          : t('results.playAgain');
+    // A fresh round with the same settings, so the button says so
+    : config.mode === 'easy' && accuracy >= 90
+      ? t('results.tryHardMode')
+      : t('results.newRound');
 
   return (
     <SafeAreaView style={styles.container}>
@@ -700,6 +735,18 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* ── SEND RESULTS BACK (for received challenges — shown first) ── */}
         {isChallenge && challenge && playerName && !reviewOnly && (
           <Animated.View style={{ opacity: scoreFade }}>
+            {serverCode ? (
+              // Saved on the server: the sender already sees this play, so show everyone's
+              challengeBoard && challengeBoard.length > 1 && (
+                <View style={styles.challengeBoard}>
+                  <DailyLeaderboard
+                    title={t('challenge.everyone')}
+                    total={challengeLength(challenge)}
+                    entries={challengeBoard.map((p, i, all) => ({ name: p.isMe ? playerName : p.name, score: p.correct, totalTimeMs: p.timeMs, isMe: p.isMe, rank: placesOf(all)[i] }))}
+                  />
+                </View>
+              )
+            ) : (
             <PressableScale
               style={styles.challengeButton}
               onPress={() => { hapticTap(); doShareResponse(); }}
@@ -715,6 +762,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 <ChevronRightIcon size={14} color={colors.textTertiary} />
               </View>
             </PressableScale>
+            )}
             {/* Challenge Back as text link underneath */}
             {canChallenge && (
               <PressableScale
@@ -893,9 +941,16 @@ export default function ResultsScreen({ route, navigation }: Props) {
                   {index + 1}
                 </Text>
               )}
-              <FlagImageSmall countryCode={result.question.flag.id} />
+              {/* Flag Impostor: the answer is the fake, not one of the real flags */}
+              {result.question.fake ? (
+                <View style={styles.reviewFake}>
+                  <FakeFlagSvg flag={result.question.fake} width={56} height={37} edgeColor={colors.flagEdge} />
+                </View>
+              ) : (
+                <FlagImageSmall countryCode={result.question.flag.id} />
+              )}
               <View style={styles.reviewContent}>
-                <Text style={styles.reviewName}>{flagName(result.question.flag)}</Text>
+                <Text style={styles.reviewName}>{result.question.fake ? t('impostor.fakeFlag') : flagName(result.question.flag)}</Text>
                 {!result.correct && result.userAnswer !== 'SKIPPED' && result.userAnswer !== '' && (() => {
                   const wrongFlag = getFlagByName(result.userAnswer);
                   return (
@@ -1116,6 +1171,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   reviewContent: { flex: 1 },
   reviewName: { ...typography.bodyBold, color: colors.text },
   reviewAnswerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  reviewFake: { width: 56, height: 37 },
   reviewWrongFlag: { width: 28, height: 19, borderWidth: 1, borderColor: colors.ruleDark },
   reviewAnswer: { ...typography.micro, color: colors.errorText, marginTop: spacing.xxs, flexShrink: 1 },
   reviewRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -1224,6 +1280,9 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     borderRadius: 4,
   },
 
+  challengeBoard: {
+    marginBottom: spacing.md,
+  },
   // ── Challenge button
   challengeButton: {
     backgroundColor: colors.surface,

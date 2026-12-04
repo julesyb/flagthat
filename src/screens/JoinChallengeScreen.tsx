@@ -7,14 +7,16 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { RootStackParamList } from '../types/navigation';
-import { decodeChallenge, buildChallengeQuestions, getScreenForMode, challengeLength, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse } from '../utils/challengeCode';
+import { decodeChallenge, buildChallengeQuestions, getScreenForMode, challengeLength, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse, serverCodeOf, DecodeResult } from '../utils/challengeCode';
+import { fetchServerChallenge, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
+import DailyLeaderboard from '../components/DailyLeaderboard';
 import { hapticTap, hapticWrong, hapticCorrect } from '../utils/feedback';
 import { modeLabelKey } from '../utils/gameEngine';
 import ScreenContainer from '../components/ScreenContainer';
 import BottomNav from '../components/BottomNav';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { t } from '../utils/i18n';
-import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHistoryEntry } from '../utils/storage';
+import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHistoryEntry, getPlayerId } from '../utils/storage';
 import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
@@ -50,11 +52,32 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
     }).catch(() => {});
   }, []);
 
-  const decoded = useMemo(() => {
+  // A six-letter code is a challenge saved on the server: fetch its round first
+  const serverCode = serverCodeOf(code);
+  const [server, setServer] = useState<{ code: string; payload: string | null; offline?: boolean } | null>(null);
+  useEffect(() => {
+    if (!serverCode) return;
+    let live = true;
+    fetchServerChallenge(serverCode)
+      .then((payload) => { if (live) setServer({ code: serverCode, payload }); })
+      .catch(() => { if (live) setServer({ code: serverCode, payload: null, offline: true }); });
+    return () => { live = false; };
+  }, [serverCode]);
+  const serverLoaded = !!serverCode && server?.code === serverCode;
+
+  const decoded: DecodeResult | null = useMemo(() => {
     const trimmed = code.trim();
     if (trimmed.length === 0) return null;
+    if (serverCode) {
+      if (!serverLoaded || !server?.payload) return null;
+      const result = decodeChallenge(server.payload);
+      return result.status === 'ok' ? { status: 'ok', data: { ...result.data, serverCode } } : result;
+    }
     return decodeChallenge(trimmed);
-  }, [code]);
+  }, [code, serverCode, serverLoaded, server]);
+  const serverError = serverLoaded && !server?.payload
+    ? (server?.offline ? t('challenge.offline') : t('challenge.notFound'))
+    : null;
 
   const preview: ChallengeData | null = decoded?.status === 'ok' ? decoded.data : null;
 
@@ -66,7 +89,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       setPreviousAttempt(null);
       return;
     }
-    const shortCode = generateShortCode(preview);
+    const shortCode = preview.serverCode ?? generateShortCode(preview);
     getChallengeHistory().then((history) => {
       const existing = history.find(
         (h) => h.shortCode === shortCode && h.direction === 'received',
@@ -76,6 +99,19 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       setOwnChallenge(history.some((h) => h.shortCode === shortCode && h.direction === 'sent'));
     }).catch(() => {});
   }, [preview]);
+
+  // Played already, or your own: everyone who has played it so far
+  const [board, setBoard] = useState<ChallengePlay[] | null>(null);
+  useEffect(() => {
+    const code = preview?.serverCode;
+    if (!code || (!previousAttempt && !ownChallenge)) { setBoard(null); return; }
+    let live = true;
+    getPlayerId()
+      .then((id) => fetchChallengeBoards([code], id))
+      .then((boards) => { if (live) setBoard(boards.get(code) ?? []); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [preview, previousAttempt, ownChallenge]);
 
   const canPlay = decoded?.status === 'ok' && name.trim().length > 0 && !previousAttempt && !ownChallenge;
 
@@ -110,7 +146,8 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
     Keyboard.dismiss();
     hapticTap();
 
-    const result = decodeChallenge(code.trim());
+    const result = decoded;
+    if (!result) return;
     if (result.status === 'unsupported') {
       showError(t('challenge.unsupportedCode'));
       return;
@@ -223,6 +260,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                 </PressableScale>
               ) : (
                 <>
+                  {serverError && <Text style={styles.error}>{serverError}</Text>}
                   {code.trim().length > 0 && decoded?.status === 'invalid' && (
                     <Text style={styles.error}>{t('challenge.invalidCode')}</Text>
                   )}
@@ -312,22 +350,33 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                     ))}
                   </View>
                 )}
-                <PressableScale
-                  style={styles.resendButton}
-                  onPress={handleResendResults}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('challenge.sendResultsBack')}
-                >
-                  <LinkIcon size={14} color={colors.gold} />
-                  <Text style={styles.resendButtonText}>{t('challenge.sendResultsBack')}</Text>
-                </PressableScale>
+                {/* A server challenge already has your play; an old link still sends it back */}
+                {!preview.serverCode && (
+                  <PressableScale
+                    style={styles.resendButton}
+                    onPress={handleResendResults}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('challenge.sendResultsBack')}
+                  >
+                    <LinkIcon size={14} color={colors.gold} />
+                    <Text style={styles.resendButtonText}>{t('challenge.sendResultsBack')}</Text>
+                  </PressableScale>
+                )}
               </View>
             </Animated.View>
           )}
 
           {/* ── NAME INPUT (only when not already played) ── */}
-          {preview && ownChallenge && (
+          {preview && ownChallenge && !(board && board.length > 1) && (
             <Text style={styles.ownChallenge}>{t('challenge.yourOwn')}</Text>
+          )}
+
+          {preview && board && board.length > 1 && (
+            <DailyLeaderboard
+              title={t('challenge.everyone')}
+              total={challengeLength(preview)}
+              entries={board.map((p, i, all) => ({ name: p.name, score: p.correct, totalTimeMs: p.timeMs, isMe: p.isMe, rank: placesOf(all)[i] }))}
+            />
           )}
 
           {preview && !previousAttempt && !ownChallenge && (

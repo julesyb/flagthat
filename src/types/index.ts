@@ -57,6 +57,8 @@ export interface GameConfig {
 export interface GameQuestion {
   flag: FlagItem;
   options: string[];
+  /** Flag Impostor: the fake that was the answer. `flag` is then one of the real flags on screen. */
+  fake?: import('../utils/fakeFlags').FakeFlag;
 }
 
 export interface GameResult {

@@ -209,7 +209,8 @@ function regions(): QuestionRecipe[] {
     if (TRANSCONTINENTAL.has(f.id)) continue;
     out.push({
       id: `q-reg-${f.id}`,
-      level: tier(f.id, 'easy', 'medium'),
+      // Picking a continent is easy whatever the country: only ever the easy slot
+      level: 'easy',
       build: () => ({
         prompt: t('geofacts.qRegion', { country: name(f.id) }),
         options: [f.region, ...pick(regionList.filter((r) => r !== f.region), 3)].map(regionName),
@@ -218,7 +219,7 @@ function regions(): QuestionRecipe[] {
     });
     out.push({
       id: `q-inreg-${f.id}`,
-      level: tier(f.id, 'easy', 'medium'),
+      level: 'easy',
       build: () => {
         const others = pick(flags.filter((x) => x.region !== f.region && !TRANSCONTINENTAL.has(x.id)), 3).map((x) => x.id);
         return countryQuestion(t(`geofacts.qInRegion.${f.region.toLowerCase()}`), [f.id, ...others]);

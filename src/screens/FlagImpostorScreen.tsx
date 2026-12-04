@@ -127,10 +127,11 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     else { hapticWrong(); playWrongSound(); }
 
     const tappedFlag = grid[index];
-    const userLabel = tappedFlag.isFake ? t('impostor.fakeFlag') : flagName(tappedFlag.flag!);
+    // English name, like every other game, so Results can find the flag and translate it
+    const userLabel = tappedFlag.isFake ? t('impostor.fakeFlag') : tappedFlag.flag!.name;
 
     setResults((prev) => [...prev, {
-      question: { flag: round.realFlags[0], options: round.realFlags.map((f) => f.name) },
+      question: { flag: round.realFlags[0], options: round.realFlags.map((f) => f.name), fake: round.fakeFlag },
       userAnswer: userLabel,
       correct: isCorrect,
       timeTaken: Date.now() - roundStartTime.current,

@@ -13,9 +13,12 @@ interface Props {
   title?: string;
   /** How many played, when there are more than the rows shown */
   count?: number;
+  /** Questions in the round (the Daily Challenge's ten unless given) */
+  total?: number;
 }
 
-function formatTime(ms: number): string {
+/** A round's time: 57.9s, or 1:05 past a minute. */
+export function formatTime(ms: number): string {
   const totalSeconds = ms / 1000;
   if (totalSeconds < 60) {
     return `${Math.round(totalSeconds * 10) / 10}s`;
@@ -25,7 +28,7 @@ function formatTime(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
-export default function DailyLeaderboard({ entries, title, count }: Props) {
+export default function DailyLeaderboard({ entries, title, count, total: questions = DAILY_QUESTION_COUNT }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const ranked = entries.some((e) => e.rank !== undefined);
@@ -54,7 +57,7 @@ export default function DailyLeaderboard({ entries, title, count }: Props) {
               styles.row,
               entry.isMe && styles.rowMe,
             ]}
-            accessibilityLabel={t('daily.leaderboardEntry', { rank, name: entry.name, score: entry.score, total: DAILY_QUESTION_COUNT, time: formatTime(entry.totalTimeMs) })}
+            accessibilityLabel={t('daily.leaderboardEntry', { rank, name: entry.name, score: entry.score, total: questions, time: formatTime(entry.totalTimeMs) })}
           >
             <View style={[styles.rankBadge, isTopThree && styles.rankBadgeTop]}>
               {rank === 1 ? (
@@ -71,12 +74,12 @@ export default function DailyLeaderboard({ entries, title, count }: Props) {
                 numberOfLines={1}
               >
                 {entry.name}
-                {entry.isMe ? ` (${t('challenge.you')})` : ''}
+                {entry.isMe && entry.name !== t('challenge.you') ? ` (${t('challenge.you')})` : ''}
               </Text>
             </View>
             <View style={styles.statsContainer}>
               <Text style={styles.score}>
-                {entry.score}/{DAILY_QUESTION_COUNT}
+                {entry.score}/{questions}
               </Text>
               <Text style={styles.time}>
                 {formatTime(entry.totalTimeMs)}

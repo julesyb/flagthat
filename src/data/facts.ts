@@ -15,9 +15,9 @@ import type { FlagItem, GeoDifficulty } from '../types';
 //   1. Fact of the Day - one fact per day, chosen from the date so every
 //      player sees the same one (mirrors the daily challenge).
 //   2. GeoFacts browse - the whole pool as a feed, filtered by category.
-//   3. GeoFacts quiz - rounds drawn by difficulty, mostly easy with the odd
-//      hard one, mixing curated facts with data-built questions
-//      (./generatedQuestions).
+//   3. GeoFacts quiz - rounds drawn by Difficulty (Easy mostly easy, Medium
+//      one easy a round then mostly hard, Hard mostly hard and expert), mixing curated
+//      facts with data-built questions (./generatedQuestions).
 //
 // Facts are authored with the correct option first. Every surface here
 // shuffles the options before showing them.
@@ -69,8 +69,23 @@ function promptFlag(fact: Fact): string | undefined {
 
 // ─── Fact of the Day ─────────────────────────────────────────
 
-// Share of questions served at each level. Mostly easy, the odd hard one.
-const LEVEL_WEIGHTS: Record<FactLevel, number> = { easy: 0.5, medium: 0.3, hard: 0.15, expert: 0.05 };
+type LevelWeights = Record<FactLevel, number>;
+
+// Share of questions served at each level. Home's fact is for everyone.
+const LEVEL_WEIGHTS: LevelWeights = { easy: 0.3, medium: 0.4, hard: 0.2, expert: 0.1 };
+
+/**
+ * Quiz rounds by Difficulty: Easy is mostly easy facts, Medium about one easy
+ * question a round and the rest mostly hard, Hard mostly hard and expert. Difficulty sets what is asked, not
+ * just how many options there are.
+ */
+const QUIZ_WEIGHTS: Record<GeoDifficulty, LevelWeights> = {
+  easy: { easy: 0.6, medium: 0.3, hard: 0.1, expert: 0 },
+  // About one easy question a round, the rest mostly hard
+  medium: { easy: 0.1, medium: 0.3, hard: 0.4, expert: 0.2 },
+  mixed: { easy: 0.1, medium: 0.3, hard: 0.4, expert: 0.2 },
+  hard: { easy: 0, medium: 0.15, hard: 0.45, expert: 0.4 },
+};
 
 const factsByLevel: Record<FactLevel, Fact[]> = { easy: [], medium: [], hard: [], expert: [] };
 for (const f of FACT_POOL) factsByLevel[f.level].push(f);
@@ -105,14 +120,17 @@ function shuffle<T>(array: T[], rand: () => number = random): T[] {
 }
 
 /** A level drawn by weight from the levels that still have something to give. */
-function pickLevel(available: FactLevel[], random: () => number): FactLevel {
-  const total = available.reduce((sum, l) => sum + LEVEL_WEIGHTS[l], 0);
+function pickLevel(available: FactLevel[], random: () => number, weights: LevelWeights = LEVEL_WEIGHTS): FactLevel {
+  // A level with no weight only comes up once nothing else is left
+  const live = available.filter((l) => weights[l] > 0);
+  if (live.length === 0) return available[0];
+  const total = live.reduce((sum, l) => sum + weights[l], 0);
   let roll = random() * total;
-  for (const level of available) {
-    roll -= LEVEL_WEIGHTS[level];
+  for (const level of live) {
+    roll -= weights[level];
     if (roll < 0) return level;
   }
-  return available[available.length - 1];
+  return live[live.length - 1];
 }
 
 function todayDateString(): string {
@@ -175,7 +193,7 @@ export function getFactCard(fact: Fact): DailyFactView {
 }
 
 /**
- * The next fact for Home: one not shown yet, mostly easy with the odd hard
+ * The next fact for Home: one not shown yet, a mix of levels, the odd hard
  * one, until every fact has been shown; then they all come round again.
  */
 export function pickFreshFact(seen: ReadonlySet<string>): Fact {
@@ -374,7 +392,7 @@ function makeDrawer<T extends Drawable>(items: T[]) {
   const asked = new Set<string>();
 
   // `only` draws from one level (an easy opener), from the same unseen queue
-  return (count: number, only?: FactLevel): T[] => {
+  return (count: number, weights: LevelWeights, only?: FactLevel): T[] => {
     const queues = {} as Record<FactLevel, T[]>;
     for (const level of FACT_LEVELS) {
       const pool = byLevel[level];
@@ -388,7 +406,7 @@ function makeDrawer<T extends Drawable>(items: T[]) {
     while (drawn.length < count) {
       const available = (only ? [only] : FACT_LEVELS).filter((l) => queues[l].length > 0);
       if (available.length === 0) break;
-      const item = queues[pickLevel(available, random)].shift();
+      const item = queues[pickLevel(available, random, weights)].shift();
       if (!item) break;
       asked.add(item.id);
       drawn.push(item);
@@ -403,7 +421,7 @@ function makePool(facts: Fact[], recipes: QuestionRecipe[]) {
     drawFacts,
     // Used only when a round happens to draw no easy question to open on.
     // Same queue as drawFacts, so it never brings back a fact already asked.
-    drawEasyFact: (count: number) => drawFacts(count, 'easy'),
+    drawEasyFact: (count: number) => drawFacts(count, QUIZ_WEIGHTS.easy, 'easy'),
     drawRecipes: makeDrawer(recipes),
   };
 }
@@ -415,6 +433,11 @@ function makeDrawers(topic: GeoTopic = 'all') {
   return { all: makePool(b.facts, b.recipes), typed: makePool(b.typedFacts, b.typedRecipes) };
 }
 type Drawers = ReturnType<typeof makeDrawers>;
+
+/** Fresh question queues for a topic, nothing asked yet (tests start from a clean slate). */
+export function freshGeoDrawers(topic: GeoTopic = 'all'): Drawers {
+  return makeDrawers(topic);
+}
 // Solo rounds share these per topic, so questions don't repeat until a level is used up
 const soloDrawers = new Map<GeoTopic, Drawers>();
 function soloDrawersFor(topic: GeoTopic): Drawers {
@@ -440,17 +463,20 @@ function openEasy(questions: GeoQuizQuestion[]): GeoQuizQuestion[] {
 
 /**
  * Draws one round's questions from a pool: about three in five curated facts,
- * the rest data-built (capitals, borders, cities and so on), opening on an
- * easy one.
+ * the rest data-built (capitals, borders, cities and so on). An Easy round
+ * opens on an easy one.
  */
-function drawRound(size: number, pool: Pool): GeoQuizQuestion[] {
+function drawRound(size: number, pool: Pool, difficulty: GeoDifficulty): GeoQuizQuestion[] {
   const { drawFacts, drawEasyFact, drawRecipes } = pool;
-  const facts = drawFacts(Math.round(size * CURATED_RATIO));
-  const recipes = drawRecipes(size - facts.length);
+  const weights = QUIZ_WEIGHTS[difficulty];
+  const facts = drawFacts(Math.round(size * CURATED_RATIO), weights);
+  const recipes = drawRecipes(size - facts.length, weights);
   // Top up with curated facts if the data-built ones run short.
-  const extra = drawFacts(size - facts.length - recipes.length);
+  const extra = drawFacts(size - facts.length - recipes.length, weights);
 
-  const questions = openEasy(shuffle([...facts, ...extra].map(factQuestion).concat(recipes.map(recipeQuestion))));
+  const questions = shuffle([...facts, ...extra].map(factQuestion).concat(recipes.map(recipeQuestion)));
+  if (difficulty !== 'easy') return questions;
+  openEasy(questions);
   if (questions.length > 0 && questions[0].level !== 'easy') {
     const easy = drawEasyFact(1)[0];
     if (easy && !questions.some((q) => q.id === `${TRIVIA_PREFIX}${easy.id}`)) questions[0] = factQuestion(easy);
@@ -474,9 +500,8 @@ function twoOptions(q: GeoQuizQuestion): GeoQuizQuestion {
 }
 
 /**
- * A fresh set of quiz questions for one round, drawn half easy, a third
- * medium, with a hard or expert one now and then. A round opens on an easy
- * question.
+ * A fresh set of quiz questions for one round, drawn by Difficulty
+ * (`QUIZ_WEIGHTS`). An Easy round opens on an easy question.
  *
  * Easy cuts every question to two options. Hard draws only questions with one
  * clear answer to type (a country or a capital). Mixed types about half.
@@ -489,13 +514,13 @@ export function generateGeoQuiz(count = 10, pools?: Drawers, difficulty: GeoDiff
   let typed: GeoQuizQuestion[] = [];
   let picked: GeoQuizQuestion[] = [];
   if (difficulty === 'hard') {
-    typed = drawRound(size, drawers.typed);
+    typed = drawRound(size, drawers.typed, difficulty);
   } else if (difficulty === 'mixed') {
-    typed = drawRound(Math.ceil(size / 2), drawers.typed);
+    typed = drawRound(Math.ceil(size / 2), drawers.typed, difficulty);
     const ids = new Set(typed.map((q) => q.id));
-    picked = drawRound(size, drawers.all).filter((q) => !ids.has(q.id)).slice(0, size - typed.length);
+    picked = drawRound(size, drawers.all, difficulty).filter((q) => !ids.has(q.id)).slice(0, size - typed.length);
   } else {
-    picked = drawRound(size, drawers.all);
+    picked = drawRound(size, drawers.all, difficulty);
   }
 
   const asTyped = typed.map((q) => ({ ...q, optionFlags: undefined }));
@@ -506,5 +531,5 @@ export function generateGeoQuiz(count = 10, pools?: Drawers, difficulty: GeoDiff
       : random() < FLAG_ANSWER_RATIO ? { ...plain, flagId: undefined } : { ...plain, optionFlags: undefined };
     return difficulty === 'easy' ? twoOptions(rolled) : rolled;
   });
-  return difficulty === 'mixed' ? openEasy(shuffle([...asTyped, ...asPicked])) : [...asTyped, ...asPicked];
+  return difficulty === 'mixed' ? shuffle([...asTyped, ...asPicked]) : [...asTyped, ...asPicked];
 }

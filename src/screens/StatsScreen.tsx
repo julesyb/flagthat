@@ -9,8 +9,8 @@ import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry } from '../utils/storage';
-import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT } from '../utils/config';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId } from '../utils/storage';
+import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
 
@@ -25,8 +25,9 @@ import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
 import FriendsBoard from '../components/FriendsBoard';
-import { ChallengeDetailModal, ChallengeDisplayRow } from '../components/StatsModals';
-import DailyLeaderboard from '../components/DailyLeaderboard';
+import { ChallengeDetailModal, ChallengeDisplayRow, challengePlayers } from '../components/StatsModals';
+import { fetchChallengeBoards, ChallengePlay } from '../utils/challengeServer';
+import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
 import CountUpText from '../components/CountUpText';
@@ -91,6 +92,8 @@ export default function StatsScreen() {
 
   const [data, setData] = useState<StatsData | null>(null);
   const [selectedChallenge, setSelectedChallenge] = useState<ChallengeDisplayRow | null>(null);
+  // Everyone who played each server challenge, by code
+  const [boards, setBoards] = useState<Map<string, ChallengePlay[]>>(new Map());
 
   // ── Animation values ──
   const hasAnimated = useRef(false);
@@ -118,6 +121,14 @@ export default function StatsScreen() {
         if (cancelled) return;
 
         setData(loaded);
+
+        const codes = loaded.challengeHistory.filter((h) => h.server).map((h) => h.shortCode);
+        if (codes.length > 0) {
+          getPlayerId()
+            .then((id) => fetchChallengeBoards(codes, id))
+            .then((b) => { if (!cancelled) setBoards(b); })
+            .catch(() => { /* offline: what this phone saved still shows */ });
+        }
 
         const acc = loaded.stats.totalAnswered > 0
           ? Math.round((loaded.stats.totalCorrect / loaded.stats.totalAnswered) * 100) : 0;
@@ -219,6 +230,20 @@ export default function StatsScreen() {
   const levelProgress = data?.levelProgress ?? null;
 
   const today = getTodayDateString();
+  const playDaily = () => {
+    hapticTap();
+    const config = getDailyConfig(today);
+    const variant = getDailyVariant(today);
+    if (variant.gameType === 'flagpuzzle') navigation.navigate('FlagPuzzle', { config });
+    else if (variant.gameType === 'capitalconnection') navigation.navigate('CapitalConnection', { config });
+    else navigation.navigate('Game', { config });
+  };
+  const reviewDaily = () => {
+    if (!data?.dailyChallengeData) return;
+    hapticTap();
+    navigation.navigate('Results', { results: data.dailyChallengeData.results, config: getDailyConfig(today), reviewOnly: true });
+  };
+
   const dailyLeaderboardDates = React.useMemo(() => {
     if (!data) return [];
     return Object.keys(data.dailyLeaderboard)
@@ -278,6 +303,13 @@ export default function StatsScreen() {
   const displayChallenges = useMemo(() => {
     const rows: ChallengeDisplayRow[] = [];
     for (const ch of challengeHistory) {
+      // Server challenges are one row with everyone on it; the best other player leads
+      const players = ch.server ? boards.get(ch.shortCode) : undefined;
+      if (players) {
+        const top = players.find((p) => !p.isMe);
+        rows.push({ ...ch, players, displayOpponentName: top?.name ?? null, displayOpponentScore: top?.correct ?? null, displayOpponentResults: top?.results ?? undefined });
+        continue;
+      }
       const opps = ch.opponents && ch.opponents.length > 0 ? ch.opponents : [];
       if (ch.direction === 'sent' && opps.length > 0) {
         for (const opp of opps) {
@@ -288,7 +320,7 @@ export default function StatsScreen() {
       }
     }
     return rows;
-  }, [data]);
+  }, [data, boards]);
 
   // ── Loading gate: single check, all hooks above ──
   if (!data) {
@@ -514,6 +546,11 @@ export default function StatsScreen() {
               {displayChallenges.map((ch, i) => {
                 const hasOpponent = ch.displayOpponentName !== null && ch.displayOpponentScore !== null;
                 const won = hasOpponent && ch.myScore > ch.displayOpponentScore!;
+                const playerCount = ch.players ? ch.players.length : challengePlayers(ch).length;
+                // Who it was against: one friend by name, more as a count, nobody yet as waiting
+                const against = !hasOpponent ? t('challenge.waitingFriend')
+                  : playerCount > 2 ? t('challenge.playedCount', { count: playerCount })
+                  : `${t('common.vs')} ${ch.displayOpponentName}`;
                 const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                 return (
                   <PressableScale
@@ -524,10 +561,10 @@ export default function StatsScreen() {
                     <IconTile size="sm" muted={!won}>{(c, sz) => <UsersIcon size={sz} color={c} />}</IconTile>
                     <View style={styles.challengeContent}>
                       <View style={styles.challengeTopRow}>
-                        <Text style={styles.challengeCode}>{ch.shortCode}</Text>
+                        <Text style={styles.challengeCode}>{t(modeLabelKey(ch.mode))}</Text>
                         <Text style={styles.challengeDate}>{dateStr}</Text>
                       </View>
-                      <Text style={styles.challengeMode}>{t(modeLabelKey(ch.mode))}{hasOpponent ? ` - ${t('common.vs')} ${ch.displayOpponentName}` : ''}</Text>
+                      <Text style={styles.challengeMode}>{against}</Text>
                       <View style={styles.challengeScoreRow}>
                         <Text style={styles.challengeScoreLabel}>{t('challenge.you')}:</Text>
                         <Text style={[styles.challengeScore, won && { color: colors.accentText }]}>
@@ -580,53 +617,62 @@ export default function StatsScreen() {
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('stats.dailyLeaderboards')}</Text>
             </View>
+            {/* Today's round still to play */}
+            {!data.dailyCompleteToday && (
+              <PressableScale
+                style={styles.dailyPlayBtn}
+                onPress={playDaily}
+                accessibilityRole="button"
+                accessibilityLabel={t('stats.playDailyChallenge')}
+              >
+                <Text style={styles.dailyPlayBtnText}>{t('stats.playDailyChallenge')}</Text>
+              </PressableScale>
+            )}
+            {/* One row per day played. A day a friend also played opens out into its leaderboard */}
             {dailyLeaderboardDates.map((date) => {
               const entries = data.dailyLeaderboard[date];
               const isToday = date === today;
               const label = isToday ? t('stats.dailyToday') : new Date(date + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-              return (
-                <View key={date} style={styles.dailyDateGroup}>
-                  <Text style={styles.dailyDateLabel}>{label}</Text>
-                  <DailyLeaderboard entries={entries} />
-                  {isToday && !data.dailyCompleteToday && (
-                    <PressableScale
-                      style={styles.dailyPlayBtn}
-                      onPress={() => {
-                        hapticTap();
-                        const config = getDailyConfig(today);
-                        const variant = getDailyVariant(today);
-                        if (variant.gameType === 'flagpuzzle') {
-                          navigation.navigate('FlagPuzzle', { config });
-                        } else if (variant.gameType === 'capitalconnection') {
-                          navigation.navigate('CapitalConnection', { config });
-                        } else {
-                          navigation.navigate('Game', { config });
-                        }
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('stats.playDailyChallenge')}
-                    >
-                      <Text style={styles.dailyPlayBtnText}>{t('stats.playDailyChallenge')}</Text>
-                    </PressableScale>
-                  )}
-                  {isToday && data.dailyCompleteToday && data.dailyChallengeData && data.dailyChallengeData.results.length > 0 && (
-                    <PressableScale
-                      style={styles.dailyViewBtn}
-                      onPress={() => {
-                        hapticTap();
-                        const config = getDailyConfig(today);
-                        navigation.navigate('Results', {
-                          results: data.dailyChallengeData!.results,
-                          config,
-                          reviewOnly: true,
-                        });
-                      }}
-                      accessibilityRole="button"
-                      accessibilityLabel={t('stats.viewDailyResults')}
-                    >
-                      <Text style={styles.dailyViewBtnText}>{t('stats.viewDailyResults')}</Text>
-                    </PressableScale>
-                  )}
+              const mine = entries.find((e) => e.isMe);
+              const withFriends = entries.some((e) => !e.isMe);
+              const canReview = isToday && data.dailyCompleteToday && !!data.dailyChallengeData && data.dailyChallengeData.results.length > 0;
+              if (withFriends) {
+                return (
+                  <View key={date} style={styles.dailyDateGroup}>
+                    <DailyLeaderboard entries={entries} title={label} />
+                    {canReview && (
+                      <PressableScale style={styles.dailyViewBtn} onPress={reviewDaily} accessibilityRole="button" accessibilityLabel={t('stats.viewDailyResults')}>
+                        <Text style={styles.dailyViewBtnText}>{t('stats.viewDailyResults')}</Text>
+                      </PressableScale>
+                    )}
+                  </View>
+                );
+              }
+              if (!mine) return null;
+              const score = `${mine.score}/${DAILY_QUESTION_COUNT}`;
+              const time = formatTime(mine.totalTimeMs);
+              const body = (
+                <>
+                  <Text style={styles.dailyDay}>{label}</Text>
+                  <Text style={styles.dailyScore}>{score}</Text>
+                  <Text style={styles.dailyTime}>{time}</Text>
+                  {canReview && <ChevronRightIcon size={16} color={colors.textTertiary} />}
+                </>
+              );
+              return canReview ? (
+                <PressableScale
+                  key={date}
+                  style={styles.dailyRow}
+                  onPress={reviewDaily}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${label}, ${score}, ${time}`}
+                  accessibilityHint={t('stats.viewDailyResults')}
+                >
+                  {body}
+                </PressableScale>
+              ) : (
+                <View key={date} style={styles.dailyRow} accessibilityLabel={`${label}, ${score}, ${time}`}>
+                  {body}
                 </View>
               );
             })}
@@ -932,23 +978,23 @@ const createStyles = (colors: ThemeColors) => {
   dailyDateGroup: {
     marginBottom: spacing.md,
   },
-  dailyDateLabel: {
-    ...typography.captionStrong,
-    color: colors.text,
-    marginBottom: spacing.xs,
-  },
-  dailyPlayBtn: {
-    backgroundColor: colors.gold,
-    borderRadius: borderRadius.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+  dailyRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: spacing.xs,
+    gap: spacing.md,
+    minHeight: 52,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: borderRadius.lg,
   },
-  dailyPlayBtnText: {
-    ...typography.bodyBold,
-    color: colors.white,
-  },
+  dailyDay: { ...typography.body, color: colors.text, flex: 1 },
+  dailyScore: { ...typography.bodyBold, color: colors.text },
+  dailyTime: { ...typography.caption, color: colors.textSecondary },
+  dailyPlayBtn: { ...btn.primary, marginBottom: spacing.md },
+  dailyPlayBtnText: { ...btn.primaryText },
   dailyViewBtn: {
     backgroundColor: colors.surfaceSecondary,
     borderRadius: borderRadius.md,

@@ -254,18 +254,19 @@ export default function GameScreen({ route, navigation }: Props) {
         ? (correct ? 300 : 600)
         : (correct && !isMapMode ? 600 : 1200);
 
-      const showLearn = !correct && !isTimeAttack && missTipsRef.current && !isEliminated;
+      // The last life always shows the answer: the round ends after "Got it"
+      const showLearn = !correct && !isTimeAttack && (missTipsRef.current || isEliminated);
 
-      if (isEliminated) {
+      if (showLearn) {
+        // Wait for "Got it" instead of auto-advancing
+        setLearnPick(answer);
+      } else if (isEliminated) {
         autoAdvanceRef.current = setTimeout(() => {
           if (navigatedRef.current) return;
           navigatedRef.current = true;
           // Out of lives: Results also shows the questions that were never reached
           finish(newResults, undefined, questions.slice(currentIndex + 1).map((q) => q.flag.id));
         }, feedbackDelay);
-      } else if (showLearn) {
-        // Wait for "Got it" instead of auto-advancing
-        setLearnPick(answer);
       } else {
         autoAdvanceRef.current = setTimeout(() => {
           goToNext();
@@ -535,6 +536,13 @@ export default function GameScreen({ route, navigation }: Props) {
           answer={currentQuestion.flag}
           onDone={() => {
             setLearnPick(null);
+            if (isOut) {
+              if (navigatedRef.current) return;
+              navigatedRef.current = true;
+              // Out of lives: Results also shows the questions that were never reached
+              finish(resultsRef.current, undefined, questions.slice(currentIndex + 1).map((q) => q.flag.id));
+              return;
+            }
             // Leave the right answer on screen for a moment; a key or swipe still skips ahead
             autoAdvanceRef.current = setTimeout(goToNext, AFTER_LEARN_MS);
           }}
