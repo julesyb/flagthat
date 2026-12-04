@@ -799,7 +799,7 @@ export async function getDailyLeaderboardForDate(date: string): Promise<DailyLea
 export function sortLeaderboard(entries: DailyLeaderboardEntry[]): DailyLeaderboardEntry[] {
   return [...entries].sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    // An unknown time (a day filled in from the log) goes after known ones
+    // An unknown time (rows older builds filled in with no time) goes after known ones
     const time = (e: DailyLeaderboardEntry) => (e.totalTimeMs > 0 ? e.totalTimeMs : Infinity);
     return time(a) - time(b);
   });

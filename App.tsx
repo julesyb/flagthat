@@ -229,7 +229,7 @@ function AppContent() {
           name="GeoFacts"
           component={GeoFactsScreen}
           // The quiz is a game: no swipe back out of a round
-          options={({ route }) => ({ gestureEnabled: !GAME_ROUTES.has(route.name) })}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="Live"
