@@ -1,12 +1,12 @@
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { View, StyleSheet, PanResponder, Platform, GestureResponderEvent } from 'react-native';
 import ZoomControls from './ZoomControls';
-import Svg, { Path, Circle, G, Rect } from 'react-native-svg';
+import Svg, { Path, Circle, G } from 'react-native-svg';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, borderRadius } from '../utils/theme';
 import { alpha } from '../utils/color';
 import { COUNTRY_SHAPES, COUNTRY_DOTS, WORLD_VIEWBOX } from '../data/worldShapes';
-import { Box, WORLD_BOX, boxOf, fitAspect, viewBoxString, zoomedView, MAX_ZOOM } from '../utils/worldMap';
+import { Box, WORLD_BOX, boxOf, fitAspect, viewBoxString, zoomedView, MAX_ZOOM, countryAt, framePointToMap } from '../utils/worldMap';
 import { CountryStanding } from '../utils/atlas';
 import { getFlagsForCategory } from '../data';
 import { BaselineRegionId } from '../types';
@@ -18,8 +18,8 @@ interface Props {
   selected?: string | null;
   /** A country tapped, or null for a tap on the sea. */
   onSelect?: (id: string | null) => void;
-  /** Countries named by the screen reader label on each shape. */
-  labelFor?: (id: string) => string;
+  /** What a screen reader says for the map as a whole. */
+  label?: string;
   /**
    * A small picture of the whole world inside a card (Home): no frame, no
    * taps, cropped to the land so it reads at a glance.
@@ -59,38 +59,34 @@ function regionView(region: BaselineRegionId | 'all'): Box {
  * The atlas as a map: every country tinted by how well the player knows its
  * flag. Drawn from bundled outlines (Natural Earth), so it works offline and
  * follows the theme.
+ *
+ * The drawing takes no touches (like the Home preview). One handler on the
+ * frame does it all: a tap finds the country under the finger from the
+ * outlines (`countryAt`), a drag moves, a pinch zooms. Giving every country its
+ * own touch target froze phones: taps stopped landing anywhere on the screen.
  */
 type Touch = { pageX: number; pageY: number };
+const spread = (t: Touch[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+/** How far a finger can wander and still count as a tap, in pixels. */
+const TAP_SLOP = 8;
+/** How near a tap must land to a dot country, in pixels. */
+const DOT_REACH_PX = 14;
 
 /**
- * One country. Kept apart and memoised so a drag or pinch, which only moves
- * the view, redraws none of them: on a phone, redrawing every outline on each
- * finger move backed up the JS thread until taps stopped landing.
+ * One country, memoised so a drag or pinch, which only moves the view,
+ * redraws none of them.
  */
-const CountryShape = memo(function CountryShape({ id, d, fill, stroke, strokeWidth, label, onPick }: {
-  id: string;
+const CountryShape = memo(function CountryShape({ d, fill, stroke, strokeWidth }: {
   d: string;
   fill: string;
   stroke: string;
   /** Only the picked country sets its own; the rest take the group's. */
   strokeWidth?: number;
-  label?: string;
-  onPick?: (id: string) => void;
 }) {
-  return (
-    <Path
-      d={d}
-      fill={fill}
-      stroke={stroke}
-      strokeWidth={strokeWidth}
-      onPress={onPick ? () => onPick(id) : undefined}
-      accessibilityLabel={label}
-    />
-  );
+  return <Path d={d} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />;
 });
-const spread = (t: Touch[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
 
-export default function AtlasMap({ standings, region, selected = null, onSelect, labelFor, preview = false }: Props) {
+export default function AtlasMap({ standings, region, selected = null, onSelect, label, preview = false }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const base = useMemo(() => (preview ? PREVIEW_BOX : regionView(region)), [region, preview]);
@@ -102,13 +98,13 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
   const view = preview ? base : zoomedView(base, zoom, center.x, center.y);
 
   // Map units per screen pixel, so outlines stay a crisp hairline at any zoom
-  const [frameWidth, setFrameWidth] = useState(0);
-  const unitsPerPx = view.w / (frameWidth || 340);
+  const [frameSize, setFrameSize] = useState({ w: 0, h: 0 });
+  const unitsPerPx = view.w / (frameSize.w || 340);
   const stroke = unitsPerPx * (preview ? 0.6 : 0.9);
 
   // Latest values for the gesture handlers, which are made once
-  const live = useRef({ zoom, center, base, unitsPerPx });
-  live.current = { zoom, center, base, unitsPerPx };
+  const live = useRef({ zoom, center, base, unitsPerPx, view, frameSize });
+  live.current = { zoom, center, base, unitsPerPx, view, frameSize };
   // Finger moves come faster than frames: keep the latest and draw once a frame
   const pending = useRef<{ z: number; cx: number; cy: number } | null>(null);
   const frame = useRef<number | null>(null);
@@ -132,24 +128,28 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
   useEffect(() => () => { if (frame.current !== null) cancelAnimationFrame(frame.current); }, []);
   const zoomBy = (factor: number) => moveTo(live.current.zoom * factor, live.current.center.x, live.current.center.y);
 
-  // Drag to move, pinch to zoom. Taps still reach the countries: a gesture only
-  // takes over once a finger has moved or a second finger is down.
-  const start = useRef({ zoom: 1, center: { x: 0, y: 0 }, dist: 0 });
-  // A drag or pinch ends with the finger lifting over a country: that's not a tap
-  const dragged = useRef(false);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
-  // Stable, so the memoised countries don't redraw when the screen does
-  const pick = useCallback((id: string | null) => { if (!dragged.current) onSelectRef.current?.(id); }, []);
+  // Where the finger came down (in the frame), and whether it has since become a drag or pinch
+  const start = useRef({ zoom: 1, center: { x: 0, y: 0 }, dist: 0, x: 0, y: 0, moved: false });
   const pan = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_e, g) => g.numberActiveTouches >= 2 || Math.abs(g.dx) + Math.abs(g.dy) > 6,
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
     onPanResponderGrant: (e: GestureResponderEvent) => {
-      dragged.current = true;
       const touches = e.nativeEvent.touches as unknown as Touch[];
-      start.current = { zoom: live.current.zoom, center: live.current.center, dist: touches.length >= 2 ? spread(touches) : 0 };
+      start.current = {
+        zoom: live.current.zoom,
+        center: live.current.center,
+        dist: touches.length >= 2 ? spread(touches) : 0,
+        x: e.nativeEvent.locationX,
+        y: e.nativeEvent.locationY,
+        moved: touches.length >= 2,
+      };
     },
     onPanResponderMove: (e: GestureResponderEvent, g) => {
       const touches = e.nativeEvent.touches as unknown as Touch[];
+      if (!start.current.moved && touches.length < 2 && Math.abs(g.dx) + Math.abs(g.dy) <= TAP_SLOP) return;
+      start.current.moved = true;
       if (touches.length >= 2) {
         const d = spread(touches);
         if (!start.current.dist) start.current = { ...start.current, dist: d, zoom: live.current.zoom };
@@ -159,10 +159,16 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
         moveTo(live.current.zoom, start.current.center.x - g.dx * upp, start.current.center.y - g.dy * upp);
       }
     },
-    onPanResponderTerminationRequest: () => false,
-    // Let the tap that ends a drag pass first, then taps count again
-    onPanResponderRelease: () => { setTimeout(() => { dragged.current = false; }, 50); },
-    onPanResponderTerminate: () => { dragged.current = false; },
+    // Hold on to a drag, but let anything else have a touch that hasn't moved
+    onPanResponderTerminationRequest: () => !start.current.moved,
+    onPanResponderRelease: () => {
+      if (start.current.moved) return;
+      const { view: v, frameSize: f, unitsPerPx: upp } = live.current;
+      if (!f.w || !f.h) return;
+      const p = framePointToMap(start.current.x, start.current.y, f.w, f.h, v);
+      onSelectRef.current?.(countryAt(p.x, p.y, DOT_REACH_PX * upp));
+    },
+    onPanResponderTerminate: () => { start.current.moved = false; },
   }), []);
 
   // Computers: the scroll wheel or a trackpad pinch zooms in on the pointer
@@ -201,56 +207,57 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
     return landFill;
   };
   const ids = Object.keys(COUNTRY_SHAPES);
+  const interactive = !preview && !!onSelect;
 
   return (
     <View
       ref={frameRef}
       style={preview ? styles.preview : styles.frame}
-      pointerEvents={preview ? 'none' : 'auto'}
+      pointerEvents={preview ? 'none' : 'box-none'}
       importantForAccessibility={preview ? 'no-hide-descendants' : 'auto'}
       accessibilityElementsHidden={preview}
-      onLayout={(e) => setFrameWidth(e.nativeEvent.layout.width)}
-      {...(preview ? {} : pan.panHandlers)}
+      onLayout={(e) => setFrameSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox={viewBoxString(view)}
-        preserveAspectRatio="xMidYMid meet"
+      {/* The touch layer: the map under it is a picture */}
+      <View
+        style={StyleSheet.absoluteFill}
+        accessible={!!label}
+        accessibilityRole="image"
+        accessibilityLabel={label}
+        {...(interactive ? pan.panHandlers : {})}
       >
-        {/* The sea: tapping it clears the picked country */}
-        {onSelect && (
-          <Rect x={view.x} y={view.y} width={view.w} height={view.h} fill="transparent" onPress={() => pick(null)} />
-        )}
-        {/* The hairline is set once on the group, so zooming changes one prop, not every country */}
-        <G strokeWidth={stroke}>
-          {ids.map((id) => (
-            <CountryShape
-              key={id}
-              id={id}
-              d={COUNTRY_SHAPES[id]}
-              fill={fill(id)}
-              stroke={id === selected ? colors.text : ground}
-              strokeWidth={id === selected ? stroke * 2.5 : undefined}
-              label={labelFor?.(id)}
-              onPick={onSelect ? pick : undefined}
-            />
-          ))}
-          {Object.entries(COUNTRY_DOTS).map(([id, [x, y]]) => (
-            <Circle
-              key={id}
-              cx={x}
-              cy={y}
-              r={unitsPerPx * 4}
-              fill={fill(id)}
-              stroke={id === selected ? colors.text : colors.lineControl}
-              strokeWidth={stroke}
-              onPress={onSelect ? () => pick(id) : undefined}
-              accessibilityLabel={labelFor?.(id)}
-            />
-          ))}
-        </G>
-      </Svg>
+        <Svg
+          width="100%"
+          height="100%"
+          viewBox={viewBoxString(view)}
+          preserveAspectRatio="xMidYMid meet"
+          pointerEvents="none"
+        >
+          {/* The hairline is set once on the group, so zooming changes one prop, not every country */}
+          <G strokeWidth={stroke}>
+            {ids.map((id) => (
+              <CountryShape
+                key={id}
+                d={COUNTRY_SHAPES[id]}
+                fill={fill(id)}
+                stroke={id === selected ? colors.text : ground}
+                strokeWidth={id === selected ? stroke * 2.5 : undefined}
+              />
+            ))}
+            {Object.entries(COUNTRY_DOTS).map(([id, [x, y]]) => (
+              <Circle
+                key={id}
+                cx={x}
+                cy={y}
+                r={unitsPerPx * 4}
+                fill={fill(id)}
+                stroke={id === selected ? colors.text : colors.lineControl}
+                strokeWidth={stroke}
+              />
+            ))}
+          </G>
+        </Svg>
+      </View>
       {!preview && (
         <ZoomControls canZoomIn={zoom < MAX_ZOOM} canZoomOut={zoom > 1} onZoomIn={() => zoomBy(2)} onZoomOut={() => zoomBy(0.5)} />
       )}

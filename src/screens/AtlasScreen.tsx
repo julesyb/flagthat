@@ -169,7 +169,7 @@ export default function AtlasScreen({ navigation, route }: Props) {
             selected={selected}
             // A second tap on the same country closes its box; so does tapping the sea
             onSelect={(id) => setSelected((cur) => (id === null || cur === id ? null : id))}
-            labelFor={labelFor}
+            label={t('home.atlas')}
           />
 
           {/* The legend doubles as filters: tap one to list its countries, again to close */}
