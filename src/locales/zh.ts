@@ -464,9 +464,8 @@ const zh: DeepPartial<TranslationStrings> = {
     region: '地区',
     landlocked: '内陆国',
     island: '岛国',
-    facts: '知识',
     progress: '你的进度',
-    openHint: '显示首都、人口、城市和知识',
+    openHint: '显示首都、人口和城市',
   },
   atlas: {
     keepLearning: '继续学习',

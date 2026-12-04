@@ -465,9 +465,8 @@ const de: DeepPartial<TranslationStrings> = {
     region: 'Region',
     landlocked: 'Binnenstaat',
     island: 'Inselstaat',
-    facts: 'Fakten',
     progress: 'Dein Fortschritt',
-    openHint: 'Zeigt Hauptstadt, Einwohner, Städte und Fakten',
+    openHint: 'Zeigt Hauptstadt, Einwohner und Städte',
   },
   atlas: {
     keepLearning: 'Weiterlernen',

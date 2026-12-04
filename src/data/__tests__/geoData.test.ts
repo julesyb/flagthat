@@ -9,7 +9,6 @@ import { countryLargestCities } from '../countryLargestCities';
 import { countries } from '../countries';
 import { FLAG_SPECS } from '../flagSpecs';
 import { GENERATED_QUESTIONS, HIDDEN_BORDERS, UNTYPED_CAPITALS, borderExclusions } from '../generatedQuestions';
-import { factsForCountry, countriesNamedIn, FACT_EXCLUSIONS } from '../countryFacts';
 import { setLocale } from '../../utils/i18n';
 
 const byId = new Map(countries.map((c) => [c.id, c]));
@@ -104,20 +103,6 @@ describe('cities', () => {
   it('use current names and one spelling', () => {
     const all = [...Object.values(countryCities).flat(), ...Object.values(countryLargestCities).flat()];
     for (const old of ['Port Elizabeth', 'Haiphong', 'Sumgait']) expect(all).not.toContain(old);
-  });
-});
-
-describe('facts by country', () => {
-  it('"North American" and the like are not the US', () => {
-    expect(countriesNamedIn('the North American plate').has('us')).toBe(false);
-    expect(countriesNamedIn('a Latin American dish').has('us')).toBe(false);
-    expect(countriesNamedIn('an American city').has('us')).toBe(true);
-  });
-
-  it('a fact is never listed under a country it only mentions in passing', () => {
-    for (const [factId, ids] of Object.entries(FACT_EXCLUSIONS)) {
-      for (const id of ids) expect({ id, has: factsForCountry(id).some((f) => f.id === factId) }).toEqual({ id, has: false });
-    }
   });
 });
 

@@ -465,9 +465,8 @@ const es: DeepPartial<TranslationStrings> = {
     region: 'Región',
     landlocked: 'Sin litoral',
     island: 'Nación insular',
-    facts: 'Datos',
     progress: 'Tu progreso',
-    openHint: 'Muestra la capital, la población, las ciudades y los datos',
+    openHint: 'Muestra la capital, la población y las ciudades',
   },
   atlas: {
     keepLearning: 'Seguir aprendiendo',
