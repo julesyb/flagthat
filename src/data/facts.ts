@@ -158,11 +158,8 @@ export interface GeoFact {
   id: string;
   /** Country code for the flag shown beside the fact (empty = no flag). */
   flagId: string;
-  /** Canonical English region of the country, '' when not tied to one. */
-  region: string;
   /** Topic tag used for filtering and the card label. */
   category: FactCategory;
-  level: FactLevel;
   /** Id of the pool fact behind this card. */
   triviaId: string;
 }
@@ -170,9 +167,7 @@ export interface GeoFact {
 const geoFacts: GeoFact[] = FACT_POOL.map((f) => ({
   id: `trivia-${f.id}`,
   flagId: f.flag ?? '',
-  region: (f.flag && flagsById.get(f.flag)?.region) || '',
   category: f.category,
-  level: f.level,
   triviaId: f.id,
 }));
 

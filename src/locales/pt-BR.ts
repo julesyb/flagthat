@@ -87,7 +87,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     quizDesc: 'Diga de quem é a bandeira',
     moreGames: 'Mais jogos',
     geoFacts: 'GeoFacts',
-    geoFactsDesc: 'Explore curiosidades ou teste-se',
+    geoFactsDesc: 'Teste seus conhecimentos sobre o mundo',
     flagPuzzle: 'Puzzle bandeira',
     flagPuzzleDesc: 'A bandeira \u00e9 revelada gradualmente',
     neighbors: 'Vizinhos',
@@ -296,9 +296,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
   geofacts: {
     versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
-    subtitle: 'Curiosidades sobre bandeiras e pa\u00edses',
-    browse: 'Explorar',
-    quiz: 'Quiz',
     next: 'Pr\u00f3xima',
     seeResult: 'Ver resultado',
     playAgain: 'Jogar de novo',

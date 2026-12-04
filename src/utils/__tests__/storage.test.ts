@@ -21,7 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getDayStreakInfo, addChallengeToHistory, getChallengeHistory,
   ChallengeHistoryEntry, addPendingChallengePlay, getPendingChallengePlays, removePendingChallengePlay,
-  recordGameForProgression, saveSkillLevel, getSkillLevel, getDailyLogScores, sortLeaderboard,
+  recordGameForProgression, saveSkillLevel, getSkillLevel, sortLeaderboard,
 } from '../storage';
 
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
@@ -184,15 +184,7 @@ describe('skill progression', () => {
   });
 });
 
-describe('Daily rows filled in from the log', () => {
-  it('reads each day\'s score from the log', async () => {
-    await AsyncStorage.setItem('@flagsareus_daily_log', JSON.stringify({
-      '2026-11-01': { score: 7, total: 10, answers: [] },
-      '2026-11-02': { score: 4, total: 10, answers: [] },
-    }));
-    expect(await getDailyLogScores()).toEqual({ '2026-11-01': 7, '2026-11-02': 4 });
-  });
-
+describe('Daily rows', () => {
   it('puts a row with no known time after rows with one', () => {
     const sorted = sortLeaderboard([
       { name: 'You', score: 7, totalTimeMs: 0, isMe: true },

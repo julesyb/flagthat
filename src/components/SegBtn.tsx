@@ -22,8 +22,6 @@ interface SegBtnProps {
   sublabel?: string;
   /** Optional mark before the label, e.g. a legend swatch. */
   leading?: ReactNode;
-  /** Optional trailing glyph, drawn in the label colour. */
-  trailing?: (color: string) => ReactNode;
   /**
    * Show an icon instead of the word, where the icon says it on its own
    * (sun/moon, flag/map). The label is still read out by screen readers.
@@ -38,7 +36,7 @@ interface SegBtnProps {
  * when on, a plain tappable edge with readable grey text when off.
  */
 export default function SegBtn({
-  label, active, onPress, variant = 'segment', sublabel, leading, trailing, icon, accessibilityLabel,
+  label, active, onPress, variant = 'segment', sublabel, leading, icon, accessibilityLabel,
 }: SegBtnProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -62,7 +60,6 @@ export default function SegBtn({
           {sublabel ? <Text style={[styles.sub, active && styles.textOn]} numberOfLines={1}>{sublabel}</Text> : null}
         </View>
       )}
-      {trailing ? trailing(textColor) : null}
     </PressableScale>
   );
 }

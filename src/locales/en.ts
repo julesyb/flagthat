@@ -90,7 +90,7 @@ const en = {
     quizDesc: 'Name the flag',
     moreGames: 'More games',
     geoFacts: 'GeoFacts',
-    geoFactsDesc: 'Browse facts or quiz yourself',
+    geoFactsDesc: 'Quiz yourself on world facts',
     flagPuzzle: 'Flag Puzzle',
     flagPuzzleDesc: 'Flag reveals over time',
     neighbors: 'Neighbors',
@@ -307,9 +307,6 @@ const en = {
   geofacts: {
     versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
-    subtitle: 'Flag and country facts',
-    browse: 'Browse',
-    quiz: 'Quiz',
     next: 'Next',
     seeResult: 'See result',
     playAgain: 'Play again',

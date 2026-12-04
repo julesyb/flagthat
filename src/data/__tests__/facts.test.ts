@@ -49,9 +49,9 @@ describe('GeoFacts browse', () => {
 
   it('has one card per curated fact, each with text and a known category', () => {
     expect(facts.length).toBe(FACT_POOL.length);
+    for (const f of FACT_POOL) expect(FACT_LEVELS).toContain(f.level);
     for (const f of facts) {
       expect(FACT_CATEGORIES).toContain(f.category);
-      expect(FACT_LEVELS).toContain(f.level);
       expect(renderGeoFact(f).trim().length).toBeGreaterThan(0);
       if (f.flagId) expect(flagIds.has(f.flagId)).toBe(true);
     }

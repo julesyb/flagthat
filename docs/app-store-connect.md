@@ -270,3 +270,35 @@ pressing **Add for Review**.
 - [ ] Age rating done
 - [ ] Screenshots uploaded for iPhone 6.9" and iPad 13" (others optional)
 - [ ] Build selected; export compliance is already answered in `app.json` (no non-exempt encryption)
+
+---
+
+## 9. Later: Android
+
+Android is parked for 1.0 (Android players use the web app). When it comes back:
+
+- Google Play Developer account ($25 one-time), app created with package
+  `com.flagsareus.app`.
+- `eas.json` -> `submit.production.android.serviceAccountKeyPath`: a Google Play
+  service account JSON key, kept outside the repo.
+- `public/.well-known/assetlinks.json` does not exist yet. The `autoVerify`
+  intent filters in `app.json` need it, or https links open the browser
+  instead of the app. Make it after the first build, with the app-signing
+  SHA-256 from Play Console -> App integrity (or `eas credentials`):
+
+  ```json
+  [{
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.flagsareus.app",
+      "sha256_cert_fingerprints": ["<SHA256_FROM_PLAY_APP_SIGNING>"]
+    }
+  }]
+  ```
+
+## Account note
+
+The Apple developer account is an Individual one, so the App Store seller shows
+the enrollee's legal name. The app can move to an Organization account later
+with App Store Connect's App Transfer, once the company is enrolled.

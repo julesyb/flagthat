@@ -30,7 +30,7 @@ describe('linking', () => {
   });
 
   it('keeps the GeoFacts quiz settings and drops its challenge', () => {
-    const path = pathOf('GeoFacts', { tab: 'quiz', difficulty: 'hard', questionCount: 12, challenge, hostChallenge: true });
+    const path = pathOf('GeoFacts', { difficulty: 'hard', questionCount: 12, challenge, hostChallenge: true });
     expect(path).not.toContain('object');
     const back = routeOf(path);
     expect(back.name).toBe('GeoFacts');

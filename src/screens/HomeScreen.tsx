@@ -62,7 +62,6 @@ export default function HomeScreen({ navigation }: Props) {
       : diffLabel;
     return t('home.dailyVariant', { mode: modeStr });
   }, [dailyVariant]);
-  const autocomplete = true;
   const [dayStreak, setDayStreak] = useState(0);
 
   useEffect(() => {
@@ -119,7 +118,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   const roundConfig = {
     mode, category: roundCategory, questionCount, displayMode: 'flag' as const,
-    ...(mode === 'hard' && { autocomplete }),
+    ...(mode === 'hard' && { autocomplete: true }),
   };
 
   const play = () => {
@@ -132,8 +131,6 @@ export default function HomeScreen({ navigation }: Props) {
     if (key === 'Enter') { play(); return true; }
     return false;
   });
-
-  // The region test card shows until it's done, unless the player chose to skip it
 
   // ── Game modes (data-driven, uniform cards) ──
   const modes: ModeItem[] = [
@@ -274,7 +271,7 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* ── A QUICK FACT, new on every visit ── */}
         <View style={styles.sectionWrap}>
-          <FactOfDay key={factVisit} onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
+          <FactOfDay key={factVisit} onMore={() => navigation.navigate('GeoFacts')} />
         </View>
 
         <View style={{ height: spacing.md }} />

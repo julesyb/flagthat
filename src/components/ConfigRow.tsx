@@ -7,23 +7,18 @@ interface ConfigRowProps {
   label: string;
   children: React.ReactNode;
   showDivider?: boolean;
-  /** Tighter vertical padding for dense layouts (e.g. the Home config). */
-  compact?: boolean;
 }
 
-/**
- * Compact config row for settings-style controls.
- * Shared between HomeScreen and GameSetupScreen.
- */
-export default function ConfigRow({ label, children, showDivider = true, compact = false }: ConfigRowProps) {
+/** One settings row: the label, then its controls on the right (Games Rules). */
+export default function ConfigRow({ label, children, showDivider = true }: ConfigRowProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
   return (
     <>
       {showDivider && <View style={styles.divider} />}
-      <View style={[styles.row, compact && styles.rowCompact]}>
-        <Text style={[styles.label, compact && styles.labelCompact]}>{label}</Text>
+      <View style={styles.row}>
+        <Text style={styles.label}>{label}</Text>
         <View style={styles.controls}>{children}</View>
       </View>
     </>
@@ -31,11 +26,11 @@ export default function ConfigRow({ label, children, showDivider = true, compact
 }
 
 /** Card wrapper for groups of ConfigRows. */
-export function ConfigCard({ children, compact = false }: { children: React.ReactNode; compact?: boolean }) {
+export function ConfigCard({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
-  return <View style={[styles.card, compact && styles.cardCompact]}>{children}</View>;
+  return <View style={styles.card}>{children}</View>;
 }
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
@@ -46,38 +41,27 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderColor: colors.line,
     overflow: 'hidden',
   },
-  cardCompact: {
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-  },
   divider: {
     height: 1,
     backgroundColor: colors.rule,
   },
-  // Controls too wide to sit beside the label (four segments in German) drop below it
+  // Controls too wide to sit beside the label (four segments in German) drop below it.
+  // Every row the same height, with the same room on both sides
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    gap: spacing.sm,
-  },
-  // Every settings row the same height, with the same room on both sides
-  rowCompact: {
     minHeight: 52,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
+    gap: spacing.sm,
   },
   label: {
     ...typography.label,
-    color: colors.ink,
-    minWidth: 58,
-    flexShrink: 0,
-  },
-  labelCompact: {
     fontSize: fontSize.sm,
+    color: colors.ink,
     minWidth: 48,
+    flexShrink: 0,
   },
   controls: {
     flexDirection: 'row',

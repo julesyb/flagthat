@@ -87,7 +87,7 @@ const de: DeepPartial<TranslationStrings> = {
     quizDesc: 'Flagge erkennen',
     moreGames: 'Weitere Spiele',
     geoFacts: 'GeoFacts',
-    geoFactsDesc: 'Fakten entdecken oder testen',
+    geoFactsDesc: 'Teste dein Wissen über die Welt',
     flagPuzzle: 'Flaggen-Puzzle',
     flagPuzzleDesc: 'Die Flagge wird schrittweise enth\u00fcllt',
     neighbors: 'Nachbarn',
@@ -296,9 +296,6 @@ const de: DeepPartial<TranslationStrings> = {
   geofacts: {
     versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
-    subtitle: 'Fakten \u00fcber Flaggen und L\u00e4nder',
-    browse: 'St\u00f6bern',
-    quiz: 'Quiz',
     next: 'Weiter',
     seeResult: 'Ergebnis ansehen',
     playAgain: 'Nochmal spielen',

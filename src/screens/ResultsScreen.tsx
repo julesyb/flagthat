@@ -71,13 +71,9 @@ async function persistGameData(
   playerName: string | undefined,
   notReachedCount: number,
 ): Promise<SkillLevel | null> {
-  const correctResults = results.filter((r) => r.correct);
-  const speedData = correctResults.length > 0
-    ? { correctTimeMs: correctResults.reduce((sum, r) => sum + r.timeTaken, 0), correctCount: correctResults.length }
-    : undefined;
   // Lifetime stats count only the questions that were answered, so leaving
   // early or running out of lives does not log the rest as wrong.
-  await updateStats(correct, results.length, streak, config.mode, config.category, speedData);
+  await updateStats(correct, results.length, streak, config.mode);
   // Impostor and Neighbours show the flag with its name (Name them all shows no flag), so they don't count
   // toward knowing a flag: per-flag stats only come from naming it.
   if (config.mode !== 'impostor' && config.mode !== 'neighbors' && config.mode !== 'list') {
@@ -93,9 +89,9 @@ async function persistGameData(
   // Auto-progression: track perfect games for skill level advancement
   const skillUp = await recordGameForProgression(correct, questionTotal, config.mode, playedFully);
 
-  // Region scores (first, best, latest) come only from a region test: the
-  // onboarding test or Take test (Medium, every flag in the region), seen to
-  // the end or until the lives ran out, and out of the whole region
+  // Region scores (first, best, latest) come only from Take test (Medium, every
+  // flag in the region), seen to the end or until the lives ran out, and out of
+  // the whole region
   if (isRegionTest(config) && results.length + notReachedCount >= config.questionCount) {
     await recordRegionScore(config.category as RegionId, correct, config.questionCount);
   }

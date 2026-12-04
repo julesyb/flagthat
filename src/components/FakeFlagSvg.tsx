@@ -8,7 +8,7 @@ interface Props {
   width: number;
   height: number;
   /** Hairline round the flag, matching the edge real flags get (so it isn't a tell). */
-  edgeColor?: string;
+  edgeColor: string;
 }
 
 /**
@@ -42,9 +42,7 @@ export default function FakeFlagSvg({ flag, width, height, edgeColor }: Props) {
       {paths.map((p, i) => (
         <Path key={i} d={p.d} fill={p.color} fillRule="evenodd" />
       ))}
-      {edgeColor ? (
-        <Rect x={box.x + 0.5} y={box.y + 0.5} width={box.w - 1} height={box.h - 1} fill="none" stroke={edgeColor} strokeWidth={1} />
-      ) : null}
+      <Rect x={box.x + 0.5} y={box.y + 0.5} width={box.w - 1} height={box.h - 1} fill="none" stroke={edgeColor} strokeWidth={1} />
     </Svg>
   );
 }

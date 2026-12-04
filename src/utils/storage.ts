@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { UserStats, GameMode, CategoryId, GameResult, RegionId } from '../types';
+import { UserStats, GameMode, GameResult, RegionId } from '../types';
 import { MS_PER_DAY, MASTERED_STREAK, UNLOCK_THRESHOLD, MAX_CHALLENGE_HISTORY, DAILY_LEADERBOARD_MAX_AGE_DAYS } from './config';
 
 // Re-export for existing consumers
@@ -9,6 +9,7 @@ const STATS_KEY = '@flagsareus_stats';
 const FLAG_STATS_KEY = '@flagsareus_flag_stats';
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
 const DAILY_CHALLENGE_KEY = '@flagsareus_daily_challenge';
+// No longer kept; Reset data still clears what older builds saved
 const DAILY_LOG_KEY = '@flagsareus_daily_log';
 const SETTINGS_KEY = '@flagsareus_settings';
 // Badges were removed; Reset data still clears what older versions saved
@@ -31,8 +32,6 @@ const PLAYER_ID_KEY = '@flagsareus_player_id';
 // No longer kept (the activity grid is gone); Reset data still clears what older builds saved
 const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
 const PENDING_CHALLENGE_PLAYS_KEY = '@flagsareus_pending_challenge_plays';
-
-/** Days of games kept for the activity grid: well past the 28 it shows. */
 
 // ─── Challenge Name ─────────────────────────────────────────
 export async function getChallengeName(): Promise<string> {
@@ -124,39 +123,13 @@ const defaultStats = (): UserStats => ({
   totalAnswered: 0,
   bestStreak: 0,
   bestTimeAttackScore: 0,
-  totalCorrectTimeMs: 0,
-  totalCorrectCount: 0,
-  modeStats: {
-    easy: { correct: 0, total: 0 },
-    medium: { correct: 0, total: 0 },
-    hard: { correct: 0, total: 0 },
-    flagpuzzle: { correct: 0, total: 0 },
-    timeattack: { correct: 0, total: 0 },
-    neighbors: { correct: 0, total: 0 },
-    impostor: { correct: 0, total: 0 },
-    capitalconnection: { correct: 0, total: 0 },
-    daily: { correct: 0, total: 0 },
-    practice: { correct: 0, total: 0 },
-    geofacts: { correct: 0, total: 0 },
-    list: { correct: 0, total: 0 },
-  },
-  categoryStats: {},
 });
 
 export async function getStats(): Promise<UserStats> {
   try {
     const json = await AsyncStorage.getItem(STATS_KEY);
     if (json) {
-      const parsed = JSON.parse(json);
-      const defaults = defaultStats();
-      const mergedModeStats = { ...defaults.modeStats, ...(parsed.modeStats || {}) };
-
-      return {
-        ...defaults,
-        ...parsed,
-        modeStats: mergedModeStats,
-        categoryStats: { ...parsed.categoryStats },
-      };
+      return { ...defaultStats(), ...JSON.parse(json) };
     }
     return defaultStats();
   } catch {
@@ -169,8 +142,6 @@ export async function updateStats(
   total: number,
   streak: number,
   mode: GameMode,
-  category: CategoryId,
-  speedData?: { correctTimeMs: number; correctCount: number },
 ): Promise<void> {
   try {
     const stats = await getStats();
@@ -181,21 +152,6 @@ export async function updateStats(
     if (mode === 'timeattack') {
       stats.bestTimeAttackScore = Math.max(stats.bestTimeAttackScore || 0, correct);
     }
-
-    // Speed tracking
-    if (speedData && speedData.correctCount > 0) {
-      stats.totalCorrectTimeMs = (stats.totalCorrectTimeMs || 0) + speedData.correctTimeMs;
-      stats.totalCorrectCount = (stats.totalCorrectCount || 0) + speedData.correctCount;
-    }
-
-    stats.modeStats[mode].correct += correct;
-    stats.modeStats[mode].total += total;
-
-    if (!stats.categoryStats[category]) {
-      stats.categoryStats[category] = { correct: 0, total: 0 };
-    }
-    stats.categoryStats[category]!.correct += correct;
-    stats.categoryStats[category]!.total += total;
 
     await AsyncStorage.setItem(STATS_KEY, JSON.stringify(stats));
     await recordDayPlayed();
@@ -316,15 +272,12 @@ export async function saveDailyChallenge(results: GameResult[], date?: string): 
       score,
     };
     await AsyncStorage.setItem(DAILY_CHALLENGE_KEY, JSON.stringify(data));
-    await appendDailyLog(today, score, results);
   } catch {
     // Silently fail
   }
 }
 
-// ─── Fact of the Day ──────────────────────────────────────
-// Records the player's answer to today's fact so the card stays revealed
-// when they return to the home screen later in the day.
+// ─── Facts seen on Home ───────────────────────────────────
 // Facts shown on Home, so the card never repeats one until it has shown them all.
 // Kept through Reset data, so a reset doesn't bring back the same first facts.
 export async function getSeenFacts(): Promise<string[]> {
@@ -345,65 +298,12 @@ export async function saveSeenFacts(ids: string[]): Promise<void> {
   }
 }
 
-// ─── Daily Challenge Log ──────────────────────────────────
-// Lightweight per-day record. Questions are regenerable from the date
-// via generateDailyQuestions(date), so we only store outcomes.
-export interface DailyLogAnswer {
-  flagId: string;
-  correct: boolean;
-  userAnswer: string;
-}
-
-export interface DailyLogEntry {
-  score: number;
-  total: number;
-  answers: DailyLogAnswer[];
-}
-
-export type DailyLog = Record<string, DailyLogEntry>;
-
-async function getDailyLog(): Promise<DailyLog> {
-  try {
-    const json = await AsyncStorage.getItem(DAILY_LOG_KEY);
-    if (json) return JSON.parse(json);
-    return {};
-  } catch {
-    return {};
-  }
-}
-
-/** Each day's own Daily score from the log, for days played before Stats kept a row for every one. */
-export async function getDailyLogScores(): Promise<Record<string, number>> {
-  const log = await getDailyLog();
-  const out: Record<string, number> = {};
-  for (const [date, e] of Object.entries(log)) if (typeof e?.score === 'number') out[date] = e.score;
-  return out;
-}
-
-async function appendDailyLog(date: string, score: number, results: GameResult[]): Promise<void> {
-  try {
-    const log = await getDailyLog();
-    log[date] = {
-      score,
-      total: results.length,
-      answers: results.map((r) => ({
-        flagId: r.question.flag.id,
-        correct: r.correct,
-        userAnswer: r.userAnswer,
-      })),
-    };
-    await AsyncStorage.setItem(DAILY_LOG_KEY, JSON.stringify(log));
-  } catch {
-    // Silently fail
-  }
-}
-
 // Per-flag stats: tracks wrong/right counts and consecutive-right streak.
 // Once rightStreak reaches MASTERED_STREAK, the flag is considered "learned"
 // and drops out of Practice More. Getting it wrong again resets the streak.
 export interface FlagStats {
   /** lastRightAt: when it was last named correctly (ms). Knowing a flag fades without it. */
-  [flagId: string]: { wrong: number; right: number; rightStreak: number; totalTimeRight?: number; totalTimeWrong?: number; lastRightAt?: number };
+  [flagId: string]: { wrong: number; right: number; rightStreak: number; totalTimeWrong?: number; lastRightAt?: number };
 }
 
 let cachedFlagStats: FlagStats | null = null;
@@ -460,7 +360,6 @@ export async function updateFlagResults(results: GameResult[]): Promise<void> {
         stats[id].right += 1;
         stats[id].rightStreak += 1;
         stats[id].lastRightAt = Date.now();
-        stats[id].totalTimeRight = (stats[id].totalTimeRight || 0) + r.timeTaken;
       } else {
         stats[id].wrong += 1;
         stats[id].rightStreak = 0;
@@ -526,7 +425,6 @@ export interface ChallengeOpponent {
   name: string;
   score: number;
   results?: boolean[];
-  date: string;             // ISO date when this opponent responded
 }
 
 export interface ChallengeHistoryEntry {
@@ -617,7 +515,6 @@ export async function updateSentChallengeWithOpponent(
           name: history[idx].opponentName!,
           score: history[idx].opponentScore!,
           results: history[idx].opponentResults,
-          date: history[idx].date,
         });
       }
     }
@@ -630,7 +527,6 @@ export async function updateSentChallengeWithOpponent(
       name: opponentName,
       score: opponentScore,
       results: opponentResults,
-      date: new Date().toISOString(),
     };
     if (existingOpp >= 0) {
       history[idx].opponents![existingOpp] = oppEntry;

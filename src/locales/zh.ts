@@ -87,7 +87,7 @@ const zh: DeepPartial<TranslationStrings> = {
     quizDesc: '认出国旗',
     moreGames: '更多游戏',
     geoFacts: 'GeoFacts',
-    geoFactsDesc: '浏览冷知识或测试自己',
+    geoFactsDesc: '测试你对世界的了解',
     flagPuzzle: '\u56fd\u65d7\u62fc\u56fe',
     flagPuzzleDesc: '\u56fd\u65d7\u9010\u6b65\u63ed\u793a',
     neighbors: '\u90bb\u56fd',
@@ -296,9 +296,6 @@ const zh: DeepPartial<TranslationStrings> = {
   geofacts: {
     versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
-    subtitle: '国旗与国家冷知识',
-    browse: '浏览',
-    quiz: '测验',
     next: '下一题',
     seeResult: '查看结果',
     playAgain: '再玩一次',

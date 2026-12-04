@@ -87,7 +87,7 @@ const fr: DeepPartial<TranslationStrings> = {
     quizDesc: 'Nommez le drapeau',
     moreGames: 'Autres jeux',
     geoFacts: 'GeoFacts',
-    geoFactsDesc: 'Explorez des faits ou testez-vous',
+    geoFactsDesc: 'Testez-vous sur le monde',
     flagPuzzle: 'Puzzle drapeau',
     flagPuzzleDesc: 'Le drapeau se r\u00e9v\u00e8le progressivement',
     neighbors: 'Voisins',
@@ -296,9 +296,6 @@ const fr: DeepPartial<TranslationStrings> = {
   geofacts: {
     versus: '{me} {mine} - {theirs} {host}',
     title: 'GeoFacts',
-    subtitle: 'Faits sur les drapeaux et les pays',
-    browse: 'Explorer',
-    quiz: 'Quiz',
     next: 'Suivant',
     seeResult: 'Voir le r\u00e9sultat',
     playAgain: 'Rejouer',

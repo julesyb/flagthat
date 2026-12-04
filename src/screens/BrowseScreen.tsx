@@ -54,15 +54,14 @@ const SECTIONS: { key: Section; labelKey: string }[] = [
 ];
 const NUM_COLUMNS = 3;
 
-export default function BrowseScreen({ navigation, route }: Props) {
+export default function BrowseScreen({ navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
   // Swipe or arrow keys move to the neighbouring tab
   const tabSwipe = useTabGestures('Browse');
-  const initialRegion = route.params?.region ?? 'All';
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedFilter, setSelectedFilter] = useState(initialRegion);
+  const [selectedFilter, setSelectedFilter] = useState<string>('All');
   // Browse is laid out like Modes: flags, facts, capitals, neighbours
   const [section, setSection] = useState<Section>('flags');
   const [missedFlagIds, setMissedFlagIds] = useState<string[]>([]);

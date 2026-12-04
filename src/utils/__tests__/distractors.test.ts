@@ -23,7 +23,7 @@ jest.mock('../i18n', () => ({ t: (key: string) => key }));
 import { pickDistractors } from '../gameEngine';
 import { FlagItem } from '../../types';
 
-const flag = (id: string, name: string, region: string): FlagItem => ({ id, name, emoji: '', region, tags: [] });
+const flag = (id: string, name: string, region: string): FlagItem => ({ id, name, region, tags: [] });
 
 const romania = flag('ro', 'Romania', 'Europe');
 const pool: FlagItem[] = [

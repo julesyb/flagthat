@@ -169,7 +169,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
 
     // GeoFacts plays its quiz inside its own screen
     if (challenge.mode === 'geofacts') {
-      navigation.replace('GeoFacts', { tab: 'quiz', challenge, playerName: name.trim() });
+      navigation.replace('GeoFacts', { challenge, playerName: name.trim() });
       return;
     }
 

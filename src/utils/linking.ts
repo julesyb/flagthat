@@ -23,13 +23,11 @@ const gameScreenConfig = {
     config: (json: string) => {
       try { return JSON.parse(json); } catch { return undefined; }
     },
-    // A Home opening only makes sense once; a refreshed page starts fresh
-    opening: dropParam,
     // A friend's round is an object; it can't come back from a URL (the link they
     // were sent opens it again), so a refreshed page plays a fresh round instead
     challenge: dropParam,
   },
-  stringify: { config: (config: object) => JSON.stringify(config), opening: blankParam, challenge: blankParam },
+  stringify: { config: (config: object) => JSON.stringify(config), challenge: blankParam },
 };
 
 /** GeoFacts: the quiz's settings come back from a URL; a friend's round does not. */

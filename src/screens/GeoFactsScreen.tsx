@@ -1,8 +1,6 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput, Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
 import PressableScale from '../components/PressableScale';
-import BackBar from '../components/BackBar';
-import SegBtn from '../components/SegBtn';
 import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,7 +13,6 @@ import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, renderGeoFact, get
 import { RootStackParamList } from '../types/navigation';
 import FlagImage from '../components/FlagImage';
 import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon, CheckIcon, CrossIcon } from '../components/Icons';
-import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import GameTopBar from '../components/GameTopBar';
 import ProgressSegments from '../components/ProgressSegments';
@@ -27,7 +24,6 @@ import { translateName } from '../data/countryNames';
 import { GeoDifficulty } from '../types';
 import CornerFrame from '../components/CornerFrame';
 import { confirmAction } from '../utils/confirm';
-import { useNavTabs } from '../hooks/useNavTabs';
 import { useGameControls } from '../hooks/useGameControls';
 import { ChallengeData, challengeLength, generateChallengeShareCard } from '../utils/challengeCode';
 import { getChallengeName, saveChallengeName, updateStats } from '../utils/storage';
@@ -40,7 +36,6 @@ import DailyLeaderboard from '../components/DailyLeaderboard';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GeoFacts'>;
 
-type Tab = 'browse' | 'quiz';
 type QuizPhase = 'playing' | 'done';
 
 const GEO_QUIZ_COUNT = 10;
@@ -75,51 +70,20 @@ const FILTERS: { id: string; labelKey: string }[] = [
 export default function GeoFactsScreen({ navigation, route }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const onNavigate = useNavTabs();
-
-  // The quiz is its own screen (opened with tab: 'quiz'), so the stack header is
-  // hidden from the start in App.tsx. Changing headerShown after a screen is up
-  // doesn't take on iOS, which left the header over the quiz's top bar.
-  const tab: Tab = route.params?.tab ?? 'browse';
-
-  // The quiz is a game: its own top bar, no title, tabs or bottom nav
-  if (tab === 'quiz') {
-    return (
-      <SafeAreaView style={styles.container}>
-        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-        <QuizView
-          colors={colors}
-          challenge={route.params?.challenge}
-          playerName={route.params?.playerName}
-          hostChallenge={route.params?.hostChallenge}
-          difficulty={route.params?.difficulty ?? 'medium'}
-          count={route.params?.questionCount ?? GEO_QUIZ_COUNT}
-          topic={route.params?.topic ?? 'all'}
-          onExit={() => (navigation.canGoBack() ? navigation.goBack() : navigation.replace('Home'))}
-        />
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-
-      <View style={styles.header}>
-        <ScreenContainer>
-          <BackBar />
-          <Text style={styles.title}>{t('geofacts.title')}</Text>
-          <Text style={styles.subtitle}>{t('geofacts.subtitle')}</Text>
-          <View style={styles.toggleRow}>
-            <SegBtn label={t('geofacts.browse')} active onPress={() => {}} />
-            <SegBtn label={t('geofacts.quiz')} active={false} onPress={() => navigation.push('GeoFacts', { tab: 'quiz' })} />
-          </View>
-        </ScreenContainer>
-      </View>
-
-      <BrowseView colors={colors} />
-
-      <BottomNav activeTab="Modes" onNavigate={onNavigate} />
+      <QuizView
+        colors={colors}
+        challenge={route.params?.challenge}
+        playerName={route.params?.playerName}
+        hostChallenge={route.params?.hostChallenge}
+        difficulty={route.params?.difficulty ?? 'medium'}
+        count={route.params?.questionCount ?? GEO_QUIZ_COUNT}
+        topic={route.params?.topic ?? 'all'}
+        onExit={() => (navigation.canGoBack() ? navigation.goBack() : navigation.replace('Home'))}
+      />
     </SafeAreaView>
   );
 }
@@ -306,8 +270,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     const right = answers.filter((a) => a.correct);
     let best = 0;
     answers.reduce((run, a) => { const n = a.correct ? run + 1 : 0; best = Math.max(best, n); return n; }, 0);
-    const speed = right.length > 0 ? { correctTimeMs: right.reduce((s, a) => s + a.timeMs, 0), correctCount: right.length } : undefined;
-    updateStats(right.length, answers.length, best, 'geofacts', 'all', speed).catch(() => {});
+    updateStats(right.length, answers.length, best, 'geofacts').catch(() => {});
   }, [phase]);
 
   // A friend's play: kept in history (so it can't be played again) and saved

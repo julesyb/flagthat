@@ -27,8 +27,6 @@ export const MAX_CHALLENGE_NAME_LENGTH = 15;
 export const MAX_HOSTNAME_LENGTH = 50;
 export const SHORT_CODE_LENGTH = 6;
 
-// ---- Home screen quick-play presets ----
-
 // ---- GameSetup screen presets ----
 /** A standard round: Home's round and a new friend challenge. */
 export const ROUND_QUESTION_COUNT = 10;
@@ -38,7 +36,7 @@ export const DEFAULT_GUESS_LIMIT = 3;
 /** Most lives a player can type in the rules. */
 export const MAX_LIVES = 99;
 
-// ---- Default mode configs ----
+// ---- Timing and limits ----
 /** 3, 2, 1 before a timed start (Timed Quiz, every live flag). */
 export const COUNT_IN_SECONDS = 3;
 export const UNLIMITED_QUESTIONS = 999; // sentinel: generate as many as the pool allows
