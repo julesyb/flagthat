@@ -32,6 +32,7 @@ import { useGameControls } from '../hooks/useGameControls';
 import { ChallengeData, challengeLength, generateChallengeShareCard } from '../utils/challengeCode';
 import { getChallengeName, saveChallengeName, updateStats, addGameHistoryEntry } from '../utils/storage';
 import { shareMessage } from '../utils/share';
+import * as Clipboard from 'expo-clipboard';
 import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
 import { makeChallengeLink, recordSentChallenge, recordReceivedChallenge, postPlayAndFetchBoard, boardEntries, padToRound } from '../utils/challengeSend';
 import type { ChallengePlay } from '../utils/challengeServer';
@@ -182,6 +183,10 @@ export function BrowseView({ colors }: { colors: ThemeColors }) {
         style={styles.list}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
+        // Only a few screens of facts (and their flags) stay drawn at a time
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        windowSize={5}
         ListHeaderComponent={
           <>
             {/* One dropdown for the category, the count beside it */}
@@ -363,7 +368,14 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     }
   };
 
-  const sendChallenge = async () => {
+  // Challenge opens the share sheet; Copy link puts the same link on the clipboard
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(id);
+  }, [copied]);
+  const sendChallenge = async (how: 'share' | 'copy') => {
     const host = name.trim();
     if (!host || round.seed === null || sendingRef.current) return;
     hapticTap();
@@ -380,6 +392,13 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     if (!sent) return;
     sentCodeRef.current = sent.serverCode;
     recordSentChallenge(sent, data).catch(() => {});
+    if (how === 'copy') {
+      try {
+        await Clipboard.setStringAsync(sent.link);
+        setCopied(true);
+      } catch { /* nothing copied, the button stays as it was */ }
+      return;
+    }
     await shareMessage(generateChallengeShareCard(hostResults, host, sent.link));
   };
 
@@ -452,15 +471,27 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
               placeholderTextColor={colors.textTertiary}
               accessibilityLabel={t('live.yourName')}
             />
-            <PressableScale
-              style={[styles.primaryBtn, !name.trim() && styles.primaryBtnOff]}
-              disabled={!name.trim()}
-              onPress={sendChallenge}
-              accessibilityRole="button"
-              accessibilityLabel={t('challenge.sendChallenge')}
-            >
-              <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.sendChallenge')}</Text>
-            </PressableScale>
+            {/* Challenge shares the message, Copy link copies the link */}
+            <View style={styles.btnRow}>
+              <PressableScale
+                style={[styles.primaryBtn, styles.btnHalf, !name.trim() && styles.primaryBtnOff]}
+                disabled={!name.trim()}
+                onPress={() => sendChallenge('share')}
+                accessibilityRole="button"
+                accessibilityLabel={t('challenge.dare')}
+              >
+                <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.dare')}</Text>
+              </PressableScale>
+              <PressableScale
+                style={[styles.secondaryBtn, styles.btnHalf, !name.trim() && styles.primaryBtnOff]}
+                disabled={!name.trim()}
+                onPress={() => sendChallenge('copy')}
+                accessibilityRole="button"
+                accessibilityLabel={copied ? t('common.linkCopied') : t('common.copyLink')}
+              >
+                <Text style={[styles.secondaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{copied ? t('common.linkCopied') : t('common.copyLink')}</Text>
+              </PressableScale>
+            </View>
           </>
         )}
         {!challenge && (
@@ -927,6 +958,8 @@ const createStyles = (colors: ThemeColors) => {
       ...btn.primaryText,
       textAlign: 'center',
     },
+    btnRow: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch', marginTop: spacing.md },
+    btnHalf: { flex: 1, marginTop: 0 },
     secondaryBtn: {
       ...btn.secondary,
       alignSelf: 'stretch',
