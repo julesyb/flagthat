@@ -196,8 +196,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     themeLight: 'Claro',
     themeDark: 'Escuro',
     themeSystem: 'Sistema',
-    skillLevel: 'N\u00edvel de habilidade',
-    skillLevelDesc: 'Define sua dificuldade padr\u00e3o',
     soundHaptics: 'Som e vibração',
     soundEffects: 'Efeitos sonoros',
     soundDesc: 'Sons de resposta e comemora\u00e7\u00e3o',
@@ -389,13 +387,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
 
-  onboarding: {
-    skillBeginnerTag: 'F\u00e1cil',
-    skillIntermediateTag: 'M\u00e9dio',
-    skillAdvancedTag: 'Dif\u00edcil',
-    skillExpertTag: 'Especialista',
-    skillLevelUp: '\u00d3timo trabalho. Voc\u00ea subiu para o n\u00edvel {level}',
-  },
 
   list: {
     startsWith: 'Países que começam com {letter}',

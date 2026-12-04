@@ -198,8 +198,6 @@ const en = {
   settings: {
     dataLocal: 'Your progress stays on this device. Only live games, challenges and posted scores are saved online. Reset clears both.',
     title: 'Settings',
-    skillLevel: 'Skill level',
-    skillLevelDesc: 'Affects your default difficulty',
     soundHaptics: 'Sound & haptics',
     soundEffects: 'Sound effects',
     soundDesc: 'Correct, wrong, and celebration sounds',
@@ -480,13 +478,6 @@ const en = {
 
 
   // ─── Onboarding ───────────────────────────────────────────
-  onboarding: {
-    skillBeginnerTag: 'Easy',
-    skillIntermediateTag: 'Medium',
-    skillAdvancedTag: 'Hard',
-    skillExpertTag: 'Expert',
-    skillLevelUp: 'Nice work. You leveled up to {level}',
-  },
 
   // ─── Game Modes (for labels) ────────────────────────────
   list: {

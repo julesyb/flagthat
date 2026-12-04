@@ -196,8 +196,6 @@ const de: DeepPartial<TranslationStrings> = {
     themeLight: 'Hell',
     themeDark: 'Dunkel',
     themeSystem: 'System',
-    skillLevel: 'Schwierigkeitsstufe',
-    skillLevelDesc: 'Bestimmt deine Standard-Schwierigkeit',
     soundHaptics: 'Ton & Haptik',
     soundEffects: 'Soundeffekte',
     soundDesc: 'T\u00f6ne f\u00fcr Antworten und Erfolge',
@@ -389,13 +387,6 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
 
-  onboarding: {
-    skillBeginnerTag: 'Leicht',
-    skillIntermediateTag: 'Mittel',
-    skillAdvancedTag: 'Schwer',
-    skillExpertTag: 'Experte',
-    skillLevelUp: 'Gut gemacht. Du bist jetzt auf Level {level}',
-  },
 
   list: {
     startsWith: 'Länder, die mit {letter} beginnen',

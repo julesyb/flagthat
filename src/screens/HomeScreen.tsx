@@ -8,7 +8,7 @@ import { spacing, borderRadius, typography, buildButtons } from '../utils/theme'
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
-import { getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
+import { getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo } from '../utils/storage';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
 import AtlasMap from '../components/AtlasMap';
@@ -27,6 +27,9 @@ import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { t } from '../utils/i18n';
 import { ROUND_QUESTION_COUNT } from '../utils/config';
 
+/** Quick Play is always a Medium round: difficulty is picked per game in Games */
+const QUICK_PLAY_MODE: GameMode = 'medium';
+
 // Quick play length. All modes and lengths live in the Modes tab.
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
@@ -37,7 +40,6 @@ export default function HomeScreen({ navigation }: Props) {
   const onNavigate = useNavTabs();
   // Swipe or arrow keys move to the neighbouring tab
   const tabSwipe = useTabGestures('Home');
-  const [mode, setMode] = useState<GameMode>('medium');
   const questionCount = ROUND_QUESTION_COUNT;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [countryStandings, setCountryStandings] = useState<ReturnType<typeof countryStandingsOf>>({});
@@ -82,9 +84,6 @@ export default function HomeScreen({ navigation }: Props) {
     return () => sub.remove();
   }, []);
 
-  // Track known skill level so we only update difficulty on actual promotions
-  const lastSkillRef = useRef<string | null>(null);
-
   // A new fact each time Home comes back into view (not on the first, which already has one)
   const [factVisit, setFactVisit] = useState(0);
   const firstFocus = useRef(true);
@@ -94,13 +93,6 @@ export default function HomeScreen({ navigation }: Props) {
       if (firstFocus.current) firstFocus.current = false;
       else setFactVisit((n) => n + 1);
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
-      // Sync difficulty when skill level changes (initial load or auto-promotion)
-      getSkillLevel().then((skill) => {
-        if (skill && skill !== lastSkillRef.current) {
-          setMode(getDefaultDifficulty(skill));
-          lastSkillRef.current = skill;
-        }
-      }).catch(() => {});
       setToday(getTodayDateString());
       Promise.all([getFlagStats(), getDayStreakInfo()]).then(
         ([fs, dsi]) => {
@@ -117,8 +109,7 @@ export default function HomeScreen({ navigation }: Props) {
   );
 
   const roundConfig = {
-    mode, category: roundCategory, questionCount, displayMode: 'flag' as const,
-    ...(mode === 'hard' && { autocomplete: true }),
+    mode: QUICK_PLAY_MODE, category: roundCategory, questionCount, displayMode: 'flag' as const,
   };
 
   const play = () => {

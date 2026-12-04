@@ -10,7 +10,7 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId, addPendingChallengePlay } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay } from '../utils/storage';
 import { RegionId, GameMode, CategoryId, REGION_IDS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -64,13 +64,12 @@ async function persistGameData(
   config: import('../types').GameConfig,
   correct: number,
   streak: number,
-  questionTotal: number,
   isDaily: boolean,
   isChallenge: boolean,
   challenge: ChallengeData | undefined,
   playerName: string | undefined,
   notReachedCount: number,
-): Promise<SkillLevel | null> {
+): Promise<void> {
   // Lifetime stats count only the questions that were answered, so leaving
   // early or running out of lives does not log the rest as wrong.
   await updateStats(correct, results.length, streak, config.mode);
@@ -84,10 +83,6 @@ async function persistGameData(
   if (config.mode !== 'impostor' && config.mode !== 'list') {
     await recordFlagsShown(results.map((r) => r.question.flag.id));
   }
-  // Played to the end (or open-ended): a round left after one answer is not a 1 of 1 perfect game
-  const playedFully = config.questionCount === UNLIMITED_QUESTIONS || results.length >= config.questionCount;
-  // Auto-progression: track perfect games for skill level advancement
-  const skillUp = await recordGameForProgression(correct, questionTotal, config.mode, playedFully);
 
   // Region scores (first, best, latest) come only from Take test (Medium, every
   // flag in the region), seen to the end or until the lives ran out, and out of
@@ -131,7 +126,6 @@ async function persistGameData(
       ...(challenge.serverCode && { server: true }),
     });
   }
-  return skillUp;
 }
 
 /** A region test: Take test (Medium, every flag in one region). */
@@ -199,8 +193,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Progress data
   const [isNewBestStreak, setIsNewBestStreak] = useState(false);
   const [newCountriesCount, setNewCountriesCount] = useState(0);
-  const [skillLevelUp, setSkillLevelUp] = useState<SkillLevel | null>(null);
-  const skillBannerAnim = useRef(new Animated.Value(0)).current;
 
   // Daily leaderboard state
   const [leaderboardEntries, setLeaderboardEntries] = useState<DailyLeaderboardEntry[]>([]);
@@ -422,14 +414,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
         await snapshotPreGameState(streak);
 
       if (!reviewOnly) {
-        const newSkill = await persistGameData(
-          results, config, correct, streak, questionTotal,
+        await persistGameData(
+          results, config, correct, streak,
           isDaily, isChallenge, challenge, playerName, notReached?.length ?? 0,
         );
-        if (newSkill) {
-          setSkillLevelUp(newSkill);
-          Animated.spring(skillBannerAnim, { toValue: 1, friction: 7, tension: 60, useNativeDriver: NATIVE_DRIVER }).start();
-        }
       }
 
       const postFlagStats = await getFlagStats();
@@ -602,7 +590,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Web: Enter plays again, same as the main button. Not while a dialog is up,
   // and not on a round to send, where it would throw the round away
-  const dialogOpen = showChallengeModal || showDailyNameModal || skillLevelUp !== null;
+  const dialogOpen = showChallengeModal || showDailyNameModal;
   useKeyShortcuts((key) => {
     if (key !== 'Enter' || isDaily || isChallenge || config.hostChallenge || dialogOpen) return false;
     playAgain();
@@ -1021,26 +1009,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
         onClose={() => setShowDailyNameModal(false)}
       />
 
-      {/* ── Level-up celebration modal ── */}
-
-      {/* ── Skill level-up banner ── */}
-      {skillLevelUp && (
-        <Animated.View style={[styles.skillUpBanner, {
-          opacity: skillBannerAnim,
-          transform: [{ translateY: skillBannerAnim.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
-        }]}>
-          <Text style={styles.skillUpText}>
-            {t('onboarding.skillLevelUp', { level: t(SKILL_TAG_KEYS[skillLevelUp]) })}
-          </Text>
-          <PressableScale
-            onPress={() => setSkillLevelUp(null)}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.closeDialog')}
-          >
-            <Text style={styles.skillUpDismissText}>{t('common.next')}</Text>
-          </PressableScale>
-        </Animated.View>
-      )}
     </SafeAreaView>
   );
 }
@@ -1307,20 +1275,5 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     ...typography.microMedium,
     color: colors.goldText,
     textDecorationLine: 'underline',
-  },
-
-  // ── Skill level-up banner
-  skillUpBanner: {
-    position: 'absolute', bottom: spacing.xl, left: spacing.md, right: spacing.md,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: colors.surface, borderRadius: borderRadius.lg,
-    padding: spacing.md, paddingHorizontal: spacing.lg,
-    borderWidth: 1, borderColor: colors.accentMark,
-  },
-  skillUpText: {
-    ...typography.bodyBold, color: colors.goldText, flex: 1,
-  },
-  skillUpDismissText: {
-    ...typography.actionLabel, color: colors.goldText, marginLeft: spacing.md,
   },
 }); };

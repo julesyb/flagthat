@@ -24,6 +24,7 @@ const REGION_SCORES_KEY = '@flagsareus_region_scores';
 // Player levels are gone; the key stays so Reset data still clears what older builds saved
 const LEVEL_KEY = '@flagsareus_level';
 const DAILY_LEADERBOARD_KEY = '@flagsareus_daily_leaderboard';
+// Skill level is gone (difficulty is picked per game); the keys stay so Reset data clears them
 const SKILL_LEVEL_KEY = '@flagsareus_skill_level';
 const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
@@ -642,128 +643,6 @@ export async function recordRegionScore(
     await AsyncStorage.setItem(REGION_SCORES_KEY, JSON.stringify(history));
   } catch {
     // Silently fail
-  }
-}
-
-// ─── Skill Level ─────────────────────────────────────────
-// User's self-assessed skill level from onboarding, with auto-progression.
-// Starts at whatever the user picks, then progresses when they consistently ace games.
-
-export type SkillLevel = 'beginner' | 'intermediate' | 'advanced' | 'expert';
-
-export const SKILL_LEVELS: readonly SkillLevel[] = ['beginner', 'intermediate', 'advanced', 'expert'];
-
-export const SKILL_TAG_KEYS: Record<SkillLevel, string> = {
-  beginner: 'onboarding.skillBeginnerTag',
-  intermediate: 'onboarding.skillIntermediateTag',
-  advanced: 'onboarding.skillAdvancedTag',
-  expert: 'onboarding.skillExpertTag',
-};
-
-/** Number of consecutive 100% games needed to auto-promote difficulty */
-const PERFECT_GAMES_TO_PROMOTE = 10;
-
-const SKILL_TO_DIFFICULTY: Record<SkillLevel, 'easy' | 'medium' | 'hard'> = {
-  beginner: 'easy',
-  intermediate: 'medium',
-  advanced: 'hard',
-  expert: 'hard',
-};
-
-const SKILL_PROGRESSION: Record<SkillLevel, SkillLevel | null> = {
-  beginner: 'intermediate',
-  intermediate: 'advanced',
-  advanced: 'expert',
-  expert: null,
-};
-
-export async function getSkillLevel(): Promise<SkillLevel | null> {
-  try {
-    const val = await AsyncStorage.getItem(SKILL_LEVEL_KEY);
-    if (val && ['beginner', 'intermediate', 'advanced', 'expert'].includes(val)) {
-      return val as SkillLevel;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export async function saveSkillLevel(level: SkillLevel): Promise<void> {
-  try {
-    await AsyncStorage.setItem(SKILL_LEVEL_KEY, level);
-  } catch { /* ignore */ }
-}
-
-export function getDefaultDifficulty(skill: SkillLevel): 'easy' | 'medium' | 'hard' {
-  return SKILL_TO_DIFFICULTY[skill];
-}
-
-/** Returns the current consecutive-perfect-game count for the active skill level */
-async function getPerfectStreak(): Promise<{ level: SkillLevel; count: number }> {
-  try {
-    const json = await AsyncStorage.getItem(PERFECT_STREAK_KEY);
-    if (json) return JSON.parse(json);
-    return { level: 'beginner', count: 0 };
-  } catch {
-    return { level: 'beginner', count: 0 };
-  }
-}
-
-/** Core quiz modes that count toward skill progression */
-const PROGRESSION_MODES = new Set(['easy', 'medium', 'hard', 'daily', 'timeattack']);
-
-/**
- * Called after each quiz game. If the user got 100%, increment their perfect streak.
- * After PERFECT_GAMES_TO_PROMOTE consecutive perfect games, auto-promote their skill level.
- * Only core quiz modes count — special modes (flash flag, impostor, etc.) are ignored,
- * and only rounds played to their full length (`playedFully`).
- * Returns the new skill level if promoted, null otherwise.
- */
-export async function recordGameForProgression(
-  correct: number,
-  total: number,
-  mode: string,
-  playedFully = true,
-): Promise<SkillLevel | null> {
-  try {
-    if (!PROGRESSION_MODES.has(mode)) return null;
-    // A round left early proves nothing either way: 1 of 1 is not a perfect game
-    if (!playedFully) return null;
-
-    const skill = await getSkillLevel();
-    if (!skill) return null;
-
-    const nextSkill = SKILL_PROGRESSION[skill];
-    if (!nextSkill) return null; // already at max
-
-    const isPerfect = total > 0 && correct === total;
-    const streak = await getPerfectStreak();
-
-    // Reset streak if skill level changed externally
-    if (streak.level !== skill) {
-      streak.level = skill;
-      streak.count = 0;
-    }
-
-    if (isPerfect) {
-      streak.count += 1;
-    } else {
-      streak.count = 0;
-    }
-
-    await AsyncStorage.setItem(PERFECT_STREAK_KEY, JSON.stringify(streak));
-
-    if (streak.count >= PERFECT_GAMES_TO_PROMOTE) {
-      await saveSkillLevel(nextSkill);
-      // Reset streak for new level
-      await AsyncStorage.setItem(PERFECT_STREAK_KEY, JSON.stringify({ level: nextSkill, count: 0 }));
-      return nextSkill;
-    }
-
-    return null;
-  } catch {
-    return null;
   }
 }
 

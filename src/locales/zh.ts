@@ -196,8 +196,6 @@ const zh: DeepPartial<TranslationStrings> = {
     themeLight: '亮色',
     themeDark: '暗色',
     themeSystem: '跟随系统',
-    skillLevel: '\u6280\u80fd\u7b49\u7ea7',
-    skillLevelDesc: '\u5f71\u54cd\u4f60\u7684\u9ed8\u8ba4\u96be\u5ea6',
     soundHaptics: '声音与触感',
     soundEffects: '\u97f3\u6548',
     soundDesc: '\u7b54\u9898\u548c\u5e86\u795d\u97f3\u6548',
@@ -388,13 +386,6 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
 
-  onboarding: {
-    skillBeginnerTag: '\u7b80\u5355',
-    skillIntermediateTag: '\u4e2d\u7b49',
-    skillAdvancedTag: '\u56f0\u96be',
-    skillExpertTag: '\u4e13\u5bb6',
-    skillLevelUp: '干得漂亮，你升级到了{level}',
-  },
 
   list: {
     startsWith: '以 {letter} 开头的国家',

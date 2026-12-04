@@ -21,7 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getDayStreakInfo, addChallengeToHistory, getChallengeHistory,
   ChallengeHistoryEntry, addPendingChallengePlay, getPendingChallengePlays, removePendingChallengePlay,
-  recordGameForProgression, saveSkillLevel, getSkillLevel, sortLeaderboard,
+  sortLeaderboard,
 } from '../storage';
 
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
@@ -164,23 +164,6 @@ describe('pending challenge plays', () => {
   it('lets go of plays queued long ago', async () => {
     await addPendingChallengePlay({ code: 'ABCDEF', play, queuedAt: Date.now() - 30 * 86400000 });
     expect(await getPendingChallengePlays()).toEqual([]);
-  });
-});
-
-describe('skill progression', () => {
-  it('a round left early never counts as a perfect game', async () => {
-    await saveSkillLevel('beginner');
-    for (let i = 0; i < 12; i++) {
-      expect(await recordGameForProgression(1, 1, 'easy', false)).toBeNull();
-    }
-    expect(await getSkillLevel()).toBe('beginner');
-  });
-
-  it('ten full perfect rounds promote', async () => {
-    await saveSkillLevel('beginner');
-    let up = null;
-    for (let i = 0; i < 10; i++) up = await recordGameForProgression(10, 10, 'easy', true);
-    expect(up).toBe('intermediate');
   });
 });
 
