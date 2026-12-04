@@ -229,7 +229,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       // Straight into the quiz. Every solo round can be sent on after (its end screen
       // offers Send), as long as a challenge link can carry it
       const factCount = soloQuestions ?? 10;
-      navigation.navigate('GeoFacts', { tab: 'quiz', difficulty: geoDifficulty, topic: geoTopic, questionCount: factCount, ...(factCount <= MAX_CHALLENGE_FLAGS && { hostChallenge: true }) });
+      navigation.navigate('GeoFacts', { difficulty: geoDifficulty, topic: geoTopic, questionCount: factCount, ...(factCount <= MAX_CHALLENGE_FLAGS && { hostChallenge: true }) });
       return;
     }
     if (isList) {
@@ -609,7 +609,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               {showRules && (
                 <ConfigCard>
                   {rows.map((r, i) => (
-                    <ConfigRow key={r.key} label={r.label} compact showDivider={i > 0}>{r.node}</ConfigRow>
+                    <ConfigRow key={r.key} label={r.label} showDivider={i > 0}>{r.node}</ConfigRow>
                   ))}
                 </ConfigCard>
               )}

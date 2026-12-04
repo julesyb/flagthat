@@ -6,7 +6,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { spacing, typography, borderRadius, buildButtons, ThemeColors, fontFamily, fontSize } from '../utils/theme';
 import { RootStackParamList } from '../types/navigation';
 import { t } from '../utils/i18n';
-import { APP_URL } from '../utils/config';
+import { APP_URL, SERVER_NAME_MAX } from '../utils/config';
 import { getChallengeName, saveChallengeName, getPlayerId } from '../utils/storage';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
@@ -20,7 +20,6 @@ import {
   LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
-import { recordLiveGame } from '../utils/liveStats';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import ScreenContainer from '../components/ScreenContainer';
 import PressableScale from '../components/PressableScale';
@@ -37,7 +36,6 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
 
 /** Not worth ending a question early with less than this left. */
 const EARLY_END_MIN_MS = 600;
-const NAME_MAX = 20;
 /** Flag width in a Flag Impostor tile; the fake is drawn at the same size. */
 const IMPOSTOR_FLAG_W = 136;
 const TICK_MS = 100;
@@ -131,16 +129,6 @@ export default function LiveScreen({ navigation, route }: Props) {
     if (phase && (phase.kind === 'question' || phase.kind === 'race') && canAnswer) pick(index, choice, phase.msIn);
   };
 
-  // Each finished round is saved once for the friends board (every phone sends; the first is kept)
-  const saved = useRef<string | null>(null);
-  useEffect(() => {
-    if (!round || phase?.kind !== 'done' || saved.current === round.id) return;
-    saved.current = round.id;
-    const rows = finalRows(round);
-    // A race counts the flags anyone reached, not the whole deck
-    const count = round.raceMs ? Math.max(1, ...rows.map((r) => r.answered)) : round.questions.length;
-    if (playerId) recordLiveGame(round.id, pin, count, rows, playerId).catch(() => {});
-  }, [phase?.kind, round, players, answers, pin, playerId]);
 
   // Host: once everyone in the room has answered, reveal now instead of waiting out the clock
   const currentIndex = phase?.kind === 'question' ? phase.index : -1;
@@ -212,7 +200,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   const [nameFocused, setNameFocused] = useState(false);
 
   const saveName = () => {
-    const n = name.trim().slice(0, NAME_MAX);
+    const n = name.trim().slice(0, SERVER_NAME_MAX);
     if (!n) return;
     setName(n);
     saveChallengeName(n);
@@ -238,7 +226,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           onBlur={() => setNameFocused(false)}
           value={name}
           onChangeText={setName}
-          maxLength={NAME_MAX}
+          maxLength={SERVER_NAME_MAX}
           autoFocus
           returnKeyType="go"
           onSubmitEditing={saveName}

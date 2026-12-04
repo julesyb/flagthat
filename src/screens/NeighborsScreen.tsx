@@ -10,7 +10,7 @@ import { shuffleArray, selectFlagsForGame } from '../utils/gameEngine';
 import { t } from '../utils/i18n';
 import { flagName } from '../data/countryNames';
 import { RootStackParamList } from '../types/navigation';
-import { FlagItem, GameResult, CategoryId, BASELINE_REGIONS } from '../types';
+import { FlagItem, GameResult, CategoryId, REGION_IDS } from '../types';
 import { countries } from '../data/countries';
 import { countCorrect, countWrong } from '../utils/gameHelpers';
 import { countryNeighbors } from '../data/countryNeighbors';
@@ -57,7 +57,7 @@ function buildRoundForCountry(code: string): RoundData | null {
   // Wrong answers should look plausible: countries one border further out
   // first, then the same region, then anywhere
   const nearby = new Set(neighborIds.flatMap((id) => countryNeighbors[id] ?? []));
-  const region = BASELINE_REGIONS.find((r) => country.tags.includes(r));
+  const region = REGION_IDS.find((r) => country.tags.includes(r));
   const allOther = countries.filter((c) => !excludeSet.has(c.id));
   const tiers = [
     allOther.filter((c) => nearby.has(c.id)),

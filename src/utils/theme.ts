@@ -442,15 +442,3 @@ export const layout = {
     desktop: 1024,
   },
 };
-
-// No drop shadows in the system. `flag` is the single soft shadow under the
-// big game flag.
-export const shadows = {
-  flag: {
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.25,
-    shadowRadius: 24,
-    elevation: 6,
-  },
-};

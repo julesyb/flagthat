@@ -8,7 +8,7 @@ import { spacing, borderRadius, typography, buildButtons } from '../utils/theme'
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
-import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
+import { getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo } from '../utils/storage';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
 import AtlasMap from '../components/AtlasMap';
@@ -24,9 +24,11 @@ import FactOfDay from '../components/FactOfDay';
 import StreakPill from '../components/StreakPill';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
-import { computeLevelProgress } from '../utils/levels';
 import { t } from '../utils/i18n';
 import { ROUND_QUESTION_COUNT } from '../utils/config';
+
+/** Quick Play is always a Medium round: difficulty is picked per game in Games */
+const QUICK_PLAY_MODE: GameMode = 'medium';
 
 // Quick play length. All modes and lengths live in the Modes tab.
 
@@ -38,7 +40,6 @@ export default function HomeScreen({ navigation }: Props) {
   const onNavigate = useNavTabs();
   // Swipe or arrow keys move to the neighbouring tab
   const tabSwipe = useTabGestures('Home');
-  const [mode, setMode] = useState<GameMode>('medium');
   const questionCount = ROUND_QUESTION_COUNT;
   const [atlas, setAtlas] = useState<Atlas | null>(null);
   const [countryStandings, setCountryStandings] = useState<ReturnType<typeof countryStandingsOf>>({});
@@ -63,7 +64,6 @@ export default function HomeScreen({ navigation }: Props) {
       : diffLabel;
     return t('home.dailyVariant', { mode: modeStr });
   }, [dailyVariant]);
-  const autocomplete = true;
   const [dayStreak, setDayStreak] = useState(0);
 
   useEffect(() => {
@@ -84,9 +84,6 @@ export default function HomeScreen({ navigation }: Props) {
     return () => sub.remove();
   }, []);
 
-  // Track known skill level so we only update difficulty on actual promotions
-  const lastSkillRef = useRef<string | null>(null);
-
   // A new fact each time Home comes back into view (not on the first, which already has one)
   const [factVisit, setFactVisit] = useState(0);
   const firstFocus = useRef(true);
@@ -96,16 +93,9 @@ export default function HomeScreen({ navigation }: Props) {
       if (firstFocus.current) firstFocus.current = false;
       else setFactVisit((n) => n + 1);
       isDailyCompleteToday().then(setDailyDone).catch(() => {});
-      // Sync difficulty when skill level changes (initial load or auto-promotion)
-      getSkillLevel().then((skill) => {
-        if (skill && skill !== lastSkillRef.current) {
-          setMode(getDefaultDifficulty(skill));
-          lastSkillRef.current = skill;
-        }
-      }).catch(() => {});
       setToday(getTodayDateString());
-      Promise.all([getStats(), getFlagStats(), getDayStreakInfo(), getPersistedLevel()]).then(
-        ([s, fs, dsi, pl]) => {
+      Promise.all([getFlagStats(), getDayStreakInfo()]).then(
+        ([fs, dsi]) => {
           const a = computeAtlas(fs);
           setAtlas(a);
           setCountryStandings(countryStandingsOf(fs));
@@ -113,16 +103,13 @@ export default function HomeScreen({ navigation }: Props) {
           setRoundCategory(category);
           setWaveKey((k) => k + 1);
           setDayStreak(dsi.current);
-          const lp = computeLevelProgress({ stats: s, flagStats: fs, dayStreakInfo: dsi }, pl);
-          persistLevel(lp.currentLevel);
         },
       ).catch(() => {});
     }, []),
   );
 
   const roundConfig = {
-    mode, category: roundCategory, questionCount, displayMode: 'flag' as const,
-    ...(mode === 'hard' && { autocomplete }),
+    mode: QUICK_PLAY_MODE, category: roundCategory, questionCount, displayMode: 'flag' as const,
   };
 
   const play = () => {
@@ -135,8 +122,6 @@ export default function HomeScreen({ navigation }: Props) {
     if (key === 'Enter') { play(); return true; }
     return false;
   });
-
-  // The region test card shows until it's done, unless the player chose to skip it
 
   // ── Game modes (data-driven, uniform cards) ──
   const modes: ModeItem[] = [
@@ -277,7 +262,7 @@ export default function HomeScreen({ navigation }: Props) {
 
         {/* ── A QUICK FACT, new on every visit ── */}
         <View style={styles.sectionWrap}>
-          <FactOfDay key={factVisit} onMore={() => navigation.navigate('GeoFacts', { tab: 'quiz' })} />
+          <FactOfDay key={factVisit} onMore={() => navigation.navigate('GeoFacts')} />
         </View>
 
         <View style={{ height: spacing.md }} />

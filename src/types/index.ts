@@ -1,9 +1,9 @@
-export type GameMode = 'easy' | 'medium' | 'hard' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'impostor' | 'capitalconnection' | 'daily' | 'practice' | 'baseline' | 'geofacts' | 'list';
+export type GameMode = 'easy' | 'medium' | 'hard' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'impostor' | 'capitalconnection' | 'daily' | 'practice' | 'geofacts' | 'list';
 
-export type BaselineRegionId = 'africa' | 'asia' | 'europe' | 'americas' | 'oceania';
+export type RegionId = 'africa' | 'asia' | 'europe' | 'americas' | 'oceania';
 
-/** Canonical list of baseline regions — single source of truth. */
-export const BASELINE_REGIONS: BaselineRegionId[] = ['africa', 'asia', 'europe', 'americas', 'oceania'];
+/** The five regions, in the order they are shown. */
+export const REGION_IDS: RegionId[] = ['africa', 'asia', 'europe', 'americas', 'oceania'];
 
 export type DisplayMode = 'flag' | 'map';
 
@@ -22,18 +22,15 @@ export type CategoryId =
   | 'top_travel'
   | 'short_names';
 
+/** Names come from the categories.* translations; counts are worked out from the flags. */
 export interface CategoryInfo {
   id: CategoryId;
-  label: string;
-  description: string;
   type: CategoryType;
-  icon: string;
 }
 
 export interface FlagItem {
   id: string;
   name: string;
-  emoji: string;
   region: string;
   tags: CategoryId[];
 }
@@ -74,26 +71,22 @@ export interface UserStats {
   totalAnswered: number;
   bestStreak: number;
   bestTimeAttackScore: number;
-  totalCorrectTimeMs: number;  // cumulative time on correct answers (ms)
-  totalCorrectCount: number;   // total correct answers with time tracked
-  modeStats: Record<GameMode, { correct: number; total: number }>;
-  categoryStats: Partial<Record<CategoryId, { correct: number; total: number }>>;
 }
 
 export const CATEGORIES: CategoryInfo[] = [
   // Region-based
-  { id: 'africa', label: 'Africa', description: '54 countries', type: 'region', icon: 'AF' },
-  { id: 'asia', label: 'Asia', description: '49 countries', type: 'region', icon: 'AS' },
-  { id: 'europe', label: 'Europe', description: '45 countries', type: 'region', icon: 'EU' },
-  { id: 'americas', label: 'Americas', description: '35 countries', type: 'region', icon: 'AM' },
-  { id: 'oceania', label: 'Oceania', description: '14 countries', type: 'region', icon: 'OC' },
+  { id: 'africa', type: 'region' },
+  { id: 'asia', type: 'region' },
+  { id: 'europe', type: 'region' },
+  { id: 'americas', type: 'region' },
+  { id: 'oceania', type: 'region' },
 
   // Theme-based
-  { id: 'easy_flags', label: 'Famous Flags', description: 'The ones everyone knows', type: 'theme', icon: '*' },
-  { id: 'tricky_twins', label: 'Tricky Twins', description: 'Look-alike flags', type: 'theme', icon: '~' },
-  { id: 'island_nations', label: 'Island Nations', description: 'Surrounded by water', type: 'theme', icon: 'IS' },
-  { id: 'top_travel', label: 'Top Destinations', description: 'Most visited countries', type: 'theme', icon: 'TD' },
-  { id: 'short_names', label: 'Short Names', description: '5 letters or less', type: 'theme', icon: 'SN' },
+  { id: 'easy_flags', type: 'theme' },
+  { id: 'tricky_twins', type: 'theme' },
+  { id: 'island_nations', type: 'theme' },
+  { id: 'top_travel', type: 'theme' },
+  { id: 'short_names', type: 'theme' },
 ];
 
 

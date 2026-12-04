@@ -9,20 +9,19 @@ jest.mock('../config', () => ({
   MS_PER_DAY: 86400000,
   MASTERED_STREAK: 5,
   UNLOCK_THRESHOLD: 0.8,
-  MAX_GAME_HISTORY: 50,
   MAX_CHALLENGE_HISTORY: 20,
   DAILY_LEADERBOARD_MAX_AGE_DAYS: 30,
 }));
 
 jest.mock('../../types', () => ({
-  BASELINE_REGIONS: [],
+  REGION_IDS: [],
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
-  getDayStreakInfo, trimDayGameCounts, getDayGameCounts, addGameHistoryEntry, addChallengeToHistory, getChallengeHistory,
+  getDayStreakInfo, addChallengeToHistory, getChallengeHistory,
   ChallengeHistoryEntry, addPendingChallengePlay, getPendingChallengePlays, removePendingChallengePlay,
-  recordGameForProgression, saveSkillLevel, getSkillLevel, getDailyLogScores, sortLeaderboard,
+  sortLeaderboard,
 } from '../storage';
 
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
@@ -129,27 +128,6 @@ describe('getDayStreakInfo', () => {
   });
 });
 
-describe('games per day', () => {
-  it('drops days older than sixty', () => {
-    const today = new OriginalDate('2026-12-04T12:00:00');
-    expect(trimDayGameCounts({ '2026-12-04': 3, '2026-10-05': 1, '2026-10-04': 2, '2026-09-01': 9 }, today))
-      .toEqual({ '2026-12-04': 3, '2026-10-05': 1 });
-  });
-
-  it('counts every game, past the history cap', async () => {
-    for (let i = 0; i < 60; i++) await addGameHistoryEntry(100, 'easy');
-    const counts = await getDayGameCounts();
-    expect(Object.values(counts)).toEqual([60]);
-  });
-
-  it('starts from the game history the first time', async () => {
-    await AsyncStorage.setItem('@flagsareus_game_history', JSON.stringify([{ accuracy: 50, mode: 'easy', date: '2099-01-01' }]));
-    await addGameHistoryEntry(100, 'easy');
-    const counts = await getDayGameCounts();
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(2);
-  });
-});
-
 describe('challenge history', () => {
   const entry = (shortCode: string): ChallengeHistoryEntry => ({
     shortCode, mode: 'easy', date: '2026-12-04T10:00:00Z', myName: 'Sam', myScore: 3, totalFlags: 5,
@@ -189,32 +167,7 @@ describe('pending challenge plays', () => {
   });
 });
 
-describe('skill progression', () => {
-  it('a round left early never counts as a perfect game', async () => {
-    await saveSkillLevel('beginner');
-    for (let i = 0; i < 12; i++) {
-      expect(await recordGameForProgression(1, 1, 'easy', false)).toBeNull();
-    }
-    expect(await getSkillLevel()).toBe('beginner');
-  });
-
-  it('ten full perfect rounds promote', async () => {
-    await saveSkillLevel('beginner');
-    let up = null;
-    for (let i = 0; i < 10; i++) up = await recordGameForProgression(10, 10, 'easy', true);
-    expect(up).toBe('intermediate');
-  });
-});
-
-describe('Daily rows filled in from the log', () => {
-  it('reads each day\'s score from the log', async () => {
-    await AsyncStorage.setItem('@flagsareus_daily_log', JSON.stringify({
-      '2026-11-01': { score: 7, total: 10, answers: [] },
-      '2026-11-02': { score: 4, total: 10, answers: [] },
-    }));
-    expect(await getDailyLogScores()).toEqual({ '2026-11-01': 7, '2026-11-02': 4 });
-  });
-
+describe('Daily rows', () => {
   it('puts a row with no known time after rows with one', () => {
     const sorted = sortLeaderboard([
       { name: 'You', score: 7, totalTimeMs: 0, isMe: true },

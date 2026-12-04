@@ -10,8 +10,8 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId, addPendingChallengePlay } from '../utils/storage';
-import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
+import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay } from '../utils/storage';
+import { RegionId, GameMode, CategoryId, REGION_IDS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
 import FlagImage, { FlagImageSmall } from '../components/FlagImage';
@@ -26,14 +26,12 @@ import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
-import { computeLevelProgress } from '../utils/levels';
 import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import DailyBoard from '../components/DailyBoard';
 import NameInputModal from '../components/NameInputModal';
-import LevelUpModal from '../components/LevelUpModal';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -66,21 +64,15 @@ async function persistGameData(
   config: import('../types').GameConfig,
   correct: number,
   streak: number,
-  accuracy: number,
-  questionTotal: number,
   isDaily: boolean,
   isChallenge: boolean,
   challenge: ChallengeData | undefined,
   playerName: string | undefined,
   notReachedCount: number,
-): Promise<SkillLevel | null> {
-  const correctResults = results.filter((r) => r.correct);
-  const speedData = correctResults.length > 0
-    ? { correctTimeMs: correctResults.reduce((sum, r) => sum + r.timeTaken, 0), correctCount: correctResults.length }
-    : undefined;
+): Promise<void> {
   // Lifetime stats count only the questions that were answered, so leaving
   // early or running out of lives does not log the rest as wrong.
-  await updateStats(correct, results.length, streak, config.mode, config.category, speedData);
+  await updateStats(correct, results.length, streak, config.mode);
   // Impostor and Neighbours show the flag with its name (Name them all shows no flag), so they don't count
   // toward knowing a flag: per-flag stats only come from naming it.
   if (config.mode !== 'impostor' && config.mode !== 'neighbors' && config.mode !== 'list') {
@@ -91,17 +83,12 @@ async function persistGameData(
   if (config.mode !== 'impostor' && config.mode !== 'list') {
     await recordFlagsShown(results.map((r) => r.question.flag.id));
   }
-  await addGameHistoryEntry(accuracy, config.mode);
-  // Played to the end (or open-ended): a round left after one answer is not a 1 of 1 perfect game
-  const playedFully = config.questionCount === UNLIMITED_QUESTIONS || results.length >= config.questionCount;
-  // Auto-progression: track perfect games for skill level advancement
-  const skillUp = await recordGameForProgression(correct, questionTotal, config.mode, playedFully);
 
-  // Region scores (first, best, latest) come only from a region test: the
-  // onboarding test or Take test (Medium, every flag in the region), seen to
-  // the end or until the lives ran out, and out of the whole region
+  // Region scores (first, best, latest) come only from Take test (Medium, every
+  // flag in the region), seen to the end or until the lives ran out, and out of
+  // the whole region
   if (isRegionTest(config) && results.length + notReachedCount >= config.questionCount) {
-    await recordRegionScore(config.category as BaselineRegionId, correct, config.questionCount);
+    await recordRegionScore(config.category as RegionId, correct, config.questionCount);
   }
   if (isDaily) {
     await saveDailyChallenge(results, config.dailyDate);
@@ -139,50 +126,12 @@ async function persistGameData(
       ...(challenge.serverCode && { server: true }),
     });
   }
-  return skillUp;
 }
 
-/** A region test: the onboarding one, or Take test (Medium, every flag in one region). */
+/** A region test: Take test (Medium, every flag in one region). */
 function isRegionTest(config: import('../types').GameConfig): boolean {
-  if (!(BASELINE_REGIONS as readonly string[]).includes(config.category)) return false;
-  return config.mode === 'baseline'
-    || (config.mode === 'medium' && config.questionCount === getCategoryCount(config.category as CategoryId));
-}
-
-interface PostGameResult {
-  postStats: UserStats;
-  postFlagStats: Awaited<ReturnType<typeof getFlagStats>>;
-  postDayStreakCount: number;
-  levelUp: number | null;
-}
-
-async function evaluatePostGameProgression(reviewOnly: boolean): Promise<PostGameResult> {
-  const [postStats, postFlagStats, postDayStreakInfo] = await Promise.all([
-    getStats(), getFlagStats(), getDayStreakInfo(),
-  ]);
-
-  // Level-up detection
-  let levelUp: number | null = null;
-  if (!reviewOnly) {
-    const prePersisted = await getPersistedLevel();
-    const levelCtx = {
-      stats: postStats,
-      flagStats: postFlagStats,
-      dayStreakInfo: postDayStreakInfo,
-    };
-    const lp = computeLevelProgress(levelCtx, prePersisted);
-    if (lp.currentLevel > prePersisted) {
-      await persistLevel(lp.currentLevel);
-      levelUp = lp.currentLevel;
-    }
-  }
-
-  return {
-    postStats,
-    postFlagStats,
-    postDayStreakCount: postDayStreakInfo.current,
-    levelUp,
-  };
+  if (!(REGION_IDS as readonly string[]).includes(config.category)) return false;
+  return config.mode === 'medium' && config.questionCount === getCategoryCount(config.category as CategoryId);
 }
 
 export default function ResultsScreen({ route, navigation }: Props) {
@@ -205,9 +154,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
     const spec = isList && config.seed !== undefined ? specFromCode(config.seed) : null;
     return spec ? buildList(spec, results.map((r) => r.question.flag.id))?.prompt : undefined;
   }, [isList, config.seed, results]);
-  const isBaseline = config.mode === 'baseline';
-  // After a region test: the next region still to do, or null when all are done
-  const [nextBaselineRegion, setNextBaselineRegion] = useState<BaselineRegionId | null>(null);
   // Score out of the questions the round really had, not the count asked for
   // A Daily is always out of its ten, even when left early or reviewed later
   const questionTotal = config.questionCount === UNLIMITED_QUESTIONS
@@ -247,9 +193,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Progress data
   const [isNewBestStreak, setIsNewBestStreak] = useState(false);
   const [newCountriesCount, setNewCountriesCount] = useState(0);
-  const [levelUpTo, setLevelUpTo] = useState<number | null>(null);
-  const [skillLevelUp, setSkillLevelUp] = useState<SkillLevel | null>(null);
-  const skillBannerAnim = useRef(new Animated.Value(0)).current;
 
   // Daily leaderboard state
   const [leaderboardEntries, setLeaderboardEntries] = useState<DailyLeaderboardEntry[]>([]);
@@ -471,36 +414,18 @@ export default function ResultsScreen({ route, navigation }: Props) {
         await snapshotPreGameState(streak);
 
       if (!reviewOnly) {
-        const newSkill = await persistGameData(
-          results, config, correct, streak, accuracy, questionTotal,
+        await persistGameData(
+          results, config, correct, streak,
           isDaily, isChallenge, challenge, playerName, notReached?.length ?? 0,
         );
-        if (newSkill) {
-          setSkillLevelUp(newSkill);
-          Animated.spring(skillBannerAnim, { toValue: 1, friction: 7, tension: 60, useNativeDriver: NATIVE_DRIVER }).start();
-        }
-      }
-      if (isBaseline && !reviewOnly) {
-        const regionTotal = getCategoryCount(config.category as CategoryId);
-        await saveBaselineResult(config.category as BaselineRegionId, results, regionTotal);
-        const baseline = await getBaselineData();
-        setNextBaselineRegion(BASELINE_REGIONS.find((r) => !baseline?.regions[r]) ?? null);
       }
 
-      const { postFlagStats, levelUp } =
-        await evaluatePostGameProgression(!!reviewOnly);
+      const postFlagStats = await getFlagStats();
 
       // ── Update component state ──
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
       setIsNewBestStreak(wasNewBestStreak && !reviewOnly);
       setNewCountriesCount(reviewOnly ? 0 : seen - preSeen);
-      if (levelUp !== null) {
-        setLevelUpTo(levelUp);
-        if (!isPerfect) {
-          hapticCorrect();
-          playCelebrationSound();
-        }
-      }
 
       // Refresh leaderboard after persist so user's own entry appears
       if (isDaily && !reviewOnly) {
@@ -645,14 +570,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
 
   const navigatePlayAgain = useCallback(() => {
-    // Region test: go straight on to the next region still to do
-    if (isBaseline && nextBaselineRegion) {
-      navigation.replace('Game', {
-        config: { mode: 'baseline', category: nextBaselineRegion, questionCount: getCategoryCount(nextBaselineRegion), displayMode: 'flag' },
-      });
-      return;
-    }
-    if (isDaily || isBaseline) {
+    if (isDaily) {
       navigation.popToTop();
       return;
     }
@@ -664,7 +582,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
     // the one just played), Flag Impostor new fakes in new places
     const again = config.mode === 'list' || config.mode === 'impostor' ? { ...config, seed: undefined } : config;
     navigation.replace((map[config.mode] || 'Game') as 'Game', { config: again });
-  }, [isDaily, isBaseline, nextBaselineRegion, config, navigation]);
+  }, [isDaily, config, navigation]);
 
   const playAgain = () => {
     navigatePlayAgain();
@@ -672,7 +590,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Web: Enter plays again, same as the main button. Not while a dialog is up,
   // and not on a round to send, where it would throw the round away
-  const dialogOpen = showChallengeModal || showDailyNameModal || levelUpTo !== null || skillLevelUp !== null;
+  const dialogOpen = showChallengeModal || showDailyNameModal;
   useKeyShortcuts((key) => {
     if (key !== 'Enter' || isDaily || isChallenge || config.hostChallenge || dialogOpen) return false;
     playAgain();
@@ -680,12 +598,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   });
 
   // Contextual Play CTA text (not used for daily - daily only has Share)
-  const playCtaText = isBaseline
-    ? (nextBaselineRegion ? t('onboarding.next') : t('common.home'))
-    // A fresh round with the same settings, so the button says so
-    : config.mode === 'easy' && accuracy >= 90
-      ? t('results.tryHardMode')
-      : t('results.newRound');
+  // A fresh round with the same settings, so the button says so
+  const playCtaText = config.mode === 'easy' && accuracy >= 90
+    ? t('results.tryHardMode')
+    : t('results.newRound');
 
   return (
     <SafeAreaView style={styles.container}>
@@ -915,14 +831,14 @@ export default function ResultsScreen({ route, navigation }: Props) {
               <PressableScale style={[styles.primaryButton, styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={playCtaText}>
                 <Text style={styles.primaryButtonText}>{playCtaText}</Text>
               </PressableScale>
-              {!isBaseline && !sendsChallenge && (
+              {!sendsChallenge && (
                 <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={handleShare} accessibilityRole="button" accessibilityLabel={t('common.share')}>
                   <Text style={styles.secondaryButtonText}>{t('common.share')}</Text>
                 </PressableScale>
               )}
             </View>
           )}
-          {!isBaseline && sendsChallenge && (
+          {sendsChallenge && (
             // Challenge opens the share sheet with the challenge message, Copy link copies the link (as in the live room).
             // Started from Challenge a friend, sending it is the point, so Challenge is the amber one
             <View style={styles.buttonRow}>
@@ -1093,27 +1009,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
         onClose={() => setShowDailyNameModal(false)}
       />
 
-      {/* ── Level-up celebration modal ── */}
-      <LevelUpModal level={levelUpTo} onClose={() => setLevelUpTo(null)} />
-
-      {/* ── Skill level-up banner ── */}
-      {skillLevelUp && (
-        <Animated.View style={[styles.skillUpBanner, {
-          opacity: skillBannerAnim,
-          transform: [{ translateY: skillBannerAnim.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }],
-        }]}>
-          <Text style={styles.skillUpText}>
-            {t('onboarding.skillLevelUp', { level: t(SKILL_TAG_KEYS[skillLevelUp]) })}
-          </Text>
-          <PressableScale
-            onPress={() => setSkillLevelUp(null)}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.closeDialog')}
-          >
-            <Text style={styles.skillUpDismissText}>{t('common.next')}</Text>
-          </PressableScale>
-        </Animated.View>
-      )}
     </SafeAreaView>
   );
 }
@@ -1202,7 +1097,6 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   // ── Buttons
   buttonRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   buttonHalf: { flex: 1 },
-  buttonStack: { flexDirection: 'column' },
   secondaryButton: { ...btn.secondary, paddingHorizontal: spacing.md },
   secondaryButtonText: { ...btn.secondaryText, textAlign: 'center' },
   primaryButton: { ...btn.primary, paddingHorizontal: spacing.md },
@@ -1381,20 +1275,5 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     ...typography.microMedium,
     color: colors.goldText,
     textDecorationLine: 'underline',
-  },
-
-  // ── Skill level-up banner
-  skillUpBanner: {
-    position: 'absolute', bottom: spacing.xl, left: spacing.md, right: spacing.md,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: colors.surface, borderRadius: borderRadius.lg,
-    padding: spacing.md, paddingHorizontal: spacing.lg,
-    borderWidth: 1, borderColor: colors.accentMark,
-  },
-  skillUpText: {
-    ...typography.bodyBold, color: colors.goldText, flex: 1,
-  },
-  skillUpDismissText: {
-    ...typography.actionLabel, color: colors.goldText, marginLeft: spacing.md,
   },
 }); };

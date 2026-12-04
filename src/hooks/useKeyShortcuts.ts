@@ -18,9 +18,9 @@ import { isShortcutsHelpOpen } from '../utils/shortcutsHelp';
  */
 export function useKeyShortcuts(
   handler: (key: string) => boolean,
-  options: { enabled?: boolean; allowInInputs?: boolean; whenDialogOpen?: boolean; capture?: boolean } = {},
+  options: { allowInInputs?: boolean; whenDialogOpen?: boolean; capture?: boolean } = {},
 ): void {
-  const { enabled = true, allowInInputs = false, whenDialogOpen = false, capture = false } = options;
+  const { allowInInputs = false, whenDialogOpen = false, capture = false } = options;
   const handlerRef = useRef(handler);
   handlerRef.current = handler;
   // Undefined outside a screen (e.g. app-level shortcuts), which counts as in front.
@@ -29,7 +29,7 @@ export function useKeyShortcuts(
   navRef.current = navigation;
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !enabled || typeof window === 'undefined') return;
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.defaultPrevented) return;
@@ -45,5 +45,5 @@ export function useKeyShortcuts(
 
     window.addEventListener('keydown', onKeyDown, capture);
     return () => window.removeEventListener('keydown', onKeyDown, capture);
-  }, [enabled, allowInInputs, whenDialogOpen, capture]);
+  }, [allowInInputs, whenDialogOpen, capture]);
 }

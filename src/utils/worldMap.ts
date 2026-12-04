@@ -59,3 +59,59 @@ export function zoomedView(base: Box, zoom: number, cx: number, cy: number): Box
   const y = Math.min(base.y + base.h - h, Math.max(base.y, cy - h / 2));
   return { x, y, w, h };
 }
+
+/** Each country's outline as rings of points, read once from its path. */
+const ringCache: Record<string, number[][]> = {};
+function ringsOf(id: string): number[][] {
+  if (ringCache[id]) return ringCache[id];
+  const rings: number[][] = [];
+  // Paths are only M, L and Z with absolute points
+  for (const part of (COUNTRY_SHAPES[id] ?? '').split('M')) {
+    const nums = part.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
+    if (nums.length >= 6) rings.push(nums);
+  }
+  ringCache[id] = rings;
+  return rings;
+}
+
+/** Whether a point is inside a country's outline (even-odd across all its rings, so lakes are holes). */
+function inside(id: string, x: number, y: number): boolean {
+  let hit = false;
+  for (const r of ringsOf(id)) {
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const xi = r[i], yi = r[i + 1], xj = r[j], yj = r[j + 1];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+  }
+  return hit;
+}
+
+/**
+ * The country at a point on the map, or null for the sea. Countries too small
+ * to draw are dots, picked when the point is within `dotReach` map units.
+ */
+export function countryAt(x: number, y: number, dotReach = 0): string | null {
+  for (const id of Object.keys(COUNTRY_SHAPES)) {
+    const b = boxOf(id);
+    if (!b || x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
+    if (inside(id, x, y)) return id;
+  }
+  let best: string | null = null;
+  let bestDist = dotReach;
+  for (const [id, [dx, dy]] of Object.entries(COUNTRY_DOTS)) {
+    const dist = Math.hypot(dx - x, dy - y);
+    if (dist <= bestDist) { best = id; bestDist = dist; }
+  }
+  return best;
+}
+
+/**
+ * A point in a frame of `frameW` x `frameH` pixels, as map coordinates of
+ * `view` drawn into it centred and uncropped (preserveAspectRatio "xMidYMid meet").
+ */
+export function framePointToMap(px: number, py: number, frameW: number, frameH: number, view: Box): { x: number; y: number } {
+  const scale = Math.min(frameW / view.w, frameH / view.h);
+  const offX = (frameW - view.w * scale) / 2;
+  const offY = (frameH - view.h * scale) / 2;
+  return { x: view.x + (px - offX) / scale, y: view.y + (py - offY) / scale };
+}

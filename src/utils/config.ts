@@ -18,17 +18,18 @@ export const MASTERED_STREAK = 3;
 /** Each stretch this long without a right answer takes a flag down one level (3 known, 0 forgotten). */
 export const FADE_STEP_MS = 14 * 24 * 60 * 60 * 1000;
 export const UNLOCK_THRESHOLD = 3;
-export const MAX_GAME_HISTORY = 50;
 export const MAX_CHALLENGE_HISTORY = 10;
 
 // ---- Challenge constants ----
 // A fast Timed Quiz at the longest time limit stays well under this
 export const MAX_CHALLENGE_FLAGS = 300;
 export const MAX_CHALLENGE_NAME_LENGTH = 15;
+/** The longest name the server keeps (challenge plays, live rooms). Kept in step with the migrations by serverLimits.test.ts */
+export const SERVER_NAME_MAX = 20;
+/** Give up on a server call after this long (challenges fall back to the long link) */
+export const SERVER_TIMEOUT_MS = 6000;
 export const MAX_HOSTNAME_LENGTH = 50;
 export const SHORT_CODE_LENGTH = 6;
-
-// ---- Home screen quick-play presets ----
 
 // ---- GameSetup screen presets ----
 /** A standard round: Home's round and a new friend challenge. */
@@ -39,7 +40,7 @@ export const DEFAULT_GUESS_LIMIT = 3;
 /** Most lives a player can type in the rules. */
 export const MAX_LIVES = 99;
 
-// ---- Default mode configs ----
+// ---- Timing and limits ----
 /** 3, 2, 1 before a timed start (Timed Quiz, every live flag). */
 export const COUNT_IN_SECONDS = 3;
 export const UNLIMITED_QUESTIONS = 999; // sentinel: generate as many as the pool allows

@@ -68,13 +68,13 @@ exactly these two, and nothing else:
 Why:
 - Solo play never touches a server. Progress lives in AsyncStorage on the device.
 - Live games with friends send the display name a player types and their
-  answers, scores and times to the room, and save the final standings
-  (Supabase, `flagthat` schema).
+  answers, scores and times to the room (Supabase). Nothing is saved once the
+  game ends.
 - Challenges save the round, the sender's typed name and result under a
   six-letter code, and each friend's name and result when they play it.
   Anyone with the link sees everyone's names and scores. Deleted after a year.
 - Today's board saves a Daily Challenge score only when the player taps Post
-  my score, under a name the app makes up (an animal and a number).
+  my score, under a name the app makes up (an animal and a number). Deleted after 30 days.
 - There are no accounts, so none of it is tied to who the player is, and
   Reset all data in Settings deletes all of it from the server.
 - This matches the privacy manifest in `app.json` and `public/privacy.html`.
@@ -132,27 +132,27 @@ How many flags do you really know?
 
 Flag That is a calm, good-looking flag quiz covering every country in the world. Play a two-minute round, keep a daily streak, or take on your friends live.
 
-PLAY
+Play
 - Quick Play: ten flags from your weakest region, one tap away.
 - Daily Challenge: the same flags for everyone, once a day.
 - Classic Quiz: Easy, Medium or Hard. Pick from the options, or type the answer.
 - More games: Timed Quiz, Flag Puzzle, Neighbors, Flag Impostor, Capital Quiz, GeoFacts and Name them all.
 
-PLAY WITH FRIENDS
-- Live: everyone answers the same flags at the same moment. Share a PIN, set the time per question and how many questions, and watch the standings as you go.
+Play with friends
+- Live: share a PIN and everyone plays the same round at once. Set the time per question and how many questions, and watch the standings as you go.
 - Challenge: play a round, then send the exact same round to a friend to beat.
 
-LEARN AS YOU GO
+Learn as you go
 - Miss one and Flag That shows your pick next to the right answer, so the difference sticks.
-- GeoFacts show each country's flag next to the fact.
+- GeoFacts answers come with each country's flag.
 - Your atlas fills in on a world map as you learn each country.
 
-TRACK YOUR PROGRESS
-- Day streaks, accuracy and levels.
+Track your progress
+- Day streaks and accuracy.
 - See which countries you know, are still learning, or haven't met yet.
-- Head-to-head stats against the friends you play live.
+- A log of every challenge you sent and how your friends did.
 
-BUILT TO RESPECT YOU
+Built to respect you
 - No account needed. Solo play stays on your device.
 - Flag games work offline.
 - Light and dark mode.
@@ -187,7 +187,11 @@ and Apple indexes the name, so repeating them wastes space.
 ### Screenshots
 
 Upload from `screenshots/ios/`, seven per size, in file order (Home, a right
-answer, the Atlas, a live game, live Rules, GeoFacts, Results):
+answer, the Atlas, a live game, live Rules, GeoFacts, Results).
+
+**Recapture these before uploading.** They were taken before badges, player
+levels and the friends board were removed, and Home's button now says Play
+with friends.
 
 | Display | Folder | Pixels | Required |
 | --- | --- | --- | --- |
@@ -270,3 +274,35 @@ pressing **Add for Review**.
 - [ ] Age rating done
 - [ ] Screenshots uploaded for iPhone 6.9" and iPad 13" (others optional)
 - [ ] Build selected; export compliance is already answered in `app.json` (no non-exempt encryption)
+
+---
+
+## 9. Later: Android
+
+Android is parked for 1.0 (Android players use the web app). When it comes back:
+
+- Google Play Developer account ($25 one-time), app created with package
+  `com.flagsareus.app`.
+- `eas.json` -> `submit.production.android.serviceAccountKeyPath`: a Google Play
+  service account JSON key, kept outside the repo.
+- `public/.well-known/assetlinks.json` does not exist yet. The `autoVerify`
+  intent filters in `app.json` need it, or https links open the browser
+  instead of the app. Make it after the first build, with the app-signing
+  SHA-256 from Play Console -> App integrity (or `eas credentials`):
+
+  ```json
+  [{
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.flagsareus.app",
+      "sha256_cert_fingerprints": ["<SHA256_FROM_PLAY_APP_SIGNING>"]
+    }
+  }]
+  ```
+
+## Account note
+
+The Apple developer account is an Individual one, so the App Store seller shows
+the enrollee's legal name. The app can move to an Organization account later
+with App Store Connect's App Transfer, once the company is enrolled.

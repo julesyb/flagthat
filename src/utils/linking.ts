@@ -1,6 +1,6 @@
 import { APP_URL } from './config';
 import { getFlagById } from '../data';
-import { BASELINE_REGIONS } from '../types';
+import { REGION_IDS } from '../types';
 
 /**
  * Web URLs and app links for every screen. Params that are objects (a round,
@@ -23,13 +23,11 @@ const gameScreenConfig = {
     config: (json: string) => {
       try { return JSON.parse(json); } catch { return undefined; }
     },
-    // A Home opening only makes sense once; a refreshed page starts fresh
-    opening: dropParam,
     // A friend's round is an object; it can't come back from a URL (the link they
     // were sent opens it again), so a refreshed page plays a fresh round instead
     challenge: dropParam,
   },
-  stringify: { config: (config: object) => JSON.stringify(config), opening: blankParam, challenge: blankParam },
+  stringify: { config: (config: object) => JSON.stringify(config), challenge: blankParam },
 };
 
 /** GeoFacts: the quiz's settings come back from a URL; a friend's round does not. */
@@ -63,7 +61,7 @@ export const linking = {
       Stats: { path: 'stats' },
       Settings: { path: 'settings' },
       Browse: { path: 'browse' },
-      Atlas: { path: 'atlas', parse: { region: (r: string) => ((BASELINE_REGIONS as string[]).includes(r) ? r : undefined) } },
+      Atlas: { path: 'atlas', parse: { region: (r: string) => ((REGION_IDS as string[]).includes(r) ? r : undefined) } },
       // A bad id comes back as nothing; the page then only offers the way back
       Country: { path: 'country/:id', parse: { id: (id: string) => (getFlagById(id) ? id : '') } },
       // A round's results can't live in a URL: a refreshed Results page goes Home

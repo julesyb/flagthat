@@ -79,13 +79,6 @@ function useScreenOptions() {
     // No native header anywhere: on iOS 26 it floats over the page and hid
     // content under it. Screens that need a way back draw BackBar themselves.
     headerShown: false,
-    headerStyle: {
-      backgroundColor: c.background,
-    },
-    headerTintColor: c.text,
-    headerShadowVisible: false,
-    headerBackTitleVisible: false,
-    title: '',
     contentStyle: {
       backgroundColor: c.background,
     },
@@ -105,12 +98,6 @@ configureNotificationHandler();
 /** Game screens handle Esc themselves (it exits the round, like the X button). */
 const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'GeoFacts', 'Live']);
 
-/** GeoFacts is a game only in its quiz; browsing facts goes back like any page. */
-function isGameRoute(route: { name: string; params?: object }): boolean {
-  if (route.name === 'GeoFacts') return (route.params as RootStackParamList['GeoFacts'])?.tab === 'quiz';
-  return GAME_ROUTES.has(route.name);
-}
-
 /**
  * App-wide web keys: '?' opens the shortcuts sheet, Esc closes it or goes back.
  */
@@ -128,7 +115,7 @@ function useGlobalShortcuts(navigationRef: NavigationContainerRefWithCurrent<Roo
     // Another dialog is up: let it close itself instead of leaving the screen
     if (isWebDialogOpen() || !navigationRef.isReady()) return false;
     const current = navigationRef.getCurrentRoute();
-    if (!current || isGameRoute(current)) return false;
+    if (!current || GAME_ROUTES.has(current.name)) return false;
     // Results has no screen to go back to; its back button goes Home too
     if (current.name === 'Results') {
       navigationRef.dispatch(CommonActions.navigate('Home', undefined, { pop: true }));
@@ -202,54 +189,52 @@ function AppContent() {
         <Stack.Screen
           name="Home"
           component={HomeScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="GameSetup"
           component={GameSetupScreen}
           // Games is a tab with its own back arrow on the picked game: no stack header
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Game"
           component={GuardedGame}
-          options={{ headerShown: false, gestureEnabled: false }}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="FlagPuzzle"
           component={GuardedFlagPuzzle}
-          options={{ headerShown: false, gestureEnabled: false }}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="Neighbors"
           component={GuardedNeighbors}
-          options={{ headerShown: false, gestureEnabled: false }}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="ListGame"
           component={GuardedListGame}
-          options={{ headerShown: false, gestureEnabled: false }}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="FlagImpostor"
           component={GuardedFlagImpostor}
-          options={{ headerShown: false, gestureEnabled: false }}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="CapitalConnection"
           component={GuardedCapitalConnection}
-          options={{ headerShown: false, gestureEnabled: false }}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="GeoFacts"
           component={GeoFactsScreen}
           // The quiz is a game: no swipe back out of a round
-          options={({ route }) => ({ gestureEnabled: !isGameRoute(route) })}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="Live"
           component={LiveScreen}
-          options={{ headerShown: false, gestureEnabled: false }}
+          options={{ gestureEnabled: false }}
         />
         <Stack.Screen
           name="JoinChallenge"
@@ -262,7 +247,6 @@ function AppContent() {
         <Stack.Screen
           name="DailyShareReceive"
           component={DailyShareReceiveScreen}
-          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="Results"

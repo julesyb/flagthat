@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { UserStats, GameMode, CategoryId, GameResult, BaselineRegionId, BASELINE_REGIONS } from '../types';
-import { MS_PER_DAY, MASTERED_STREAK, UNLOCK_THRESHOLD, MAX_GAME_HISTORY, MAX_CHALLENGE_HISTORY, DAILY_LEADERBOARD_MAX_AGE_DAYS } from './config';
+import { UserStats, GameMode, GameResult, RegionId } from '../types';
+import { MS_PER_DAY, MASTERED_STREAK, UNLOCK_THRESHOLD, MAX_CHALLENGE_HISTORY, DAILY_LEADERBOARD_MAX_AGE_DAYS } from './config';
 
 // Re-export for existing consumers
 export { MASTERED_STREAK, UNLOCK_THRESHOLD };
@@ -9,27 +9,32 @@ const STATS_KEY = '@flagsareus_stats';
 const FLAG_STATS_KEY = '@flagsareus_flag_stats';
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
 const DAILY_CHALLENGE_KEY = '@flagsareus_daily_challenge';
+// No longer kept; Reset data still clears what older builds saved
 const DAILY_LOG_KEY = '@flagsareus_daily_log';
 const SETTINGS_KEY = '@flagsareus_settings';
 // Badges were removed; Reset data still clears what older versions saved
 const LEGACY_BADGE_DATA_KEY = '@flagsareus_badge_data';
+// Neither is kept any more (game history, the old region tests); Reset data
+// still clears what older builds saved
 const GAME_HISTORY_KEY = '@flagsareus_game_history';
 const BASELINE_KEY = '@flagsareus_baseline';
 const CHALLENGE_NAME_KEY = '@flagsareus_challenge_name';
 const CHALLENGE_HISTORY_KEY = '@flagsareus_challenge_history';
 const REGION_SCORES_KEY = '@flagsareus_region_scores';
+// Player levels are gone; the key stays so Reset data still clears what older builds saved
 const LEVEL_KEY = '@flagsareus_level';
+// Older builds set this after a live game; nothing reads it now
+const LEGACY_PLAYED_LIVE_KEY = '@flagsareus_played_live';
 const DAILY_LEADERBOARD_KEY = '@flagsareus_daily_leaderboard';
+// Skill level is gone (difficulty is picked per game); the keys stay so Reset data clears them
 const SKILL_LEVEL_KEY = '@flagsareus_skill_level';
 const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
 const SEEN_FACTS_KEY = '@flagsareus_seen_facts';
 const PLAYER_ID_KEY = '@flagsareus_player_id';
+// No longer kept (the activity grid is gone); Reset data still clears what older builds saved
 const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
 const PENDING_CHALLENGE_PLAYS_KEY = '@flagsareus_pending_challenge_plays';
-
-/** Days of games kept for the activity grid: well past the 28 it shows. */
-const DAY_GAME_COUNTS_MAX_AGE_DAYS = 60;
 
 // ─── Challenge Name ─────────────────────────────────────────
 export async function getChallengeName(): Promise<string> {
@@ -121,40 +126,13 @@ const defaultStats = (): UserStats => ({
   totalAnswered: 0,
   bestStreak: 0,
   bestTimeAttackScore: 0,
-  totalCorrectTimeMs: 0,
-  totalCorrectCount: 0,
-  modeStats: {
-    easy: { correct: 0, total: 0 },
-    medium: { correct: 0, total: 0 },
-    hard: { correct: 0, total: 0 },
-    flagpuzzle: { correct: 0, total: 0 },
-    timeattack: { correct: 0, total: 0 },
-    neighbors: { correct: 0, total: 0 },
-    impostor: { correct: 0, total: 0 },
-    capitalconnection: { correct: 0, total: 0 },
-    daily: { correct: 0, total: 0 },
-    practice: { correct: 0, total: 0 },
-    baseline: { correct: 0, total: 0 },
-    geofacts: { correct: 0, total: 0 },
-    list: { correct: 0, total: 0 },
-  },
-  categoryStats: {},
 });
 
 export async function getStats(): Promise<UserStats> {
   try {
     const json = await AsyncStorage.getItem(STATS_KEY);
     if (json) {
-      const parsed = JSON.parse(json);
-      const defaults = defaultStats();
-      const mergedModeStats = { ...defaults.modeStats, ...(parsed.modeStats || {}) };
-
-      return {
-        ...defaults,
-        ...parsed,
-        modeStats: mergedModeStats,
-        categoryStats: { ...parsed.categoryStats },
-      };
+      return { ...defaultStats(), ...JSON.parse(json) };
     }
     return defaultStats();
   } catch {
@@ -167,8 +145,6 @@ export async function updateStats(
   total: number,
   streak: number,
   mode: GameMode,
-  category: CategoryId,
-  speedData?: { correctTimeMs: number; correctCount: number },
 ): Promise<void> {
   try {
     const stats = await getStats();
@@ -179,21 +155,6 @@ export async function updateStats(
     if (mode === 'timeattack') {
       stats.bestTimeAttackScore = Math.max(stats.bestTimeAttackScore || 0, correct);
     }
-
-    // Speed tracking
-    if (speedData && speedData.correctCount > 0) {
-      stats.totalCorrectTimeMs = (stats.totalCorrectTimeMs || 0) + speedData.correctTimeMs;
-      stats.totalCorrectCount = (stats.totalCorrectCount || 0) + speedData.correctCount;
-    }
-
-    stats.modeStats[mode].correct += correct;
-    stats.modeStats[mode].total += total;
-
-    if (!stats.categoryStats[category]) {
-      stats.categoryStats[category] = { correct: 0, total: 0 };
-    }
-    stats.categoryStats[category]!.correct += correct;
-    stats.categoryStats[category]!.total += total;
 
     await AsyncStorage.setItem(STATS_KEY, JSON.stringify(stats));
     await recordDayPlayed();
@@ -221,6 +182,7 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(PERFECT_STREAK_KEY);
     await AsyncStorage.removeItem(DAY_GAME_COUNTS_KEY);
     await AsyncStorage.removeItem(PENDING_CHALLENGE_PLAYS_KEY);
+    await AsyncStorage.removeItem(LEGACY_PLAYED_LIVE_KEY);
     // Kept: which flags were shown lately and today's answered fact, so a fresh
     // start carries on with new flags instead of the same opening questions
     cachedFlagStats = {};
@@ -232,10 +194,6 @@ export async function resetStats(): Promise<void> {
 export interface DayStreakInfo {
   current: number;
   best: number;
-}
-
-export async function getDayStreak(): Promise<number> {
-  return (await getDayStreakInfo()).current;
 }
 
 export async function getDayStreakInfo(): Promise<DayStreakInfo> {
@@ -318,15 +276,12 @@ export async function saveDailyChallenge(results: GameResult[], date?: string): 
       score,
     };
     await AsyncStorage.setItem(DAILY_CHALLENGE_KEY, JSON.stringify(data));
-    await appendDailyLog(today, score, results);
   } catch {
     // Silently fail
   }
 }
 
-// ─── Fact of the Day ──────────────────────────────────────
-// Records the player's answer to today's fact so the card stays revealed
-// when they return to the home screen later in the day.
+// ─── Facts seen on Home ───────────────────────────────────
 // Facts shown on Home, so the card never repeats one until it has shown them all.
 // Kept through Reset data, so a reset doesn't bring back the same first facts.
 export async function getSeenFacts(): Promise<string[]> {
@@ -347,65 +302,12 @@ export async function saveSeenFacts(ids: string[]): Promise<void> {
   }
 }
 
-// ─── Daily Challenge Log ──────────────────────────────────
-// Lightweight per-day record. Questions are regenerable from the date
-// via generateDailyQuestions(date), so we only store outcomes.
-export interface DailyLogAnswer {
-  flagId: string;
-  correct: boolean;
-  userAnswer: string;
-}
-
-export interface DailyLogEntry {
-  score: number;
-  total: number;
-  answers: DailyLogAnswer[];
-}
-
-export type DailyLog = Record<string, DailyLogEntry>;
-
-async function getDailyLog(): Promise<DailyLog> {
-  try {
-    const json = await AsyncStorage.getItem(DAILY_LOG_KEY);
-    if (json) return JSON.parse(json);
-    return {};
-  } catch {
-    return {};
-  }
-}
-
-/** Each day's own Daily score from the log, for days played before Stats kept a row for every one. */
-export async function getDailyLogScores(): Promise<Record<string, number>> {
-  const log = await getDailyLog();
-  const out: Record<string, number> = {};
-  for (const [date, e] of Object.entries(log)) if (typeof e?.score === 'number') out[date] = e.score;
-  return out;
-}
-
-async function appendDailyLog(date: string, score: number, results: GameResult[]): Promise<void> {
-  try {
-    const log = await getDailyLog();
-    log[date] = {
-      score,
-      total: results.length,
-      answers: results.map((r) => ({
-        flagId: r.question.flag.id,
-        correct: r.correct,
-        userAnswer: r.userAnswer,
-      })),
-    };
-    await AsyncStorage.setItem(DAILY_LOG_KEY, JSON.stringify(log));
-  } catch {
-    // Silently fail
-  }
-}
-
 // Per-flag stats: tracks wrong/right counts and consecutive-right streak.
 // Once rightStreak reaches MASTERED_STREAK, the flag is considered "learned"
 // and drops out of Practice More. Getting it wrong again resets the streak.
 export interface FlagStats {
   /** lastRightAt: when it was last named correctly (ms). Knowing a flag fades without it. */
-  [flagId: string]: { wrong: number; right: number; rightStreak: number; totalTimeRight?: number; totalTimeWrong?: number; lastRightAt?: number };
+  [flagId: string]: { wrong: number; right: number; rightStreak: number; totalTimeWrong?: number; lastRightAt?: number };
 }
 
 let cachedFlagStats: FlagStats | null = null;
@@ -462,7 +364,6 @@ export async function updateFlagResults(results: GameResult[]): Promise<void> {
         stats[id].right += 1;
         stats[id].rightStreak += 1;
         stats[id].lastRightAt = Date.now();
-        stats[id].totalTimeRight = (stats[id].totalTimeRight || 0) + r.timeTaken;
       } else {
         stats[id].wrong += 1;
         stats[id].rightStreak = 0;
@@ -523,150 +424,11 @@ export async function getMissedFlagIds(): Promise<string[]> {
     .map(([id]) => id);
 }
 
-// ─── Game History (last 50 games for score distribution) ─────
-export interface GameHistoryEntry {
-  accuracy: number; // 0-100
-  mode: GameMode;
-  date: string;
-}
-
-export async function getGameHistory(): Promise<GameHistoryEntry[]> {
-  try {
-    const json = await AsyncStorage.getItem(GAME_HISTORY_KEY);
-    if (json) return JSON.parse(json);
-    return [];
-  } catch {
-    return [];
-  }
-}
-
-export async function addGameHistoryEntry(accuracy: number, mode: GameMode): Promise<void> {
-  try {
-    const history = await getGameHistory();
-    history.push({ accuracy, mode, date: getTodayDate() });
-    // Keep only the most recent entries
-    const trimmed = history.slice(-MAX_GAME_HISTORY);
-    await AsyncStorage.setItem(GAME_HISTORY_KEY, JSON.stringify(trimmed));
-    await recordDayGame(history.slice(0, -1));
-  } catch {
-    // Silently fail
-  }
-}
-
-// ─── Games per day (activity grid) ─────────────────────────
-// How many games were played each day, kept by age rather than by count, so a
-// busy week never pushes the days before it off the grid.
-export type DayGameCounts = Record<string, number>;
-
-/** Drop days older than the grid ever looks back. */
-export function trimDayGameCounts(counts: DayGameCounts, today: Date = new Date()): DayGameCounts {
-  const cutoff = new Date(today);
-  cutoff.setHours(0, 0, 0, 0);
-  cutoff.setDate(cutoff.getDate() - DAY_GAME_COUNTS_MAX_AGE_DAYS);
-  const from = dateString(cutoff);
-  const out: DayGameCounts = {};
-  for (const [day, n] of Object.entries(counts)) {
-    if (day >= from && n > 0) out[day] = n;
-  }
-  return out;
-}
-
-function countsFromHistory(history: GameHistoryEntry[]): DayGameCounts {
-  const counts: DayGameCounts = {};
-  for (const e of history) counts[e.date] = (counts[e.date] || 0) + 1;
-  return counts;
-}
-
-/** Games per day. Before this was kept, the recent game history stands in. */
-export async function getDayGameCounts(): Promise<DayGameCounts> {
-  try {
-    const json = await AsyncStorage.getItem(DAY_GAME_COUNTS_KEY);
-    if (json) return trimDayGameCounts(JSON.parse(json));
-    return trimDayGameCounts(countsFromHistory(await getGameHistory()));
-  } catch {
-    return {};
-  }
-}
-
-/** One more game today. `earlier` seeds the counts the first time. */
-async function recordDayGame(earlier: GameHistoryEntry[]): Promise<void> {
-  try {
-    const json = await AsyncStorage.getItem(DAY_GAME_COUNTS_KEY);
-    const counts: DayGameCounts = json ? JSON.parse(json) : countsFromHistory(earlier);
-    const today = getTodayDate();
-    counts[today] = (counts[today] || 0) + 1;
-    await AsyncStorage.setItem(DAY_GAME_COUNTS_KEY, JSON.stringify(trimDayGameCounts(counts)));
-  } catch {
-    // Silently fail
-  }
-}
-
-// ─── Baseline Data ────────────────────────────────────────
-export interface BaselineRegionResult {
-  accuracy: number;
-  correct: number;
-  total: number;
-  completedAt: string;
-}
-
-export interface BaselineData {
-  regions: Partial<Record<BaselineRegionId, BaselineRegionResult>>;
-  startedAt: string;
-  completedAt: string | null;
-  skipped?: boolean;
-}
-
-// Use the canonical BASELINE_REGIONS from types
-
-export async function getBaselineData(): Promise<BaselineData | null> {
-  try {
-    const json = await AsyncStorage.getItem(BASELINE_KEY);
-    if (json) return JSON.parse(json);
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export async function saveBaselineResult(
-  region: BaselineRegionId,
-  results: GameResult[],
-  regionTotal?: number,
-): Promise<BaselineData> {
-  const existing = await getBaselineData();
-  const correct = results.filter((r) => r.correct).length;
-  const total = regionTotal ?? results.length;
-  const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
-
-  const data: BaselineData = existing ?? {
-    regions: {},
-    startedAt: new Date().toISOString(),
-    completedAt: null,
-  };
-
-  data.regions[region] = {
-    accuracy,
-    correct,
-    total,
-    completedAt: new Date().toISOString(),
-  };
-
-  // Check if all 5 regions are done
-  const allDone = BASELINE_REGIONS.every((r) => data.regions[r]);
-  if (allDone && !data.completedAt) {
-    data.completedAt = new Date().toISOString();
-  }
-
-  await AsyncStorage.setItem(BASELINE_KEY, JSON.stringify(data));
-  return data;
-}
-
 // ─── Challenge History ────────────────────────────────────
 export interface ChallengeOpponent {
   name: string;
   score: number;
   results?: boolean[];
-  date: string;             // ISO date when this opponent responded
 }
 
 export interface ChallengeHistoryEntry {
@@ -757,7 +519,6 @@ export async function updateSentChallengeWithOpponent(
           name: history[idx].opponentName!,
           score: history[idx].opponentScore!,
           results: history[idx].opponentResults,
-          date: history[idx].date,
         });
       }
     }
@@ -770,7 +531,6 @@ export async function updateSentChallengeWithOpponent(
       name: opponentName,
       score: opponentScore,
       results: opponentResults,
-      date: new Date().toISOString(),
     };
     if (existingOpp >= 0) {
       history[idx].opponents![existingOpp] = oppEntry;
@@ -849,7 +609,7 @@ export interface RegionScores {
   mostRecent: RegionScoreEntry;
 }
 
-export type RegionScoreHistory = Partial<Record<BaselineRegionId, RegionScores>>;
+export type RegionScoreHistory = Partial<Record<RegionId, RegionScores>>;
 
 export async function getRegionScoreHistory(): Promise<RegionScoreHistory> {
   try {
@@ -862,7 +622,7 @@ export async function getRegionScoreHistory(): Promise<RegionScoreHistory> {
 }
 
 export async function recordRegionScore(
-  region: BaselineRegionId,
+  region: RegionId,
   correct: number,
   total: number,
 ): Promise<void> {
@@ -886,150 +646,6 @@ export async function recordRegionScore(
     await AsyncStorage.setItem(REGION_SCORES_KEY, JSON.stringify(history));
   } catch {
     // Silently fail
-  }
-}
-
-// ─── Level Progress (one-way door) ────────────────────────────
-// Persists the highest completed level. Levels never regress.
-export async function getPersistedLevel(): Promise<number> {
-  try {
-    const val = await AsyncStorage.getItem(LEVEL_KEY);
-    return val ? parseInt(val, 10) || 0 : 0;
-  } catch {
-    return 0;
-  }
-}
-
-export async function persistLevel(level: number): Promise<void> {
-  try {
-    const current = await getPersistedLevel();
-    if (level > current) {
-      await AsyncStorage.setItem(LEVEL_KEY, String(level));
-    }
-  } catch {
-    // Silently fail
-  }
-}
-
-// ─── Skill Level ─────────────────────────────────────────
-// User's self-assessed skill level from onboarding, with auto-progression.
-// Starts at whatever the user picks, then progresses when they consistently ace games.
-
-export type SkillLevel = 'beginner' | 'intermediate' | 'advanced' | 'expert';
-
-export const SKILL_LEVELS: readonly SkillLevel[] = ['beginner', 'intermediate', 'advanced', 'expert'];
-
-export const SKILL_TAG_KEYS: Record<SkillLevel, string> = {
-  beginner: 'onboarding.skillBeginnerTag',
-  intermediate: 'onboarding.skillIntermediateTag',
-  advanced: 'onboarding.skillAdvancedTag',
-  expert: 'onboarding.skillExpertTag',
-};
-
-/** Number of consecutive 100% games needed to auto-promote difficulty */
-const PERFECT_GAMES_TO_PROMOTE = 10;
-
-const SKILL_TO_DIFFICULTY: Record<SkillLevel, 'easy' | 'medium' | 'hard'> = {
-  beginner: 'easy',
-  intermediate: 'medium',
-  advanced: 'hard',
-  expert: 'hard',
-};
-
-const SKILL_PROGRESSION: Record<SkillLevel, SkillLevel | null> = {
-  beginner: 'intermediate',
-  intermediate: 'advanced',
-  advanced: 'expert',
-  expert: null,
-};
-
-export async function getSkillLevel(): Promise<SkillLevel | null> {
-  try {
-    const val = await AsyncStorage.getItem(SKILL_LEVEL_KEY);
-    if (val && ['beginner', 'intermediate', 'advanced', 'expert'].includes(val)) {
-      return val as SkillLevel;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export async function saveSkillLevel(level: SkillLevel): Promise<void> {
-  try {
-    await AsyncStorage.setItem(SKILL_LEVEL_KEY, level);
-  } catch { /* ignore */ }
-}
-
-export function getDefaultDifficulty(skill: SkillLevel): 'easy' | 'medium' | 'hard' {
-  return SKILL_TO_DIFFICULTY[skill];
-}
-
-/** Returns the current consecutive-perfect-game count for the active skill level */
-async function getPerfectStreak(): Promise<{ level: SkillLevel; count: number }> {
-  try {
-    const json = await AsyncStorage.getItem(PERFECT_STREAK_KEY);
-    if (json) return JSON.parse(json);
-    return { level: 'beginner', count: 0 };
-  } catch {
-    return { level: 'beginner', count: 0 };
-  }
-}
-
-/** Core quiz modes that count toward skill progression */
-const PROGRESSION_MODES = new Set(['easy', 'medium', 'hard', 'daily', 'timeattack']);
-
-/**
- * Called after each quiz game. If the user got 100%, increment their perfect streak.
- * After PERFECT_GAMES_TO_PROMOTE consecutive perfect games, auto-promote their skill level.
- * Only core quiz modes count — special modes (flash flag, impostor, etc.) are ignored,
- * and only rounds played to their full length (`playedFully`).
- * Returns the new skill level if promoted, null otherwise.
- */
-export async function recordGameForProgression(
-  correct: number,
-  total: number,
-  mode: string,
-  playedFully = true,
-): Promise<SkillLevel | null> {
-  try {
-    if (!PROGRESSION_MODES.has(mode)) return null;
-    // A round left early proves nothing either way: 1 of 1 is not a perfect game
-    if (!playedFully) return null;
-
-    const skill = await getSkillLevel();
-    if (!skill) return null;
-
-    const nextSkill = SKILL_PROGRESSION[skill];
-    if (!nextSkill) return null; // already at max
-
-    const isPerfect = total > 0 && correct === total;
-    const streak = await getPerfectStreak();
-
-    // Reset streak if skill level changed externally
-    if (streak.level !== skill) {
-      streak.level = skill;
-      streak.count = 0;
-    }
-
-    if (isPerfect) {
-      streak.count += 1;
-    } else {
-      streak.count = 0;
-    }
-
-    await AsyncStorage.setItem(PERFECT_STREAK_KEY, JSON.stringify(streak));
-
-    if (streak.count >= PERFECT_GAMES_TO_PROMOTE) {
-      await saveSkillLevel(nextSkill);
-      // Reset streak for new level
-      await AsyncStorage.setItem(PERFECT_STREAK_KEY, JSON.stringify({ level: nextSkill, count: 0 }));
-      return nextSkill;
-    }
-
-    return null;
-  } catch {
-    return null;
   }
 }
 
@@ -1065,7 +681,7 @@ export async function getDailyLeaderboardForDate(date: string): Promise<DailyLea
 export function sortLeaderboard(entries: DailyLeaderboardEntry[]): DailyLeaderboardEntry[] {
   return [...entries].sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    // An unknown time (a day filled in from the log) goes after known ones
+    // An unknown time (rows older builds filled in with no time) goes after known ones
     const time = (e: DailyLeaderboardEntry) => (e.totalTimeMs > 0 ? e.totalTimeMs : Infinity);
     return time(a) - time(b);
   });

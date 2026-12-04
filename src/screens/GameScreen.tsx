@@ -31,20 +31,12 @@ import ScreenContainer from '../components/ScreenContainer';
 import { buildChallengeQuestions } from '../utils/challengeCode';
 import { countCorrect } from '../utils/gameHelpers';
 
-/** The Home flag's answer time is capped, so a flag left on screen doesn't skew stats. */
-const OPENING_TIME_CAP_MS = 30_000;
-
 type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
 
 export default function GameScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { config, challenge, playerName } = route.params;
-  // A question already answered on Home becomes question 1 of this round
-  const opening = route.params.opening && route.params.opening.question?.flag ? route.params.opening : undefined;
-  const openingPlayedRef = useRef(false);
-  // Time the opening from when it was last on screen, but never count more than the cap
-  const openingStartRef = useRef(opening ? Math.max(opening.shownAt, Date.now() - OPENING_TIME_CAP_MS) : 0);
   const isTimeAttack = config.mode === 'timeattack';
   const [questions, setQuestions] = useState<GameQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -76,8 +68,7 @@ export default function GameScreen({ route, navigation }: Props) {
         return;
       }
       setQuestions(q);
-      // Time the opening from when it appeared on Home
-      setQuestionStartTime(opening && q[0]?.flag.id === opening.question.flag.id ? openingStartRef.current : Date.now());
+      setQuestionStartTime(Date.now());
     };
     if (challenge) {
       start(buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || []);
@@ -89,11 +80,6 @@ export default function GameScreen({ route, navigation }: Props) {
       }).catch(() => start(generateDailyQuestions(config.dailyDate)));
     } else if (config.mode === 'practice') {
       getMissedFlagIds().then((ids) => start(generatePracticeQuestions(ids))).catch(leave);
-    } else if (opening && !isTimeAttack) {
-      const rest = generateQuestions({ ...config, questionCount: config.questionCount })
-        .filter((q) => q.flag.id !== opening.question.flag.id)
-        .slice(0, Math.max(0, config.questionCount - 1));
-      start([opening.question, ...rest]);
     } else {
       const timeAttackConfig = isTimeAttack
         ? { ...config, questionCount: UNLIMITED_QUESTIONS }
@@ -157,9 +143,7 @@ export default function GameScreen({ route, navigation }: Props) {
   const isHard = config.mode === 'hard' || config.difficulty === 'hard';
   const isMapMode = config.displayMode === 'map';
   const isAutocomplete = isHard && config.autocomplete === true;
-  // The Home flag was answered by choice, so question 1 shows its options even in hard mode
-  const isOpeningQuestion = !!opening && currentIndex === 0 && currentQuestion?.flag.id === opening.question.flag.id;
-  const typing = isHard && !isOpeningQuestion;
+  const typing = isHard;
   const keyboardUp = useKeyboardVisible();
 
   const categoryCountryNames = useMemo(
@@ -263,15 +247,6 @@ export default function GameScreen({ route, navigation }: Props) {
     },
     [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, goToNext, guessLimit, questions, currentIndex, advance, finish],
   );
-
-  // Play the answer the player already gave on Home, once the round is ready
-  useEffect(() => {
-    if (!opening || openingPlayedRef.current || !currentQuestion) return;
-    if (currentIndex !== 0 || currentQuestion.flag.id !== opening.question.flag.id) return;
-    if (questionStartTime !== openingStartRef.current) return;
-    openingPlayedRef.current = true;
-    handleAnswer(opening.answer);
-  }, [opening, currentQuestion, currentIndex, questionStartTime, handleAnswer]);
 
   // Keys pick an answer and skip the feedback pause; swipe left skips it too.
   // Not after the last life: that round ends on its own timer.

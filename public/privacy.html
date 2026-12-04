@@ -154,7 +154,7 @@
       <p style="margin-bottom: 0;">
         Your progress stays on your device. There are no accounts and no tracking. When you
         play a live game with friends, the name you type and your answers go to the other
-        players, and the final scores are saved so you can see your record against friends.
+        players, and nothing is kept once the game ends.
         When you send a challenge, the round, the name you type and your score are saved so
         friends can play it and you can see how they did. If you choose to post a Daily
         Challenge score, it goes on that day's board under a made-up animal name. Reset all
@@ -165,7 +165,7 @@
     <h2>1. Information We Collect</h2>
     <p>
       <strong>We do not collect personal information.</strong> Flag That has no user accounts,
-      no login and no registration. Solo play never contacts a server. Live games with friends,
+      no login and no registration. Solo play never sends your progress to a server. Live games with friends,
       challenges you send or play, and posting a Daily Challenge score are the exceptions,
       described in section 3.
     </p>
@@ -179,16 +179,17 @@
       <li>Game statistics (games played, accuracy, best streak)</li>
       <li>Per-flag performance (which flags you got right or wrong)</li>
       <li>Day streak (consecutive days played)</li>
-      <li>Your settings and level, and which facts you have already seen</li>
-      <li>The display name you type for challenges, and your recent challenges</li>
+      <li>Your settings, and which facts you have already seen</li>
+      <li>The display name you type for live games and challenges, and your recent challenges</li>
+      <li>A random player id and its key (see section 3), and your made-up board name</li>
     </ul>
     <p>
       This data stays on your device. It is not sent to any server, and we cannot
       access it. What live games, challenges and Daily Challenge posts send is listed
       in section 3. If you share a link while offline, the link itself holds the round,
       the name you typed and your score, and whoever you send it to can see them.
-      Reset all data in Settings clears this data and deletes what section 3 says is saved
-      on the server. Clearing your app or browser data clears the device only.
+      Reset all data in Settings clears your progress, streaks, challenges and name, and
+      deletes what section 3 says is saved on the server. Your settings stay. Clearing your app or browser data clears the device only.
     </p>
 
     <h2>3. Third-Party Services</h2>
@@ -199,11 +200,8 @@
         <strong>Live games</strong> - when you create or join a live game, the app connects to
         <strong>Supabase</strong> (supabase.com), which runs our game server. It carries, to the
         other players in that game only: the display name you type, a random player id made on
-        your device (not linked to you), and your answers and answer times. When a game ends, its
-        final scores are saved: for each player, the display name, the random player id, points,
-        place, how many flags they got right, and their average answer times. These are used only
-        to show the friends board on the Stats screen. Reset all data in Settings deletes your scores.
-        Individual answers are not saved. Like any web request, the connection includes your
+        your device (not linked to you), and your answers and answer times. Nothing from a live
+        game is saved once it ends. Like any web request, the connection includes your
         IP address. See <a href="https://supabase.com/privacy">Supabase's privacy policy</a>.
       </p>
       <p>
@@ -220,10 +218,11 @@
         then, the app sends the date, how many flags you got right, your total time, the random
         player id and a name the app makes up (an animal and a number, such as Otter 42; you can't
         type one). Anyone who plays that day can see the top ten names, scores and times, and you see your own place.
-        Nothing is sent if you don't tap Post. Reset all data in Settings deletes your posts.
+        Nothing is sent if you don't tap Post. Posts are deleted after 30 days, and Reset all data in Settings deletes them sooner.
       </p>
       <p>
-        <strong>Player key</strong> - with each of these, your device also sends a random key made
+        <strong>Player key</strong> - when you send or play a challenge, post to Today's board or
+        use Reset all data, your device also sends a random key made
         on it, so nobody else can post or delete under your player id. The server keeps only a
         scrambled form (a hash) of it, and Reset all data keeps that so your id stays yours.
       </p>
@@ -251,7 +250,8 @@
       Flag That is an educational geography game suitable for all ages. We do not knowingly
       collect any personal information from anyone, including children under 13. In live games
       and challenges the only personal detail is the display name a player types, which we suggest
-      is a first name or nickname. It is saved with the scores and deleted by Reset all data. This keeps Flag That in line with the Children's Online
+      is a first name or nickname. For challenges it is saved with the scores and deleted by Reset
+      all data. Live game names are not saved. This keeps Flag That in line with the Children's Online
       Privacy Protection Act (COPPA) and similar regulations.
     </p>
 
@@ -274,8 +274,7 @@
     <p>
       Your progress is stored on your device using standard platform storage. Everything sent
       to the server travels over an encrypted connection (HTTPS/WSS). The server's tables can
-      only be reached through a few fixed functions. Live game
-      scores are read only through the friends board, by a player who was in those games. A
+      only be reached through a few fixed functions. A
       challenge's scores are read by anyone with its link. Today's board shows its top ten to
       anyone who plays the Daily Challenge that day.
     </p>
@@ -286,7 +285,7 @@
     </p>
     <ul>
       <li><strong>View your data</strong> - visit the Stats screen in the app</li>
-      <li><strong>Delete your data</strong> - use Reset all data on the Settings screen. It clears your device and deletes your saved live game scores, the challenges you sent, your plays of other challenges, and your Daily Challenge posts. Clearing the app's storage in your device settings clears the device only; to have server data deleted after that, contact us.</li>
+      <li><strong>Delete your data</strong> - use Reset all data on the Settings screen. It clears your device and deletes the challenges you sent, your plays of other challenges, and your Daily Challenge posts. Clearing the app's storage in your device settings clears the device only; to have server data deleted after that, contact us.</li>
       <li><strong>Export your data</strong> - not supported. There is no account, so there is nothing to export beyond what the Stats screen shows</li>
     </ul>
 
@@ -316,12 +315,12 @@
 
     <div class="card">
       <div class="card-title">Data collected</div>
-      <p style="margin-bottom: 0;">Only for live games, challenges and Daily Challenge scores you choose to post: a display name (typed for live games and challenges, made up by the app for the board), a random player id, and final scores (for challenges, the round and which questions were right). Not linked to your identity, not used for tracking or ads.</p>
+      <p style="margin-bottom: 0;">Only for challenges and Daily Challenge scores you choose to post: a display name (typed for challenges, made up by the app for the board), a random player id, and scores (for challenges, the round and which questions were right). Live games pass your name and answers to the other players and keep nothing. Not linked to your identity, not used for tracking or ads.</p>
     </div>
 
     <div class="card">
       <div class="card-title">Data shared with third parties</div>
-      <p style="margin-bottom: 0;">No data is sold or shared. Live games, their scores, challenges and the daily board are hosted by Supabase on our behalf.</p>
+      <p style="margin-bottom: 0;">No data is sold or shared. Live games, challenges and the daily board run on Supabase on our behalf.</p>
     </div>
 
     <div class="card">
@@ -337,9 +336,9 @@
     <div class="card">
       <div class="card-title">Security practices</div>
       <ul style="margin-bottom: 0;">
-        <li>Solo play sends nothing to any server</li>
+        <li>Solo play never sends your progress to a server</li>
         <li>Live games, challenges and board posts are encrypted in transit</li>
-        <li>Live games save only final scores; challenges are deleted after a year</li>
+        <li>Live games are not saved; challenges are deleted after a year; Daily Challenge posts are deleted after 30 days</li>
         <li>Reset all data in Settings deletes it from the device and the server</li>
       </ul>
     </div>

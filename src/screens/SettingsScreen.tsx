@@ -7,8 +7,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, buildButtons } from '../utils/theme';
 import { confirmAction, showNotice } from '../utils/confirm';
-import { forgetLivePlayer } from '../utils/liveStats';
-import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
+import { forgetServerData } from '../utils/forgetServer';
+import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId } from '../utils/storage';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
 import { t, setLocale, getLocale, SUPPORTED_LOCALES, LocaleCode } from '../utils/i18n';
@@ -38,19 +38,12 @@ export default function SettingsScreen() {
   const webSwitchColors: Record<string, string> = Platform.OS === 'web' ? { activeThumbColor: colors.white } : {};
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [langOpen, setLangOpen] = useState(false);
-  const [skillLevel, setSkillLevel] = useState<SkillLevel | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       getSettings().then(setSettings).catch(() => {});
-      getSkillLevel().then(setSkillLevel).catch(() => {});
     }, []),
   );
-
-  const handleSkillChange = async (level: SkillLevel) => {
-    setSkillLevel(level);
-    await saveSkillLevel(level);
-  };
 
   /**
    * Save only what changed, on top of what is stored now: the screen's copy can be
@@ -140,7 +133,7 @@ export default function SettingsScreen() {
   // Offline: local data still goes, and the next Reset asks the server again
   const resetEverything = async () => {
     let serverDone = true;
-    try { await forgetLivePlayer(await getPlayerId()); } catch { serverDone = false; }
+    try { await forgetServerData(await getPlayerId()); } catch { serverDone = false; }
     await resetStats();
     if (!serverDone) showNotice(t('settings.resetOfflineTitle'), t('settings.resetOfflineMsg'));
   };
@@ -155,8 +148,6 @@ export default function SettingsScreen() {
     });
     if (!confirmed) return;
     await resetEverything();
-    // The skill level is gone too: show the screen as it is now
-    setSkillLevel(await getSkillLevel());
   };
 
   return (
@@ -196,37 +187,6 @@ export default function SettingsScreen() {
             })}
           </View>
         </View>
-
-        {/* Skill Level */}
-        {skillLevel && (
-          <>
-            <Text style={styles.sectionTitle}>{t('settings.skillLevel')}</Text>
-
-            <View style={styles.settingCard}>
-              <View style={styles.settingRow}>
-                <View style={styles.settingInfo}>
-                  <Text style={styles.settingLabel}>{t('settings.skillLevel')}</Text>
-                  <Text style={styles.settingDesc}>{t('settings.skillLevelDesc')}</Text>
-                </View>
-              </View>
-              <View style={styles.settingDivider} />
-              <View style={styles.skillRow}>
-                {SKILL_LEVELS.map((level) => {
-                  const isActive = skillLevel === level;
-                  return (
-                    <SegBtn
-                      key={level}
-                      label={t(SKILL_TAG_KEYS[level])}
-                      active={isActive}
-                      onPress={() => handleSkillChange(level)}
-                      accessibilityLabel={`${t('settings.skillLevel')}: ${t(SKILL_TAG_KEYS[level])}`}
-                    />
-                  );
-                })}
-              </View>
-            </View>
-          </>
-        )}
 
         {/* Sound & Haptics */}
         <Text style={styles.sectionTitle}>{t('settings.soundHaptics')}</Text>
@@ -522,11 +482,6 @@ const createStyles = (colors: ThemeColors) => {
     letterSpacing: 0,
   },
   themeRow: {
-    flexDirection: 'row',
-    padding: spacing.sm,
-    gap: spacing.xs,
-  },
-  skillRow: {
     flexDirection: 'row',
     padding: spacing.sm,
     gap: spacing.xs,

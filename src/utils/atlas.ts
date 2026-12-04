@@ -1,4 +1,4 @@
-import { BASELINE_REGIONS, BaselineRegionId } from '../types';
+import { REGION_IDS, RegionId } from '../types';
 import { getFlagsForCategory } from '../data';
 import { MASTERED_STREAK, FADE_STEP_MS } from './config';
 
@@ -6,7 +6,7 @@ import { MASTERED_STREAK, FADE_STEP_MS } from './config';
 export type FlagStatsLike = Record<string, { rightStreak: number; right: number; wrong: number; lastRightAt?: number }>;
 
 export interface RegionProgress {
-  id: BaselineRegionId;
+  id: RegionId;
   /** Flags known and fresh. */
   mastered: number;
   total: number;
@@ -48,7 +48,7 @@ export function flagStrength(s: FlagStatsLike[string] | undefined, now: number):
 /** How much of the world the player knows, by region, with forgetting built in. */
 export function computeAtlas(stats: FlagStatsLike, now: number = Date.now()): Atlas {
   const strengthOf = (id: string) => flagStrength(stats[id], now);
-  const regions = BASELINE_REGIONS.map((id) => {
+  const regions = REGION_IDS.map((id) => {
     const flags = getFlagsForCategory(id);
     const strengths = flags.map((f) => strengthOf(f.id));
     const sum = strengths.reduce((a, b) => a + b, 0);
@@ -74,7 +74,7 @@ export function computeAtlas(stats: FlagStatsLike, now: number = Date.now()): At
  * The region to aim Play at: the one with the lowest mastery. New players
  * (nothing answered yet) get null, so their first round draws from every flag.
  */
-export function weakestRegion(atlas: Atlas, rand: () => number = Math.random): BaselineRegionId | null {
+export function weakestRegion(atlas: Atlas, rand: () => number = Math.random): RegionId | null {
   if (!atlas.started || atlas.regions.length === 0) return null;
   const low = Math.min(...atlas.regions.map((r) => r.pct));
   // Regions tied for weakest take turns, so a fresh start doesn't always open on the first

@@ -169,10 +169,3 @@ export const countryNeighbors: Record<string, string[]> = {
   ve: ['co', 'br', 'gy'],                                       // Venezuela
   do: ['ht'],                                                    // Dominican Republic
 };
-
-// Get countries that have at least one neighbor in our dataset
-export function getCountriesWithNeighbors(): string[] {
-  return Object.keys(countryNeighbors).filter(
-    (code) => countryNeighbors[code] && countryNeighbors[code].length > 0,
-  );
-}
