@@ -97,7 +97,6 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/linking.ts` - deep link config for /c/, /r/, /l/ and /d/ links (unit tested)
 - `src/components/StatsModals.tsx` - a challenge on Stats: the game and date, everyone who played best first (or your score once and "Waiting for a friend"), each question with its flag and your marks (and your friend's when there is one), and Send
 - `src/utils/config.ts` — app domain, game constants, challenge limits
-- `src/utils/levels.ts` — 10-level progression system with requirement types and evaluation
 - `src/utils/gameHelpers.ts` — helper functions (countCorrect, countWrong, calculateProgress)
 - `src/hooks/useGameAnimations.ts` — shared game animation hook (fade, streak spring)
 - `src/hooks/useCountdown.ts` — countdown timer hook for timed game modes

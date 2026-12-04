@@ -79,7 +79,6 @@ Get one wrong and Flag That shows your pick next to the right answer, so the dif
 
 TRACK YOUR PROGRESS
 - Day streaks, accuracy and mastered flags.
-- 10 levels to work through.
 - Challenge a friend with a code and play the exact same flags.
 
 BUILT TO RESPECT YOU

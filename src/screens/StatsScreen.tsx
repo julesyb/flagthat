@@ -9,7 +9,7 @@ import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getDayGameCounts, DayGameCounts, dateString, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId, getPendingChallengePlays, removePendingChallengePlay, getDailyLogScores } from '../utils/storage';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getDayGameCounts, DayGameCounts, dateString, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId, getPendingChallengePlays, removePendingChallengePlay, getDailyLogScores } from '../utils/storage';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
@@ -19,7 +19,6 @@ import { FlagImageSmall } from '../components/FlagImage';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
-import { computeLevelProgress, LevelProgress, getTierLabel, getLevelTier } from '../utils/levels';
 import { ChevronRightIcon, UsersIcon } from '../components/Icons';
 import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
@@ -46,23 +45,17 @@ interface StatsData {
   dayGameCounts: DayGameCounts;
   challengeHistory: ChallengeHistoryEntry[];
   regionScoreHistory: RegionScoreHistory;
-  persistedLevel: number;
-  levelProgress: LevelProgress;
   dailyLeaderboard: Record<string, DailyLeaderboardEntry[]>;
   dailyCompleteToday: boolean;
   dailyChallengeData: DailyChallengeData | null;
 }
 
 async function loadStatsData(): Promise<StatsData> {
-  const [stats, flagStats, dayStreakInfo, missed, dayGameCounts, challengeHistory, regionScoreHistory, persistedLevel, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
+  const [stats, flagStats, dayStreakInfo, missed, dayGameCounts, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
     await Promise.all([
       getStats(), getFlagStats(), getDayStreakInfo(),
-      getMissedFlagIds(), getDayGameCounts(), getChallengeHistory(), getRegionScoreHistory(), getPersistedLevel(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
+      getMissedFlagIds(), getDayGameCounts(), getChallengeHistory(), getRegionScoreHistory(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
     ]);
-  const lp = computeLevelProgress({ stats, flagStats, dayStreakInfo }, persistedLevel);
-  // Persist new high-water mark (fire-and-forget)
-  persistLevel(lp.currentLevel);
-
   // Ensure user's own daily score appears in the leaderboard if they completed today
   const today = getTodayDateString();
   if (dailyCompleteToday && dailyChallengeData && dailyChallengeData.date === today) {
@@ -85,7 +78,7 @@ async function loadStatsData(): Promise<StatsData> {
     dailyLeaderboard[date] = await addDailyLeaderboardEntry(date, { name: challengeName || t('challenge.you'), score, totalTimeMs: 0, isMe: true });
   }
 
-  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, dayGameCounts, challengeHistory, regionScoreHistory, persistedLevel, levelProgress: lp, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
+  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, dayGameCounts, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
 }
 
 /** Send again every challenge play that failed to post; each one leaves the queue once the server has it. */
@@ -122,7 +115,6 @@ export default function StatsScreen() {
   const heroSlide = useRef(new Animated.Value(12)).current;
   const countAnim = useRef(new Animated.Value(0)).current;
   const progressFade = useRef(new Animated.Value(0)).current;
-  const progressBarAnim = useRef(new Animated.Value(0)).current;
   const regionFade = useRef(new Animated.Value(0)).current;
   const restFade = useRef(new Animated.Value(0)).current;
 
@@ -156,7 +148,6 @@ export default function StatsScreen() {
 
         const acc = loaded.stats.totalAnswered > 0
           ? Math.round((loaded.stats.totalCorrect / loaded.stats.totalAnswered) * 100) : 0;
-        const pct = loaded.levelProgress.target > 0 ? Math.min(loaded.levelProgress.progress / loaded.levelProgress.target, 1) : 0;
 
         if (shouldAnimate) {
           hasAnimated.current = true;
@@ -164,7 +155,6 @@ export default function StatsScreen() {
           heroSlide.setValue(12);
           countAnim.setValue(0);
           progressFade.setValue(0);
-          progressBarAnim.setValue(0);
           regionFade.setValue(0);
           restFade.setValue(0);
 
@@ -182,10 +172,6 @@ export default function StatsScreen() {
           Animated.timing(progressFade, {
             toValue: 1, duration: 300, delay: progressDelay, useNativeDriver: NATIVE_DRIVER,
           }).start();
-          Animated.timing(progressBarAnim, {
-            toValue: pct, duration: 800, delay: progressDelay + 100,
-            easing: Easing.out(Easing.cubic), useNativeDriver: false,
-          }).start();
           Animated.timing(regionFade, {
             toValue: 1, duration: 300, delay: progressDelay + 300, useNativeDriver: NATIVE_DRIVER,
           }).start();
@@ -197,7 +183,6 @@ export default function StatsScreen() {
           heroSlide.setValue(0);
           countAnim.setValue(acc);
           progressFade.setValue(1);
-          progressBarAnim.setValue(pct);
           regionFade.setValue(1);
           restFade.setValue(1);
         }
@@ -209,7 +194,6 @@ export default function StatsScreen() {
         heroSlide.stopAnimation();
         countAnim.stopAnimation();
         progressFade.stopAnimation();
-        progressBarAnim.stopAnimation();
         regionFade.stopAnimation();
         restFade.stopAnimation();
       };
@@ -251,7 +235,6 @@ export default function StatsScreen() {
       .slice(0, STATS_WEAK_FLAGS_LIMIT);
   }, [flagStats]);
 
-  const levelProgress = data?.levelProgress ?? null;
 
   const today = getTodayDateString();
   const playDaily = () => {
@@ -352,11 +335,6 @@ export default function StatsScreen() {
     return { id: regionId, scores };
   });
 
-  const progressBarWidth = progressBarAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
-  });
-
   return (
     <SafeAreaView style={styles.container} {...tabSwipe}>
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -413,36 +391,6 @@ export default function StatsScreen() {
             </View>
           </View>
         </Animated.View>
-
-        {/* ── LEVEL PROGRESS ── */}
-        {levelProgress && (
-        <Animated.View style={[styles.tileCompact, { opacity: progressFade }]}>
-          <View style={styles.tileCompactRow}>
-            <View>
-              <Text style={styles.levelNumber}>{t('stats.level', { level: levelProgress.currentLevel })}</Text>
-              <Text style={styles.levelTier}>{getTierLabel(getLevelTier(levelProgress.currentLevel || 1))}</Text>
-            </View>
-            {!levelProgress.isMaxLevel && (
-              <Text style={styles.tileCompactVal}>{levelProgress.progress} / {levelProgress.target}</Text>
-            )}
-          </View>
-          {!levelProgress.isMaxLevel && (
-            <>
-              <View style={styles.progressWrap}>
-                <Animated.View style={[styles.progressFill, { width: progressBarWidth }]} />
-              </View>
-              <View style={styles.progressLabels}>
-                <Text style={styles.progressLabelBold}>{t('stats.nextGoal')}</Text>
-                <Text style={styles.progressLabelMuted}>{t('stats.percentComplete', { pct: levelProgress.pct })}</Text>
-              </View>
-              <Text style={styles.levelGoalDesc}>{levelProgress.description}</Text>
-            </>
-          )}
-          {levelProgress.isMaxLevel && (
-            <Text style={styles.levelGoalDesc}>{t('stats.levelMaxed')}</Text>
-          )}
-        </Animated.View>
-        )}
 
         {/* ── FRIENDS: live games, head to head (only after playing live) ── */}
         <FriendsBoard />
@@ -760,72 +708,6 @@ const createStyles = (colors: ThemeColors) => {
   },
   heroStatLabel: {
     ...typography.eyebrow,
-    color: colors.textTertiary,
-  },
-
-  // ── Tiles
-  tileCompact: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.sm + spacing.xs,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  tileCompactRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  tileCompactVal: {
-    ...typography.bodyBold,
-    color: colors.ink,
-  },
-  levelNumber: {
-    fontFamily: fontFamily.display,
-    fontSize: fontSize.title,
-    color: colors.goldText,
-    lineHeight: Math.round(fontSize.title * 1.1),
-  },
-  levelTier: {
-    ...typography.micro,
-    color: colors.textTertiary,
-    letterSpacing: 0,
-    marginTop: 1,
-  },
-  levelGoalDesc: {
-    ...typography.micro,
-    color: colors.textSecondary,
-    marginTop: spacing.sm,
-    fontStyle: 'italic',
-  },
-
-  // ── Progress
-  progressWrap: {
-    height: 7,
-    backgroundColor: colors.border,
-    borderRadius: borderRadius.full,
-    overflow: 'hidden',
-    marginTop: spacing.sm + spacing.xs,
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.accent,
-    borderRadius: borderRadius.full,
-  },
-  progressLabels: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  progressLabelBold: {
-    ...typography.microBold,
-    color: colors.ink,
-  },
-  progressLabelMuted: {
-    ...typography.micro,
     color: colors.textTertiary,
   },
 

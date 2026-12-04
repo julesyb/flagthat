@@ -10,8 +10,8 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId, addPendingChallengePlay } from '../utils/storage';
-import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
+import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId, addPendingChallengePlay } from '../utils/storage';
+import { BaselineRegionId, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
 import FlagImage, { FlagImageSmall } from '../components/FlagImage';
@@ -26,14 +26,12 @@ import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
-import { computeLevelProgress } from '../utils/levels';
 import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import DailyBoard from '../components/DailyBoard';
 import NameInputModal from '../components/NameInputModal';
-import LevelUpModal from '../components/LevelUpModal';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -149,42 +147,6 @@ function isRegionTest(config: import('../types').GameConfig): boolean {
     || (config.mode === 'medium' && config.questionCount === getCategoryCount(config.category as CategoryId));
 }
 
-interface PostGameResult {
-  postStats: UserStats;
-  postFlagStats: Awaited<ReturnType<typeof getFlagStats>>;
-  postDayStreakCount: number;
-  levelUp: number | null;
-}
-
-async function evaluatePostGameProgression(reviewOnly: boolean): Promise<PostGameResult> {
-  const [postStats, postFlagStats, postDayStreakInfo] = await Promise.all([
-    getStats(), getFlagStats(), getDayStreakInfo(),
-  ]);
-
-  // Level-up detection
-  let levelUp: number | null = null;
-  if (!reviewOnly) {
-    const prePersisted = await getPersistedLevel();
-    const levelCtx = {
-      stats: postStats,
-      flagStats: postFlagStats,
-      dayStreakInfo: postDayStreakInfo,
-    };
-    const lp = computeLevelProgress(levelCtx, prePersisted);
-    if (lp.currentLevel > prePersisted) {
-      await persistLevel(lp.currentLevel);
-      levelUp = lp.currentLevel;
-    }
-  }
-
-  return {
-    postStats,
-    postFlagStats,
-    postDayStreakCount: postDayStreakInfo.current,
-    levelUp,
-  };
-}
-
 export default function ResultsScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -247,7 +209,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Progress data
   const [isNewBestStreak, setIsNewBestStreak] = useState(false);
   const [newCountriesCount, setNewCountriesCount] = useState(0);
-  const [levelUpTo, setLevelUpTo] = useState<number | null>(null);
   const [skillLevelUp, setSkillLevelUp] = useState<SkillLevel | null>(null);
   const skillBannerAnim = useRef(new Animated.Value(0)).current;
 
@@ -487,20 +448,12 @@ export default function ResultsScreen({ route, navigation }: Props) {
         setNextBaselineRegion(BASELINE_REGIONS.find((r) => !baseline?.regions[r]) ?? null);
       }
 
-      const { postFlagStats, levelUp } =
-        await evaluatePostGameProgression(!!reviewOnly);
+      const postFlagStats = await getFlagStats();
 
       // ── Update component state ──
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
       setIsNewBestStreak(wasNewBestStreak && !reviewOnly);
       setNewCountriesCount(reviewOnly ? 0 : seen - preSeen);
-      if (levelUp !== null) {
-        setLevelUpTo(levelUp);
-        if (!isPerfect) {
-          hapticCorrect();
-          playCelebrationSound();
-        }
-      }
 
       // Refresh leaderboard after persist so user's own entry appears
       if (isDaily && !reviewOnly) {
@@ -672,7 +625,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Web: Enter plays again, same as the main button. Not while a dialog is up,
   // and not on a round to send, where it would throw the round away
-  const dialogOpen = showChallengeModal || showDailyNameModal || levelUpTo !== null || skillLevelUp !== null;
+  const dialogOpen = showChallengeModal || showDailyNameModal || skillLevelUp !== null;
   useKeyShortcuts((key) => {
     if (key !== 'Enter' || isDaily || isChallenge || config.hostChallenge || dialogOpen) return false;
     playAgain();
@@ -1094,7 +1047,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
       />
 
       {/* ── Level-up celebration modal ── */}
-      <LevelUpModal level={levelUpTo} onClose={() => setLevelUpTo(null)} />
 
       {/* ── Skill level-up banner ── */}
       {skillLevelUp && (

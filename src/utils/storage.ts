@@ -18,6 +18,7 @@ const BASELINE_KEY = '@flagsareus_baseline';
 const CHALLENGE_NAME_KEY = '@flagsareus_challenge_name';
 const CHALLENGE_HISTORY_KEY = '@flagsareus_challenge_history';
 const REGION_SCORES_KEY = '@flagsareus_region_scores';
+// Player levels are gone; the key stays so Reset data still clears what older builds saved
 const LEVEL_KEY = '@flagsareus_level';
 const DAILY_LEADERBOARD_KEY = '@flagsareus_daily_leaderboard';
 const SKILL_LEVEL_KEY = '@flagsareus_skill_level';
@@ -884,28 +885,6 @@ export async function recordRegionScore(
     }
 
     await AsyncStorage.setItem(REGION_SCORES_KEY, JSON.stringify(history));
-  } catch {
-    // Silently fail
-  }
-}
-
-// ─── Level Progress (one-way door) ────────────────────────────
-// Persists the highest completed level. Levels never regress.
-export async function getPersistedLevel(): Promise<number> {
-  try {
-    const val = await AsyncStorage.getItem(LEVEL_KEY);
-    return val ? parseInt(val, 10) || 0 : 0;
-  } catch {
-    return 0;
-  }
-}
-
-export async function persistLevel(level: number): Promise<void> {
-  try {
-    const current = await getPersistedLevel();
-    if (level > current) {
-      await AsyncStorage.setItem(LEVEL_KEY, String(level));
-    }
   } catch {
     // Silently fail
   }

@@ -8,7 +8,7 @@ import { spacing, borderRadius, typography, buildButtons } from '../utils/theme'
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
-import { getStats, getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo, getPersistedLevel, persistLevel, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
+import { getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo, getSkillLevel, getDefaultDifficulty } from '../utils/storage';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
 import AtlasMap from '../components/AtlasMap';
@@ -24,7 +24,6 @@ import FactOfDay from '../components/FactOfDay';
 import StreakPill from '../components/StreakPill';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
-import { computeLevelProgress } from '../utils/levels';
 import { t } from '../utils/i18n';
 import { ROUND_QUESTION_COUNT } from '../utils/config';
 
@@ -104,8 +103,8 @@ export default function HomeScreen({ navigation }: Props) {
         }
       }).catch(() => {});
       setToday(getTodayDateString());
-      Promise.all([getStats(), getFlagStats(), getDayStreakInfo(), getPersistedLevel()]).then(
-        ([s, fs, dsi, pl]) => {
+      Promise.all([getFlagStats(), getDayStreakInfo()]).then(
+        ([fs, dsi]) => {
           const a = computeAtlas(fs);
           setAtlas(a);
           setCountryStandings(countryStandingsOf(fs));
@@ -113,8 +112,6 @@ export default function HomeScreen({ navigation }: Props) {
           setRoundCategory(category);
           setWaveKey((k) => k + 1);
           setDayStreak(dsi.current);
-          const lp = computeLevelProgress({ stats: s, flagStats: fs, dayStreakInfo: dsi }, pl);
-          persistLevel(lp.currentLevel);
         },
       ).catch(() => {});
     }, []),
