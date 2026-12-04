@@ -1,5 +1,5 @@
 import { getAllFlags } from '../data';
-import { FlagItem, GameQuestion, GameMode, GeoDifficulty, GEO_DIFFICULTIES } from '../types';
+import { FlagItem, GameQuestion, GameMode, GeoDifficulty, GEO_DIFFICULTIES, DisplayMode } from '../types';
 import { FACT_CATEGORIES } from '../data/factPool';
 import type { GeoTopic } from '../data/facts';
 import { shuffleArray } from './gameEngine';
@@ -47,6 +47,8 @@ export interface ChallengeData {
   geoDifficulty?: GeoDifficulty;
   /** GeoFacts: one fact topic, or all (left out). */
   geoTopic?: GeoTopic;
+  /** Flag or map: a Map Quiz challenge is played on the map too. Left out means flags. */
+  displayMode?: DisplayMode;
   /** The six-letter code a server challenge is saved under. Never part of the encoded round. */
   serverCode?: string;
 }
@@ -94,9 +96,35 @@ export function unpackBits(hex: string, n: number): boolean[] | null {
   return extra >= 0 ? all.slice(extra) : Array(-extra).fill(false).concat(all);
 }
 
-/** Sanitize name for URL: keep alphanumeric + underscore, replace spaces */
-function sanitizeName(name: string): string {
-  return name.replace(/\s+/g, '_').replace(/[^A-Za-z0-9_]/g, '').slice(0, MAX_CHALLENGE_NAME_LENGTH) || 'Player';
+/**
+ * A name as it travels in a link: letters and digits in any script (José, 小明),
+ * spaces as underscores, nothing that could break the link apart ('~', '.', '%').
+ */
+export function sanitizeName(name: string): string {
+  const kept = name.normalize('NFC').replace(/\s+/g, '_').replace(/[^\p{L}\p{M}\p{N}_]/gu, '');
+  // Cut by characters, not UTF-16 units, so a letter is never split in half
+  return Array.from(kept).slice(0, MAX_CHALLENGE_NAME_LENGTH).join('') || 'Player';
+}
+
+/** The name written into a link: ASCII stays as it is, so older links read the same. */
+function nameForLink(name: string): string {
+  return encodeURIComponent(sanitizeName(name));
+}
+
+/**
+ * A name read back from a link, or null if it can't be one. Older links only
+ * ever held ASCII letters, digits and underscores, which decode to themselves.
+ */
+function nameFromLink(raw: string): string | null {
+  if (!raw || raw.length > MAX_HOSTNAME_LENGTH * 12) return null;
+  let name: string;
+  try {
+    name = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  if (!name || Array.from(name).length > MAX_HOSTNAME_LENGTH || /[~%]/.test(name)) return null;
+  return name;
 }
 
 /**
@@ -112,7 +140,7 @@ export function encodeChallenge(data: ChallengeData): string | null {
   const modeIdx = MODE_INDEX.get(data.mode);
   if (modeIdx === undefined) return null;
 
-  const name = sanitizeName(data.hostName);
+  const name = nameForLink(data.hostName);
   // GeoFacts has no flags: "q" and the question count stand in their place
   const flagPart = SEED_ONLY_MODES.includes(data.mode) ? `q${challengeLength(data)}` : data.flagIds.join('');
   const flags = flagPart + (data.seed !== undefined ? `.${(data.seed >>> 0).toString(36)}` : '');
@@ -126,11 +154,11 @@ export function encodeChallenge(data: ChallengeData): string | null {
     const topic = data.geoTopic && data.geoTopic !== 'all' ? String(GEO_TOPICS.indexOf(data.geoTopic)) : '';
     return `${base}~${GEO_DIFFICULTIES.indexOf(data.geoDifficulty ?? 'medium')}${topic}`;
   }
-  if (data.difficulty) {
-    const diffIdx = data.difficulty === 'easy' ? 0 : data.difficulty === 'hard' ? 2 : 1;
-    return `${base}~${diffIdx}`;
-  }
-  return base;
+  // Difficulty as one digit, then "m" for a Map Quiz. Older builds read only
+  // the digit, so a map link still opens there (as flags)
+  const diffIdx = data.difficulty ? String(data.difficulty === 'easy' ? 0 : data.difficulty === 'hard' ? 2 : 1) : '';
+  const map = data.mode !== 'geofacts' && data.displayMode === 'map' ? 'm' : '';
+  return diffIdx || map ? `${base}~${diffIdx}${map}` : base;
 }
 
 /** Strip URL prefixes so users can paste full URLs into the code input */
@@ -190,7 +218,9 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const parts = raw.split('~');
   if (parts.length < 6 || parts.length > 7) return null;
 
-  const [hostName, modeIdxStr, timeLimitStr, flagsField, correctHex, totalDeciStr, diffIdxStr] = parts;
+  const [rawName, modeIdxStr, timeLimitStr, flagsField, correctHex, totalDeciStr, diffIdxStr] = parts;
+  const hostName = nameFromLink(rawName);
+  if (!hostName) return null;
   const modeIdx = parseInt(modeIdxStr, 10);
   const mode = INDEX_MODE.get(modeIdx);
   if (!mode) return null;
@@ -236,8 +266,9 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const topicIdx = mode === 'geofacts' && diffIdxStr && diffIdxStr.length === 2 ? parseInt(diffIdxStr.charAt(1), 10) : NaN;
   const geoTopic = GEO_TOPICS[topicIdx] && topicIdx > 0 ? GEO_TOPICS[topicIdx] : undefined;
   const difficulty = mode === 'geofacts' ? undefined : diffMap[diffIdx];
+  const displayMode: DisplayMode | undefined = mode !== 'geofacts' && diffIdxStr?.endsWith('m') ? 'map' : undefined;
 
-  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }), ...(geoDifficulty && { geoDifficulty }), ...(geoTopic && { geoTopic }), ...(seed !== undefined && { seed }), ...(questionCount !== undefined && { questionCount }) };
+  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }), ...(displayMode && { displayMode }), ...(geoDifficulty && { geoDifficulty }), ...(geoTopic && { geoTopic }), ...(seed !== undefined && { seed }), ...(questionCount !== undefined && { questionCount }) };
 }
 
 // Transitional: decode FT3- base64 codes from earlier builds
@@ -474,7 +505,7 @@ export interface ChallengeResponseData {
  * correctHex (optional): per-question correct/wrong bits packed as hex.
  */
 export function encodeResponse(data: ChallengeResponseData): string {
-  const name = sanitizeName(data.recipientName);
+  const name = nameForLink(data.recipientName);
   const base = `R~${name}~${data.shortCode}~${data.recipientScore}~${data.totalFlags}`;
   if (data.resultDetails && data.resultDetails.length > 0 && data.resultDetails.length === data.totalFlags) {
     return `${base}~${packBits(data.resultDetails)}`;
@@ -507,7 +538,8 @@ export function decodeResponse(code: string): DecodeResponseResult {
     const parts = trimmed.slice(2).split('~'); // strip R~ prefix
     if (parts.length !== 4 && parts.length !== 5) return { status: 'invalid' };
 
-    const [recipientName, shortCode, scoreStr, totalStr, bitsHex] = parts;
+    const [rawName, shortCode, scoreStr, totalStr, bitsHex] = parts;
+    const recipientName = nameFromLink(rawName);
     if (!recipientName || !shortCode || shortCode.length !== SHORT_CODE_LENGTH) return { status: 'invalid' };
 
     const recipientScore = parseInt(scoreStr, 10);
@@ -539,7 +571,7 @@ export interface DailyShareData {
 }
 
 export function encodeDailyShare(data: DailyShareData): string {
-  const name = sanitizeName(data.name);
+  const name = nameForLink(data.name);
   const totalDeci = Math.round(data.totalTimeMs / 100);
   return `D~${name}~${data.date}~${data.score}~${totalDeci}`;
 }
@@ -560,7 +592,8 @@ export function decodeDailyShare(code: string): DecodeDailyResult {
     const parts = trimmed.slice(2).split('~');
     if (parts.length !== 4) return { status: 'invalid' };
 
-    const [name, date, scoreStr, totalDeciStr] = parts;
+    const [rawName, date, scoreStr, totalDeciStr] = parts;
+    const name = nameFromLink(rawName);
     if (!name || !name.trim() || name.length > MAX_HOSTNAME_LENGTH) return { status: 'invalid' };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { status: 'invalid' };
 

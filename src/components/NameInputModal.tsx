@@ -1,5 +1,5 @@
-import { useMemo, useRef } from 'react';
-import { Modal, TextInput, Text, StyleSheet, Keyboard, Alert, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Modal, TextInput, Text, StyleSheet, Keyboard, KeyboardAvoidingView, Platform, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
 import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -24,10 +24,12 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
   const styles = useMemo(() => createStyles(colors), [colors]);
   const canSubmit = value.trim().length > 0;
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A blocked name gets one red line under the box (an alert does nothing on web)
+  const [blocked, setBlocked] = useState(false);
 
   const handleSubmit = () => {
     if (isNameBlocked(value)) {
-      Alert.alert(t('challenge.nameBlockedTitle'), t('challenge.nameBlockedDesc'));
+      setBlocked(true);
       return;
     }
     if (Platform.OS !== 'ios') {
@@ -62,7 +64,7 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
             <TextInput
               style={styles.input}
               value={value}
-              onChangeText={onChangeText}
+              onChangeText={(text) => { setBlocked(false); onChangeText(text); }}
               placeholder={t('challenge.namePlaceholder')}
               placeholderTextColor={colors.textTertiary}
               autoCapitalize="words"
@@ -73,6 +75,11 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
               onSubmitEditing={canSubmit ? () => { Keyboard.dismiss(); handleSubmit(); } : undefined}
               accessibilityLabel={title}
             />
+            {blocked && (
+              <Text style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {t('challenge.nameBlockedTitle')}
+              </Text>
+            )}
             <PressableScale
               style={[styles.shareBtn, !canSubmit && styles.shareBtnDisabled]}
               onPress={handleSubmit}
@@ -111,6 +118,10 @@ const createStyles = (colors: ThemeColors) => {
     borderRadius: borderRadius.md, padding: spacing.md,
     ...typography.body,
     color: colors.text, textAlign: 'center', marginBottom: spacing.md,
+  },
+  error: {
+    ...typography.caption,
+    color: colors.errorText, textAlign: 'center', marginTop: -spacing.xs, marginBottom: spacing.md,
   },
   shareBtn: {
     ...btn.primary,

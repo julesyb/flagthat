@@ -24,6 +24,7 @@ import { useGameExit } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import { NATIVE_DRIVER } from '../utils/motion';
+import { useReduceMotion } from '../hooks/useReduceMotion';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'FlagImpostor'>;
 
@@ -60,6 +61,7 @@ function generateRounds(count: number, seed: number, pool: FlagItem[], challenge
 export default function FlagImpostorScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const reduceMotion = useReduceMotion();
   const { challenge, playerName } = route.params;
   // Every round gets a seed, so Results can send it on as a challenge
   const [seed] = useState(() => challenge?.seed ?? route.params.config.seed ?? Math.floor(Math.random() * 2 ** 31));
@@ -115,7 +117,23 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     onContinue: () => handleNext(),
   });
 
-  if (!round) return null;
+  // Flags fill the card's width; the fake is drawn at the same measured size
+  const [flagW, setFlagW] = useState(0);
+
+  // Not enough flags in the region or link for a round
+  if (!round) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyTitle}>{t('impostor.noFlags')}</Text>
+          <Text style={styles.emptyBody}>{t('impostor.noFlagsDesc')}</Text>
+          <PressableScale style={styles.emptyButton} onPress={exit} accessibilityRole="button" accessibilityLabel={t('common.goBack')}>
+            <Text style={styles.emptyButtonText}>{t('common.goBack')}</Text>
+          </PressableScale>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const handlePick = (index: number) => {
     if (picked !== null) return;
@@ -138,7 +156,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     }]);
   };
 
-  const finishGame = (finalResults: GameResult[]) => {
+  const finishGame = (finalResults: GameResult[], notReached?: string[]) => {
     // Impostor shows 3 real flags per round but only the first one rides along
     // in GameResult. Record every real flag that was on screen so the rotation
     // engine treats all three as "just seen".
@@ -148,7 +166,7 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     }
     // Fire-and-forget; persistence failures shouldn't block navigation.
     recordFlagsShown([...seenIds]);
-    finish(finalResults);
+    finish(finalResults, undefined, notReached);
   };
 
   const handleNext = () => {
@@ -156,22 +174,28 @@ export default function FlagImpostorScreen({ navigation, route }: Props) {
     advancingRef.current = true;
     const isEliminated = guessLimit > 0 && countWrong(results) >= guessLimit;
     if (isLastRound || isEliminated) {
-      finishGame([...results]);
+      // Out of lives: the rounds never reached, all three real flags of each
+      // (as a challenge link carries them), so practice scores what was played
+      // and a challenge can still send the whole round
+      finishGame([...results], isLastRound ? undefined : rounds.slice(roundIndex + 1).flatMap((r) => r.realFlags.map((f) => f.id)));
       return;
     }
 
-    fadeAnim.setValue(1);
-    Animated.timing(fadeAnim, { toValue: 0, duration: 120, useNativeDriver: NATIVE_DRIVER }).start(() => {
+    const advance = () => {
       setRoundIndex((i) => i + 1);
       setPicked(null);
       roundStartTime.current = Date.now();
       advancingRef.current = false;
+    };
+    fadeAnim.setValue(1);
+    // Reduce Motion: the next round just shows
+    if (reduceMotion) { advance(); return; }
+    Animated.timing(fadeAnim, { toValue: 0, duration: 120, useNativeDriver: NATIVE_DRIVER }).start(() => {
+      advance();
       Animated.timing(fadeAnim, { toValue: 1, duration: 180, useNativeDriver: NATIVE_DRIVER }).start();
     });
   };
 
-  // Flags fill the card's width; the fake is drawn at the same measured size
-  const [flagW, setFlagW] = useState(0);
   const FLAG_ASPECT = 3 / 2;
 
   return (
@@ -338,4 +362,9 @@ const createStyles = (colors: ThemeColors) => {
   },
   actionButton: { ...btn.primary },
   actionButtonText: { ...btn.primaryText },
+  emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
+  emptyTitle: { ...typography.heading, color: colors.text, marginBottom: spacing.sm },
+  emptyBody: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginBottom: spacing.xl },
+  emptyButton: { ...btn.secondary },
+  emptyButtonText: { ...btn.secondaryText },
 }); };

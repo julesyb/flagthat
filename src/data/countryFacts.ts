@@ -24,6 +24,27 @@ const ALIASES: Record<string, string[]> = {
 /** Capitals that are also everyday words or other places. */
 const AMBIGUOUS_CAPITALS = new Set(['Victoria', 'Kingston', 'Georgetown', 'San José', 'Santiago', 'Mexico City', 'Panama City', 'Kuwait City', 'Guatemala City', 'Djibouti', 'Luxembourg City', 'Singapore', 'Monaco', 'San Marino', 'Vatican City', 'Andorra la Vella']);
 
+/** Phrases that contain a country's name or alias without being about it ("North American" is not the US). */
+const NOT_A_COUNTRY = ['North American', 'South American', 'Central American', 'Latin American'];
+
+/**
+ * Countries a fact's text names without being about them: a comparison
+ * ("bigger than Germany"), a place that is not the country ("the Vikings
+ * sailed to Baghdad") or a negative ("the equator does not touch Australia").
+ */
+export const FACT_EXCLUSIONS: Record<string, readonly string[]> = {
+  iceland_plates: ['us'],
+  dutch_south_america: ['us'],
+  equator_crosses: ['au'],
+  vikings_home: ['iq'],
+  largest_lake: ['de'],
+  lake_victoria: ['ie'],
+  swaziland: ['ch'],
+  hawaiian_pizza: ['gr'],
+  smallest_oceania: ['mc', 'va'],
+  greenland_ice: ['is'],
+};
+
 /** Country names that are a part of a longer name (Niger in Nigeria) are matched longest first. */
 function buildMatchers(): { text: string; id: string }[] {
   const out: { text: string; id: string }[] = [];
@@ -41,6 +62,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The countries a piece of English text names, longest names first so Niger never matches inside Nigeria. */
 export function countriesNamedIn(text: string, matchers = MATCHERS): Set<string> {
   let rest = text;
+  for (const phrase of NOT_A_COUNTRY) rest = rest.split(phrase).join(' ');
   const found = new Set<string>();
   for (const m of matchers) {
     const re = new RegExp(`(^|[^\\p{L}])${escape(m.text)}(?![\\p{L}])`, 'gu');
@@ -58,6 +80,7 @@ function countriesOf(fact: Fact): Set<string> {
   const ids = countriesNamedIn(`${fact.q} ${fact.fact}`);
   if (fact.flag) ids.add(fact.flag);
   if (fact.c) ids.add(fact.c[0]);
+  for (const id of FACT_EXCLUSIONS[fact.id] ?? []) ids.delete(id);
   return ids;
 }
 

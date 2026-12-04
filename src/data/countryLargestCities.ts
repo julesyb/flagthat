@@ -49,7 +49,7 @@ export const countryLargestCities: Record<string, string[]> = {
   sc: ['Victoria', 'Anse Boileau', 'Beau Vallon'],
   sl: ['Freetown', 'Kenema', 'Bo', 'Koidu', 'Makeni'],
   so: ['Mogadishu', 'Hargeisa', 'Bosaso', 'Galkayo', 'Kismayo'],
-  za: ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria', 'Port Elizabeth'],
+  za: ['Johannesburg', 'Cape Town', 'Durban', 'Pretoria', 'Gqeberha'],
   ss: ['Juba', 'Wau', 'Malakal', 'Yei', 'Aweil'],
   sd: ['Omdurman', 'Khartoum', 'Khartoum North', 'Nyala', 'Port Sudan'],
   tz: ['Dar es Salaam', 'Mwanza', 'Arusha', 'Dodoma', 'Mbeya'],
@@ -62,7 +62,7 @@ export const countryLargestCities: Record<string, string[]> = {
   // ============ ASIA ============
   af: ['Kabul', 'Kandahar', 'Herat', 'Mazar-i-Sharif', 'Jalalabad'],
   am: ['Yerevan', 'Gyumri', 'Vanadzor', 'Vagharshapat', 'Abovyan'],
-  az: ['Baku', 'Sumgait', 'Ganja', 'Mingachevir', 'Lankaran'],
+  az: ['Baku', 'Sumqayit', 'Ganja', 'Mingachevir', 'Lankaran'],
   bh: ['Manama', 'Riffa', 'Muharraq', 'Hamad Town', 'Isa Town'],
   bd: ['Dhaka', 'Chittagong', 'Khulna', 'Rajshahi', 'Sylhet'],
   bt: ['Thimphu', 'Phuntsholing', 'Paro', 'Gelephu', 'Punakha'],
@@ -107,7 +107,7 @@ export const countryLargestCities: Record<string, string[]> = {
   tm: ['Ashgabat', 'Türkmenabat', 'Daşoguz', 'Mary', 'Balkanabat'],
   ae: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Al Ain', 'Ajman'],
   uz: ['Tashkent', 'Samarkand', 'Namangan', 'Andijan', 'Nukus'],
-  vn: ['Ho Chi Minh City', 'Hanoi', 'Haiphong', 'Can Tho', 'Da Nang'],
+  vn: ['Ho Chi Minh City', 'Hanoi', 'Hai Phong', 'Can Tho', 'Da Nang'],
   ye: ["Sana'a", 'Aden', 'Taiz', 'Al Hudaydah', 'Ibb'],
 
   // ============ EUROPE ============

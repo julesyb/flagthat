@@ -5,7 +5,7 @@ import { countryCapitals } from '../data/countryCapitals';
 import { placeName } from '../data/placeNames';
 import { getCountryName } from '../data/countryNames';
 import { BASELINE_REGIONS, FlagItem } from '../types';
-import { checkAnswer } from './gameEngine';
+import { checkAnswer, editDistance } from './gameEngine';
 import { getLocale, t } from './i18n';
 
 /*
@@ -204,7 +204,16 @@ function countryFor(text: string, exactOnly: boolean): FlagItem | null {
     return exact && !longer ? exact : null;
   }
   if (exact) return exact;
-  return countries.find((c) => checkAnswer(text, c.name)) ?? null;
+  // Of the names it could be a slip of, the nearest ("Nigera" is Nigeria, not Niger)
+  const distanceTo = (c: FlagItem) => Math.min(editDistance(typed, plain(c.name)), editDistance(typed, plain(nameOf(c))));
+  let best: FlagItem | null = null;
+  let bestDistance = Infinity;
+  for (const c of countries) {
+    if (!checkAnswer(text, c.name)) continue;
+    const d = distanceTo(c);
+    if (d < bestDistance) { best = c; bestDistance = d; }
+  }
+  return best;
 }
 
 /**

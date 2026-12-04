@@ -62,6 +62,16 @@ const NO_CAPITAL = new Set(['nr']);
 // so the same question does not come up twice.
 const CURATED_CAPITAL = new Set(['au', 'ca', 'tr', 'br', 'ch', 'nz', 'mm', 'ng', 'kz']);
 
+// Countries with more than one capital, or a capital people often name
+// differently (South Africa has three; La Paz is Bolivia's seat of government;
+// Colombo, Cotonou, Lobamba, East Jerusalem). Their capital questions stay
+// multiple choice, where only the listed capital is offered, but are never typed.
+export const UNTYPED_CAPITALS = new Set(['za', 'bo', 'lk', 'bj', 'sz', 'ps']);
+
+// Both claim Jerusalem. Neither country is a wrong answer to the other's
+// capital question, and neither capital to the other's.
+const CONTESTED_CAPITALS: Record<string, string> = { il: 'ps', ps: 'il' };
+
 // The usual list of landlocked countries (Caspian Sea coasts count as landlocked).
 export const LANDLOCKED = new Set([
   'af', 'ad', 'am', 'at', 'az', 'by', 'bt', 'bo', 'bw', 'bf', 'bi', 'cf', 'td', 'cz', 'sz',
@@ -69,8 +79,8 @@ export const LANDLOCKED = new Set([
   'mk', 'py', 'rw', 'sm', 'rs', 'sk', 'ss', 'ch', 'tj', 'tm', 'ug', 'uz', 'va', 'zm', 'zw',
 ]);
 
-// Island countries that share no land border (Haiti, Indonesia and others
-// share their islands, Australia is a continent).
+// Island countries that share no land border (Haiti, Indonesia, Papua New
+// Guinea and others share their islands, Australia is a continent).
 const ISLANDS = new Set(
   flags
     .filter((f) => f.tags.includes('island_nations') && (countryNeighbors[f.id]?.length ?? 0) === 0 && f.id !== 'au')
@@ -88,8 +98,11 @@ const ISLAND_LIKE = new Set([
 const AMBIGUOUS_CITIES = new Set([
   'Bali', 'Hong Kong', 'Valencia', 'Tripoli', 'Santa Cruz', 'Santa Ana', 'San Miguel', 'León',
   'David', 'Salto', 'Córdoba', 'Cartagena', 'Cuenca', 'Trujillo', 'San Lorenzo', 'Colón',
-  'Hamilton', 'San Fernando', 'Port Elizabeth', 'Lalitpur', 'Bergen', 'Queenstown', 'Rosario',
+  'Hamilton', 'San Fernando', 'Lalitpur', 'Bergen', 'Queenstown', 'Rosario',
   'Concepción', 'Limón', 'Santiago de Veraguas',
+  // Shared with a big city in another country: Hyderabad (Pakistan),
+  // Vancouver (Washington), Birmingham (Alabama)
+  'Hyderabad', 'Vancouver', 'Birmingham',
 ]);
 
 const cityEntries: { city: string; country: string; index: number }[] = [];
@@ -174,16 +187,20 @@ function capitals(): QuestionRecipe[] {
     const capital = countryCapitals[f.id];
     const small = f.tags.includes('island_nations') && !famous.has(f.id);
     const level: FactLevel = famous.has(f.id) ? 'easy' : small ? 'hard' : 'medium';
+    const rival = CONTESTED_CAPITALS[f.id];
+    const skip = new Set(rival ? [...NO_CAPITAL, rival] : NO_CAPITAL);
+    const rivalCapital = rival ? countryCapitals[rival] : undefined;
     if (!CURATED_CAPITAL.has(f.id)) out.push({
       id: `q-cap-${f.id}`,
       level,
-      typed: 'place',
+      ...(UNTYPED_CAPITALS.has(f.id) ? {} : { typed: 'place' as const }),
       build: () => {
         // Wrong answers: capitals of nearby countries, so the region gives nothing away.
-        const near = nearby(f.id, NO_CAPITAL, 3, (x) => Boolean(countryCapitals[x.id])).map((id) => countryCapitals[id]);
+        const near = nearby(f.id, skip, 3, (x) => Boolean(countryCapitals[x.id])).map((id) => countryCapitals[id]);
+        const rest = shuffle(allCapitals).filter((c) => c !== rivalCapital);
         return {
           prompt: t('geofacts.qCapital', { country: name(f.id) }),
-          options: distinctPlaces(capital, [...near, ...shuffle(allCapitals)]),
+          options: distinctPlaces(capital, [...near, ...rest]),
           flagId: f.id,
           typedAnswer: capital,
         };
@@ -195,7 +212,7 @@ function capitals(): QuestionRecipe[] {
       typed: 'country',
       build: () => countryQuestion(
         t('geofacts.qReverseCapital', { capital: placeName(capital) }),
-        [f.id, ...nearby(f.id, new Set(), 3)],
+        [f.id, ...nearby(f.id, rival ? new Set([rival]) : new Set<string>(), 3)],
       ),
     });
   }
@@ -229,11 +246,36 @@ function regions(): QuestionRecipe[] {
   return out;
 }
 
+// Pairs that touch only through an overseas territory, an enclave or a
+// disputed territory, which the land border map leaves out. Neither is ever
+// offered as a wrong answer about the other ("Which doesn't border France?"
+// must not be the Netherlands, which meets it on Saint Martin).
+export const HIDDEN_BORDERS: ReadonlyArray<readonly [string, string]> = [
+  ['fr', 'nl'], // Saint Martin
+  ['fr', 'br'], // French Guiana
+  ['fr', 'sr'], // French Guiana
+  ['es', 'ma'], // Ceuta, Melilla
+  ['es', 'gb'], // Gibraltar
+  ['gb', 'cy'], // Akrotiri and Dhekelia
+  ['dk', 'ca'], // Hans Island (Greenland)
+  ['ma', 'mr'], // Western Sahara
+];
+
+/** Countries a border question about `id` must not use as a wrong answer. */
+export function borderExclusions(id: string): Set<string> {
+  const out = new Set(countryNeighbors[id] ?? []);
+  for (const [a, b] of HIDDEN_BORDERS) {
+    if (a === id) out.add(b);
+    if (b === id) out.add(a);
+  }
+  return out;
+}
+
 function borders(): QuestionRecipe[] {
   const out: QuestionRecipe[] = [];
   for (const [id, neighbours] of Object.entries(countryNeighbors)) {
     if (!byId.has(id) || neighbours.length === 0) continue;
-    const touching = new Set(neighbours);
+    const touching = borderExclusions(id);
     const fact = () => t('geofacts.tNeighbours', { country: name(id), list: listOf(neighbours.map(name)) });
     out.push({
       id: `q-bord-${id}`,

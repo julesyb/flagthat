@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import AnswerMark from '../components/AnswerMark';
@@ -9,13 +9,15 @@ import { useTheme } from '../contexts/ThemeContext';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
 import { shuffleArray, selectFlagsForGame } from '../utils/gameEngine';
 import { RootStackParamList } from '../types/navigation';
-import { FlagItem, GameResult } from '../types';
+import { CategoryId, FlagItem, GameResult } from '../types';
+import { getFlagsForCategory } from '../data';
 import { countries } from '../data/countries';
 import { countryCapitals } from '../data/countryCapitals';
 import { countryCities } from '../data/countryCities';
 import FlagImage from '../components/FlagImage';
 import { useGameControls } from '../hooks/useGameControls';
-import { useGameExit } from '../hooks/useGameExit';
+import { useGameExit, useAdvanceTimer } from '../hooks/useGameExit';
+import { useReduceMotion } from '../hooks/useReduceMotion';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import { t } from '../utils/i18n';
@@ -33,15 +35,20 @@ interface QuestionData {
 
 const flagById = new Map(countries.map((c) => [c.id, c]));
 
+// Both claim Jerusalem: neither one's capital is offered as a wrong answer for the other
+const CONTESTED_CAPITALS: Record<string, string> = { il: 'ps', ps: 'il' };
+
 function buildQuestionForFlag(flag: FlagItem, difficulty?: 'easy' | 'medium' | 'hard'): QuestionData | null {
   const correctCapital = countryCapitals[flag.id];
   if (!correctCapital) return null;
 
   const wrongCount = difficulty === 'easy' ? 1 : 3;
-  const localCities = (countryCities[flag.id] ?? []).filter((c) => c !== correctCapital);
+  const contestedCapital = CONTESTED_CAPITALS[flag.id] ? countryCapitals[CONTESTED_CAPITALS[flag.id]] : undefined;
+  const localCities = (countryCities[flag.id] ?? []).filter((c) => c !== correctCapital && c !== contestedCapital);
+  const contested = CONTESTED_CAPITALS[flag.id];
   const eligible = countries.filter((c) => countryCapitals[c.id]);
   const otherCapitals = shuffleArray(
-    eligible.filter((c) => c.id !== flag.id).map((c) => countryCapitals[c.id])
+    eligible.filter((c) => c.id !== flag.id && c.id !== contested).map((c) => countryCapitals[c.id])
   );
 
   let wrongOptions: string[];
@@ -66,7 +73,7 @@ function buildQuestionForFlag(flag: FlagItem, difficulty?: 'easy' | 'medium' | '
   return { flag, correctCapital, options };
 }
 
-function generateQuestions(count: number, challengeFlagIds?: string[], difficulty?: 'easy' | 'medium' | 'hard'): QuestionData[] {
+function generateQuestions(count: number, category: CategoryId, challengeFlagIds?: string[], difficulty?: 'easy' | 'medium' | 'hard'): QuestionData[] {
   if (challengeFlagIds) {
     const questions: QuestionData[] = [];
     for (const id of challengeFlagIds) {
@@ -78,7 +85,8 @@ function generateQuestions(count: number, challengeFlagIds?: string[], difficult
     return questions;
   }
 
-  const eligible = countries.filter((c) => countryCapitals[c.id]);
+  // Only countries in the chosen region or theme
+  const eligible = getFlagsForCategory(category).filter((c) => countryCapitals[c.id]);
   const selected = selectFlagsForGame(eligible, count, (c) => c.id);
 
   const questions: QuestionData[] = [];
@@ -92,11 +100,12 @@ function generateQuestions(count: number, challengeFlagIds?: string[], difficult
 export default function CapitalConnectionScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const reduceMotion = useReduceMotion();
   const { config, challenge, playerName } = route.params;
   const flagIds = challenge?.flagIds ?? config.dailyFlagIds;
   const questions = useMemo(
-    () => generateQuestions(config.questionCount, flagIds, config.difficulty),
-    [config.questionCount, flagIds, config.difficulty],
+    () => generateQuestions(config.questionCount, config.category, flagIds, config.difficulty),
+    [config.questionCount, config.category, flagIds, config.difficulty],
   );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
@@ -105,27 +114,21 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
   const [currentStreak, setCurrentStreak] = useState(0);
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const questionStartTime = useRef(Date.now());
-  const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingResultsRef = useRef<GameResult[] | null>(null);
   const navigatedRef = useRef(false);
 
   // One way out: finishing, the X, Esc and system back all go through here
-  const { exit, finish } = useGameExit({
+  const { exit, finish, asking } = useGameExit({
     navigation, config, challenge, playerName,
     getResults: () => pendingResultsRef.current ?? results,
     questionTotal: questions.length,
     onLeave: () => {
       navigatedRef.current = true;
-      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
+      advance.clear();
     },
   });
-
-  // Clean up auto-advance timer on unmount
-  useEffect(() => {
-    return () => {
-      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
-    };
-  }, []);
+  // The pause after an answer holds while "End this round?" is up
+  const advance = useAdvanceTimer(asking);
 
   const guessLimit = config.guessLimit ?? 0;
   const wrongCnt = countWrong(results);
@@ -135,10 +138,7 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
   const progress = calculateProgress(currentIndex, questions.length);
 
   const goToNext = useCallback(() => {
-    if (autoAdvanceRef.current) {
-      clearTimeout(autoAdvanceRef.current);
-      autoAdvanceRef.current = null;
-    }
+    advance.clear();
     const newResults = pendingResultsRef.current;
     if (!newResults) return;
     pendingResultsRef.current = null;
@@ -146,13 +146,18 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
     const isEliminated = guessLimit > 0 && countWrong(newResults) >= guessLimit;
 
     if (currentIndex < questions.length - 1 && !isEliminated) {
-      fadeAnim.setValue(1);
-      Animated.timing(fadeAnim, { toValue: 0, duration: 100, useNativeDriver: NATIVE_DRIVER }).start(() => {
+      const advanceQuestion = () => {
         setResults(newResults);
         setCurrentIndex((i) => i + 1);
         setSelectedAnswer(null);
         setShowFeedback(false);
         questionStartTime.current = Date.now();
+      };
+      fadeAnim.setValue(1);
+      // Reduce Motion: the next question just shows
+      if (reduceMotion) { advanceQuestion(); return; }
+      Animated.timing(fadeAnim, { toValue: 0, duration: 100, useNativeDriver: NATIVE_DRIVER }).start(() => {
+        advanceQuestion();
         Animated.timing(fadeAnim, { toValue: 1, duration: 150, useNativeDriver: NATIVE_DRIVER }).start();
       });
     } else if (!navigatedRef.current) {
@@ -160,7 +165,7 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
       // Out of lives: Results also shows the questions that were never reached
       finish(newResults, undefined, isEliminated ? questions.slice(currentIndex + 1).map((q) => q.flag.id) : undefined);
     }
-  }, [currentIndex, questions, finish, fadeAnim, guessLimit]);
+  }, [currentIndex, questions, finish, fadeAnim, guessLimit, advance, reduceMotion]);
 
   const handleAnswer = useCallback((answer: string) => {
     if (showFeedback || !question) return;
@@ -192,8 +197,8 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
     pendingResultsRef.current = newResults;
 
     const feedbackDelay = correct ? 600 : 1200;
-    autoAdvanceRef.current = setTimeout(() => goToNext(), feedbackDelay);
-  }, [showFeedback, question, results, goToNext]);
+    advance.schedule(goToNext, feedbackDelay);
+  }, [showFeedback, question, results, goToNext, advance]);
 
   const gameSwipe = useGameControls({
     optionCount: question?.options.length ?? 0,

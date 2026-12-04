@@ -525,7 +525,32 @@ export function checkAnswer(userAnswer: string, correctName: string): boolean {
   const typed = stripAccents(normalizedAnswer);
   if (isOtherCountryName(typed, correctName)) return false;
   const targets = [normalizedCorrect, normalize(translated)].map(stripAccents);
-  return targets.some((target) => editDistance(typed, target) <= allowedSlips(target));
+  const slip = closestSlip(typed, targets);
+  if (!slip || slip.distance > allowedSlips(slip.name)) return false;
+  // Nor when it is a closer slip of another country: "Nigera" is Nigeria, not Niger
+  return !isCloserToOtherCountry(typed, correctName, slip);
+}
+
+interface Slip { distance: number; name: string }
+
+/** The nearest of `names` to `typed`; on a tie the longer name, where one letter is the smaller slip. */
+function closestSlip(typed: string, names: string[]): Slip | null {
+  let best: Slip | null = null;
+  for (const name of names) {
+    const distance = editDistance(typed, name);
+    if (!best || distance < best.distance || (distance === best.distance && name.length > best.name.length)) best = { distance, name };
+  }
+  return best;
+}
+
+/** True when `typed` sits nearer another country's name (English or the current language) than the answer's. */
+function isCloserToOtherCountry(typed: string, correctName: string, slip: Slip): boolean {
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  return getAllFlags().some((f) => {
+    if (f.name === correctName) return false;
+    const other = closestSlip(typed, [plain(f.name), plain(translateName(f.name))]);
+    return !!other && (other.distance < slip.distance || (other.distance === slip.distance && other.name.length > slip.name.length));
+  });
 }
 
 /**

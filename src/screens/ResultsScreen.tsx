@@ -10,7 +10,7 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, saveBaselineResult, getBaselineData, getStats, getFlagStats, getDayStreakInfo, addGameHistoryEntry, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, getPersistedLevel, persistLevel, UNLOCK_THRESHOLD, recordGameForProgression, recordFlagsShown, SkillLevel, SKILL_TAG_KEYS, getPlayerId, addPendingChallengePlay } from '../utils/storage';
 import { BaselineRegionId, UserStats, GameMode, CategoryId, BASELINE_REGIONS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -21,7 +21,7 @@ import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import ReminderPrompt from '../components/ReminderPrompt';
 import { useNavTabs } from '../hooks/useNavTabs';
-import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, GOOD_ACCURACY_PCT } from '../utils/config';
+import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, GOOD_ACCURACY_PCT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
@@ -71,6 +71,7 @@ async function persistGameData(
   isChallenge: boolean,
   challenge: ChallengeData | undefined,
   playerName: string | undefined,
+  notReachedCount: number,
 ): Promise<SkillLevel | null> {
   const correctResults = results.filter((r) => r.correct);
   const speedData = correctResults.length > 0
@@ -90,47 +91,61 @@ async function persistGameData(
     await recordFlagsShown(results.map((r) => r.question.flag.id));
   }
   await addGameHistoryEntry(accuracy, config.mode);
+  // Played to the end (or open-ended): a round left after one answer is not a 1 of 1 perfect game
+  const playedFully = config.questionCount === UNLIMITED_QUESTIONS || results.length >= config.questionCount;
   // Auto-progression: track perfect games for skill level advancement
-  const skillUp = await recordGameForProgression(correct, questionTotal, config.mode);
+  const skillUp = await recordGameForProgression(correct, questionTotal, config.mode, playedFully);
 
-  if ((BASELINE_REGIONS as readonly string[]).includes(config.category)) {
-    await recordRegionScore(config.category as BaselineRegionId, correct, questionTotal);
+  // Region scores (first, best, latest) come only from a region test: the
+  // onboarding test or Take test (Medium, every flag in the region), seen to
+  // the end or until the lives ran out, and out of the whole region
+  if (isRegionTest(config) && results.length + notReachedCount >= config.questionCount) {
+    await recordRegionScore(config.category as BaselineRegionId, correct, config.questionCount);
   }
   if (isDaily) {
     await saveDailyChallenge(results, config.dailyDate);
-    // Auto-add user's score to leaderboard if they have a saved name
+    // Every Daily played gets the player's own row (Stats shows one per day),
+    // under their saved name or "You" until they pick one
     const savedName = await getChallengeName();
-    if (savedName) {
-      const totalTimeMs = results.reduce((sum, r) => sum + r.timeTaken, 0);
-      const dateStr = config.dailyDate ?? getTodayDateString();
-      await addDailyLeaderboardEntry(dateStr, {
-        name: savedName,
-        score: correct,
-        totalTimeMs,
-        isMe: true,
-      });
-    }
+    const totalTimeMs = results.reduce((sum, r) => sum + r.timeTaken, 0);
+    const dateStr = config.dailyDate ?? getTodayDateString();
+    await addDailyLeaderboardEntry(dateStr, {
+      name: savedName || t('challenge.you'),
+      score: correct,
+      totalTimeMs,
+      isMe: true,
+    });
   }
   if (isChallenge && challenge && playerName) {
     const shortCode = challenge.serverCode ?? generateShortCode(challenge);
     const hostScore = challenge.hostResults.filter((r) => r.correct).length;
+    // Out of the whole round, as on the server: questions never reached count as missed
+    const roundLength = Math.max(challengeLength(challenge), results.length);
+    const myResults = results.map((r) => r.correct);
     await addChallengeToHistory({
       shortCode,
       mode: config.mode,
       date: new Date().toISOString(),
       myName: playerName,
       myScore: correct,
-      totalFlags: results.length,
+      totalFlags: roundLength,
       opponentName: challenge.hostName,
       opponentScore: hostScore,
       direction: 'received',
       fullCode: encodeChallenge(challenge) || '',
-      myResults: results.map((r) => r.correct),
+      myResults: [...myResults, ...Array<boolean>(roundLength - myResults.length).fill(false)],
       opponentResults: challenge.hostResults.map((r) => r.correct),
       ...(challenge.serverCode && { server: true }),
     });
   }
   return skillUp;
+}
+
+/** A region test: the onboarding one, or Take test (Medium, every flag in one region). */
+function isRegionTest(config: import('../types').GameConfig): boolean {
+  if (!(BASELINE_REGIONS as readonly string[]).includes(config.category)) return false;
+  return config.mode === 'baseline'
+    || (config.mode === 'medium' && config.questionCount === getCategoryCount(config.category as CategoryId));
 }
 
 interface PostGameResult {
@@ -175,7 +190,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const onNavigate = useNavTabs();
   const { results, config, questionTotal: roundSize, reviewOnly, challenge, playerName, notReached } = route.params;
   // Questions left when the lives ran out: shown after the answers, neither right nor wrong
-  const unreached = (notReached ?? []).map((id) => getFlagById(id)).filter((f): f is NonNullable<typeof f> => !!f);
+  // (Flag Impostor sends three real flags per round; one row per round shows the first)
+  const unreachedIds = config.mode === 'impostor' ? (notReached ?? []).filter((_, i) => i % 3 === 0) : (notReached ?? []);
+  const unreached = unreachedIds.map((id) => getFlagById(id)).filter((f): f is NonNullable<typeof f> => !!f);
   const isChallenge = !!challenge;
   // A challenge link holds at most MAX_CHALLENGE_FLAGS flags
   const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS;
@@ -191,9 +208,12 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // After a region test: the next region still to do, or null when all are done
   const [nextBaselineRegion, setNextBaselineRegion] = useState<BaselineRegionId | null>(null);
   // Score out of the questions the round really had, not the count asked for
+  // A Daily is always out of its ten, even when left early or reviewed later
   const questionTotal = config.questionCount === UNLIMITED_QUESTIONS
     ? results.length
-    : roundSize ?? Math.min(config.questionCount, Math.max(results.length, 1));
+    : roundSize ?? (isDaily
+      ? Math.max(config.questionCount || DAILY_QUESTION_COUNT, results.length)
+      : Math.min(config.questionCount, Math.max(results.length, 1)));
   const accuracy = questionTotal > 0 ? Math.round((correct / questionTotal) * 100) : 0;
   const streak = getStreakFromResults(results);
   const avgTime = results.length > 0
@@ -240,6 +260,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // One server challenge per round, however many times it is sent
   const sendingRef = useRef(false);
   const sentCodeRef = useRef<string | null>(null);
+  // The code this round was saved under in history, so sending again replaces it
+  const savedCodeRef = useRef<string | null>(null);
   // A server challenge: everyone who played it, once this play is saved
   const serverCode = isChallenge ? challenge?.serverCode : undefined;
   const [challengeBoard, setChallengeBoard] = useState<ChallengePlay[] | null>(null);
@@ -252,7 +274,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
         // Questions never reached count as missed, so the play is out of the whole round
         const played = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
         const missing = Math.max(0, challengeLength(challenge) - played.length);
-        await postChallengePlay(serverCode, playerId, { name: playerName, results: [...played, ...Array.from({ length: missing }, () => ({ correct: false, timeMs: 0 }))] });
+        const play = { name: playerName, results: [...played, ...Array.from({ length: missing }, () => ({ correct: false, timeMs: 0 }))] };
+        try {
+          await postChallengePlay(serverCode, playerId, play);
+        } catch {
+          // Offline or timed out: Stats sends it again, so the sender still sees it
+          await addPendingChallengePlay({ code: serverCode, play, queuedAt: Date.now() });
+        }
       }
       const boards = await fetchChallengeBoards([serverCode], playerId);
       if (live) setChallengeBoard(boards.get(serverCode) ?? []);
@@ -270,7 +298,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
       }
     }).catch(() => {});
     if (isDaily) {
-      const dateStr = getTodayDateString();
+      // The Daily's own day, even when it was finished after midnight
+      const dateStr = config.dailyDate ?? getTodayDateString();
       getDailyLeaderboardForDate(dateStr).then(setLeaderboardEntries).catch(() => {});
     }
   }, [isDaily]);
@@ -282,9 +311,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
       : results.map((r) => r.question.flag.id);
     const hostResults = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
     // Out of lives: the friend still gets the whole round, and the flags never reached count as missed
-    if (config.mode !== 'impostor' && notReached?.length) {
+    // (Flag Impostor sends three real flags for each round it never reached)
+    if (notReached?.length) {
       flagIds.push(...notReached);
-      hostResults.push(...notReached.map(() => ({ correct: false, timeMs: 0 })));
+      const missed = config.mode === 'impostor' ? Math.floor(notReached.length / 3) : notReached.length;
+      hostResults.push(...Array.from({ length: missed }, () => ({ correct: false, timeMs: 0 })));
     }
     const challengeData: ChallengeData = {
       hostName: name,
@@ -294,6 +325,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
       hostResults,
       ...(config.difficulty && { difficulty: config.difficulty }),
       ...(config.seed !== undefined && { seed: config.seed }),
+      // A Map Quiz is sent as one, so the friend plays the same maps
+      ...(config.displayMode === 'map' && { displayMode: 'map' as const }),
     };
     const code = encodeChallenge(challengeData);
     if (!code) {
@@ -324,7 +357,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
       name,
       link,
     );
-    // Save to challenge history
+    // Save to challenge history: one entry per round, even when a send that
+    // went out as a long link (offline) is sent again once the server answers
+    const replaces = savedCodeRef.current ?? undefined;
+    savedCodeRef.current = shortCode;
     addChallengeToHistory({
       shortCode,
       mode: config.mode,
@@ -338,7 +374,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       fullCode: code,
       myResults: hostResults.map((r) => r.correct),
       ...(serverCode && { server: true }),
-    });
+    }, replaces);
     await shareMessage(message);
   };
 
@@ -418,7 +454,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       if (!reviewOnly) {
         const newSkill = await persistGameData(
           results, config, correct, streak, accuracy, questionTotal,
-          isDaily, isChallenge, challenge, playerName,
+          isDaily, isChallenge, challenge, playerName, notReached?.length ?? 0,
         );
         if (newSkill) {
           setSkillLevelUp(newSkill);
@@ -449,7 +485,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
       // Refresh leaderboard after persist so user's own entry appears
       if (isDaily && !reviewOnly) {
-        const dateStr = getTodayDateString();
+        const dateStr = config.dailyDate ?? getTodayDateString();
         getDailyLeaderboardForDate(dateStr).then(setLeaderboardEntries).catch(() => {});
       }
     }
@@ -552,7 +588,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   const doDailyShare = async (name: string) => {
     const totalTimeMs = results.reduce((sum, r) => sum + r.timeTaken, 0);
-    const dateStr = getTodayDateString();
+    const dateStr = config.dailyDate ?? getTodayDateString();
     const code = encodeDailyShare({ name, date: dateStr, score: correct, totalTimeMs });
     const link = `${APP_URL}/d/${code}`;
     const gridText = generateDailyShareGrid(results);
@@ -607,8 +643,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
       flagpuzzle: 'FlagPuzzle', neighbors: 'Neighbors',
       impostor: 'FlagImpostor', capitalconnection: 'CapitalConnection', list: 'ListGame',
     };
-    // Name them all deals a new list each time (the code only names the one just played)
-    const again = config.mode === 'list' ? { ...config, seed: undefined } : config;
+    // A new round is new: Name them all deals a new list (the code only names
+    // the one just played), Flag Impostor new fakes in new places
+    const again = config.mode === 'list' || config.mode === 'impostor' ? { ...config, seed: undefined } : config;
     navigation.replace((map[config.mode] || 'Game') as 'Game', { config: again });
   }, [isDaily, isBaseline, nextBaselineRegion, config, navigation]);
 
@@ -813,7 +850,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
             </View>
             <View style={styles.timelineDivider} />
             <View style={styles.timelineStat}>
-              <Text style={styles.timelineStatValue}>{avgTime}<Text style={styles.timelineStatUnit}>s</Text></Text>
+              <Text style={styles.timelineStatValue}>{avgTime}<Text style={styles.timelineStatUnit}>{t('common.secondsAbbr')}</Text></Text>
               <Text style={styles.timelineStatLabel}>{t('results.avgTime')}</Text>
             </View>
             {fastestCorrect && (
@@ -821,7 +858,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 <View style={styles.timelineDivider} />
                 <View style={styles.timelineStat}>
                   <Text style={styles.timelineStatValue}>
-                    {Math.round(fastestCorrect.time / 100) / 10}<Text style={styles.timelineStatUnit}>s</Text>
+                    {Math.round(fastestCorrect.time / 100) / 10}<Text style={styles.timelineStatUnit}>{t('common.secondsAbbr')}</Text>
                   </Text>
                   <Text style={styles.timelineStatLabel}>{t('results.fastest')}</Text>
                 </View>
@@ -982,7 +1019,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 </>
               ) : (
                 <View style={styles.reviewRight}>
-                  {(!isList || result.correct) && <Text style={[styles.reviewTime, isFastest && styles.reviewTimeFastest]}>{itemTime}s</Text>}
+                  {(!isList || result.correct) && <Text style={[styles.reviewTime, isFastest && styles.reviewTimeFastest]}>{itemTime}{t('common.secondsAbbr')}</Text>}
                   {result.correct ? <CheckIcon size={18} color={colors.success} /> : <CrossIcon size={18} color={colors.error} />}
                 </View>
               )}

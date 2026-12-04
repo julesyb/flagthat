@@ -19,7 +19,11 @@ jest.mock('../../types', () => ({
 }));
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getDayStreakInfo } from '../storage';
+import {
+  getDayStreakInfo, trimDayGameCounts, getDayGameCounts, addGameHistoryEntry, addChallengeToHistory, getChallengeHistory,
+  ChallengeHistoryEntry, addPendingChallengePlay, getPendingChallengePlays, removePendingChallengePlay,
+  recordGameForProgression, saveSkillLevel, getSkillLevel,
+} from '../storage';
 
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
 
@@ -122,5 +126,82 @@ describe('getDayStreakInfo', () => {
     const info = await getDayStreakInfo();
     // Even around DST, the T00:00:00 approach should give diffDays = 1
     expect(info.current).toBe(2);
+  });
+});
+
+describe('games per day', () => {
+  it('drops days older than sixty', () => {
+    const today = new OriginalDate('2026-12-04T12:00:00');
+    expect(trimDayGameCounts({ '2026-12-04': 3, '2026-10-05': 1, '2026-10-04': 2, '2026-09-01': 9 }, today))
+      .toEqual({ '2026-12-04': 3, '2026-10-05': 1 });
+  });
+
+  it('counts every game, past the history cap', async () => {
+    for (let i = 0; i < 60; i++) await addGameHistoryEntry(100, 'easy');
+    const counts = await getDayGameCounts();
+    expect(Object.values(counts)).toEqual([60]);
+  });
+
+  it('starts from the game history the first time', async () => {
+    await AsyncStorage.setItem('@flagsareus_game_history', JSON.stringify([{ accuracy: 50, mode: 'easy', date: '2099-01-01' }]));
+    await addGameHistoryEntry(100, 'easy');
+    const counts = await getDayGameCounts();
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(2);
+  });
+});
+
+describe('challenge history', () => {
+  const entry = (shortCode: string): ChallengeHistoryEntry => ({
+    shortCode, mode: 'easy', date: '2026-12-04T10:00:00Z', myName: 'Sam', myScore: 3, totalFlags: 5,
+    opponentName: null, opponentScore: null, direction: 'sent', fullCode: 'x',
+  });
+
+  it('a second send of the same round replaces the first', async () => {
+    await addChallengeToHistory(entry('LOCALA'));
+    await addChallengeToHistory({ ...entry('SERVER'), server: true }, 'LOCALA');
+    const history = await getChallengeHistory();
+    expect(history.map((h) => h.shortCode)).toEqual(['SERVER']);
+  });
+
+  it('keeps other rounds', async () => {
+    await addChallengeToHistory(entry('OTHERS'));
+    await addChallengeToHistory(entry('LOCALA'));
+    await addChallengeToHistory(entry('SERVER'), 'LOCALA');
+    expect((await getChallengeHistory()).map((h) => h.shortCode)).toEqual(['SERVER', 'OTHERS']);
+  });
+});
+
+describe('pending challenge plays', () => {
+  const play = { name: 'Sam', results: [{ correct: true, timeMs: 1000 }] };
+
+  it('queues one per code and removes on success', async () => {
+    await addPendingChallengePlay({ code: 'ABCDEF', play, queuedAt: Date.now() });
+    await addPendingChallengePlay({ code: 'ABCDEF', play, queuedAt: Date.now() });
+    await addPendingChallengePlay({ code: 'GHJKLM', play, queuedAt: Date.now() });
+    expect((await getPendingChallengePlays()).map((p) => p.code)).toEqual(['ABCDEF', 'GHJKLM']);
+    await removePendingChallengePlay('ABCDEF');
+    expect((await getPendingChallengePlays()).map((p) => p.code)).toEqual(['GHJKLM']);
+  });
+
+  it('lets go of plays queued long ago', async () => {
+    await addPendingChallengePlay({ code: 'ABCDEF', play, queuedAt: Date.now() - 30 * 86400000 });
+    expect(await getPendingChallengePlays()).toEqual([]);
+  });
+});
+
+describe('skill progression', () => {
+  it('a round left early never counts as a perfect game', async () => {
+    await saveSkillLevel('beginner');
+    for (let i = 0; i < 12; i++) {
+      expect(await recordGameForProgression(1, 1, 'easy', false)).toBeNull();
+    }
+    expect(await getSkillLevel()).toBe('beginner');
+  });
+
+  it('ten full perfect rounds promote', async () => {
+    await saveSkillLevel('beginner');
+    let up = null;
+    for (let i = 0; i < 10; i++) up = await recordGameForProgression(10, 10, 'easy', true);
+    expect(up).toBe('intermediate');
   });
 });

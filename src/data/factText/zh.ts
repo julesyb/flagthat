@@ -13,7 +13,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   japan_sun: {
     q: '哪面国旗是白底上一个红色圆形？',
-    fact: '日本国旗称为「日之丸」，意为太阳之圆。孟加拉国和帕劳的国旗也只有一个圆形，但颜色不同。',
+    fact: '日本国旗称为“日之丸”，意为太阳之圆。孟加拉国和帕劳的国旗也只有一个圆形，但颜色不同。',
   },
   us_stars: {
     q: '美国国旗上有多少颗星？',
@@ -31,7 +31,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   bhutan_dragon: {
     q: '哪个国家的国旗上有一条龙？',
-    fact: '不丹国旗上是雷龙「Druk」。不丹人对本国的称呼意为「雷龙之地」。',
+    fact: '不丹国旗上是雷龙“Druk”。不丹人对本国的称呼意为“雷龙之地”。',
   },
   mexico_eagle: {
     q: '哪面国旗上画着一只站在仙人掌上吃蛇的鹰？',
@@ -89,12 +89,12 @@ export const factTextZh: Record<string, FactText> = {
   },
   denmark_oldest: {
     q: '哪个国家拥有仍在使用的最古老国旗？',
-    fact: '丹麦国旗「Dannebrog」至少从14世纪起就在使用。传说它在1219年的一场战役中从天而降。',
+    fact: '丹麦国旗“Dannebrog”至少从14世纪起就在使用。传说它在1219年的一场战役中从天而降。',
   },
   brazil_motto: {
     q: '巴西国旗上的文字是什么意思？',
     a: ['秩序与进步', '团结与自由', '上帝与祖国', '和平与正义'],
-    fact: '绶带上写着「Ordem e Progresso」，意为秩序与进步。旗上的星星描绘的是1889年11月15日里约热内卢上空的星空。',
+    fact: '绶带上写着“Ordem e Progresso”，意为秩序与进步。旗上的星星描绘的是1889年11月15日里约热内卢上空的星空。',
   },
   brazil_stars: {
     q: '巴西国旗上的27颗星代表什么？',
@@ -162,7 +162,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   sun_of_may: {
     q: '阿根廷和哪个国家的国旗上有一个带人脸的太阳？',
-    fact: '「五月太阳」出现在阿根廷和乌拉圭的国旗上。它纪念1810年5月反抗西班牙统治的革命。',
+    fact: '“五月太阳”出现在阿根廷和乌拉圭的国旗上。它纪念1810年5月反抗西班牙统治的革命。',
   },
   vatican_keys: {
     q: '哪面国旗上有两把交叉的钥匙？',
@@ -176,7 +176,7 @@ export const factTextZh: Record<string, FactText> = {
   vexillology: {
     q: '研究旗帜的学科叫什么？',
     a: ['旗帜学', '纹章学', '钱币学', '地图学'],
-    fact: '旗帜学是研究旗帜的学科。它的英文名vexillology来自「vexillum」，即古罗马士兵举着的一种旗帜。',
+    fact: '旗帜学是研究旗帜的学科。它的英文名vexillology来自“vexillum”，即古罗马士兵举着的一种旗帜。',
   },
   eu_stars: {
     q: '欧盟旗帜上有多少颗星？',
@@ -260,7 +260,7 @@ export const factTextZh: Record<string, FactText> = {
   greece_stripes: {
     q: '希腊国旗上有几道条纹？',
     a: ['九道', '五道', '七道', '十一道'],
-    fact: '希腊国旗有九道条纹。据说它们对应希腊语「不自由，毋宁死」的九个音节。',
+    fact: '希腊国旗有九道条纹。据说它们对应希腊语“不自由，毋宁死”的九个音节。',
   },
   nz_red_stars: {
     q: '怎样区分新西兰国旗和澳大利亚国旗？',
@@ -293,12 +293,12 @@ export const factTextZh: Record<string, FactText> = {
   },
   grenada_nutmeg: {
     q: '哪面国旗上有一颗肉豆蔻？',
-    fact: '格林纳达被称为「香料之岛」，是世界上最大的肉豆蔻产地之一。它的国旗左侧有一颗肉豆蔻。',
+    fact: '格林纳达被称为“香料之岛”，是世界上最大的肉豆蔻产地之一。它的国旗左侧有一颗肉豆蔻。',
   },
   kyrgyzstan_yurt: {
     q: '吉尔吉斯斯坦国旗中央的图案是什么？',
     a: ['毡房的顶', '清真寺的圆顶', '一座山峰', '一个车轮'],
-    fact: '那是从内部仰望的毡房顶部木制圆环，称为「tunduk」。它位于一个有40道光芒的太阳中。',
+    fact: '那是从内部仰望的毡房顶部木制圆环，称为“tunduk”。它位于一个有40道光芒的太阳中。',
   },
   qatar_ratio: {
     q: '哪面国旗是唯一宽度超过高度两倍的国旗？',
@@ -506,7 +506,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '摩纳哥约3.8万人挤在2平方公里的土地上。',
   },
   longest_place_name: {
-    q: '一个名字有58个字符、以「Llanfair」开头的村庄位于英国的哪个部分？',
+    q: '一个名字有58个字符、以“Llanfair”开头的村庄位于英国的哪个部分？',
     a: ['威尔士', '苏格兰', '英格兰', '北爱尔兰'],
     fact: 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch位于威尔士。这个名字在19世纪60年代被加长，用来吸引游客。',
   },
@@ -590,7 +590,7 @@ export const factTextZh: Record<string, FactText> = {
   bangkok_long_name: {
     q: '哪个首都的完整官方名称长达168个字母？',
     a: ['曼谷', '雷克雅未克', '吉隆坡', '乌兰巴托'],
-    fact: '曼谷的礼仪性名称是所有首都中最长的地名。当地人简称它为「Krung Thep」。',
+    fact: '曼谷的礼仪性名称是所有首都中最长的地名。当地人简称它为“Krung Thep”。',
   },
   lowest_country: {
     q: '世界上地势最低的国家是哪个？',
@@ -631,7 +631,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '几维鸟只生活在新西兰。按身体比例算，它的蛋是所有鸟类中最大的之一。',
   },
   polar_bears: {
-    q: '北极熊生活在哪里？',
+    q: '白熊生活在哪里？',
     a: ['北极', '南极洲', '南北两极', '两极都没有'],
     fact: '北极熊生活在北极，企鹅生活在南方。在野外它们从不相遇。',
   },
@@ -650,7 +650,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '在北极圈以北，夏天太阳会连续数周不落。在挪威北部，这从5月持续到7月。',
   },
   ring_of_fire: {
-    q: '「火环」是环绕哪个大洋的一串火山？',
+    q: '“火环”是环绕哪个大洋的一串火山？',
     a: ['太平洋', '大西洋', '印度洋', '北冰洋'],
     fact: '世界上约四分之三的火山和大部分地震都分布在环太平洋火山带上。',
   },
@@ -671,7 +671,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   fjords: {
     q: '下列哪个国家以峡湾闻名？',
-    fact: '挪威有1000多条峡湾，那是冰川切割出的深长海湾。「fjord」这个词来自挪威语。',
+    fact: '挪威有1000多条峡湾，那是冰川切割出的深长海湾。“fjord”这个词来自挪威语。',
   },
   sheep_nz: {
     q: '哪个国家平均每人有四只以上的羊？',
@@ -696,7 +696,7 @@ export const factTextZh: Record<string, FactText> = {
   orangutans: {
     q: '野生红毛猩猩生活在哪里？',
     a: ['婆罗洲和苏门答腊', '马达加斯加', '刚果盆地', '亚马孙'],
-    fact: '红毛猩猩只生活在婆罗洲和苏门答腊岛上。它的名字orangutan在马来语中意为「森林里的人」。',
+    fact: '红毛猩猩只生活在婆罗洲和苏门答腊岛上。它的名字orangutan在马来语中意为“森林里的人”。',
   },
   unicorn_scotland: {
     q: '哪个国家以独角兽为国兽？',
@@ -729,17 +729,17 @@ export const factTextZh: Record<string, FactText> = {
   tsunami_word: {
     q: 'tsunami（海啸）这个词来自哪种语言？',
     a: ['日语', '夏威夷语', '马来语', '泰语'],
-    fact: 'tsunami是日语，意为「港口的浪」。',
+    fact: 'tsunami是日语，意为“港口的浪”。',
   },
   mediterranean_meaning: {
     q: 'Mediterranean（地中海）这个名字是什么意思？',
     a: ['陆地中间', '温暖的水', '大海', '蓝色的海'],
-    fact: 'Mediterranean来自拉丁语，意为「在陆地中间」。这片海位于欧洲、非洲和亚洲之间。',
+    fact: 'Mediterranean来自拉丁语，意为“在陆地中间”。这片海位于欧洲、非洲和亚洲之间。',
   },
   greenland_ice: {
     q: '格陵兰岛有多少被冰覆盖？',
     a: ['约80%', '约20%', '约50%', '全部'],
-    fact: '格陵兰岛约80%被冰覆盖。冰岛虽然名字里有「冰」，却只有约10%是冰。',
+    fact: '格陵兰岛约80%被冰覆盖。冰岛虽然名字里有“冰”，却只有约10%是冰。',
   },
   fake_sea: {
     q: '下列哪个不是真实存在的海？',
@@ -807,7 +807,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   victoria_falls: {
     q: '维多利亚瀑布位于赞比亚和哪个国家的边境上？',
-    fact: '维多利亚瀑布位于赞比亚和津巴布韦之间。它的当地名称Mosi-oa-Tunya意为「轰鸣的烟雾」。',
+    fact: '维多利亚瀑布位于赞比亚和津巴布韦之间。它的当地名称Mosi-oa-Tunya意为“轰鸣的烟雾”。',
   },
   sargasso: {
     q: '哪个海没有海岸线？',
@@ -824,7 +824,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '索科特拉岛属于也门。岛上约三分之一的植物在别处都没有，其中包括一种汁液暗红的树。',
   },
   door_to_hell: {
-    q: '一个自20世纪70年代燃烧至今、被称为「地狱之门」的天然气坑在哪个国家？',
+    q: '一个自20世纪70年代燃烧至今、被称为“地狱之门”的天然气坑在哪个国家？',
     fact: '土库曼斯坦的达尔瓦札天然气坑宽约70米，自1971年起一直在燃烧。',
   },
 
@@ -899,8 +899,8 @@ export const factTextZh: Record<string, FactText> = {
     fact: '埃及位于非洲东北角。它的一小部分国土西奈半岛位于亚洲。',
   },
   emerald_isle: {
-    q: '哪个国家被称为「翡翠岛」？',
-    fact: '爱尔兰因乡间一片翠绿而被称为「翡翠岛」，这得益于温和的气候和充沛的雨水。',
+    q: '哪个国家被称为“翡翠岛”？',
+    fact: '爱尔兰因乡间一片翠绿而被称为“翡翠岛”，这得益于温和的气候和充沛的雨水。',
   },
   uk_countries: {
     q: '英国由几个国家组成？',
@@ -951,7 +951,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   named_after_equator: {
     q: '哪个国家以赤道命名？',
-    fact: 'Ecuador在西班牙语中就是「赤道」。赤道从首都基多以北不远处经过。',
+    fact: 'Ecuador在西班牙语中就是“赤道”。赤道从首都基多以北不远处经过。',
   },
   prime_meridian: {
     q: '本初子午线，即0度经线，经过哪座城市？',
@@ -993,9 +993,9 @@ export const factTextZh: Record<string, FactText> = {
     fact: '冰岛首都雷克雅未克位于北纬约64度。那里冬天的白昼只有约四小时。',
   },
   stan_meaning: {
-    q: '像Kazakhstan（哈萨克斯坦）这样的名字里，结尾的「-stan」是什么意思？',
+    q: '像Kazakhstan（哈萨克斯坦）这样的名字里，结尾的“-stan”是什么意思？',
     a: ['某某之地', '某某之民', '山', '东方'],
-    fact: '「-stan」在波斯语中意为「某某之地」。Kazakhstan就是哈萨克人之地。',
+    fact: '“-stan”在波斯语中意为“某某之地”。Kazakhstan就是哈萨克人之地。',
   },
   netherlands_sea_level: {
     q: '荷兰有多少国土低于海平面？',
@@ -1028,7 +1028,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   transylvania: {
     q: '特兰西瓦尼亚是哪个国家的一个地区？',
-    fact: '特兰西瓦尼亚位于罗马尼亚中部。德古拉的故事灵感来自15世纪的王公「穿刺者」弗拉德。',
+    fact: '特兰西瓦尼亚位于罗马尼亚中部。德古拉的故事灵感来自15世纪的王公“穿刺者”弗拉德。',
   },
   serengeti: {
     q: '塞伦盖蒂大部分位于哪个国家？',
@@ -1036,7 +1036,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   ha_long_bay: {
     q: '有数千座石灰岩岛屿的下龙湾在哪个国家？',
-    fact: '越南的下龙湾约有1600座岛屿。这个名字意为「降龙」。',
+    fact: '越南的下龙湾约有1600座岛屿。这个名字意为“降龙”。',
   },
   patagonia: {
     q: '巴塔哥尼亚由哪两个国家共有？',
@@ -1052,11 +1052,11 @@ export const factTextZh: Record<string, FactText> = {
     fact: '马特洪峰位于瑞士和意大利边境。据说它的形状启发了三角巧克力Toblerone的设计。',
   },
   thousand_lakes: {
-    q: '哪个国家被称为「千湖之国」？',
+    q: '哪个国家被称为“千湖之国”？',
     fact: '芬兰约有18.8万个湖泊，远不止一千个。',
   },
   fire_and_ice: {
-    q: '哪个国家被称为「冰与火之地」？',
+    q: '哪个国家被称为“冰与火之地”？',
     fact: '冰岛既有冰川也有活火山。全国约十分之一的面积被冰覆盖。',
   },
   casablanca: {
@@ -1072,9 +1072,9 @@ export const factTextZh: Record<string, FactText> = {
     fact: '世界上约三分之一的人靠左行驶，包括日本、印度、英国和澳大利亚。',
   },
   eternal_city: {
-    q: '哪座城市被称为「永恒之城」？',
+    q: '哪座城市被称为“永恒之城”？',
     a: ['罗马', '雅典', '耶路撒冷', '开罗'],
-    fact: '罗马自古就被称为「永恒之城」。按照传统说法，它建于公元前753年。',
+    fact: '罗马自古就被称为“永恒之城”。按照传统说法，它建于公元前753年。',
   },
   brazil_no_border: {
     q: '巴西与南美洲除哪两个国家外的所有国家都接壤？',
@@ -1160,8 +1160,8 @@ export const factTextZh: Record<string, FactText> = {
     fact: '伊瓜苏瀑布由约275道瀑布组成，位于巴西和阿根廷边境。',
   },
   long_white_cloud: {
-    q: '哪个国家被称为「长白云之乡」？',
-    fact: '新西兰的毛利语名称Aotearoa通常译为「长白云之乡」。',
+    q: '哪个国家被称为“长白云之乡”？',
+    fact: '新西兰的毛利语名称Aotearoa通常译为“长白云之乡”。',
   },
   plitvice: {
     q: '由瀑布相连的16个湖泊组成的普利特维采湖群在哪个国家？',
@@ -1185,11 +1185,11 @@ export const factTextZh: Record<string, FactText> = {
   },
   sweden_switch: {
     q: '哪个国家在1967年一夜之间从靠左行驶改为靠右行驶？',
-    fact: '瑞典在1967年9月3日早上5点改变行驶方向，这一天被称为「Dagen H」。',
+    fact: '瑞典在1967年9月3日早上5点改变行驶方向，这一天被称为“Dagen H”。',
   },
   pearl_of_africa: {
-    q: '哪个国家被称为「非洲明珠」？',
-    fact: '温斯顿·丘吉尔在1907年访问乌干达后，称它为「非洲明珠」。',
+    q: '哪个国家被称为“非洲明珠”？',
+    fact: '温斯顿·丘吉尔在1907年访问乌干达后，称它为“非洲明珠”。',
   },
   lalibela: {
     q: '拉利贝拉镇有11座从坚硬岩石中向下凿出的教堂。在哪个国家？',
@@ -1237,8 +1237,8 @@ export const factTextZh: Record<string, FactText> = {
     fact: '第一届现代奥运会于1896年在雅典举行，有14个国家参加。',
   },
   rising_sun: {
-    q: '哪个国家被称为「日出之国」？',
-    fact: '日本人称本国为Nihon，意为「太阳的起源」。',
+    q: '哪个国家被称为“日出之国”？',
+    fact: '日本人称本国为Nihon，意为“太阳的起源”。',
   },
   great_wall_purpose: {
     q: '为什么要修建长城？',
@@ -1247,7 +1247,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   named_after_silver: {
     q: '哪个国家以银命名？',
-    fact: 'Argentina来自拉丁语「argentum」，意为银。早期探险者以为这里遍地是银。',
+    fact: 'Argentina来自拉丁语“argentum”，意为银。早期探险者以为这里遍地是银。',
   },
   named_after_bolivar: {
     q: '哪个国家以独立运动领袖西蒙·玻利瓦尔命名？',
@@ -1259,7 +1259,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   siam: {
     q: '哪个国家过去叫暹罗？',
-    fact: '暹罗于1939年改名为泰国。这个名字意为「自由之地」。',
+    fact: '暹罗于1939年改名为泰国。这个名字意为“自由之地”。',
   },
   never_colonised_thailand: {
     q: '哪个东南亚国家从未被欧洲列强殖民？',
@@ -1307,23 +1307,23 @@ export const factTextZh: Record<string, FactText> = {
   australia_name: {
     q: 'Australia这个名字来自拉丁语中的哪个词？',
     a: ['南方的', '金色的', '岛屿', '遥远的'],
-    fact: '早在欧洲人见到澳大利亚之前，古地图上就画着一片未知的南方大陆「Terra Australis」。',
+    fact: '早在欧洲人见到澳大利亚之前，古地图上就画着一片未知的南方大陆“Terra Australis”。',
   },
   montenegro_meaning: {
-    q: '哪个国家的名字在本国语言中意为「黑色的山」？',
-    fact: 'Montenegro意为「黑色的山」。它得名于洛夫琴山上幽暗的森林。',
+    q: '哪个国家的名字在本国语言中意为“黑色的山”？',
+    fact: 'Montenegro意为“黑色的山”。它得名于洛夫琴山上幽暗的森林。',
   },
   costa_rica_meaning: {
-    q: '哪个国家的名字意为「富饶的海岸」？',
-    fact: 'Costa Rica在西班牙语中意为「富饶的海岸」。探险者希望在那里找到黄金，结果找到的很少。',
+    q: '哪个国家的名字意为“富饶的海岸”？',
+    fact: 'Costa Rica在西班牙语中意为“富饶的海岸”。探险者希望在那里找到黄金，结果找到的很少。',
   },
   sierra_leone_meaning: {
-    q: '哪个国家的名字意为「狮子山」？',
-    fact: '1462年，一位葡萄牙探险者把这里的山丘命名为Serra Lyoa，即「狮子山」。这个名字可能来自听起来像吼叫的雷声。',
+    q: '哪个国家的名字意为“狮子山”？',
+    fact: '1462年，一位葡萄牙探险者把这里的山丘命名为Serra Lyoa，即“狮子山”。这个名字可能来自听起来像吼叫的雷声。',
   },
   singapore_meaning: {
-    q: '哪个国家的名字意为「狮城」？',
-    fact: 'Singapore在梵语中意为「狮城」。那里从未有过狮子，传说中的动物可能是老虎。',
+    q: '哪个国家的名字意为“狮城”？',
+    fact: 'Singapore在梵语中意为“狮城”。那里从未有过狮子，传说中的动物可能是老虎。',
   },
   bangladesh_split: {
     q: '孟加拉国于1971年独立。在此之前它属于哪个国家？',
@@ -1342,13 +1342,13 @@ export const factTextZh: Record<string, FactText> = {
     fact: '罗得西亚于1980年改名为津巴布韦。新名字来自大津巴布韦，一座石头城的遗址。',
   },
   swaziland: {
-    q: '哪个国家在2018年改掉了「斯威士兰」这个名字？',
+    q: '哪个国家在2018年改掉了“斯威士兰”这个名字？',
     fact: '2018年，国王将斯威士兰更名为埃斯瓦蒂尼，部分原因是人们总把Swaziland和Switzerland（瑞士）搞混。',
   },
   edo: {
     q: '哪座城市在1868年以前叫江户？',
     a: ['东京', '京都', '大阪', '奈良'],
-    fact: '1868年天皇从京都迁到江户，江户随之改名为东京，意为「东方的首都」。',
+    fact: '1868年天皇从京都迁到江户，江户随之改名为东京，意为“东方的首都”。',
   },
   not_yugoslavia: {
     q: '下列哪个国家从未属于南斯拉夫？',
@@ -1397,13 +1397,13 @@ export const factTextZh: Record<string, FactText> = {
     fact: '1543年，西班牙探险者以腓力王子的名字为这些岛屿命名。他于1556年成为西班牙国王腓力二世。',
   },
   little_venice: {
-    q: '哪个国家的名字意为「小威尼斯」？',
-    fact: '探险者看到马拉开波湖上的高脚屋，便把这片土地命名为Venezuela，即「小威尼斯」。',
+    q: '哪个国家的名字意为“小威尼斯”？',
+    fact: '探险者看到马拉开波湖上的高脚屋，便把这片土地命名为Venezuela，即“小威尼斯”。',
   },
   canada_name: {
     q: 'Canada这个名字来自易洛魁语中的一个词，意思是什么？',
     a: ['村庄', '寒冷的土地', '大河', '枫树'],
-    fact: '「kanata」一词意为村庄。探险家雅克·卡蒂埃把它当成了整个国家的名字。',
+    fact: '“kanata”一词意为村庄。探险家雅克·卡蒂埃把它当成了整个国家的名字。',
   },
   great_wall_length: {
     q: '算上所有段落，长城有多长？',
@@ -1416,11 +1416,11 @@ export const factTextZh: Record<string, FactText> = {
   },
   upper_volta: {
     q: '哪个国家在1984年以前叫上沃尔特？',
-    fact: '上沃尔特于1984年改名为布基纳法索。这个名字意为「正直之人的土地」。',
+    fact: '上沃尔特于1984年改名为布基纳法索。这个名字意为“正直之人的土地”。',
   },
   pakistan_acronym: {
     q: '哪个国家的名字是在1933年用其各地区的名字拼成的？',
-    fact: 'Pakistan取自旁遮普（Punjab）、阿富汗尼亚（Afghania）、克什米尔（Kashmir）、信德（Sindh）和俾路支斯坦（Baluchistan）的字母。它也意为「纯洁之地」。',
+    fact: 'Pakistan取自旁遮普（Punjab）、阿富汗尼亚（Afghania）、克什米尔（Kashmir）、信德（Sindh）和俾路支斯坦（Baluchistan）的字母。它也意为“纯洁之地”。',
   },
   shortest_war: {
     q: '历史上最短的战争只打了约38分钟。是哪个国家与桑给巴尔交战？',
@@ -1452,7 +1452,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   lego: {
     q: '乐高来自哪个国家？',
-    fact: '乐高于1932年在丹麦创立。名字来自丹麦语「leg godt」，意为「好好玩」。',
+    fact: '乐高于1932年在丹麦创立。名字来自丹麦语“leg godt”，意为“好好玩”。',
   },
   reggae: {
     q: '雷鬼音乐来自哪个国家？',
@@ -1468,7 +1468,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   yen: {
     q: '哪个国家使用日元？',
-    fact: '自1871年起，日元一直是日本的货币。「yen」这个词意为「圆」。',
+    fact: '自1871年起，日元一直是日本的货币。“yen”这个词意为“圆”。',
   },
   sushi: {
     q: '寿司来自哪个国家？',
@@ -1494,7 +1494,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '今天人们熟知的比萨源自那不勒斯。玛格丽特比萨用的是意大利国旗的颜色，以一位王后命名。',
   },
   city_of_light: {
-    q: '哪座城市被称为「光之城」？',
+    q: '哪座城市被称为“光之城”？',
     a: ['巴黎', '拉斯维加斯', '东京', '维也纳'],
     fact: '巴黎是欧洲最早为街道照明的城市之一，也是启蒙时代的学术中心。',
   },
@@ -1526,13 +1526,13 @@ export const factTextZh: Record<string, FactText> = {
     fact: '瑞典是欧盟成员国，但保留了本国货币克朗。',
   },
   land_of_smiles: {
-    q: '哪个国家被称为「微笑之国」？',
-    fact: '几十年来，泰国一直以「微笑之国」的形象向游客宣传自己。',
+    q: '哪个国家被称为“微笑之国”？',
+    fact: '几十年来，泰国一直以“微笑之国”的形象向游客宣传自己。',
   },
   buenos_aires_meaning: {
-    q: '哪个首都的名字意为「好空气」？',
+    q: '哪个首都的名字意为“好空气”？',
     a: ['布宜诺斯艾利斯', '波哥大', '利马', '圣地亚哥'],
-    fact: 'Buenos Aires在西班牙语中意为「好空气」或「顺风」。水手们以他们的守护圣人为它命名。',
+    fact: 'Buenos Aires在西班牙语中意为“好空气”或“顺风”。水手们以他们的守护圣人为它命名。',
   },
   croissant: {
     q: '羊角面包源自哪个国家的一种糕点？',
@@ -1587,17 +1587,17 @@ export const factTextZh: Record<string, FactText> = {
     fact: 'Batman（巴特曼）是土耳其东南部的一座城市，约有45万人口。它以巴特曼河命名。',
   },
   addis_ababa_meaning: {
-    q: '哪个首都的名字意为「新花」？',
+    q: '哪个首都的名字意为“新花”？',
     a: ['亚的斯亚贝巴', '内罗毕', '坎帕拉', '阿克拉'],
-    fact: '埃塞俄比亚首都亚的斯亚贝巴在阿姆哈拉语中意为「新花」。这座城市建于1886年。',
+    fact: '埃塞俄比亚首都亚的斯亚贝巴在阿姆哈拉语中意为“新花”。这座城市建于1886年。',
   },
   kuala_lumpur_meaning: {
-    q: '哪个首都的名字意为「泥泞的河口」？',
+    q: '哪个首都的名字意为“泥泞的河口”？',
     a: ['吉隆坡', '雅加达', '马尼拉', '河内'],
     fact: '马来西亚首都吉隆坡起初是一个锡矿营地，位于两条泥泞河流的交汇处。',
   },
   land_of_rabbits: {
-    q: '哪个国家的名字可能来自一个意为「兔子之地」的古老短语？',
+    q: '哪个国家的名字可能来自一个意为“兔子之地”的古老短语？',
     fact: '有一种说法是，腓尼基水手因为在海岸上看到许多兔子，而给西班牙取了这个名字。',
   },
 
@@ -1627,7 +1627,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   argentina_sun: {
     q: '浅蓝、白、浅蓝，中间有一个太阳。是哪面国旗？',
-    fact: '阿根廷国旗的白色条纹中央有一个带人脸的金色太阳，叫「五月太阳」。',
+    fact: '阿根廷国旗的白色条纹中央有一个带人脸的金色太阳，叫“五月太阳”。',
   },
   finland_cross: {
     q: '哪面国旗是白底上一个蓝色十字？',
@@ -1640,7 +1640,7 @@ export const factTextZh: Record<string, FactText> = {
   stars_and_stripes: {
     q: '美国国旗常被叫作什么？',
     a: ['星条旗', '米字旗', '三色旗', '红船旗'],
-    fact: '美国国旗被称为「星条旗」。它的另一个别称是「Old Glory」。',
+    fact: '美国国旗被称为“星条旗”。它的另一个别称是“Old Glory”。',
   },
   vietnam_star: {
     q: '哪面国旗是红底上一颗黄星？',
@@ -1699,7 +1699,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   ghana_star: {
     q: '哪面国旗在金色条纹中间有一颗黑星？',
-    fact: '加纳国旗上的黑星代表非洲的自由。加纳足球队的绰号就是「黑星」。',
+    fact: '加纳国旗上的黑星代表非洲的自由。加纳足球队的绰号就是“黑星”。',
   },
   malaysia_stripes: {
     q: '哪面国旗有14道红白条纹？',
@@ -1723,7 +1723,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   chile_lone_star: {
     q: '哪面国旗有一道白条、一道红条，蓝色方块里有一颗白星？',
-    fact: '智利国旗被称为「La Estrella Solitaria」，即「孤星」。',
+    fact: '智利国旗被称为“La Estrella Solitaria”，即“孤星”。',
   },
   somalia_star: {
     q: '哪面国旗是浅蓝底上一颗白星？',
@@ -1797,7 +1797,7 @@ export const factTextZh: Record<string, FactText> = {
   highest_north_america: {
     q: '北美洲最高的山是哪座？',
     a: ['德纳里山', '惠特尼山', '洛根山', '奥里萨巴火山'],
-    fact: '阿拉斯加的德纳里山海拔6190米。它的名字在科育空语中意为「高者」。',
+    fact: '阿拉斯加的德纳里山海拔6190米。它的名字在科育空语中意为“高者”。',
   },
   largest_middle_east: {
     q: '中东面积最大的国家是哪个？',
@@ -1850,7 +1850,7 @@ export const factTextZh: Record<string, FactText> = {
   // ─── nature ───
   bald_eagle: {
     q: '白头海雕是哪个国家的国鸟？',
-    fact: '白头海雕自1782年起就是美国的象征。它的英文名意为「秃鹰」，但它并不秃：头上覆盖着白色羽毛。',
+    fact: '白头海雕自1782年起就是美国的象征。它的英文名意为“秃鹰”，但它并不秃：头上覆盖着白色羽毛。',
   },
   koala: {
     q: '野生考拉只生活在一个国家。是哪个？',
@@ -1865,7 +1865,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '加拿大生产世界约四分之三的枫糖浆，大部分来自魁北克。',
   },
   hanami: {
-    q: '在樱花树下野餐的「花见」是哪个国家的春季习俗？',
+    q: '在樱花树下野餐的“花见”是哪个国家的春季习俗？',
     fact: '每年春天，日本人都会密切关注樱花预报，花期沿着列岛一路向北推进。',
   },
   northern_lights: {
@@ -1932,10 +1932,10 @@ export const factTextZh: Record<string, FactText> = {
   table_mountain: {
     q: '山顶平坦的桌山俯瞰着哪座城市？',
     a: ['开普敦', '里约热内卢', '悉尼', '里斯本'],
-    fact: '桌山矗立在南非开普敦上方。云从山顶漫下时，当地人称之为「桌布」。',
+    fact: '桌山矗立在南非开普敦上方。云从山顶漫下时，当地人称之为“桌布”。',
   },
   ganges: {
-    q: '印度教圣河恒河主要流经哪个国家？',
+    q: '圣河恒河主要流经哪个国家？',
     fact: '恒河横贯印度北部约2500公里，流入孟加拉国后入海。',
   },
   yellowstone: {
@@ -1972,7 +1972,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   sicily: {
     q: '西西里岛属于哪个国家？',
-    fact: '西西里岛是地中海最大的岛，就在意大利这只「靴子」的靴尖外。',
+    fact: '西西里岛是地中海最大的岛，就在意大利这只“靴子”的靴尖外。',
   },
   nz_main_islands: {
     q: '新西兰的两个主要岛屿叫什么？',
@@ -1995,9 +1995,9 @@ export const factTextZh: Record<string, FactText> = {
     fact: '赤道穿过南美洲、非洲和亚洲的岛屿。它不经过欧洲、北美洲和澳大利亚。',
   },
   big_apple: {
-    q: '哪座城市的绰号是「大苹果」？',
+    q: '哪座城市的绰号是“大苹果”？',
     a: ['纽约', '芝加哥', '洛杉矶', '波士顿'],
-    fact: '纽约从20世纪20年代起就被称为「大苹果」。这个名字是从赛马记者那里传开的。',
+    fact: '纽约从20世纪20年代起就被称为“大苹果”。这个名字是从赛马记者那里传开的。',
   },
   big_ben: {
     q: '大本钟在哪座城市？',
@@ -2024,7 +2024,7 @@ export const factTextZh: Record<string, FactText> = {
   golden_gate: {
     q: '金门大桥在哪座城市？',
     a: ['旧金山', '纽约', '洛杉矶', '西雅图'],
-    fact: '金门大桥于1937年通车。它的颜色叫「国际橙」。',
+    fact: '金门大桥于1937年通车。它的颜色叫“国际橙”。',
   },
   kremlin: {
     q: '克里姆林宫在哪座城市？',
@@ -2060,7 +2060,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '荷兰议会和政府设在海牙。联合国的主要司法机关国际法院也设在那里。',
   },
   windy_city: {
-    q: '哪座城市的绰号是「风城」？',
+    q: '哪座城市的绰号是“风城”？',
     a: ['芝加哥', '西雅图', '波士顿', '丹佛'],
     fact: '芝加哥的绰号可能来自湖上吹来的风，也可能来自政客们的长篇空话。没人能确定。',
   },
@@ -2178,13 +2178,13 @@ export const factTextZh: Record<string, FactText> = {
     fact: '印度于1947年8月15日脱离英国独立。',
   },
   holland_name: {
-    q: '哪个国家常被叫作「Holland」，但Holland其实只是它的一部分？',
+    q: '哪个国家常被叫作“Holland”，但Holland其实只是它的一部分？',
     fact: 'Holland指的是荷兰12个省中的两个。荷兰政府请大家使用正式国名the Netherlands。',
   },
   formosa: {
     q: '哪个岛过去叫福尔摩沙？',
     a: ['台湾', '斯里兰卡', '马达加斯加', '婆罗洲'],
-    fact: 'Formosa在葡萄牙语中意为「美丽的岛」。欧洲人沿用这个名字长达数百年。',
+    fact: 'Formosa在葡萄牙语中意为“美丽的岛”。欧洲人沿用这个名字长达数百年。',
   },
   abyssinia: {
     q: '哪个国家在欧洲曾被称为阿比西尼亚？',
@@ -2226,7 +2226,7 @@ export const factTextZh: Record<string, FactText> = {
   },
   yoga: {
     q: '瑜伽起源于哪个国家？',
-    fact: '瑜伽在2000多年前起源于印度。这个词来自梵语，意为「结合」。',
+    fact: '瑜伽在2000多年前起源于印度。这个词来自梵语，意为“结合”。',
   },
   flamenco: {
     q: '弗拉门戈音乐和舞蹈来自哪个国家？',
@@ -2253,7 +2253,7 @@ export const factTextZh: Record<string, FactText> = {
   yuan: {
     q: '中国使用哪种货币？',
     a: ['元', '日元', '韩元', '卢比'],
-    fact: '中国的货币是人民币，意为「人民的钱」。它的主要单位是元。',
+    fact: '中国的货币是人民币，意为“人民的钱”。它的主要单位是元。',
   },
   peso_mexico: {
     q: '墨西哥使用哪种货币？',
@@ -2261,19 +2261,19 @@ export const factTextZh: Record<string, FactText> = {
     fact: '墨西哥使用比索。$符号在美元出现之前就用于比索。',
   },
   konnichiwa: {
-    q: '「Konnichiwa」在哪种语言里意为「你好」？',
+    q: '“Konnichiwa”在哪种语言里意为“你好”？',
     a: ['日语', '汉语', '韩语', '泰语'],
     fact: 'Konnichiwa是日语中白天用的问候语。早上人们说ohayō。',
   },
   namaste: {
-    q: '「Namaste」是下列哪种语言的问候语？',
+    q: '“Namaste”是下列哪种语言的问候语？',
     a: ['印地语', '泰语', '波斯语', '土耳其语'],
-    fact: '说Namaste时要双手合十。它的意思是「我向你致敬」。',
+    fact: '说Namaste时要双手合十。它的意思是“我向你致敬”。',
   },
   ciao: {
-    q: '「Ciao」在哪种语言里既是你好也是再见？',
+    q: '“Ciao”在哪种语言里既是你好也是再见？',
     a: ['意大利语', '西班牙语', '葡萄牙语', '法语'],
-    fact: 'Ciao来自一个古老的威尼斯短语，意为「您的仆人」。',
+    fact: 'Ciao来自一个古老的威尼斯短语，意为“您的仆人”。',
   },
   poutine: {
     q: '浇上奶酪凝乳和肉汁的薯条poutine来自哪个国家？',
@@ -2285,7 +2285,7 @@ export const factTextZh: Record<string, FactText> = {
     fact: '每年1月25日彭斯之夜，苏格兰人都会吃哈吉斯，吃之前还要对它朗诵一首诗。',
   },
   pho: {
-    q: '汤粉「Pho」来自哪个国家？',
+    q: '汤粉“Pho”来自哪个国家？',
     fact: 'Pho于20世纪初最早出现在越南北部，人们常把它当早餐。',
   },
   tea_per_person: {
@@ -2328,7 +2328,7 @@ export const factTextZh: Record<string, FactText> = {
   won: {
     q: '韩国使用哪种货币？',
     a: ['韩元', '日元', '元', '泰铢'],
-    fact: 'Won、yen和yuan都来自同一个汉字「圆」，意为圆形。',
+    fact: 'Won、yen和yuan都来自同一个汉字“圆”，意为圆形。',
   },
   baht: {
     q: '泰国使用哪种货币？',
@@ -2346,24 +2346,24 @@ export const factTextZh: Record<string, FactText> = {
     fact: '谢克尔在古代是重量单位，《圣经》中也提到过。',
   },
   jambo: {
-    q: '「Jambo」在哪种语言里意为「你好」？',
+    q: '“Jambo”在哪种语言里意为“你好”？',
     a: ['斯瓦希里语', '祖鲁语', '阿姆哈拉语', '约鲁巴语'],
     fact: '东非有数千万人说斯瓦希里语，从肯尼亚、坦桑尼亚到乌干达。',
   },
   aloha: {
-    q: '「Aloha」在哪种语言里既是你好也是再见？',
+    q: '“Aloha”在哪种语言里既是你好也是再见？',
     a: ['夏威夷语', '毛利语', '萨摩亚语', '塔希提语'],
     fact: 'Aloha还有爱与善意的意思。夏威夷语只有13个字母。',
   },
   kia_ora: {
-    q: '「Kia ora」是哪种语言的问候语？',
+    q: '“Kia ora”是哪种语言的问候语？',
     a: ['毛利语', '夏威夷语', '斐济语', '汤加语'],
-    fact: 'Kia ora在毛利语中意为「祝你安好」。整个新西兰都在用，说英语时也用。',
+    fact: 'Kia ora在毛利语中意为“祝你安好”。整个新西兰都在用，说英语时也用。',
   },
   sawasdee: {
-    q: '「Sawasdee」在哪种语言里意为「你好」？',
+    q: '“Sawasdee”在哪种语言里意为“你好”？',
     a: ['泰语', '越南语', '高棉语', '马来语'],
-    fact: '在泰语中，为了礼貌，男性会在sawasdee后加「khrap」，女性加「kha」。',
+    fact: '在泰语中，为了礼貌，男性会在sawasdee后加“khrap”，女性加“kha”。',
   },
   portuguese_africa: {
     q: '下列哪个非洲国家以葡萄牙语为官方语言？',
@@ -2376,7 +2376,7 @@ export const factTextZh: Record<string, FactText> = {
   zloty: {
     q: '波兰使用哪种货币？',
     a: ['兹罗提', '福林', '克朗', '欧元'],
-    fact: 'Złoty在波兰语中意为「金色的」。波兰是欧盟成员国，但保留了本国货币。',
+    fact: 'Złoty在波兰语中意为“金色的”。波兰是欧盟成员国，但保留了本国货币。',
   },
   dong: {
     q: '越南使用哪种货币？',

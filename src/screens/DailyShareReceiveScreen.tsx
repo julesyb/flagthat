@@ -74,10 +74,12 @@ export default function DailyShareReceiveScreen({ route, navigation }: Props) {
           // Already completed - show results
           const saved = await getDailyChallengeData();
           if (saved && saved.results && saved.results.length > 0) {
-            const config = getDailyConfig(today);
+            const config = getDailyConfig(saved.date);
             navigation.replace('Results', {
               results: saved.results,
               config,
+              // Out of the Daily's ten, even if it was left early
+              questionTotal: DAILY_QUESTION_COUNT,
               reviewOnly: true,
             });
             return;

@@ -650,7 +650,7 @@ export const factTextDe: Record<string, FactText> = {
     fact: 'Nördlich des Polarkreises geht die Sonne im Sommer wochenlang nicht unter. Im Norden Norwegens dauert das von Mai bis Juli.',
   },
   ring_of_fire: {
-    q: 'Der Pazifische Feuerring ist eine Kette von Vulkanen rund um welchen Ozean?',
+    q: 'Der Feuerring ist eine Kette von Vulkanen rund um welchen Ozean?',
     a: ['Den Pazifik', 'Den Atlantik', 'Den Indischen Ozean', 'Den Arktischen Ozean'],
     fact: 'Etwa drei Viertel der Vulkane der Welt und die meisten Erdbeben liegen entlang des Pazifischen Feuerrings.',
   },

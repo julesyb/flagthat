@@ -69,8 +69,14 @@ Why:
 - Solo play never touches a server. Progress lives in AsyncStorage on the device.
 - Live games with friends send the display name a player types and their
   answers, scores and times to the room, and save the final standings
-  (Supabase, `flagthat` schema). There are no accounts, so none of it is tied
-  to who the player is.
+  (Supabase, `flagthat` schema).
+- Challenges save the round, the sender's typed name and result under a
+  six-letter code, and each friend's name and result when they play it.
+  Anyone with the link sees everyone's names and scores. Deleted after a year.
+- Today's board saves a Daily Challenge score only when the player taps Post
+  my score, under a name the app makes up (an animal and a number).
+- There are no accounts, so none of it is tied to who the player is, and
+  Reset all data in Settings deletes all of it from the server.
 - This matches the privacy manifest in `app.json` and `public/privacy.html`.
 - Vercel Analytics only runs on the web build. No ads, no ad SDKs.
 
@@ -103,9 +109,10 @@ Answer **None** / **No** to every question:
 Result: **4+**
 
 Note on user-generated content: the only thing a player types is a display
-name (20 characters at most), shown only to the people in the same private
-live room, which they join with a PIN a friend shared. There is no chat and
-nothing is shared publicly, so "No" fits. If App Review disagrees, the answer
+name (20 characters at most), shown to the people in the same private live
+room (joined with a PIN a friend shared) or to people who open a challenge
+link a friend sent. Names on Today's board are made up by the app, not typed.
+There is no chat and nothing is listed publicly, so "No" fits. If App Review disagrees, the answer
 changes to Yes and they may ask for a way to report a name.
 
 ---
@@ -129,7 +136,7 @@ PLAY
 - Quick Play: ten flags from your weakest region, one tap away.
 - Daily Challenge: the same flags for everyone, once a day.
 - Classic Quiz: Easy, Medium or Hard. Pick from the options, or type the answer.
-- More games: Timed Quiz, Flag Puzzle, Neighbors, Flag Impostor, Capital Quiz and GeoFacts.
+- More games: Timed Quiz, Flag Puzzle, Neighbors, Flag Impostor, Capital Quiz, GeoFacts and Name them all.
 
 PLAY WITH FRIENDS
 - Live: everyone answers the same flags at the same moment. Share a PIN, set the time per question and how many questions, and watch the standings as you go.
@@ -206,11 +213,11 @@ answer, the Atlas, a live game, live Rules, GeoFacts, Results):
 Flag That is a flag quiz game. No account or sign-in is needed, and solo progress is saved on the device.
 
 Live play with friends needs two players. To try it with one device:
-1. Games > Classic Quiz > Live > Create game, then type any name.
+1. Games > Classic Quiz > Questions. Under Play, pick With friends, tap Create game, then type any name.
 2. Open the link shown with Invite (https://flagthat.app/l/ followed by the PIN) in Safari on any device or computer, and type a second name.
 3. Back in the app, tap Start. Everyone answers the same flags at once; the answer shows when the timer ends or when everyone has answered.
 
-Challenge links (https://flagthat.app/c/...) open a friend challenge: finish a round with Challenge picked and tap Send challenge to get one.
+Challenge links (https://flagthat.app/c/...) open a friend challenge: finish any solo round (Single player) and tap See how a friend does on Results to get one. The link opens the same round for the friend, and both see everyone's scores.
 
 Notifications are optional. The app only asks for permission if the player turns on the daily reminder in Settings, or accepts the one-time reminder offer after a good round.
 
@@ -255,7 +262,7 @@ pressing **Add for Review**.
 
 ## 8. Before you press Submit
 
-- [ ] https://flagthat.app/privacy loads and describes live games
+- [ ] https://flagthat.app/privacy loads and describes live games, challenges and Today's board
 - [ ] https://flagthat.app/support loads, and `support@flagthat.app` actually receives mail **YOU**
 - [ ] https://flagthat.app/.well-known/apple-app-site-association returns JSON with Team ID `3F3D6DY5HC`
 - [ ] TestFlight build: one live game between two real phones (one on mobile data), and one solo round in each game

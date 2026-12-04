@@ -9,7 +9,7 @@ import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, BASELINE_REGIONS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getGameHistory, GameHistoryEntry, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId } from '../utils/storage';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getDayGameCounts, DayGameCounts, dateString, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getPersistedLevel, persistLevel, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId, getPendingChallengePlays, removePendingChallengePlay } from '../utils/storage';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
@@ -26,7 +26,7 @@ import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
 import FriendsBoard from '../components/FriendsBoard';
 import { ChallengeDetailModal, ChallengeDisplayRow, challengePlayers } from '../components/StatsModals';
-import { fetchChallengeBoards, ChallengePlay } from '../utils/challengeServer';
+import { fetchChallengeBoards, postChallengePlay, ChallengePlay } from '../utils/challengeServer';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -43,7 +43,7 @@ interface StatsData {
   flagStats: FlagStats;
   dayStreakInfo: DayStreakInfo;
   weakFlagCount: number;
-  gameHistory: GameHistoryEntry[];
+  dayGameCounts: DayGameCounts;
   challengeHistory: ChallengeHistoryEntry[];
   regionScoreHistory: RegionScoreHistory;
   persistedLevel: number;
@@ -54,10 +54,10 @@ interface StatsData {
 }
 
 async function loadStatsData(): Promise<StatsData> {
-  const [stats, flagStats, dayStreakInfo, missed, gameHistory, challengeHistory, regionScoreHistory, persistedLevel, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
+  const [stats, flagStats, dayStreakInfo, missed, dayGameCounts, challengeHistory, regionScoreHistory, persistedLevel, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, challengeName] =
     await Promise.all([
       getStats(), getFlagStats(), getDayStreakInfo(),
-      getMissedFlagIds(), getGameHistory(), getChallengeHistory(), getRegionScoreHistory(), getPersistedLevel(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
+      getMissedFlagIds(), getDayGameCounts(), getChallengeHistory(), getRegionScoreHistory(), getPersistedLevel(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
     ]);
   const lp = computeLevelProgress({ stats, flagStats, dayStreakInfo }, persistedLevel);
   // Persist new high-water mark (fire-and-forget)
@@ -77,7 +77,20 @@ async function loadStatsData(): Promise<StatsData> {
     }
   }
 
-  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, gameHistory, challengeHistory, regionScoreHistory, persistedLevel, levelProgress: lp, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
+  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, dayGameCounts, challengeHistory, regionScoreHistory, persistedLevel, levelProgress: lp, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
+}
+
+/** Send again every challenge play that failed to post; each one leaves the queue once the server has it. */
+async function sendPendingPlays(playerId: string): Promise<void> {
+  const pending = await getPendingChallengePlays();
+  for (const p of pending) {
+    try {
+      await postChallengePlay(p.code, playerId, p.play);
+      await removePendingChallengePlay(p.code);
+    } catch {
+      // Still offline: try again next time Stats opens
+    }
+  }
 }
 
 export default function StatsScreen() {
@@ -123,12 +136,15 @@ export default function StatsScreen() {
         setData(loaded);
 
         const codes = loaded.challengeHistory.filter((h) => h.server).map((h) => h.shortCode);
-        if (codes.length > 0) {
-          getPlayerId()
-            .then((id) => fetchChallengeBoards(codes, id))
-            .then((b) => { if (!cancelled) setBoards(b); })
-            .catch(() => { /* offline: what this phone saved still shows */ });
-        }
+        getPlayerId()
+          .then(async (id) => {
+            // Friends' plays that didn't reach the server go first, so the boards include them
+            await sendPendingPlays(id);
+            if (codes.length === 0) return;
+            const b = await fetchChallengeBoards(codes, id);
+            if (!cancelled) setBoards(b);
+          })
+          .catch(() => { /* offline: what this phone saved still shows */ });
 
         const acc = loaded.stats.totalAnswered > 0
           ? Math.round((loaded.stats.totalCorrect / loaded.stats.totalAnswered) * 100) : 0;
@@ -241,7 +257,8 @@ export default function StatsScreen() {
   const reviewDaily = () => {
     if (!data?.dailyChallengeData) return;
     hapticTap();
-    navigation.navigate('Results', { results: data.dailyChallengeData.results, config: getDailyConfig(today), reviewOnly: true });
+    // Out of the Daily's ten, even if it was left early
+    navigation.navigate('Results', { results: data.dailyChallengeData.results, config: getDailyConfig(data.dailyChallengeData.date), questionTotal: DAILY_QUESTION_COUNT, reviewOnly: true });
   };
 
   const dailyLeaderboardDates = React.useMemo(() => {
@@ -253,43 +270,27 @@ export default function StatsScreen() {
   }, [data]);
 
   const activityGrid = React.useMemo(() => {
-    const gh = data?.gameHistory ?? [];
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const counts = data?.dayGameCounts ?? {};
+    const end = new Date();
+    end.setHours(0, 0, 0, 0);
 
-    const countMap = new Map<string, number>();
-    for (const entry of gh) {
-      countMap.set(entry.date, (countMap.get(entry.date) || 0) + 1);
-    }
-
-    // End on the most recent Friday (or today if Friday), start on Saturday 27 days before
-    const endDate = new Date(today);
-    const dayOfWeek = endDate.getDay(); // 0=Sun...6=Sat
-    // Days since last Friday: Fri(5)=0, Sat(6)=1, Sun(0)=2, Mon(1)=3...
-    const daysSinceFriday = dayOfWeek >= 5 ? dayOfWeek - 5 : dayOfWeek + 2;
-    endDate.setDate(endDate.getDate() - daysSinceFriday);
-
-    const cells: { date: string; count: number; dayLabel: string }[] = [];
-    // Sat, Sun, Mon, Tue, Wed, Thu, Fri
-    const dayLabels = [
-      t('stats.daySat'), t('stats.daySun'), t('stats.dayMon'),
-      t('stats.dayTue'), t('stats.dayWed'), t('stats.dayThu'), t('stats.dayFri'),
+    // Four weeks ending today; the labels follow the real weekdays of the first row
+    const start = new Date(end);
+    start.setDate(start.getDate() - 27);
+    // By getDay(): Sunday first
+    const weekdays = [
+      t('stats.daySun'), t('stats.dayMon'), t('stats.dayTue'), t('stats.dayWed'),
+      t('stats.dayThu'), t('stats.dayFri'), t('stats.daySat'),
     ];
+    const cells: { date: string; count: number; dayLabel: string }[] = [];
     let hasActivity = false;
-    // Start from Saturday (27 days before end Friday = 4 weeks, Sat to Fri)
-    const startDate = new Date(endDate);
-    startDate.setDate(startDate.getDate() - 27);
-
     for (let i = 0; i < 28; i++) {
-      const d = new Date(startDate);
+      const d = new Date(start);
       d.setDate(d.getDate() + i);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      const dateStr = `${yyyy}-${mm}-${dd}`;
-      const count = countMap.get(dateStr) || 0;
+      const dateStr = dateString(d);
+      const count = counts[dateStr] || 0;
       if (count > 0) hasActivity = true;
-      cells.push({ date: dateStr, count, dayLabel: dayLabels[i % 7] });
+      cells.push({ date: dateStr, count, dayLabel: weekdays[d.getDay()] });
     }
 
     const maxCount = Math.max(...cells.map((c) => c.count), 1);

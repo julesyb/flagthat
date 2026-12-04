@@ -18,7 +18,7 @@ export const countryCapitals: Record<string, string> = {
   ci: 'Yamoussoukro',
   dj: 'Djibouti',
   eg: 'Cairo',
-  gq: 'Malabo',
+  gq: 'Ciudad de la Paz',
   er: 'Asmara',
   sz: 'Mbabane',
   et: 'Addis Ababa',

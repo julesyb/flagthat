@@ -6,6 +6,7 @@ import SegBtn from '../components/SegBtn';
 import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { usePreventRemove } from '@react-navigation/native';
 import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, layout, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
@@ -28,10 +29,13 @@ import CornerFrame from '../components/CornerFrame';
 import { confirmAction } from '../utils/confirm';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { useGameControls } from '../hooks/useGameControls';
-import { ChallengeData, challengeLength, encodeChallenge, generateChallengeShareCard } from '../utils/challengeCode';
+import { ChallengeData, challengeLength, generateChallengeShareCard } from '../utils/challengeCode';
 import { getChallengeName, saveChallengeName } from '../utils/storage';
 import { shareMessage } from '../utils/share';
-import { APP_URL, MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
+import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
+import { makeChallengeLink, recordSentChallenge, recordReceivedChallenge, postPlayAndFetchBoard, boardEntries, padToRound } from '../utils/challengeSend';
+import type { ChallengePlay } from '../utils/challengeServer';
+import DailyLeaderboard from '../components/DailyLeaderboard';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GeoFacts'>;
 
@@ -84,7 +88,6 @@ export default function GeoFactsScreen({ navigation, route }: Props) {
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
         <QuizView
           colors={colors}
-          navigation={navigation}
           challenge={route.params?.challenge}
           playerName={route.params?.playerName}
           hostChallenge={route.params?.hostChallenge}
@@ -204,9 +207,8 @@ export function BrowseView({ colors }: { colors: ThemeColors }) {
 // ─── Quiz view ───────────────────────────────────────────────
 // Opens straight on the first question. With friends, the round comes from a
 // seed so the same ten questions can be sent as a challenge.
-function QuizView({ colors, navigation, challenge, playerName, hostChallenge, difficulty, count, topic, onExit }: {
+function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, count, topic, onExit }: {
   colors: ThemeColors;
-  navigation: Props['navigation'];
   challenge?: ChallengeData;
   playerName?: string;
   hostChallenge?: boolean;
@@ -245,9 +247,18 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
   const score = answers.filter((a) => a.correct).length;
   const [name, setName] = useState('');
   useEffect(() => { getChallengeName().then((n) => setName(n)).catch(() => {}); }, []);
+  // One server challenge per round, however many times Send is tapped
+  const sendingRef = useRef(false);
+  const sentCodeRef = useRef<string | null>(null);
+  // A friend's challenge: everyone who played it, once this play is saved
+  const [board, setBoard] = useState<ChallengePlay[] | null>(null);
+  const savedPlayRef = useRef(false);
 
   const start = () => {
+    // A friend's challenge is played once
+    if (challenge) return;
     hapticTap();
+    sentCodeRef.current = null;
     setRound(deal());
     setIndex(0);
     setPicked(null);
@@ -257,21 +268,44 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
     setPhase('playing');
   };
 
-  // Leaving mid-round asks first; a finished round just goes
-  // Leaving with answers ends the round and shows the score so far
-  const leave = async () => {
-    if (phase === 'playing' && answers.length > 0) {
-      const ok = await confirmAction({
-        title: t('game.endTitle'),
-        message: t('game.endSaved'),
-        confirmLabel: t('game.endRound'),
-        cancelLabel: t('common.cancel'),
-      });
-      if (ok) setPhase('done');
-      return;
-    }
+  // Leaving mid-round asks first, then ends the round and shows the score so
+  // far (a friend's challenge out of the whole round); a finished round just goes
+  const askingRef = useRef(false);
+  const askToEnd = async () => {
+    if (askingRef.current) return;
+    askingRef.current = true;
+    const ok = await confirmAction({
+      title: t('game.endTitle'),
+      message: challenge ? t('game.leaveScored') : t('game.endSaved'),
+      confirmLabel: t('game.endRound'),
+      cancelLabel: t('common.cancel'),
+    });
+    askingRef.current = false;
+    if (ok) setPhase('done');
+  };
+  const midRound = phase === 'playing' && answers.length > 0;
+  // System back, browser back and Android back ask the same
+  usePreventRemove(midRound, () => { askToEnd(); });
+  const leave = () => {
+    if (midRound) { askToEnd(); return; }
     onExit();
   };
+
+  // A friend's play: kept in history (so it can't be played again) and saved
+  // with the challenge, then everyone who played it
+  useEffect(() => {
+    if (phase !== 'done' || !challenge || !playerName || savedPlayRef.current || answers.length === 0) return;
+    savedPlayRef.current = true;
+    const played = answers.map((a) => ({ correct: a.correct, timeMs: a.timeMs }));
+    recordReceivedChallenge(challenge, playerName, padToRound(played, questions.length)).catch(() => {});
+    const code = challenge.serverCode;
+    if (!code) return;
+    let live = true;
+    postPlayAndFetchBoard(code, playerName, played, questions.length)
+      .then((b) => { if (live) setBoard(b); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [phase]);
 
   const record = (i: number, correct: boolean, given: string) => {
     setPicked(i);
@@ -313,16 +347,22 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
 
   const sendChallenge = async () => {
     const host = name.trim();
-    if (!host || round.seed === null) return;
+    if (!host || round.seed === null || sendingRef.current) return;
     hapticTap();
     saveChallengeName(host);
+    // Ended early: the friend still gets the whole round, the rest counted as missed
+    const hostResults = padToRound(answers.map((a) => ({ correct: a.correct, timeMs: a.timeMs })), questions.length);
     const data: ChallengeData = {
       hostName: host, mode: 'geofacts', timeLimit: 0, flagIds: [],
-      hostResults: answers, seed: round.seed, questionCount: questions.length, geoDifficulty: roundDifficulty, geoTopic: roundTopic,
+      hostResults, seed: round.seed, questionCount: questions.length, geoDifficulty: roundDifficulty, geoTopic: roundTopic,
     };
-    const code = encodeChallenge(data);
-    if (!code) return;
-    await shareMessage(generateChallengeShareCard(answers, host, `${APP_URL}/c/${code}`));
+    sendingRef.current = true;
+    const sent = await makeChallengeLink(data, sentCodeRef.current);
+    sendingRef.current = false;
+    if (!sent) return;
+    sentCodeRef.current = sent.serverCode;
+    recordSentChallenge(sent, data).catch(() => {});
+    await shareMessage(generateChallengeShareCard(hostResults, host, sent.link));
   };
 
   // Keys pick an answer; Enter moves on, or plays again. Swipe left moves on.
@@ -331,13 +371,15 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
     optionCount: playing && !questions[index]?.typed ? questions[index]?.options.length ?? 0 : 0,
     canPick: playing && picked === null,
     onPick: pick,
-    canContinue: !playing || picked !== null,
+    // A friend's finished challenge has nothing to replay
+    canContinue: playing ? picked !== null : !challenge,
     onContinue: playing ? next : start,
     canSwipe: playing && picked !== null,
   });
 
   const done = phase === 'done';
-  const answeredCount = answers.length;
+  // A friend's challenge is scored out of the whole round, like the other games
+  const answeredCount = challenge ? questions.length : answers.length;
 
   return (
     // Swipe handlers sit on a plain View: ScrollView replaces some responder props with its own
@@ -374,6 +416,13 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
             {t('geofacts.versus', { me: playerName || t('live.you'), mine: score, theirs: hostScore, host: challenge.hostName })}
           </Text>
         )}
+        {challenge && playerName && board && board.length > 1 && (
+          <DailyLeaderboard
+            title={t('challenge.everyone')}
+            total={questions.length}
+            entries={boardEntries(board, playerName)}
+          />
+        )}
         {sending && (
           <>
             <TextInput
@@ -396,11 +445,14 @@ function QuizView({ colors, navigation, challenge, playerName, hostChallenge, di
             </PressableScale>
           </>
         )}
-        <PressableScale style={sending ? styles.secondaryBtn : styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
-          <Text style={sending ? styles.secondaryBtnText : styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
-        </PressableScale>
-        <PressableScale style={styles.secondaryBtn} onPress={() => { hapticTap(); navigation.goBack(); }} accessibilityRole="button" accessibilityLabel={t('common.home')}>
-          <Text style={styles.secondaryBtnText}>{t('common.home')}</Text>
+        {!challenge && (
+          <PressableScale style={sending ? styles.secondaryBtn : styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
+            <Text style={sending ? styles.secondaryBtnText : styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
+          </PressableScale>
+        )}
+        {/* A friend's challenge has no new round, so going home is the main button */}
+        <PressableScale style={challenge ? styles.primaryBtn : styles.secondaryBtn} onPress={() => { hapticTap(); onExit(); }} accessibilityRole="button" accessibilityLabel={t('common.home')}>
+          <Text style={challenge ? styles.primaryBtnText : styles.secondaryBtnText}>{t('common.home')}</Text>
         </PressableScale>
         {/* Every question answered, with the right answer and what was given when it was wrong */}
         {answers.length > 0 && (

@@ -650,7 +650,7 @@ export const countryNamesByLocale: Record<string, LocaleNames> = {
     ls: 'Lesoto',
     lr: 'Libéria',
     ly: 'Líbia',
-    mg: 'Madagáscar',
+    mg: 'Madagascar',
     mw: 'Maláui',
     ml: 'Mali',
     mr: 'Mauritânia',

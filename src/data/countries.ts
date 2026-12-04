@@ -35,7 +35,7 @@ export const countries: FlagItem[] = [
   { id: 'ke', name: 'Kenya', emoji: '🇰🇪', region: 'Africa', tags: ['africa', 'easy_flags', 'top_travel', 'short_names'] },
   { id: 'ls', name: 'Lesotho', emoji: '🇱🇸', region: 'Africa', tags: ['africa'] },
   { id: 'lr', name: 'Liberia', emoji: '🇱🇷', region: 'Africa', tags: ['africa', 'tricky_twins'] },
-  { id: 'ly', name: 'Libya', emoji: '🇱🇾', region: 'Africa', tags: ['africa', 'short_names'] },
+  { id: 'ly', name: 'Libya', emoji: '🇱🇾', region: 'Africa', tags: ['africa', 'tricky_twins', 'short_names'] },
   { id: 'mg', name: 'Madagascar', emoji: '🇲🇬', region: 'Africa', tags: ['africa', 'island_nations'] },
   { id: 'mw', name: 'Malawi', emoji: '🇲🇼', region: 'Africa', tags: ['africa'] },
   { id: 'ml', name: 'Mali', emoji: '🇲🇱', region: 'Africa', tags: ['africa', 'tricky_twins', 'short_names'] },
@@ -131,7 +131,7 @@ export const countries: FlagItem[] = [
   { id: 'gr', name: 'Greece', emoji: '🇬🇷', region: 'Europe', tags: ['europe', 'easy_flags', 'top_travel'] },
   { id: 'hu', name: 'Hungary', emoji: '🇭🇺', region: 'Europe', tags: ['europe', 'tricky_twins'] },
   { id: 'is', name: 'Iceland', emoji: '🇮🇸', region: 'Europe', tags: ['europe', 'tricky_twins', 'island_nations'] },
-  { id: 'ie', name: 'Ireland', emoji: '🇮🇪', region: 'Europe', tags: ['europe', 'easy_flags', 'tricky_twins'] },
+  { id: 'ie', name: 'Ireland', emoji: '🇮🇪', region: 'Europe', tags: ['europe', 'easy_flags', 'tricky_twins', 'island_nations'] },
   { id: 'it', name: 'Italy', emoji: '🇮🇹', region: 'Europe', tags: ['europe', 'easy_flags', 'top_travel', 'tricky_twins', 'short_names'] },
   { id: 'xk', name: 'Kosovo', emoji: '🇽🇰', region: 'Europe', tags: ['europe'] },
   { id: 'lv', name: 'Latvia', emoji: '🇱🇻', region: 'Europe', tags: ['europe', 'tricky_twins'] },
@@ -157,7 +157,7 @@ export const countries: FlagItem[] = [
   { id: 'se', name: 'Sweden', emoji: '🇸🇪', region: 'Europe', tags: ['europe', 'tricky_twins'] },
   { id: 'ch', name: 'Switzerland', emoji: '🇨🇭', region: 'Europe', tags: ['europe', 'easy_flags', 'tricky_twins'] },
   { id: 'ua', name: 'Ukraine', emoji: '🇺🇦', region: 'Europe', tags: ['europe', 'easy_flags'] },
-  { id: 'gb', name: 'United Kingdom', emoji: '🇬🇧', region: 'Europe', tags: ['europe', 'easy_flags', 'top_travel'] },
+  { id: 'gb', name: 'United Kingdom', emoji: '🇬🇧', region: 'Europe', tags: ['europe', 'easy_flags', 'top_travel', 'island_nations'] },
   { id: 'va', name: 'Vatican City', emoji: '🇻🇦', region: 'Europe', tags: ['europe'] },
 
   // ============ AMERICAS ============

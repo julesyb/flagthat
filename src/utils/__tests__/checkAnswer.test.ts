@@ -38,6 +38,21 @@ describe('checkAnswer forgives small spelling slips', () => {
   });
 });
 
+describe('checkAnswer picks the nearer country for a slip', () => {
+  it('takes a slip of a longer name as that name, not a shorter one', () => {
+    expect(checkAnswer('Nigera', 'Niger')).toBe(false);
+    expect(checkAnswer('Nigera', 'Nigeria')).toBe(true);
+  });
+
+  it('still forgives ordinary slips and aliases', () => {
+    expect(checkAnswer('Nigeer', 'Niger')).toBe(true);
+    expect(checkAnswer('Swizerland', 'Switzerland')).toBe(true);
+    expect(checkAnswer('Columbia', 'Colombia')).toBe(true);
+    expect(checkAnswer('usa', 'United States')).toBe(true);
+    expect(checkAnswer('Holland', 'Netherlands')).toBe(true);
+  });
+});
+
 describe('editDistance', () => {
   it('counts single-letter edits', () => {
     expect(editDistance('kitten', 'sitting')).toBe(3);

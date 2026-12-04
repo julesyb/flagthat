@@ -950,7 +950,7 @@ export const factTextFr: Record<string, FactText> = {
     fact: "La péninsule du Sinaï, en Égypte, se trouve à l'est du canal de Suez, en Asie.",
   },
   named_after_equator: {
-    q: "Quel pays tire son nom de l'équateur ?",
+    q: 'Quel pays doit son nom à la ligne qui partage la Terre en deux hémisphères ?',
     fact: "Ecuador, le nom espagnol de l'Équateur, signifie équateur. La ligne passe juste au nord de la capitale, Quito.",
   },
   prime_meridian: {

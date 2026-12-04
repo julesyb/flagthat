@@ -1150,10 +1150,13 @@ export const twinPairs: Record<string, string[]> = {
   'South Sudan': ['Palestine', 'Jordan', 'Sudan', 'Kuwait'],
 
   // ── Pan-Arab horizontal tricolors (red-white-black with eagles/stars) ──
-  'Egypt': ['Syria', 'Iraq', 'Yemen'],
-  'Syria': ['Egypt', 'Iraq', 'Yemen'],
-  'Iraq': ['Egypt', 'Syria', 'Yemen'],
-  'Yemen': ['Egypt', 'Syria', 'Iraq'],
+  'Egypt': ['Iraq', 'Yemen', 'Syria'],
+  'Iraq': ['Egypt', 'Yemen', 'Syria'],
+  'Yemen': ['Egypt', 'Iraq'],
+
+  // ── Green-white-black (Syria since 2025) and red-black-green (Libya) tricolors with stars ──
+  'Syria': ['Iraq', 'Libya', 'Egypt'],
+  'Libya': ['Syria'],
 
   // ── Nordic crosses ──
   'Norway': ['Iceland', 'Denmark', 'Finland', 'Sweden'],

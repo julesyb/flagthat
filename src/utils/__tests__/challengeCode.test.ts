@@ -13,7 +13,7 @@ jest.mock('../gameEngine', () => ({
   shuffleArray: <T>(arr: T[]) => arr,
 }));
 
-import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength, serverCodeOf } from '../challengeCode';
+import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength, serverCodeOf, encodeDailyShare, decodeDailyShare } from '../challengeCode';
 import { generateImpostorFlag, mulberry32 } from '../fakeFlags';
 import { MAX_CHALLENGE_FLAGS } from '../config';
 
@@ -421,5 +421,97 @@ describe('serverCodeOf', () => {
     expect(serverCodeOf('ABCDE')).toBeNull();
     expect(serverCodeOf('ABCDE0')).toBeNull();
     expect(serverCodeOf('ABCDEI')).toBeNull();
+  });
+});
+
+describe('Map Quiz challenges', () => {
+  it('keeps the map through the link', () => {
+    const data = makeChallengeData({ mode: 'medium', displayMode: 'map', difficulty: 'hard' });
+    const result = decodeChallenge(encodeChallenge(data)!);
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.data.displayMode).toBe('map');
+    expect(result.data.difficulty).toBe('hard');
+  });
+
+  it('keeps the map without a difficulty', () => {
+    const encoded = encodeChallenge(makeChallengeData({ displayMode: 'map' }))!;
+    expect(encoded.endsWith('~m')).toBe(true);
+    const result = decodeChallenge(encoded);
+    expect(result.status === 'ok' && result.data.displayMode).toBe('map');
+    expect(result.status === 'ok' && result.data.difficulty).toBeFalsy();
+  });
+
+  it('adds nothing for a flag round, so the link is as before', () => {
+    const plain = encodeChallenge(makeChallengeData());
+    expect(encodeChallenge(makeChallengeData({ displayMode: 'flag' }))).toBe(plain);
+    const result = decodeChallenge(plain!);
+    expect(result.status === 'ok' && result.data.displayMode).toBeFalsy();
+  });
+
+  it('still reads older links with a difficulty and no map', () => {
+    const result = decodeChallenge('Player~1~15~USFR~2~100~2');
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.data.difficulty).toBe('hard');
+    expect(result.data.displayMode).toBeUndefined();
+  });
+});
+
+describe('names in any script', () => {
+  it('keeps accented and Chinese names through a challenge link', () => {
+    for (const hostName of ['José', '小明', 'Zoë Ng', 'Анна']) {
+      const encoded = encodeChallenge(makeChallengeData({ hostName }))!;
+      expect(encoded).not.toContain('~~');
+      // Nothing in the name can split the link apart
+      expect(encoded.split('~')).toHaveLength(6);
+      const result = decodeChallenge(encoded);
+      expect(result.status).toBe('ok');
+      if (result.status !== 'ok') continue;
+      expect(result.data.hostName).toBe(hostName.replace(/\s+/g, '_'));
+    }
+  });
+
+  it('decodes a name that arrives already decoded (from a deep link)', () => {
+    const encoded = encodeChallenge(makeChallengeData({ hostName: 'José' }))!;
+    const result = decodeChallenge(decodeURIComponent(encoded));
+    expect(result.status === 'ok' && result.data.hostName).toBe('José');
+  });
+
+  it('still drops separators and symbols', () => {
+    const encoded = encodeChallenge(makeChallengeData({ hostName: 'a~b.c%d!' }))!;
+    const result = decodeChallenge(encoded);
+    expect(result.status === 'ok' && result.data.hostName).toBe('abcd');
+  });
+
+  it('cuts long names by letter, never in half', () => {
+    const encoded = encodeChallenge(makeChallengeData({ hostName: '😀'.repeat(3) + '字'.repeat(20) }))!;
+    const result = decodeChallenge(encoded);
+    expect(result.status === 'ok' && Array.from(result.data.hostName).length).toBe(15);
+  });
+
+  it('gives host and friend the same short code', () => {
+    const data = makeChallengeData({ hostName: '小明' });
+    const result = decodeChallenge(encodeChallenge(data)!);
+    expect(result.status === 'ok' && generateShortCode(result.data)).toBe(generateShortCode(data));
+  });
+
+  it('keeps names in responses', () => {
+    const encoded = encodeResponse({ recipientName: 'José', shortCode: 'ABCDEF', recipientScore: 3, totalFlags: 5 });
+    const result = decodeResponse(encoded);
+    expect(result.status === 'ok' && result.data.recipientName).toBe('José');
+  });
+
+  it('rejects a broken escape', () => {
+    expect(decodeChallenge('Jos%E9~1~15~USFR~2~100').status).toBe('invalid');
+  });
+});
+
+describe('daily share names', () => {
+  it('keeps a name in any script', () => {
+    const result = decodeDailyShare(encodeDailyShare({ name: 'Zoë', date: '2026-12-01', score: 7, totalTimeMs: 51200 }));
+    expect(result.status === 'ok' && result.data.name).toBe('Zoë');
+    // Older links still read
+    expect(decodeDailyShare('D~Sam~2026-12-01~7~512').status).toBe('ok');
   });
 });

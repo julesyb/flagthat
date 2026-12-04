@@ -35,7 +35,7 @@ import { useKeyShortcuts } from './src/hooks/useKeyShortcuts';
 import { isShortcutsHelpOpen, setShortcutsHelpOpen } from './src/utils/shortcutsHelp';
 import { isWebDialogOpen } from './src/utils/webInput';
 import { RootStackParamList } from './src/types/navigation';
-import { APP_URL } from './src/utils/theme';
+import { linking } from './src/utils/linking';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
@@ -70,44 +70,6 @@ function withConfigGuard<P extends GuardedProps>(Screen: React.ComponentType<P>)
   };
 }
 
-const gameScreenConfig = {
-  parse: {
-    config: (json: string) => {
-      try { return JSON.parse(json); } catch { return undefined; }
-    },
-    // A Home opening only makes sense once; a refreshed page starts fresh
-    opening: () => undefined,
-  },
-  stringify: { config: (config: object) => JSON.stringify(config), opening: () => '' },
-};
-
-const linking = {
-  prefixes: [APP_URL, 'flagthat://'],
-  config: {
-    screens: {
-      // React Navigation already URL-decodes params. Decoding again throws on a stray "%".
-      JoinChallenge: { path: 'c/:code' },
-      // A live room: flagthat.app/l/PIN joins it
-      Live: { path: 'l/:pin', parse: { host: () => undefined, config: () => undefined }, stringify: { host: () => '', config: () => '' } },
-      ChallengeResponse: { path: 'r/:code' },
-      DailyShareReceive: { path: 'd/:code' },
-      Game: { path: 'Game', ...gameScreenConfig },
-      FlagPuzzle: { path: 'FlagPuzzle', ...gameScreenConfig },
-      Neighbors: { path: 'Neighbors', ...gameScreenConfig },
-      ListGame: { path: 'ListGame', ...gameScreenConfig },
-      FlagImpostor: { path: 'FlagImpostor', ...gameScreenConfig },
-      CapitalConnection: { path: 'CapitalConnection', ...gameScreenConfig },
-      GeoFacts: { path: 'GeoFacts' },
-      // A round's results can't live in a URL: a refreshed Results page goes Home
-      Results: {
-        path: 'Results',
-        parse: { results: () => undefined, config: () => undefined, challenge: () => undefined },
-        stringify: { results: () => '', config: () => '', challenge: () => '' },
-      },
-    },
-  },
-};
-
 const TAB_ROUTES = new Set(['Home', 'GameSetup', 'Stats', 'Browse', 'Settings']);
 
 function useScreenOptions() {
@@ -141,7 +103,13 @@ function useScreenOptions() {
 configureNotificationHandler();
 
 /** Game screens handle Esc themselves (it exits the round, like the X button). */
-const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame']);
+const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'GeoFacts', 'Live']);
+
+/** GeoFacts is a game only in its quiz; browsing facts goes back like any page. */
+function isGameRoute(route: { name: string; params?: object }): boolean {
+  if (route.name === 'GeoFacts') return (route.params as RootStackParamList['GeoFacts'])?.tab === 'quiz';
+  return GAME_ROUTES.has(route.name);
+}
 
 /**
  * App-wide web keys: '?' opens the shortcuts sheet, Esc closes it or goes back.
@@ -159,10 +127,10 @@ function useGlobalShortcuts(navigationRef: NavigationContainerRefWithCurrent<Roo
     }
     // Another dialog is up: let it close itself instead of leaving the screen
     if (isWebDialogOpen() || !navigationRef.isReady()) return false;
-    const route = navigationRef.getCurrentRoute()?.name;
-    if (!route || GAME_ROUTES.has(route)) return false;
+    const current = navigationRef.getCurrentRoute();
+    if (!current || isGameRoute(current)) return false;
     // Results has no screen to go back to; its back button goes Home too
-    if (route === 'Results') {
+    if (current.name === 'Results') {
       navigationRef.dispatch(CommonActions.navigate('Home', undefined, { pop: true }));
       return true;
     }
@@ -275,6 +243,8 @@ function AppContent() {
         <Stack.Screen
           name="GeoFacts"
           component={GeoFactsScreen}
+          // The quiz is a game: no swipe back out of a round
+          options={({ route }) => ({ gestureEnabled: !isGameRoute(route) })}
         />
         <Stack.Screen
           name="Live"

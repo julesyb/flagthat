@@ -32,8 +32,8 @@ export const countryNeighbors: Record<string, string[]> = {
   ly: ['tn', 'dz', 'ne', 'td', 'sd', 'eg'],                    // Libya
   mw: ['mz', 'tz', 'zm'],                                       // Malawi
   ml: ['dz', 'ne', 'bf', 'ci', 'gn', 'sn', 'mr'],              // Mali
-  mr: ['sn', 'ml', 'dz', 'ma'],                                 // Mauritania
-  ma: ['dz', 'mr'],                                              // Morocco
+  mr: ['sn', 'ml', 'dz'],                                       // Mauritania
+  ma: ['dz'],                                                    // Morocco
   mz: ['tz', 'mw', 'zm', 'zw', 'za', 'sz'],                    // Mozambique
   na: ['ao', 'zm', 'bw', 'za'],                                 // Namibia
   ne: ['dz', 'ly', 'td', 'ng', 'bj', 'bf', 'ml'],              // Niger
@@ -139,6 +139,9 @@ export const countryNeighbors: Record<string, string[]> = {
   ua: ['ru', 'by', 'pl', 'sk', 'hu', 'ro', 'md'],              // Ukraine
   gb: ['ie'],                                                     // United Kingdom
   va: ['it'],                                                    // Vatican City
+
+  // ============ OCEANIA ============
+  pg: ['id'],                                                    // Papua New Guinea
 
   // ============ AMERICAS ============
   ar: ['cl', 'bo', 'py', 'br', 'uy'],                           // Argentina

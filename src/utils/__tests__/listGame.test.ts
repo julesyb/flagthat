@@ -46,6 +46,13 @@ describe('Name them all lists', () => {
     expect(guessList(n, new Set(), 'Nigeria', true)).toEqual({ status: 'found', id: 'ng' });
   });
 
+  it('takes a slip on Enter as the nearest name on the list', () => {
+    const benin = allListSpecs(['borders']).map((spec) => buildList(spec)).find((l) => l?.prompt.includes('Benin'))!;
+    expect(benin.answers).toEqual(expect.arrayContaining(['ne', 'ng']));
+    expect(guessList(benin, new Set(), 'Nigera')).toEqual({ status: 'found', id: 'ng' });
+    expect(guessList(benin, new Set(), 'Nigerr')).toEqual({ status: 'found', id: 'ne' });
+  });
+
   it('picks a list not played lately', () => {
     const first = pickList('landlocked', [], () => 0)!;
     const next = pickList('landlocked', [first.code], () => 0)!;

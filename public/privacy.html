@@ -141,7 +141,7 @@
     </a>
 
     <h1>Privacy Policy</h1>
-    <p class="effective-date">Effective date: December 2, 2026</p>
+    <p class="effective-date">Effective date: December 4, 2026</p>
 
     <p>
       Flag That is a mobile and web quiz game that tests your knowledge of country flags.
@@ -180,15 +180,15 @@
       <li>Per-flag performance (which flags you got right or wrong)</li>
       <li>Day streak (consecutive days played)</li>
       <li>Your settings and level, and which facts you have already seen</li>
-      <li>The display name you type for challenges, your recent challenges, and scores friends shared with you</li>
+      <li>The display name you type for challenges, and your recent challenges</li>
     </ul>
     <p>
       This data stays on your device. It is not sent to any server, and we cannot
-      access it. Challenges are the exception (section 3). If you share a score, the
-      link you send holds the name you typed and your score, and whoever you send it to
-      can see them.
-      You can clear your data at any time from the Settings screen in the app or by
-      clearing your app/browser data.
+      access it. What live games, challenges and Daily Challenge posts send is listed
+      in section 3. If you share a link while offline, the link itself holds the round,
+      the name you typed and your score, and whoever you send it to can see them.
+      Reset all data in Settings clears this data and deletes what section 3 says is saved
+      on the server. Clearing your app or browser data clears the device only.
     </p>
 
     <h2>3. Third-Party Services</h2>
@@ -219,8 +219,13 @@
         <strong>Today's board</strong> - after a Daily Challenge you can tap Post my score. Only
         then, the app sends the date, how many flags you got right, your total time, the random
         player id and a name the app makes up (an animal and a number, such as Otter 42; you can't
-        type one). Everyone who posts that day can see the names, scores and times on the board.
+        type one). Anyone who plays that day can see the top ten names, scores and times, and you see your own place.
         Nothing is sent if you don't tap Post. Reset all data in Settings deletes your posts.
+      </p>
+      <p>
+        <strong>Player key</strong> - with each of these, your device also sends a random key made
+        on it, so nobody else can post or delete under your player id. The server keeps only a
+        scrambled form (a hash) of it, and Reset all data keeps that so your id stays yours.
       </p>
       <p>
         <strong>Flag images</strong> - included in the app. If one fails to load, your device
@@ -252,28 +257,37 @@
 
     <h2>6. Data Sharing</h2>
     <p>
-      We do not sell or share data. In a live game, your display name and answers are shown to
-      the other players in that game, which is the point of playing together. The
-      Share feature in the app generates a text message on your device that you can choose
-      to share through your device's native sharing options. We do not see or store shared
-      content.
+      We do not sell data or share it with advertisers. Some of it is shown to other players,
+      which is the point of playing together:
+    </p>
+    <ul>
+      <li>In a live game, your display name and answers are shown to the other players in that game.</li>
+      <li>For a challenge, anyone with its link sees the names and scores of everyone who played it.</li>
+      <li>On Today's board, anyone who plays that day sees the top ten made-up names, scores and times.</li>
+    </ul>
+    <p>
+      Share opens your device's share sheet with a message and a link. We do not see
+      or store what you send through it.
     </p>
 
     <h2>7. Data Security</h2>
     <p>
-      Your game data is stored locally on your device using standard platform storage. Live
-      games travel over an encrypted connection (HTTPS/WSS). Saved scores can only be read
-      through the app's friends board, by a player who was in those games.
+      Your progress is stored on your device using standard platform storage. Everything sent
+      to the server travels over an encrypted connection (HTTPS/WSS). The server's tables can
+      only be reached through a few fixed functions. Live game
+      scores are read only through the friends board, by a player who was in those games. A
+      challenge's scores are read by anyone with its link. Today's board shows its top ten to
+      anyone who plays the Daily Challenge that day.
     </p>
 
     <h2>8. Your Rights</h2>
     <p>
-      Since all data is stored locally on your device, you have full control over it:
+      Your progress is on your device, and what is saved on the server can be deleted from the app:
     </p>
     <ul>
       <li><strong>View your data</strong> - visit the Stats screen in the app</li>
-      <li><strong>Delete your data</strong> - use the Reset option on the Settings screen. It clears your device and deletes your saved live game scores and board posts. Clearing the app's storage in your device settings clears the device only; to have live scores deleted after that, contact us.</li>
-      <li><strong>Export your data</strong> - not currently supported, but all data remains on your device</li>
+      <li><strong>Delete your data</strong> - use Reset all data on the Settings screen. It clears your device and deletes your saved live game scores, the challenges you sent, your plays of other challenges, and your Daily Challenge posts. Clearing the app's storage in your device settings clears the device only; to have server data deleted after that, contact us.</li>
+      <li><strong>Export your data</strong> - not supported. There is no account, so there is nothing to export beyond what the Stats screen shows</li>
     </ul>
 
     <h2>9. Changes to This Policy</h2>
@@ -307,7 +321,7 @@
 
     <div class="card">
       <div class="card-title">Data shared with third parties</div>
-      <p style="margin-bottom: 0;">No data is sold or shared. Live games, their scores and the daily board are hosted by Supabase on our behalf.</p>
+      <p style="margin-bottom: 0;">No data is sold or shared. Live games, their scores, challenges and the daily board are hosted by Supabase on our behalf.</p>
     </div>
 
     <div class="card">
@@ -324,15 +338,16 @@
       <div class="card-title">Security practices</div>
       <ul style="margin-bottom: 0;">
         <li>Solo play sends nothing to any server</li>
-        <li>Live games are encrypted in transit; only final scores are saved</li>
-        <li>Data can be deleted by the user at any time</li>
+        <li>Live games, challenges and board posts are encrypted in transit</li>
+        <li>Live games save only final scores; challenges are deleted after a year</li>
+        <li>Reset all data in Settings deletes it from the device and the server</li>
       </ul>
     </div>
 
     <div class="card">
       <div class="card-title">Network requests</div>
       <p style="margin-bottom: 0;">
-        Live games connect to our game server (Supabase). As a backup, the app may load a flag image
+        Live games, challenges and posting a Daily Challenge score connect to our game server (Supabase). As a backup, the app may load a flag image
         from flagcdn.com. These standard web requests may expose your IP address to those services.
         The website also counts page views with Vercel Web Analytics. The apps make no other network requests.
       </p>

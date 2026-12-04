@@ -25,6 +25,11 @@ const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
 const SEEN_FACTS_KEY = '@flagsareus_seen_facts';
 const PLAYER_ID_KEY = '@flagsareus_player_id';
+const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
+const PENDING_CHALLENGE_PLAYS_KEY = '@flagsareus_pending_challenge_plays';
+
+/** Days of games kept for the activity grid: well past the 28 it shows. */
+const DAY_GAME_COUNTS_MAX_AGE_DAYS = 60;
 
 // ─── Challenge Name ─────────────────────────────────────────
 export async function getChallengeName(): Promise<string> {
@@ -98,7 +103,11 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
 }
 
 function getTodayDate(): string {
-  const now = new Date();
+  return dateString(new Date());
+}
+
+/** A local day as YYYY-MM-DD. */
+export function dateString(now: Date): string {
   const yyyy = now.getFullYear();
   const mm = String(now.getMonth() + 1).padStart(2, '0');
   const dd = String(now.getDate()).padStart(2, '0');
@@ -210,6 +219,8 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(CHALLENGE_NAME_KEY);
     await AsyncStorage.removeItem(SKILL_LEVEL_KEY);
     await AsyncStorage.removeItem(PERFECT_STREAK_KEY);
+    await AsyncStorage.removeItem(DAY_GAME_COUNTS_KEY);
+    await AsyncStorage.removeItem(PENDING_CHALLENGE_PLAYS_KEY);
     // Kept: which flags were shown lately and today's answered fact, so a fresh
     // start carries on with new flags instead of the same opening questions
     cachedFlagStats = {};
@@ -528,6 +539,55 @@ export async function addGameHistoryEntry(accuracy: number, mode: GameMode): Pro
     // Keep only the most recent entries
     const trimmed = history.slice(-MAX_GAME_HISTORY);
     await AsyncStorage.setItem(GAME_HISTORY_KEY, JSON.stringify(trimmed));
+    await recordDayGame(history.slice(0, -1));
+  } catch {
+    // Silently fail
+  }
+}
+
+// ─── Games per day (activity grid) ─────────────────────────
+// How many games were played each day, kept by age rather than by count, so a
+// busy week never pushes the days before it off the grid.
+export type DayGameCounts = Record<string, number>;
+
+/** Drop days older than the grid ever looks back. */
+export function trimDayGameCounts(counts: DayGameCounts, today: Date = new Date()): DayGameCounts {
+  const cutoff = new Date(today);
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - DAY_GAME_COUNTS_MAX_AGE_DAYS);
+  const from = dateString(cutoff);
+  const out: DayGameCounts = {};
+  for (const [day, n] of Object.entries(counts)) {
+    if (day >= from && n > 0) out[day] = n;
+  }
+  return out;
+}
+
+function countsFromHistory(history: GameHistoryEntry[]): DayGameCounts {
+  const counts: DayGameCounts = {};
+  for (const e of history) counts[e.date] = (counts[e.date] || 0) + 1;
+  return counts;
+}
+
+/** Games per day. Before this was kept, the recent game history stands in. */
+export async function getDayGameCounts(): Promise<DayGameCounts> {
+  try {
+    const json = await AsyncStorage.getItem(DAY_GAME_COUNTS_KEY);
+    if (json) return trimDayGameCounts(JSON.parse(json));
+    return trimDayGameCounts(countsFromHistory(await getGameHistory()));
+  } catch {
+    return {};
+  }
+}
+
+/** One more game today. `earlier` seeds the counts the first time. */
+async function recordDayGame(earlier: GameHistoryEntry[]): Promise<void> {
+  try {
+    const json = await AsyncStorage.getItem(DAY_GAME_COUNTS_KEY);
+    const counts: DayGameCounts = json ? JSON.parse(json) : countsFromHistory(earlier);
+    const today = getTodayDate();
+    counts[today] = (counts[today] || 0) + 1;
+    await AsyncStorage.setItem(DAY_GAME_COUNTS_KEY, JSON.stringify(trimDayGameCounts(counts)));
   } catch {
     // Silently fail
   }
@@ -628,9 +688,17 @@ export async function getChallengeHistory(): Promise<ChallengeHistoryEntry[]> {
   }
 }
 
-export async function addChallengeToHistory(entry: ChallengeHistoryEntry): Promise<void> {
+/**
+ * Save a challenge. `replaces`: the short code this same round was saved under
+ * before (sent offline as a long link, then again once the server answered),
+ * so one round is one entry.
+ */
+export async function addChallengeToHistory(entry: ChallengeHistoryEntry, replaces?: string): Promise<void> {
   try {
-    const history = await getChallengeHistory();
+    let history = await getChallengeHistory();
+    if (replaces && replaces !== entry.shortCode) {
+      history = history.filter((h) => !(h.shortCode === replaces && h.direction === entry.direction));
+    }
     // Check if this challenge already exists (by shortCode + direction)
     const existingIdx = history.findIndex(
       (h) => h.shortCode === entry.shortCode && h.direction === entry.direction,
@@ -711,6 +779,52 @@ export async function updateSentChallengeWithOpponent(
     return true;
   } catch {
     return false;
+  }
+}
+
+// ─── Challenge plays waiting to reach the server ───────────
+// A friend's play that couldn't be posted (offline, timeout) waits here and is
+// sent again from Stats, so the sender's board still gets it.
+export interface PendingChallengePlay {
+  code: string;
+  play: { name: string; results: { correct: boolean; timeMs: number }[] };
+  /** When it was first queued (ms). Given up on after PENDING_PLAY_MAX_AGE_MS. */
+  queuedAt: number;
+}
+
+/** A play the server still hasn't taken after two weeks is let go. */
+const PENDING_PLAY_MAX_AGE_MS = 14 * MS_PER_DAY;
+
+export async function getPendingChallengePlays(): Promise<PendingChallengePlay[]> {
+  try {
+    const json = await AsyncStorage.getItem(PENDING_CHALLENGE_PLAYS_KEY);
+    const data: unknown = json ? JSON.parse(json) : [];
+    if (!Array.isArray(data)) return [];
+    const now = Date.now();
+    return (data as PendingChallengePlay[]).filter((p) =>
+      p && typeof p.code === 'string' && p.play && typeof p.queuedAt === 'number' && now - p.queuedAt < PENDING_PLAY_MAX_AGE_MS);
+  } catch {
+    return [];
+  }
+}
+
+/** Queue a play to send later; one per challenge code. */
+export async function addPendingChallengePlay(pending: PendingChallengePlay): Promise<void> {
+  try {
+    const list = (await getPendingChallengePlays()).filter((p) => p.code !== pending.code);
+    list.push(pending);
+    await AsyncStorage.setItem(PENDING_CHALLENGE_PLAYS_KEY, JSON.stringify(list.slice(-MAX_CHALLENGE_HISTORY)));
+  } catch {
+    // Silently fail
+  }
+}
+
+export async function removePendingChallengePlay(code: string): Promise<void> {
+  try {
+    const list = await getPendingChallengePlays();
+    await AsyncStorage.setItem(PENDING_CHALLENGE_PLAYS_KEY, JSON.stringify(list.filter((p) => p.code !== code)));
+  } catch {
+    // Silently fail
   }
 }
 
@@ -860,16 +974,20 @@ const PROGRESSION_MODES = new Set(['easy', 'medium', 'hard', 'daily', 'timeattac
 /**
  * Called after each quiz game. If the user got 100%, increment their perfect streak.
  * After PERFECT_GAMES_TO_PROMOTE consecutive perfect games, auto-promote their skill level.
- * Only core quiz modes count — special modes (flash flag, impostor, etc.) are ignored.
+ * Only core quiz modes count — special modes (flash flag, impostor, etc.) are ignored,
+ * and only rounds played to their full length (`playedFully`).
  * Returns the new skill level if promoted, null otherwise.
  */
 export async function recordGameForProgression(
   correct: number,
   total: number,
   mode: string,
+  playedFully = true,
 ): Promise<SkillLevel | null> {
   try {
     if (!PROGRESSION_MODES.has(mode)) return null;
+    // A round left early proves nothing either way: 1 of 1 is not a perfect game
+    if (!playedFully) return null;
 
     const skill = await getSkillLevel();
     if (!skill) return null;
