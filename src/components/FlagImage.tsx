@@ -5,7 +5,7 @@ import { fontFamily, fontSize, borderRadius, spacing, ThemeColors } from '../uti
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap } from '../utils/feedback';
-import { FLAG_ASSETS, getFlagAspect } from '../data/flagAssets';
+import { FLAG_ASSETS, FLAG_THUMBS, getFlagAspect } from '../data/flagAssets';
 import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 
@@ -44,6 +44,9 @@ const UNBOXED_FLAGS = new Set(['np']);
 // flagcdn.com serves PNGs at these fixed widths
 const CDN_WIDTHS = [20, 40, 80, 160, 320, 640, 1280, 2560];
 
+// Widest request (in pixels) served from the 320px copies in assets/flags-small
+const THUMB_MAX_REQUEST = 320;
+
 // Number of automatic retries before falling back to a manual retry prompt.
 const MAX_RETRIES = 3;
 
@@ -57,7 +60,10 @@ function nearestCdnWidth(desired: number): number {
  * for a code we don't ship.
  */
 function getFlagSource(code: string, width: number, attempt: number): ImageProps['source'] {
-  const bundled = FLAG_ASSETS[code.toLowerCase()];
+  const lower = code.toLowerCase();
+  // Up to 320px drawn, the small copy is sharp enough even at 3x on a list
+  // cell, and decodes at a fraction of the memory of the 800px original
+  const bundled = (width <= THUMB_MAX_REQUEST && FLAG_THUMBS[lower]) || FLAG_ASSETS[lower];
   if (bundled) return bundled;
   return { uri: getFlagUrl(code, width, attempt) };
 }

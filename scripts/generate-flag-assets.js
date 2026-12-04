@@ -5,6 +5,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const dir = path.join(root, 'assets', 'flags');
+const thumbDir = path.join(root, 'assets', 'flags-small');
 const codes = fs.readdirSync(dir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
 
 // Width / height from the PNG header (bytes 16-23), so flags can show at their true shape
@@ -23,6 +24,11 @@ const lines = [
   '',
   'export const FLAG_ASSETS: Record<string, number> = {',
   ...codes.map((c) => `  ${key(c)}: require('../../assets/flags/${c}.png'),`),
+  '};',
+  '',
+  '/** 320px copies (scripts/make-flag-thumbs.py) for lists and grids, where decoding dozens of 800px flags runs a phone out of memory. */',
+  'export const FLAG_THUMBS: Record<string, number> = {',
+  ...codes.filter((c) => fs.existsSync(path.join(thumbDir, `${c}.png`))).map((c) => `  ${key(c)}: require('../../assets/flags-small/${c}.png'),`),
   '};',
   '',
   '/** Each flag\'s true width / height. Flags differ (Switzerland 1, Qatar 2.55), and the shape is part of learning them. */',

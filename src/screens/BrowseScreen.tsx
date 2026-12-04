@@ -289,6 +289,11 @@ export default function BrowseScreen({ navigation, route }: Props) {
           contentContainerStyle={isList ? styles.rows : styles.grid}
           showsVerticalScrollIndicator={false}
           style={styles.list}
+          // Keep only a few screens of flags alive, so a long stay doesn't
+          // end up holding every flag in memory at once
+          initialNumToRender={isList ? 10 : NUM_COLUMNS * 6}
+          maxToRenderPerBatch={isList ? 10 : NUM_COLUMNS * 4}
+          windowSize={5}
         />
         </>)}
       </ScreenContainer>
