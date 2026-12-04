@@ -6,8 +6,11 @@
 - Resized to 800px wide and compressed to a 256-color palette.
 - File name is the lowercase country code used in `src/data/countries.ts`.
 
-After adding or replacing a file, regenerate the lookup table:
+Lists, grids and Browse draw the 320px copies in `assets/flags-small/`, so dozens of flags don't run phones out of memory.
+
+After adding or replacing a file, remake the small copies (needs Pillow), then the lookup table:
 
 ```
+python3 scripts/make-flag-thumbs.py
 node scripts/generate-flag-assets.js
 ```

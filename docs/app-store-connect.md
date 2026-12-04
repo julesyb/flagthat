@@ -132,27 +132,27 @@ How many flags do you really know?
 
 Flag That is a calm, good-looking flag quiz covering every country in the world. Play a two-minute round, keep a daily streak, or take on your friends live.
 
-PLAY
+Play
 - Quick Play: ten flags from your weakest region, one tap away.
 - Daily Challenge: the same flags for everyone, once a day.
 - Classic Quiz: Easy, Medium or Hard. Pick from the options, or type the answer.
 - More games: Timed Quiz, Flag Puzzle, Neighbors, Flag Impostor, Capital Quiz, GeoFacts and Name them all.
 
-PLAY WITH FRIENDS
-- Live: everyone answers the same flags at the same moment. Share a PIN, set the time per question and how many questions, and watch the standings as you go.
+Play with friends
+- Live: share a PIN and everyone plays the same round at once. Set the time per question and how many questions, and watch the standings as you go.
 - Challenge: play a round, then send the exact same round to a friend to beat.
 
-LEARN AS YOU GO
+Learn as you go
 - Miss one and Flag That shows your pick next to the right answer, so the difference sticks.
-- GeoFacts show each country's flag next to the fact.
+- GeoFacts answers come with each country's flag.
 - Your atlas fills in on a world map as you learn each country.
 
-TRACK YOUR PROGRESS
+Track your progress
 - Day streaks and accuracy.
 - See which countries you know, are still learning, or haven't met yet.
 - A log of every challenge you sent and how your friends did.
 
-BUILT TO RESPECT YOU
+Built to respect you
 - No account needed. Solo play stays on your device.
 - Flag games work offline.
 - Light and dark mode.
@@ -187,7 +187,11 @@ and Apple indexes the name, so repeating them wastes space.
 ### Screenshots
 
 Upload from `screenshots/ios/`, seven per size, in file order (Home, a right
-answer, the Atlas, a live game, live Rules, GeoFacts, Results):
+answer, the Atlas, a live game, live Rules, GeoFacts, Results).
+
+**Recapture these before uploading.** They were taken before badges, player
+levels and the friends board were removed, and Home's button now says Play
+with friends.
 
 | Display | Folder | Pixels | Required |
 | --- | --- | --- | --- |
