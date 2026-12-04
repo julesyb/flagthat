@@ -17,7 +17,7 @@ interface Row {
 }
 
 const KEYBOARD_ROWS: Row[] = [
-  { keys: [{ text: '1-4' }, { text: 'A-D' }], labelKey: 'shortcuts.pickAnswer' },
+  { keys: [{ text: '1-9' }, { text: 'A-L' }], labelKey: 'shortcuts.pickAnswer' },
   { keys: [{ labelKey: 'shortcuts.keyEnter' }, { labelKey: 'shortcuts.keySpace' }], labelKey: 'shortcuts.continue' },
   { keys: [{ labelKey: 'shortcuts.keyEsc' }], labelKey: 'shortcuts.exitBack' },
   { keys: [{ text: '←' }, { text: '→' }], labelKey: 'shortcuts.switchTabs' },

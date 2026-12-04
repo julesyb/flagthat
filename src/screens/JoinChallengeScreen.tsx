@@ -182,6 +182,8 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
         ...(challenge.seed !== undefined && { seed: challenge.seed }),
         timeLimit: challenge.timeLimit,
         ...(challenge.difficulty && { difficulty: challenge.difficulty }),
+        // A Map Quiz challenge is played on the map, as it was sent
+        ...(challenge.displayMode && { displayMode: challenge.displayMode }),
       },
       challenge,
       playerName: name.trim(),
@@ -308,7 +310,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                 {preview.timeLimit > 0 && preview.mode !== 'list' && (<>
                   <View style={styles.detailDivider} />
                   <View style={styles.detailItem}>
-                    <Text style={styles.detailValue}>{preview.timeLimit}s</Text>
+                    <Text style={styles.detailValue}>{preview.timeLimit}{t('common.secondsAbbr')}</Text>
                     <Text style={styles.detailLabel}>{t('common.perFlag')}</Text>
                   </View>
                 </>)}

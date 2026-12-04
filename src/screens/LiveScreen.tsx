@@ -16,6 +16,7 @@ import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
   generatePin, dealLiveRound, phaseAt, racePhaseAt, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
+  answeredByPresent, roundRoster,
   LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
@@ -91,9 +92,17 @@ export default function LiveScreen({ navigation, route }: Props) {
   const phase = round
     ? round.raceMs ? racePhaseAt(now, round.startedAt, round.raceMs) : phaseAt(now, round.startedAt, round.questions.length, round.questionMs)
     : null;
-  const finalRows = (r: NonNullable<typeof round>) => (r.raceMs
-    ? raceStandings(players, answers, r.questions)
-    : standings(players, answers, r.questions, r.questions.length, r.questionMs));
+  // Everyone seen in this round, so a player who leaves at the last reveal still has their place
+  const seenRef = useRef<{ roundId: string | null; players: Map<string, LivePlayer> }>({ roundId: null, players: new Map() });
+  const roundId = round?.id ?? null;
+  if (seenRef.current.roundId !== roundId) seenRef.current = { roundId, players: new Map() };
+  for (const p of players) seenRef.current.players.set(p.id, p);
+  const finalRows = (r: NonNullable<typeof round>) => {
+    const roster = roundRoster(players, [...seenRef.current.players.values()], answers);
+    return r.raceMs
+      ? raceStandings(roster, answers, r.questions)
+      : standings(roster, answers, r.questions, r.questions.length, r.questionMs);
+  };
 
   // My pick for each flag of this round
   const [picks, setPicks] = useState<Record<number, string>>({});
@@ -130,12 +139,13 @@ export default function LiveScreen({ navigation, route }: Props) {
     const rows = finalRows(round);
     // A race counts the flags anyone reached, not the whole deck
     const count = round.raceMs ? Math.max(1, ...rows.map((r) => r.answered)) : round.questions.length;
-    recordLiveGame(round.id, pin, count, rows).catch(() => {});
-  }, [phase?.kind, round, players, answers, pin]);
+    if (playerId) recordLiveGame(round.id, pin, count, rows, playerId).catch(() => {});
+  }, [phase?.kind, round, players, answers, pin, playerId]);
 
   // Host: once everyone in the room has answered, reveal now instead of waiting out the clock
   const currentIndex = phase?.kind === 'question' ? phase.index : -1;
-  const answeredNow = currentIndex >= 0 ? new Set(answers.filter((a) => a.index === currentIndex).map((a) => a.playerId)).size : 0;
+  // Only players still in the room count, or someone who left could end it before everyone here has answered
+  const answeredNow = currentIndex >= 0 ? answeredByPresent(answers, currentIndex, players) : 0;
   // A short pause first, so the last pick shows before right and wrong do
   const settled = useRef(-1);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -162,6 +172,8 @@ export default function LiveScreen({ navigation, route }: Props) {
 
   // Number keys answer, like solo rounds
   useKeyShortcuts((key) => {
+    // Esc leaves, asking first mid-round
+    if (key === 'Escape') { leave(); return true; }
     if (!round || !canAnswer) return false;
     const n = Number(key);
     const q = round.questions[shownIndex];
@@ -333,7 +345,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   const showAnswer = phase.kind === 'reveal' || (phase.kind === 'race' && raceShown !== null);
   const mine = picks[index];
   const done = round.questions.map((qq, i) => (i < index || (i === index && showAnswer)) && picks[i] !== undefined && isCorrect(qq, picks[i]));
-  const answeredCount = answers.filter((a) => a.index === index).length;
+  const answeredCount = answeredByPresent(answers, index, players);
   const pct = phase.kind === 'question' ? phase.msLeft / round.questionMs : phase.kind === 'race' && round.raceMs ? phase.msLeft / round.raceMs : 0;
   const secondsLeft = phase.kind === 'question' || phase.kind === 'race' ? Math.ceil(phase.msLeft / 1000) : 0;
   const myRight = round.questions.filter((qq, i) => picks[i] !== undefined && isCorrect(qq, picks[i])).length;

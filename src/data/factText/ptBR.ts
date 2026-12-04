@@ -368,7 +368,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   largest_island: {
     q: 'Qual é a maior ilha do mundo?',
-    a: ['Groenlândia', 'Madagáscar', 'Bornéu', 'Grã-Bretanha'],
+    a: ['Groenlândia', 'Madagascar', 'Bornéu', 'Grã-Bretanha'],
     fact: 'A Groenlândia é a maior ilha, com cerca de 2,1 milhões de quilômetros quadrados. A Austrália é maior, mas conta como continente.',
   },
   most_visited: {
@@ -683,7 +683,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   lemurs: {
     q: 'Os lêmures só vivem na natureza em um país. Qual?',
-    fact: 'Todas as mais de 100 espécies de lêmure vivem em Madagáscar. A maior parte da fauna da ilha não existe em nenhum outro lugar.',
+    fact: 'Todas as mais de 100 espécies de lêmure vivem em Madagascar. A maior parte da fauna da ilha não existe em nenhum outro lugar.',
   },
   komodo: {
     q: 'O dragão-de-komodo, o maior lagarto do mundo, vive em qual país?',
@@ -695,7 +695,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   orangutans: {
     q: 'Onde vivem os orangotangos selvagens?',
-    a: ['Em Bornéu e Sumatra', 'Em Madagáscar', 'Na Bacia do Congo', 'Na Amazônia'],
+    a: ['Em Bornéu e Sumatra', 'Em Madagascar', 'Na Bacia do Congo', 'Na Amazônia'],
     fact: 'Os orangotangos só vivem nas ilhas de Bornéu e Sumatra. O nome deles significa "pessoa da floresta" em malaio.',
   },
   unicorn_scotland: {
@@ -950,7 +950,7 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A Península do Sinai, no Egito, fica a leste do Canal de Suez, na Ásia.',
   },
   named_after_equator: {
-    q: 'Qual país tem o nome da linha do equador?',
+    q: 'Qual país tem o nome da linha que divide a Terra em dois hemisférios?',
     fact: 'Ecuador, o nome do país em espanhol, quer dizer equador. A linha passa logo ao norte da capital, Quito.',
   },
   prime_meridian: {
@@ -1314,7 +1314,7 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'Montenegro quer dizer monte negro. O nome vem das florestas escuras do Monte Lovćen.',
   },
   costa_rica_meaning: {
-    q: 'O nome de qual país se refere a uma costa rica?',
+    q: 'O nome de qual país significa litoral rico?',
     fact: 'O nome Costa Rica, em espanhol, fala de uma costa rica. Os exploradores esperavam encontrar ouro ali e encontraram muito pouco.',
   },
   sierra_leone_meaning: {
@@ -1431,7 +1431,7 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A Universidade de al-Qarawiyyin, em Fez, no Marrocos, foi fundada em 859 por uma mulher, Fatima al-Fihri.',
   },
   named_after_prawns: {
-    q: 'Qual país tem o nome inspirado em camarões?',
+    q: 'Qual país tem o nome inspirado em crustáceos?',
     fact: 'Marinheiros portugueses encontraram um rio cheio de camarões e o chamaram de Rio dos Camarões. Daí veio o nome do país.',
   },
   christiania: {
@@ -1905,9 +1905,9 @@ export const factTextPtBR: Record<string, FactText> = {
     fact: 'A rafflesia pode ter um metro de diâmetro e cheira a carne podre, o que atrai as moscas que espalham seu pólen.',
   },
   baobab: {
-    q: 'Madagáscar é famosa pelas avenidas de qual árvore?',
+    q: 'Madagascar é famosa pelas avenidas de qual árvore?',
     a: ['Baobá', 'Sequoia', 'Carvalho', 'Cedro'],
-    fact: 'Seis das nove espécies de baobá crescem em Madagáscar. Seus troncos grossos armazenam água para a estação seca.',
+    fact: 'Seis das nove espécies de baobá crescem em Madagascar. Seus troncos grossos armazenam água para a estação seca.',
   },
   redwoods: {
     q: 'As árvores mais altas do mundo, as sequoias-costeiras, crescem em qual país?',
@@ -2184,7 +2184,7 @@ export const factTextPtBR: Record<string, FactText> = {
   },
   formosa: {
     q: 'Qual ilha já se chamou Formosa?',
-    a: ['Taiwan', 'Sri Lanka', 'Madagáscar', 'Bornéu'],
+    a: ['Taiwan', 'Sri Lanka', 'Madagascar', 'Bornéu'],
     fact: 'O nome vem do português Ilha Formosa, ilha bonita. Ele foi usado na Europa durante séculos.',
   },
   abyssinia: {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs } from '../utils/live';
+import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer } from '../utils/live';
 
 /** Seconds a guest waits for a host before the PIN is called out as empty. */
 const HOST_WAIT_MS = 6000;
@@ -21,12 +21,16 @@ interface RoundState {
 
 /** The host ends a question early once everyone has answered; every phone skips the same time. */
 interface CutMessage {
+  /** The sender's room id: only the host's cuts count. */
+  from?: string;
   roundId: string;
   index: number;
   shiftMs: number;
 }
 
 interface RoundMessage {
+  /** The sender's room id: only the host's rounds count. */
+  from?: string;
   id: string;
   questions: LiveQuestion[];
   /** Missing from older hosts: they used the default. */
@@ -35,6 +39,16 @@ interface RoundMessage {
   /** How long ago the round started, so late joiners land on the same flag. */
   elapsedMs: number;
   answers: LiveAnswer[];
+}
+
+interface AnswerMessage {
+  /** The sender's room id: an answer counts only from the player it names. */
+  from?: string;
+  roundId: string;
+  playerId: string;
+  index: number;
+  choice: string;
+  ms: number;
 }
 
 export type LiveStatus = 'connecting' | 'joined' | 'error';
@@ -54,8 +68,10 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
   // Latest values for the presence handler, which is set up once
   const roundRef = useRef<RoundState | null>(null);
   const answersRef = useRef<LiveAnswer[]>([]);
+  const playersRef = useRef<LivePlayer[]>([]);
   roundRef.current = round;
   answersRef.current = answers;
+  playersRef.current = players;
 
   const meId = me?.id;
   const meName = me?.name;
@@ -80,8 +96,27 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         .map((metas) => metas[0])
         .filter((p): p is LivePlayer & { presence_ref: string } => !!p && typeof p.id === 'string')
         .map(({ id, name, host }) => ({ id, name, host }));
+      playersRef.current = list;
       setPlayers(list);
       if (list.some((p) => p.host)) setNoHost(false);
+      // A round that came in before the host's presence did
+      const waiting = pendingRound.current;
+      if (waiting && isHostSender(waiting.from, list)) {
+        pendingRound.current = null;
+        applyRound(waiting);
+      }
+    };
+
+    /*
+     * Rounds and early ends count only from the host, answers only from the
+     * player they name. Anyone with the PIN can still send on this public
+     * channel and claim to be someone; real sender auth needs private channels.
+     */
+    const pendingRound: { current: RoundMessage | null } = { current: null };
+    const onRound = (msg: RoundMessage) => {
+      if (isHostSender(msg.from, playersRef.current)) applyRound(msg);
+      // The host's presence may not have arrived yet: hold the latest round until it does
+      else if (typeof msg.from === 'string') pendingRound.current = msg;
     };
 
     const applyRound = (msg: RoundMessage) => {
@@ -106,24 +141,26 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
           channel.send({
             type: 'broadcast',
             event: 'round',
-            payload: { id: r.id, questions: r.questions, questionMs: r.questionMs, ...(r.raceMs && { raceMs: r.raceMs }), elapsedMs: Date.now() - r.startedAt, answers: answersRef.current } satisfies RoundMessage,
+            payload: { from: self.id, id: r.id, questions: r.questions, questionMs: r.questionMs, ...(r.raceMs && { raceMs: r.raceMs }), elapsedMs: Date.now() - r.startedAt, answers: answersRef.current } satisfies RoundMessage,
           });
         }
       })
       .on('presence', { event: 'leave' }, syncPlayers)
-      .on('broadcast', { event: 'round' }, ({ payload }) => applyRound(payload as RoundMessage))
+      .on('broadcast', { event: 'round' }, ({ payload }) => onRound(payload as RoundMessage))
       .on('broadcast', { event: 'cut' }, ({ payload }) => {
         const c = payload as CutMessage;
+        if (!isHostSender(c.from, playersRef.current) || typeof c.shiftMs !== 'number' || c.shiftMs <= 0) return;
         setRound((cur) => (cur && cur.id === c.roundId && !cur.cut.includes(c.index)
           ? { ...cur, startedAt: cur.startedAt - c.shiftMs, cut: [...cur.cut, c.index] }
           : cur));
       })
       .on('broadcast', { event: 'answer' }, ({ payload }) => {
-        const a = payload as LiveAnswer & { roundId: string };
-        if (!roundRef.current || a.roundId !== roundRef.current.id) return;
-        setAnswers((cur) => (cur.some((x) => x.playerId === a.playerId && x.index === a.index)
-          ? cur
-          : [...cur, { playerId: a.playerId, index: a.index, choice: a.choice, ms: a.ms }]));
+        const a = payload as AnswerMessage;
+        const r = roundRef.current;
+        if (!r || a.roundId !== r.id) return;
+        setAnswers((cur) => (acceptAnswer(a, a.from, cur, r.questions.length)
+          ? [...cur, { playerId: a.playerId, index: a.index, choice: a.choice, ms: a.ms }]
+          : cur));
       })
       .subscribe(async (s) => {
         if (s === 'SUBSCRIBED') {
@@ -166,9 +203,9 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     channelRef.current?.send({
       type: 'broadcast',
       event: 'round',
-      payload: { id, questions, questionMs, ...(raceMs && { raceMs }), elapsedMs: 0, answers: [] } satisfies RoundMessage,
+      payload: { from: meId, id, questions, questionMs, ...(raceMs && { raceMs }), elapsedMs: 0, answers: [] } satisfies RoundMessage,
     });
-  }, []);
+  }, [meId]);
 
   /** Send this player's answer to the current flag. */
   const answer = useCallback((index: number, choice: string, ms: number) => {
@@ -177,7 +214,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     channelRef.current?.send({
       type: 'broadcast',
       event: 'answer',
-      payload: { roundId: r.id, playerId: meId, index, choice, ms },
+      payload: { from: meId, roundId: r.id, playerId: meId, index, choice, ms } satisfies AnswerMessage,
     });
   }, [meId]);
 
@@ -191,9 +228,9 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     channelRef.current?.send({
       type: 'broadcast',
       event: 'cut',
-      payload: { roundId: r.id, index, shiftMs: Math.round(shiftMs) } satisfies CutMessage,
+      payload: { from: meId, roundId: r.id, index, shiftMs: Math.round(shiftMs) } satisfies CutMessage,
     });
-  }, []);
+  }, [meId]);
 
   return { status, players, round, answers, noHost, startRound, answer, endQuestionEarly };
 }

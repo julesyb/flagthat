@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
+import { getPlayerSecret } from './playerSecret';
 import { packBits, unpackBits } from './challengeCode';
 
 /*
@@ -61,9 +62,10 @@ export async function clearUsedChallengeServer(): Promise<void> {
   try { await AsyncStorage.removeItem(USED_KEY); } catch { /* ignore */ }
 }
 
-function playArgs(playerId: string, play: PlaySummary) {
+async function playArgs(playerId: string, play: PlaySummary) {
   return {
     p_player_id: playerId,
+    p_secret: await getPlayerSecret(),
     p_name: play.name.slice(0, 20) || 'Player',
     p_correct: play.results.filter((r) => r.correct).length,
     p_total: play.results.length,
@@ -76,7 +78,7 @@ function playArgs(playerId: string, play: PlaySummary) {
 export async function createServerChallenge(playerId: string, payload: string, play: PlaySummary): Promise<string> {
   await markUsed();
   const { data, error } = await withTimeout(supabase().rpc('flagthat_challenge_create', {
-    p_payload: payload, ...playArgs(playerId, play),
+    p_payload: payload, ...(await playArgs(playerId, play)),
   }));
   if (error || typeof data !== 'string') throw new Error(error?.message ?? 'no code');
   return data;
@@ -92,7 +94,7 @@ export async function fetchServerChallenge(code: string): Promise<string | null>
 /** A friend's play. The first one counts. */
 export async function postChallengePlay(code: string, playerId: string, play: PlaySummary): Promise<void> {
   await markUsed();
-  const { error } = await withTimeout(supabase().rpc('flagthat_challenge_play', { p_code: code, ...playArgs(playerId, play) }));
+  const { error } = await withTimeout(supabase().rpc('flagthat_challenge_play', { p_code: code, ...(await playArgs(playerId, play)) }));
   if (error) throw new Error(error.message);
 }
 
@@ -100,7 +102,7 @@ export async function postChallengePlay(code: string, playerId: string, play: Pl
 export async function fetchChallengeBoards(codes: string[], playerId: string): Promise<Map<string, ChallengePlay[]>> {
   const boards = new Map<string, ChallengePlay[]>();
   if (codes.length === 0) return boards;
-  const { data, error } = await withTimeout(supabase().rpc('flagthat_challenge_boards', { p_codes: codes, p_player_id: playerId }));
+  const { data, error } = await withTimeout(supabase().rpc('flagthat_challenge_boards', { p_codes: codes, p_player_id: playerId, p_secret: await getPlayerSecret() }));
   if (error || !Array.isArray(data)) throw new Error(error?.message ?? 'no boards');
   for (const r of data as Record<string, unknown>[]) {
     const total = Number(r.total) || 0;

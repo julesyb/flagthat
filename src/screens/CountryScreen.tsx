@@ -38,7 +38,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Country'>;
 export default function CountryScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { id } = route.params;
+  // A link can carry a bad or missing id: then the page is just the way back
+  const id = route.params?.id ?? '';
   const flag = getFlagById(id);
   const [standingText, setStandingText] = useState<string | null>(null);
 
@@ -56,8 +57,18 @@ export default function CountryScreen({ navigation, route }: Props) {
   const population = countryPopulation[id];
   const cities = countryLargestCities[id] ?? [];
   const neighbours = (countryNeighbors[id] ?? []).filter((n) => getFlagById(n));
-  const facts = useMemo(() => factsForCountry(id).map((f) => ({ id: f.id, text: getFactContent(f).fact })), [id]);
-  if (!flag) return null;
+  const facts = useMemo(() => (flag ? factsForCountry(id) : []).map((f) => ({ id: f.id, text: getFactContent(f).fact })), [flag, id]);
+  if (!flag) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.content}>
+          <ScreenContainer>
+            <BackBar />
+          </ScreenContainer>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const tags = [
     t(`categories.${flag.region.toLowerCase()}`),

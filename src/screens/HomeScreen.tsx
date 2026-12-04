@@ -257,7 +257,7 @@ export default function HomeScreen({ navigation }: Props) {
               onPress={() => navigation.navigate('Atlas')}
               accessibilityRole="button"
               accessibilityLabel={`${t('home.atlas')}: ${atlas.overall}%`}
-              accessibilityHint={t('a11y.opensStats')}
+              accessibilityHint={t('a11y.opensAtlas')}
             >
               <View style={styles.atlasTop}>
                 <Text style={styles.atlasLbl}>{t('home.atlas')}</Text>

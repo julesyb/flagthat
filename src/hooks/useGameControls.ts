@@ -3,8 +3,23 @@ import { useSwipe } from './useSwipe';
 import { answerIndexFromKey, isContinueKey } from '../utils/shortcuts';
 import { hapticTap } from '../utils/feedback';
 
+/** Letters for every answer when there are more than nine (Neighbours has twelve). */
+const LONG_LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+
+/**
+ * The answer a key picks: 1-9 or A-I, and past nine answers the letters go on
+ * (A-L for twelve), so every answer has a key.
+ */
+export function pickIndexFromKey(key: string, count: number): number | null {
+  if (count > 9 && key.length === 1) {
+    const i = LONG_LETTERS.indexOf(key.toLowerCase());
+    if (i >= 0) return i < count ? i : null;
+  }
+  return answerIndexFromKey(key, count);
+}
+
 interface GameControlsOptions {
-  /** How many answers 1-9 / A-I can pick from. */
+  /** How many answers 1-9 / A-I can pick from (letters go on past nine). */
   optionCount?: number;
   onPick?: (index: number) => void;
   /** Answers are open (no feedback showing, nothing else on top). */
@@ -17,7 +32,8 @@ interface GameControlsOptions {
 }
 
 /**
- * Shared game controls. Keyboard (web): 1-9 or A-I pick an answer, Enter or
+ * Shared game controls. Keyboard (web): 1-9 or A-I pick an answer (A-L when
+ * there are twelve), Enter or
  * Space continues. Touch: swipe left continues. Spread the returned handlers
  * on the screen's root view.
  */
@@ -31,7 +47,7 @@ export function useGameControls({
 }: GameControlsOptions) {
   useKeyShortcuts((key) => {
     if (canPick && onPick) {
-      const index = answerIndexFromKey(key, optionCount);
+      const index = pickIndexFromKey(key, optionCount);
       if (index !== null) {
         onPick(index);
         return true;

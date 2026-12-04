@@ -15,7 +15,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticWrong } from '../utils/feedback';
 import { useGameControls } from '../hooks/useGameControls';
-import { useGameExit } from '../hooks/useGameExit';
+import { useGameExit, useAdvanceTimer } from '../hooks/useGameExit';
 import { buildList, guessList, pickList, specFromCode, GameList } from '../utils/listGame';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ListGame'>;
@@ -52,7 +52,6 @@ export default function ListGameScreen({ navigation, route }: Props) {
   const [text, setText] = useState('');
   const [note, setNote] = useState<'notOnList' | 'already' | null>(null);
   const startedAt = useRef(Date.now());
-  const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishedRef = useRef(false);
 
   useEffect(() => {
@@ -76,7 +75,7 @@ export default function ListGameScreen({ navigation, route }: Props) {
     });
   }, [list]);
 
-  const { exit, finish } = useGameExit({
+  const { exit, finish, asking } = useGameExit({
     navigation,
     config: playConfig,
     challenge,
@@ -84,16 +83,16 @@ export default function ListGameScreen({ navigation, route }: Props) {
     // Nothing named yet: leaving needs no question
     getResults: () => (foundAt.current.size > 0 ? buildResults() : []),
     questionTotal: list?.answers.length,
-    onLeave: () => { if (doneTimer.current) clearTimeout(doneTimer.current); },
+    onLeave: () => doneTimer.clear(),
   });
+  // The pause after the last name holds while "End this round?" is up
+  const doneTimer = useAdvanceTimer(asking);
 
   const end = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
     finish(buildResults());
   }, [finish, buildResults]);
-
-  useEffect(() => () => { if (doneTimer.current) clearTimeout(doneTimer.current); }, []);
 
   // Typing owns the keys; Esc still leaves through the top bar
   const controls = useGameControls({ canPick: false, canContinue: false, canSwipe: false });
@@ -107,7 +106,7 @@ export default function ListGameScreen({ navigation, route }: Props) {
     setNote(null);
     hapticCorrect();
     if (next.length === list.answers.length) {
-      doneTimer.current = setTimeout(end, FULL_LIST_MS);
+      doneTimer.schedule(end, FULL_LIST_MS);
     }
   };
 

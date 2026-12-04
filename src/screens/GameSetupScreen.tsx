@@ -208,12 +208,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     }
   }, [setupMode]);
 
+  // A theme is played in full; its size is read at Start, for the game picked then
   const handleCategorySelect = (catId: CategoryId) => {
     setSelectedCategory(catId);
-    // A theme is played in full
-    if (CATEGORIES.find((c) => c.id === catId)?.type === 'theme') {
-      setQuestionText(String(isImpostor ? Math.floor(getCategoryCount(catId) / 3) : getCategoryCount(catId)));
-    }
   };
 
   const startGame = () => {
@@ -229,15 +226,20 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       return;
     }
     if (isFacts) {
-      // Straight into the quiz; with friends, a round that can be sent on
-      navigation.navigate('GeoFacts', { tab: 'quiz', difficulty: geoDifficulty, topic: geoTopic, questionCount: soloQuestions ?? 10, ...(friends && { hostChallenge: true }) });
+      // Straight into the quiz. Every solo round can be sent on after (its end screen
+      // offers Send), as long as a challenge link can carry it
+      const factCount = soloQuestions ?? 10;
+      navigation.navigate('GeoFacts', { tab: 'quiz', difficulty: geoDifficulty, topic: geoTopic, questionCount: factCount, ...(factCount <= MAX_CHALLENGE_FLAGS && { hostChallenge: true }) });
       return;
     }
     if (isList) {
       navigation.navigate('ListGame', { config: { mode: 'list', category: 'all', questionCount: LIST_MAX, listKind, ...(friends && { hostChallenge: true }) } });
       return;
     }
-    const effectiveQuestionCount = soloQuestions ?? Math.min(10, soloMax);
+    // A theme with no Questions box is played in full, counted for this game
+    const effectiveQuestionCount = filterType === 'theme' && !showsSoloQuestions
+      ? Math.max(1, soloMax)
+      : soloQuestions ?? Math.min(10, soloMax);
 
     const config: GameConfig = {
       mode: resolvedMode,
@@ -311,8 +313,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     : isImpostor ? Math.floor(availableFlags / 3) : availableFlags;
   const soloQuestions = questionsAll ? Math.max(1, soloMax) : parseWholeNumber(questionText, 1, soloMax);
   const soloLives = parseWholeNumber(livesText, 1, MAX_LIVES);
-  // Live: never more questions than the picked region can deal (Impostor uses three flags a round)
-  const liveMaxCount = isImpostor ? Math.floor(poolCount('all') / 3) : availableFlags;
+  // Live: never more questions than the picked region can deal (Impostor uses three flags a round;
+  // GeoFacts deals from its own bank, at the live round's default difficulty and every topic)
+  const liveMaxCount = isFacts ? getGeoQuizBankSize() : isImpostor ? Math.floor(poolCount('all') / 3) : availableFlags;
   // The pick, or the most the region allows when the pick no longer fits
   const liveQuestionMs = parseLiveSeconds(liveSecondsText);
   const liveQuestions = liveQuestionsAll ? Math.max(1, liveMaxCount) : parseWholeNumber(liveCountText, 1, liveMaxCount);

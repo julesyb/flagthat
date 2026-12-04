@@ -19,7 +19,7 @@ import FlagImage from '../components/FlagImage';
 import MapImage from '../components/MapImage';
 import { useGameAnimations } from '../hooks/useGameAnimations';
 import { useCountdown } from '../hooks/useCountdown';
-import { useGameExit } from '../hooks/useGameExit';
+import { useGameExit, useAdvanceTimer } from '../hooks/useGameExit';
 import { useGameControls } from '../hooks/useGameControls';
 import { getFlagByName, getFlagsForCategory } from '../data';
 import { RootStackParamList } from '../types/navigation';
@@ -61,15 +61,6 @@ export default function GameScreen({ route, navigation }: Props) {
   // Timed Quiz: 3, 2, 1, then the clock starts
   const [countIn, setCountIn] = useState(isTimeAttack ? COUNT_IN_SECONDS : 0);
   const counting = countIn > 0;
-  useEffect(() => {
-    if (!counting) return;
-    const id = setTimeout(() => {
-      setCountIn((n) => n - 1);
-      if (countIn === 1) setQuestionStartTime(Date.now());
-    }, 1000);
-    return () => clearTimeout(id);
-  }, [countIn, counting]);
-  const timeLeft = useCountdown(config.timeLimit || 60, isTimeAttack && !counting);
   const { fadeAnim, streakScale, animateStreak, animateTransition } = useGameAnimations();
 
   // Leave when there is nothing to play, instead of loading forever
@@ -119,38 +110,40 @@ export default function GameScreen({ route, navigation }: Props) {
   }, []);
 
   const pendingResultsRef = useRef<GameResult[] | null>(null);
-  const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrongCountRef = useRef(0);
   const resultsRef = useRef<GameResult[]>([]);
   const navigatedRef = useRef(false);
 
   // One way out: finishing, the X, Esc and system back all go through here
-  const { exit, finish } = useGameExit({
+  const { exit, finish, asking } = useGameExit({
     navigation, config, challenge, playerName,
     getResults: () => pendingResultsRef.current ?? resultsRef.current,
     questionTotal: isTimeAttack ? undefined : questions.length,
     onLeave: () => {
       navigatedRef.current = true;
-      if (autoAdvanceRef.current) { clearTimeout(autoAdvanceRef.current); autoAdvanceRef.current = null; }
+      advance.clear();
     },
   });
+  // Under "End this round?" the clocks and auto-advance hold still
+  const advance = useAdvanceTimer(asking);
 
-  // Clean up auto-advance timer on unmount
+  // 3, 2, 1 (held while the dialog is up)
   useEffect(() => {
-    return () => {
-      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
-    };
-  }, []);
+    if (!counting || asking) return;
+    const id = setTimeout(() => {
+      setCountIn((n) => n - 1);
+      if (countIn === 1) setQuestionStartTime(Date.now());
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [countIn, counting, asking]);
+  const timeLeft = useCountdown(config.timeLimit || 60, isTimeAttack && !counting && !asking);
 
   // When timeLeft hits 0, navigate to results
   useEffect(() => {
     if (isTimeAttack && timeLeft === 0 && !navigatedRef.current) {
       const finalResults = pendingResultsRef.current ?? resultsRef.current;
       navigatedRef.current = true;
-      if (autoAdvanceRef.current) {
-        clearTimeout(autoAdvanceRef.current);
-        autoAdvanceRef.current = null;
-      }
+      advance.clear();
       if (finalResults.length > 0) {
         finish(finalResults);
       } else {
@@ -186,10 +179,7 @@ export default function GameScreen({ route, navigation }: Props) {
   }, [isAutocomplete, textInput, showFeedback, namePairs]);
 
   const goToNext = useCallback(() => {
-    if (autoAdvanceRef.current) {
-      clearTimeout(autoAdvanceRef.current);
-      autoAdvanceRef.current = null;
-    }
+    advance.clear();
     const newResults = pendingResultsRef.current;
     if (!newResults) return;
     pendingResultsRef.current = null;
@@ -209,7 +199,7 @@ export default function GameScreen({ route, navigation }: Props) {
       navigatedRef.current = true;
       finish(newResults);
     }
-  }, [currentIndex, questions, navigation, config, animateTransition]);
+  }, [currentIndex, questions, navigation, config, animateTransition, advance, finish]);
 
   const handleAnswer = useCallback(
     (answer: string) => {
@@ -261,19 +251,17 @@ export default function GameScreen({ route, navigation }: Props) {
         // Wait for "Got it" instead of auto-advancing
         setLearnPick(answer);
       } else if (isEliminated) {
-        autoAdvanceRef.current = setTimeout(() => {
+        advance.schedule(() => {
           if (navigatedRef.current) return;
           navigatedRef.current = true;
           // Out of lives: Results also shows the questions that were never reached
           finish(newResults, undefined, questions.slice(currentIndex + 1).map((q) => q.flag.id));
         }, feedbackDelay);
       } else {
-        autoAdvanceRef.current = setTimeout(() => {
-          goToNext();
-        }, feedbackDelay);
+        advance.schedule(goToNext, feedbackDelay);
       }
     },
-    [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, goToNext, guessLimit, questions, currentIndex],
+    [showFeedback, currentQuestion, questionStartTime, isTimeAttack, animateStreak, goToNext, guessLimit, questions, currentIndex, advance, finish],
   );
 
   // Play the answer the player already gave on Home, once the round is ready
@@ -544,7 +532,7 @@ export default function GameScreen({ route, navigation }: Props) {
               return;
             }
             // Leave the right answer on screen for a moment; a key or swipe still skips ahead
-            autoAdvanceRef.current = setTimeout(goToNext, AFTER_LEARN_MS);
+            advance.schedule(goToNext, AFTER_LEARN_MS);
           }}
         />
       )}

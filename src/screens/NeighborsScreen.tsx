@@ -204,8 +204,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
       return;
     }
 
-    fadeAnim.setValue(1);
-    Animated.timing(fadeAnim, { toValue: 0, duration: 120, useNativeDriver: NATIVE_DRIVER }).start(() => {
+    const advance = () => {
       setRoundIndex((i) => i + 1);
       setSelected(new Set());
       setSubmitted(false);
@@ -213,6 +212,12 @@ export default function NeighborsScreen({ navigation, route }: Props) {
       scrollRef.current?.scrollTo({ y: 0, animated: false });
       roundStartTime.current = Date.now();
       advancingRef.current = false;
+    };
+    // Reduce Motion: the next round just shows
+    if (reduceMotion) { fadeAnim.setValue(1); advance(); return; }
+    fadeAnim.setValue(1);
+    Animated.timing(fadeAnim, { toValue: 0, duration: 120, useNativeDriver: NATIVE_DRIVER }).start(() => {
+      advance();
       Animated.timing(fadeAnim, { toValue: 1, duration: 180, useNativeDriver: NATIVE_DRIVER }).start();
     });
   };

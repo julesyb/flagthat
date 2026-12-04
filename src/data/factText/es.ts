@@ -950,7 +950,7 @@ export const factTextEs: Record<string, FactText> = {
     fact: 'La península del Sinaí, en Egipto, está al este del canal de Suez, en Asia.',
   },
   named_after_equator: {
-    q: '¿Qué país debe su nombre a la línea del ecuador?',
+    q: '¿Qué país debe su nombre a la línea que divide la Tierra en dos hemisferios?',
     fact: 'Ecuador se llama así por la línea del ecuador, que pasa justo al norte de la capital, Quito.',
   },
   prime_meridian: {
@@ -1314,7 +1314,7 @@ export const factTextEs: Record<string, FactText> = {
     fact: 'Montenegro significa monte negro. El nombre alude a los bosques oscuros del monte Lovćen.',
   },
   costa_rica_meaning: {
-    q: '¿Qué país tiene un nombre que alude a una costa llena de riquezas?',
+    q: '¿Qué país debe su nombre a un litoral lleno de riquezas?',
     fact: 'El nombre Costa Rica alude a las riquezas de su costa. Los exploradores esperaban encontrar oro allí y encontraron muy poco.',
   },
   sierra_leone_meaning: {
@@ -1431,7 +1431,7 @@ export const factTextEs: Record<string, FactText> = {
     fact: 'La Universidad de al-Qarawiyyin, en Fez, Marruecos, la fundó en 859 una mujer, Fátima al-Fihri.',
   },
   named_after_prawns: {
-    q: '¿Qué país lleva el nombre de unos camarones?',
+    q: '¿Qué país lleva el nombre de unos crustáceos?',
     fact: 'Unos marinos portugueses encontraron un río lleno de camarones y lo llamaron Rio dos Camarões. El nombre se convirtió en Camerún.',
   },
   christiania: {

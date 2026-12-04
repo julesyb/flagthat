@@ -84,3 +84,16 @@ describe.each(Object.entries(FACT_TEXT))('fact translations [%s]', (_locale, tab
     }
   });
 });
+
+describe('fact translations [zh] punctuation', () => {
+  // Chinese uses full-width punctuation and curly quotes, and no exclamation marks.
+  it('uses “” quotes and full-width brackets and colons', () => {
+    const bad: string[] = [];
+    for (const [id, text] of Object.entries(FACT_TEXT.zh)) {
+      for (const s of [text.q, text.fact, ...(text.a ?? [])]) {
+        if (/[「」()!！:]/.test(s)) bad.push(`${id}: ${s}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});

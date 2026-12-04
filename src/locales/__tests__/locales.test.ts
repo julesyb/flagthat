@@ -49,6 +49,16 @@ describe.each(Object.entries(locales))('%s', (_name, locale) => {
   });
 });
 
+describe('zh', () => {
+  const strings = flatten(zh as unknown as Tree);
+
+  // Chinese takes full-width （）： and no exclamation mark of either width.
+  it('uses full-width punctuation and no exclamation marks', () => {
+    const bad = Object.entries(strings).filter(([, v]) => /[！()「」]|:(?!\/\/)/.test(v.replace(/\{\w+\}/g, '')));
+    expect(bad).toEqual([]);
+  });
+});
+
 describe('en', () => {
   it('has no em dashes, emoji, exclamation marks or shouting', () => {
     const bad = Object.entries(english).filter(([, v]) =>

@@ -4,7 +4,7 @@
     "details": [
       {
         "appIDs": ["3F3D6DY5HC.com.flagsareus.app"],
-        "paths": ["/c/*", "/r/*", "/d/*"]
+        "paths": ["/c/*", "/r/*", "/d/*", "/l/*"]
       }
     ]
   }

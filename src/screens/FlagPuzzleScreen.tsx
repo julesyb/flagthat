@@ -16,7 +16,7 @@ import { getAllFlags } from '../data';
 import { RootStackParamList } from '../types/navigation';
 import { ChevronRightIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
-import { useGameExit } from '../hooks/useGameExit';
+import { useGameExit, useAdvanceTimer } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import { t } from '../utils/i18n';
@@ -106,7 +106,6 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (revealIntervalRef.current) clearInterval(revealIntervalRef.current);
-      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
       if (revealDelayRef.current) clearTimeout(revealDelayRef.current);
     };
   }, []);
@@ -126,6 +125,8 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
     revealDelayRef.current = setTimeout(() => {
       revealDelayRef.current = null;
       revealIntervalRef.current = setInterval(() => {
+        // Held under "End this round?"
+        if (isAsking()) return;
         setRevealedCount((prev) => {
           const next = Math.min(prev + tilesPerStep, TOTAL_TILES);
           if (next >= TOTAL_TILES && revealIntervalRef.current) {
@@ -138,6 +139,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
 
     setTimeRemaining(timeLimit);
     timerRef.current = setInterval(() => {
+      if (isAsking()) return;
       setTimeRemaining((prev) => {
         if (prev <= 1) {
           if (timerRef.current) clearInterval(timerRef.current);
@@ -176,28 +178,26 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   }, [textInput, nameChoices]);
 
   const pendingResultsRef = useRef<GameResult[] | null>(null);
-  const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigatedRef = useRef(false);
 
   // One way out: finishing, the X, Esc and system back all go through here
-  const { exit, finish } = useGameExit({
+  const { exit, finish, asking, isAsking } = useGameExit({
     navigation, config, challenge, playerName,
     getResults: () => pendingResultsRef.current ?? results,
     questionTotal: questions.length,
     onLeave: () => {
       navigatedRef.current = true;
-      if (autoAdvanceRef.current) clearTimeout(autoAdvanceRef.current);
+      advance.clear();
       if (timerRef.current) clearInterval(timerRef.current);
       if (revealIntervalRef.current) clearInterval(revealIntervalRef.current);
       if (revealDelayRef.current) clearTimeout(revealDelayRef.current);
     },
   });
+  // The pause after an answer holds while "End this round?" is up
+  const advance = useAdvanceTimer(asking);
 
   const goToNext = useCallback(() => {
-    if (autoAdvanceRef.current) {
-      clearTimeout(autoAdvanceRef.current);
-      autoAdvanceRef.current = null;
-    }
+    advance.clear();
     const newResults = pendingResultsRef.current;
     if (!newResults) return;
     pendingResultsRef.current = null;
@@ -220,7 +220,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
       navigatedRef.current = true;
       finish(newResults);
     }
-  }, [currentIndex, questions, finish, animateTransition]);
+  }, [currentIndex, questions, finish, animateTransition, advance]);
 
   const handleAnswer = useCallback(
     (answer: string) => {
@@ -258,11 +258,9 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
       const newResults = [...results, result];
       pendingResultsRef.current = newResults;
 
-      autoAdvanceRef.current = setTimeout(() => {
-        goToNext();
-      }, correct ? 600 : 2000);
+      advance.schedule(goToNext, correct ? 600 : 2000);
     },
-    [showFeedback, currentQuestion, questionStartTime, results, animateStreak, goToNext],
+    [showFeedback, currentQuestion, questionStartTime, results, animateStreak, goToNext, advance],
   );
 
   handleAnswerRef.current = handleAnswer;

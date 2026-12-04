@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, buildButtons } from '../utils/theme';
+import { confirmAction, showNotice } from '../utils/confirm';
 import { forgetLivePlayer } from '../utils/liveStats';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId, getSkillLevel, saveSkillLevel, SkillLevel, SKILL_LEVELS, SKILL_TAG_KEYS } from '../utils/storage';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
@@ -33,6 +34,8 @@ export default function SettingsScreen() {
   const tabSwipe = useTabGestures('Settings');
   const { colors, themeMode, setThemeMode } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  // React Native Web paints the 'on' knob teal unless told otherwise
+  const webSwitchColors: Record<string, string> = Platform.OS === 'web' ? { activeThumbColor: colors.white } : {};
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [langOpen, setLangOpen] = useState(false);
   const [skillLevel, setSkillLevel] = useState<SkillLevel | null>(null);
@@ -49,10 +52,18 @@ export default function SettingsScreen() {
     await saveSkillLevel(level);
   };
 
+  /**
+   * Save only what changed, on top of what is stored now: the screen's copy can be
+   * stale (the theme is saved by ThemeContext), and writing it back would undo that.
+   */
+  const saveChanges = async (changes: Partial<AppSettings>) => {
+    setSettings((prev) => ({ ...prev, ...changes }));
+    const stored = await getSettings();
+    await saveSettings({ ...stored, ...changes });
+  };
+
   const updateSetting = async <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
-    const updated = { ...settings, [key]: value };
-    setSettings(updated);
-    await saveSettings(updated);
+    await saveChanges({ [key]: value } as Partial<AppSettings>);
 
     if (key === 'soundEnabled') setSoundsEnabled(value as boolean);
     if (key === 'hapticsEnabled') setHapticsEnabled(value as boolean);
@@ -66,9 +77,7 @@ export default function SettingsScreen() {
       settings.reminderHour,
       settings.reminderMinute,
     );
-    const updated = { ...settings, dailyReminderEnabled: result };
-    setSettings(updated);
-    await saveSettings(updated);
+    await saveChanges({ dailyReminderEnabled: result });
 
     if (enabled && !result && Platform.OS !== 'web') {
       Alert.alert(
@@ -97,9 +106,7 @@ export default function SettingsScreen() {
       (ti) => ti.h === settings.reminderHour && ti.m === settings.reminderMinute,
     );
     const next = times[(currentIdx + 1) % times.length];
-    const updated = { ...settings, reminderHour: next.h, reminderMinute: next.m };
-    setSettings(updated);
-    await saveSettings(updated);
+    await saveChanges({ reminderHour: next.h, reminderMinute: next.m });
 
     if (settings.dailyReminderEnabled) {
       await toggleDailyReminder(true, next.h, next.m);
@@ -120,9 +127,7 @@ export default function SettingsScreen() {
 
   const selectLanguage = async (code: LocaleCode) => {
     setLocale(code);
-    const updated = { ...settings, locale: code };
-    setSettings(updated);
-    await saveSettings(updated);
+    await saveChanges({ locale: code });
     setLangOpen(false);
     if (settings.dailyReminderEnabled) {
       syncNotificationSchedule();
@@ -132,31 +137,26 @@ export default function SettingsScreen() {
   const currentLocaleName = SUPPORTED_LOCALES.find((l) => l.code === getLocale())?.name ?? 'English';
 
   // Reset also takes this player out of saved live games on the server
+  // Offline: local data still goes, and the next Reset asks the server again
   const resetEverything = async () => {
-    try { await forgetLivePlayer(await getPlayerId()); } catch { /* offline: local data still goes */ }
+    let serverDone = true;
+    try { await forgetLivePlayer(await getPlayerId()); } catch { serverDone = false; }
     await resetStats();
+    if (!serverDone) showNotice(t('settings.resetOfflineTitle'), t('settings.resetOfflineMsg'));
   };
 
   const handleReset = async () => {
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm(t('settings.resetConfirmWeb'));
-      if (confirmed) {
-        await resetEverything();
-      }
-    } else {
-      Alert.alert(
-        t('settings.resetConfirmTitle'),
-        t('settings.resetConfirmMsg'),
-        [
-          { text: t('common.cancel'), style: 'cancel' },
-          {
-            text: t('settings.reset'),
-            style: 'destructive',
-            onPress: async () => { await resetEverything(); },
-          },
-        ],
-      );
-    }
+    const confirmed = await confirmAction({
+      title: t('settings.resetConfirmTitle'),
+      message: t('settings.resetConfirmMsg'),
+      confirmLabel: t('settings.reset'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    });
+    if (!confirmed) return;
+    await resetEverything();
+    // The skill level is gone too: show the screen as it is now
+    setSkillLevel(await getSkillLevel());
   };
 
   return (
@@ -167,7 +167,7 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenContainer>
-        <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
+        <PageHeader title={t('settings.title')} />
         {/* Appearance */}
         <Text style={styles.sectionTitle}>{t('settings.appearance')}</Text>
 
@@ -460,8 +460,6 @@ export default function SettingsScreen() {
   );
 }
 
-// React Native Web paints the 'on' knob teal unless told otherwise
-const webSwitchColors: Record<string, string> = Platform.OS === 'web' ? { activeThumbColor: '#FFFFFF' } : {};
 
 const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);

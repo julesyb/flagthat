@@ -109,6 +109,9 @@ export function factQuestion(q: LiveQuestion): GeoQuizQuestion | undefined {
   return round[q.factIndex];
 }
 
+/** Israel and Palestine both claim Jerusalem (kept in step with generatedQuestions.ts). */
+const CONTESTED_CAPITALS: Record<string, string> = { il: 'ps', ps: 'il' };
+
 /** The host deals a round: flags, capitals or GeoFacts, by the game picked. */
 export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, count = LIVE_ROUND_SIZE): LiveQuestion[] {
   if (config.mode === 'neighbors') return dealNeighbors(count, config.category);
@@ -126,8 +129,13 @@ export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, cou
   if (config.mode === 'capitalconnection') {
     // The same flags, answered with capitals; skip any with a country that has none
     const capitalOf = (name: string) => countryCapitals[getFlagByName(name)?.id ?? ''];
+    // Both claim Jerusalem: neither is offered as a wrong answer to the other
+    const contested = (q: { flag: { id: string }; options: string[] }) => {
+      const rival = CONTESTED_CAPITALS[q.flag.id];
+      return !!rival && q.options.some((o) => getFlagByName(o)?.id === rival);
+    };
     return flagRound
-      .filter((q) => q.options.every((o) => !!capitalOf(o)))
+      .filter((q) => q.options.every((o) => !!capitalOf(o)) && !contested(q))
       .slice(0, count)
       .map((q) => ({ kind: 'capital' as const, flagId: q.flag.id, options: q.options.map(capitalOf), answer: capitalOf(q.flag.name) }));
   }
@@ -317,4 +325,52 @@ export function standings(
   // Equal points share a place
   list.forEach((r, i) => { r.rank = i > 0 && list[i - 1].points === r.points ? list[i - 1].rank : i + 1; });
   return list;
+}
+
+/*
+ * Who a room listens to. Broadcasts on a public Realtime channel can come from
+ * anyone who knows the PIN, so these checks only keep honest phones in step
+ * and stop casual tampering: real sender auth needs private channels.
+ */
+
+/**
+ * A round or an early end counts only from the room's host, as presence shows it.
+ * Older builds send no `from`; their messages are taken as they always were.
+ */
+export function isHostSender(from: unknown, players: LivePlayer[]): boolean {
+  if (from === undefined) return true;
+  return typeof from === 'string' && players.some((p) => p.id === from && p.host);
+}
+
+/** An answer counts only from the player it names, for a flag in the round, and only the first one. */
+export function acceptAnswer(
+  a: { playerId?: unknown; index?: unknown; choice?: unknown; ms?: unknown },
+  from: unknown,
+  answers: LiveAnswer[],
+  questionCount: number,
+): a is LiveAnswer {
+  // (older builds send no `from`)
+  if (typeof a.playerId !== 'string' || (from !== undefined && a.playerId !== from)) return false;
+  if (typeof a.index !== 'number' || !Number.isInteger(a.index) || a.index < 0 || a.index >= questionCount) return false;
+  if (typeof a.choice !== 'string' || typeof a.ms !== 'number' || !Number.isFinite(a.ms) || a.ms < 0) return false;
+  return !answers.some((x) => x.playerId === a.playerId && x.index === a.index);
+}
+
+/** How many players in the room now have answered this flag (answers from players who left don't count). */
+export function answeredByPresent(answers: LiveAnswer[], index: number, players: LivePlayer[]): number {
+  const present = new Set(players.map((p) => p.id));
+  return new Set(answers.filter((a) => a.index === index && present.has(a.playerId)).map((a) => a.playerId)).size;
+}
+
+/**
+ * Who the final standings cover: everyone in the room now, plus anyone seen
+ * during the round who answered and then left, so leaving at the last reveal
+ * doesn't wipe a player from the results.
+ */
+export function roundRoster(present: LivePlayer[], seen: LivePlayer[], answers: LiveAnswer[]): LivePlayer[] {
+  const ids = new Set(present.map((p) => p.id));
+  const answered = new Set(answers.map((a) => a.playerId));
+  const gone = seen.filter((p) => !ids.has(p.id) && answered.has(p.id));
+  const goneIds = new Set<string>();
+  return [...present, ...gone.filter((p) => (goneIds.has(p.id) ? false : (goneIds.add(p.id), true)))];
 }

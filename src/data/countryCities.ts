@@ -20,7 +20,7 @@ export const countryCities: Record<string, string[]> = {
   mz: ['Beira', 'Nampula', 'Chimoio'],
   ng: ['Lagos', 'Kano', 'Ibadan', 'Port Harcourt'],
   sn: ['Saint-Louis', 'Thiès', 'Kaolack'],
-  za: ['Johannesburg', 'Durban', 'Port Elizabeth'],
+  za: ['Johannesburg', 'Durban', 'Gqeberha'],
   sd: ['Omdurman', 'Port Sudan', 'Kassala'],
   tz: ['Dar es Salaam', 'Mwanza', 'Arusha', 'Zanzibar City'],
   tn: ['Sfax', 'Sousse', 'Kairouan'],

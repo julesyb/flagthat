@@ -1,9 +1,11 @@
 import { countryNeighbors } from '../../data/countryNeighbors';
+import { countryCapitals } from '../../data/countryCapitals';
 import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
+  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer,
 } from '../live';
 
 describe('PINs', () => {
@@ -201,5 +203,62 @@ describe('timed race with friends', () => {
     expect(rows[1].avgRightMs).toBe(2000);
     expect(rows[2].answered).toBe(3);
     expect(rows[2].avgWrongMs).toBe(450);
+  });
+});
+
+describe('who the room listens to', () => {
+  const host: LivePlayer = { id: 'h.1', name: 'Host', host: true };
+  const guest: LivePlayer = { id: 'g.1', name: 'Guest', host: false };
+  const room = [host, guest];
+
+  it('takes rounds and early ends only from the host', () => {
+    expect(isHostSender('h.1', room)).toBe(true);
+    expect(isHostSender('g.1', room)).toBe(false);
+    expect(isHostSender('x.1', room)).toBe(false);
+    // Older builds send no sender: taken as before
+    expect(isHostSender(undefined, room)).toBe(true);
+    expect(isHostSender(null, room)).toBe(false);
+  });
+
+  it('takes an answer only from the player it names, once, for a flag in the round', () => {
+    const a = { playerId: 'g.1', index: 2, choice: 'France', ms: 1200 };
+    expect(acceptAnswer(a, 'g.1', [], 10)).toBe(true);
+    expect(acceptAnswer(a, 'h.1', [], 10)).toBe(false);
+    expect(acceptAnswer(a, undefined, [], 10)).toBe(true);
+    expect(acceptAnswer(a, 'g.1', [{ ...a, choice: 'Chad' }], 10)).toBe(false);
+    expect(acceptAnswer({ ...a, index: 10 }, 'g.1', [], 10)).toBe(false);
+    expect(acceptAnswer({ ...a, index: -1 }, 'g.1', [], 10)).toBe(false);
+    expect(acceptAnswer({ ...a, ms: Number.NaN }, 'g.1', [], 10)).toBe(false);
+    expect(acceptAnswer({ ...a, choice: 3 }, 'g.1', [], 10)).toBe(false);
+  });
+
+  it('counts answers only from players still in the room', () => {
+    const answers: LiveAnswer[] = [
+      { playerId: 'h.1', index: 0, choice: 'a', ms: 1 },
+      { playerId: 'gone.1', index: 0, choice: 'a', ms: 1 },
+      { playerId: 'h.1', index: 1, choice: 'a', ms: 1 },
+    ];
+    expect(answeredByPresent(answers, 0, room)).toBe(1);
+  });
+
+  it('keeps a player who answered and then left in the final standings', () => {
+    const gone: LivePlayer = { id: 'gone.1', name: 'Gone', host: false };
+    const quiet: LivePlayer = { id: 'quiet.1', name: 'Quiet', host: false };
+    const answers: LiveAnswer[] = [{ playerId: 'gone.1', index: 0, choice: 'a', ms: 1 }];
+    const roster = roundRoster(room, [host, guest, gone, quiet, gone], answers);
+    expect(roster.map((p) => p.id)).toEqual(['h.1', 'g.1', 'gone.1']);
+  });
+});
+
+describe('live capitals rounds', () => {
+  it('never offer Israel or Palestine as the wrong answer to the other', () => {
+    for (let i = 0; i < 40; i++) {
+      for (const q of dealLiveRound({ mode: 'capitalconnection', category: 'asia' }, 20)) {
+        const id = q.flagId;
+        if (id !== 'il' && id !== 'ps') continue;
+        const rival = id === 'il' ? 'ps' : 'il';
+        expect(q.options).not.toContain(countryCapitals[rival]);
+      }
+    }
   });
 });

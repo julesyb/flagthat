@@ -17,7 +17,7 @@ import { RootStackParamList } from '../types/navigation';
 import { getAllFlags } from '../data';
 import FlagImage from '../components/FlagImage';
 import { getMissedFlagIds, getFlagStats, FlagStats } from '../utils/storage';
-import { t } from '../utils/i18n';
+import { t, getLocale } from '../utils/i18n';
 import { flagName } from '../data/countryNames';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
@@ -93,7 +93,9 @@ export default function BrowseScreen({ navigation, route }: Props) {
       if (selectedFilter !== 'All') {
         flags = flags.filter((f) => f.region === selectedFilter);
       }
-      flags = flags.sort((a, b) => a.name.localeCompare(b.name));
+      // In the order of the names shown, the way the player's language sorts them
+      const locale = getLocale();
+      flags = flags.sort((a, b) => flagName(a).localeCompare(flagName(b), locale));
     }
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();

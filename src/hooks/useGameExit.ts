@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePreventRemove } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
@@ -31,15 +31,24 @@ interface Options {
  *   challenges out of the whole round (so they can't be previewed and replayed).
  * Running out of lives scores practice the same way: out of the questions answered.
  * Finishing normally goes through `finish`, which never asks.
+ *
+ * While "End this round?" is up (`asking`), the game must hold still: on native
+ * the dialog doesn't block, so screens pause their clocks and auto-advances on
+ * it. `finish` and leaving run once; any later call does nothing.
  */
 export function useGameExit({ navigation, config, challenge, playerName, getResults, questionTotal, onLeave }: Options) {
   const allowRef = useRef(false);
   const askingRef = useRef(false);
+  const [asking, setAsking] = useState(false);
+  // Set once the round has been finished or left: nothing runs twice
+  const doneRef = useRef(false);
   const scoredOnLeave = config.mode === 'daily' || !!challenge;
 
   // notReached: the questions left when the lives ran out, so Results can show what they were
   // Out of lives in practice: score what was answered (56 of 59), the rest is shown but not counted
   const finish = useCallback((results: GameResult[], total: number | undefined = questionTotal, notReached?: string[]) => {
+    if (doneRef.current) return;
+    doneRef.current = true;
     allowRef.current = true;
     onLeave?.();
     const scoredTotal = notReached && notReached.length > 0 && !scoredOnLeave ? results.length : total;
@@ -50,6 +59,8 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
   }, [navigation, config, challenge, playerName, questionTotal, onLeave, scoredOnLeave]);
 
   const leaveNow = useCallback(() => {
+    if (doneRef.current) return;
+    doneRef.current = true;
     allowRef.current = true;
     onLeave?.();
     // A game opened straight from a link has nothing behind it
@@ -59,8 +70,9 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
 
   // Leaving with answers ends the round: what was played is saved and scored
   const askToLeave = useCallback(async () => {
-    if (askingRef.current) return;
+    if (askingRef.current || doneRef.current) return;
     askingRef.current = true;
+    setAsking(true);
     const ok = await confirmAction({
       title: t('game.endTitle'),
       message: scoredOnLeave ? t('game.leaveScored') : t('game.endSaved'),
@@ -68,7 +80,9 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
       cancelLabel: t('common.cancel'),
     });
     askingRef.current = false;
-    if (!ok) return;
+    setAsking(false);
+    // The round may have ended on its own while the dialog was up
+    if (!ok || doneRef.current) return;
     const results = getResults();
     finish(results, scoredOnLeave ? questionTotal : results.length);
   }, [scoredOnLeave, getResults, finish, questionTotal]);
@@ -90,5 +104,55 @@ export function useGameExit({ navigation, config, challenge, playerName, getResu
     askToLeave();
   }, [getResults, leaveNow, askToLeave]);
 
-  return { exit, finish };
+  /** Whether "End this round?" is showing, read inside timers. */
+  const isAsking = useCallback(() => askingRef.current, []);
+
+  return { exit, finish, asking, isAsking };
+}
+
+/**
+ * One pending auto-advance (next question, out of lives) that holds while
+ * `paused` is set, such as under "End this round?", and runs once it lifts.
+ * Scheduling again replaces what was pending; `clear` drops it.
+ */
+export function useAdvanceTimer(paused: boolean) {
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingRef = useRef<{ fn: () => void; ms: number } | null>(null);
+  const pausedRef = useRef(paused);
+
+  const stopTimer = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
+  };
+
+  const run = useCallback(() => {
+    const pending = pendingRef.current;
+    if (!pending || timerRef.current) return;
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      pendingRef.current = null;
+      pending.fn();
+    }, pending.ms);
+  }, []);
+
+  const clear = useCallback(() => {
+    stopTimer();
+    pendingRef.current = null;
+  }, []);
+
+  const schedule = useCallback((fn: () => void, ms: number) => {
+    clear();
+    pendingRef.current = { fn, ms };
+    if (!pausedRef.current) run();
+  }, [clear, run]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) stopTimer();
+    else run();
+  }, [paused, run]);
+
+  useEffect(() => clear, [clear]);
+
+  return useMemo(() => ({ schedule, clear }), [schedule, clear]);
 }

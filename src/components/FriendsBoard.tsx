@@ -24,7 +24,11 @@ export default function FriendsBoard() {
   useFocusEffect(useCallback(() => {
     let alive = true;
     (async () => {
-      if (!(await hasPlayedLive())) return;
+      if (!(await hasPlayedLive())) {
+        // After Reset data, the old board goes too
+        if (alive) { setSummary(null); setRows([]); }
+        return;
+      }
       const id = await getPlayerId();
       const [s, b] = await Promise.all([fetchLiveSummary(id), fetchFriendsBoard(id)]);
       if (!alive) return;
@@ -74,7 +78,7 @@ export default function FriendsBoard() {
         const ahead = r.myWins > r.theirWins;
         return (
           <View
-            key={r.playerId}
+            key={r.key}
             style={styles.row}
             accessible
             accessibilityLabel={t('friends.rowA11y', {
