@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
@@ -93,9 +93,54 @@ export default function AtlasScreen({ navigation, route }: Props) {
     return out;
   }, [region, standings]);
 
+  // A row of the picked group; together the rows read as one card
+  const rows = listed ? groups[listed] : [];
+  const renderRow = ({ item: f, index: i }: { item: FlagItem; index: number }) => (
+    <ScreenContainer>
+      <PressableScale
+        style={[
+          styles.listRow,
+          i === 0 ? styles.listFirst : styles.listRowLine,
+          i === rows.length - 1 && styles.listLast,
+        ]}
+        onPress={() => openCountry(f.id)}
+        accessibilityRole="button"
+        accessibilityLabel={labelFor(f.id)}
+        accessibilityHint={t('country.openHint')}
+      >
+        <View style={styles.listFlag}>
+          <FlagImage countryCode={f.id} size="small" fill />
+        </View>
+        <Text style={styles.listName} numberOfLines={1}>{flagName(f)}</Text>
+        {/* Learning rows say how far along; Known and Not yet say it in the heading chip */}
+        {listed === 'learning' && <Text style={styles.listMeta}>{standingText(f.id)}</Text>}
+        <ChevronRightIcon size={16} color={colors.textTertiary} />
+      </PressableScale>
+    </ScreenContainer>
+  );
+
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      {/* One windowed list: the map and legend on top, then the countries of the
+          picked group. A group can hold all 197, and drawing every row with its
+          flag at once locked the screen on a phone */}
+      <FlatList
+        data={rows}
+        keyExtractor={(f) => f.id}
+        renderItem={renderRow}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
+        windowSize={5}
+        ListEmptyComponent={listed ? (
+          <ScreenContainer>
+            <View style={[styles.list, styles.listGap]}>
+              <Text style={[styles.hint, styles.emptyHint]}>{t('atlas.noneYet')}</Text>
+            </View>
+          </ScreenContainer>
+        ) : undefined}
+        ListHeaderComponent={
         <ScreenContainer>
           <BackBar />
           <View style={styles.body}>
@@ -165,34 +210,10 @@ export default function AtlasScreen({ navigation, route }: Props) {
             </View>
           )}
 
-          {/* The countries in the picked legend group; a row opens that country */}
-          {listed && (
-            <View style={styles.list}>
-              {groups[listed].length === 0 ? (
-                <Text style={styles.hint}>{t('atlas.noneYet')}</Text>
-              ) : groups[listed].map((f, i) => (
-                <PressableScale
-                  key={f.id}
-                  style={[styles.listRow, i > 0 && styles.listRowLine]}
-                  onPress={() => openCountry(f.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={labelFor(f.id)}
-                  accessibilityHint={t('country.openHint')}
-                >
-                  <View style={styles.listFlag}>
-                    <FlagImage countryCode={f.id} size="small" fill />
-                  </View>
-                  <Text style={styles.listName} numberOfLines={1}>{flagName(f)}</Text>
-                  {/* Learning rows say how far along; Known and Not yet say it in the heading chip */}
-                  {listed === 'learning' && <Text style={styles.listMeta}>{standingText(f.id)}</Text>}
-                  <ChevronRightIcon size={16} color={colors.textTertiary} />
-                </PressableScale>
-              ))}
-            </View>
-          )}
           </View>
         </ScreenContainer>
-      </ScrollView>
+        }
+      />
       <BottomNav activeTab="Stats" onNavigate={onNavigate} />
     </SafeAreaView>
   );
@@ -216,7 +237,30 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: borderRadius.lg,
       overflow: 'hidden',
     },
-    listRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 52, paddingHorizontal: spacing.md },
+    listGap: { marginTop: spacing.lg },
+    emptyHint: { padding: spacing.md },
+    listRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      minHeight: 52,
+      paddingHorizontal: spacing.md,
+      backgroundColor: colors.surface,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderColor: colors.line,
+    },
+    listFirst: {
+      marginTop: spacing.lg,
+      borderTopWidth: 1,
+      borderTopLeftRadius: borderRadius.lg,
+      borderTopRightRadius: borderRadius.lg,
+    },
+    listLast: {
+      borderBottomWidth: 1,
+      borderBottomLeftRadius: borderRadius.lg,
+      borderBottomRightRadius: borderRadius.lg,
+    },
     listRowLine: { borderTopWidth: 1, borderTopColor: colors.line },
     listFlag: { width: 36, aspectRatio: 3 / 2 },
     listName: { ...typography.body, color: colors.text, flex: 1 },

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, StyleSheet, PanResponder, Platform, GestureResponderEvent } from 'react-native';
 import ZoomControls from './ZoomControls';
 import Svg, { Path, Circle, G, Rect } from 'react-native-svg';
@@ -61,6 +61,33 @@ function regionView(region: BaselineRegionId | 'all'): Box {
  * follows the theme.
  */
 type Touch = { pageX: number; pageY: number };
+
+/**
+ * One country. Kept apart and memoised so a drag or pinch, which only moves
+ * the view, redraws none of them: on a phone, redrawing every outline on each
+ * finger move backed up the JS thread until taps stopped landing.
+ */
+const CountryShape = memo(function CountryShape({ id, d, fill, stroke, strokeWidth, label, onPick }: {
+  id: string;
+  d: string;
+  fill: string;
+  stroke: string;
+  /** Only the picked country sets its own; the rest take the group's. */
+  strokeWidth?: number;
+  label?: string;
+  onPick?: (id: string) => void;
+}) {
+  return (
+    <Path
+      d={d}
+      fill={fill}
+      stroke={stroke}
+      strokeWidth={strokeWidth}
+      onPress={onPick ? () => onPick(id) : undefined}
+      accessibilityLabel={label}
+    />
+  );
+});
 const spread = (t: Touch[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
 
 export default function AtlasMap({ standings, region, selected = null, onSelect, labelFor, preview = false }: Props) {
@@ -82,13 +109,27 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
   // Latest values for the gesture handlers, which are made once
   const live = useRef({ zoom, center, base, unitsPerPx });
   live.current = { zoom, center, base, unitsPerPx };
-  const moveTo = (z: number, cx: number, cy: number) => {
-    const b = live.current.base;
-    const nz = Math.min(MAX_ZOOM, Math.max(1, z));
-    const v = zoomedView(b, nz, cx, cy);
+  // Finger moves come faster than frames: keep the latest and draw once a frame
+  const pending = useRef<{ z: number; cx: number; cy: number } | null>(null);
+  const frame = useRef<number | null>(null);
+  const apply = () => {
+    frame.current = null;
+    const next = pending.current;
+    pending.current = null;
+    if (!next) return;
+    const nz = Math.min(MAX_ZOOM, Math.max(1, next.z));
+    const v = zoomedView(live.current.base, nz, next.cx, next.cy);
+    const c = { x: v.x + v.w / 2, y: v.y + v.h / 2 };
+    // The handlers read this before the next render lands
+    live.current = { ...live.current, zoom: nz, center: c };
     setZoom(nz);
-    setCenter({ x: v.x + v.w / 2, y: v.y + v.h / 2 });
+    setCenter(c);
   };
+  const moveTo = (z: number, cx: number, cy: number) => {
+    pending.current = { z, cx, cy };
+    if (frame.current === null) frame.current = requestAnimationFrame(apply);
+  };
+  useEffect(() => () => { if (frame.current !== null) cancelAnimationFrame(frame.current); }, []);
   const zoomBy = (factor: number) => moveTo(live.current.zoom * factor, live.current.center.x, live.current.center.y);
 
   // Drag to move, pinch to zoom. Taps still reach the countries: a gesture only
@@ -96,7 +137,10 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
   const start = useRef({ zoom: 1, center: { x: 0, y: 0 }, dist: 0 });
   // A drag or pinch ends with the finger lifting over a country: that's not a tap
   const dragged = useRef(false);
-  const pick = (id: string | null) => { if (!dragged.current) onSelect?.(id); };
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  // Stable, so the memoised countries don't redraw when the screen does
+  const pick = useCallback((id: string | null) => { if (!dragged.current) onSelectRef.current?.(id); }, []);
   const pan = useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_e, g) => g.numberActiveTouches >= 2 || Math.abs(g.dx) + Math.abs(g.dy) > 6,
     onPanResponderGrant: (e: GestureResponderEvent) => {
@@ -178,16 +222,18 @@ export default function AtlasMap({ standings, region, selected = null, onSelect,
         {onSelect && (
           <Rect x={view.x} y={view.y} width={view.w} height={view.h} fill="transparent" onPress={() => pick(null)} />
         )}
-        <G>
+        {/* The hairline is set once on the group, so zooming changes one prop, not every country */}
+        <G strokeWidth={stroke}>
           {ids.map((id) => (
-            <Path
+            <CountryShape
               key={id}
+              id={id}
               d={COUNTRY_SHAPES[id]}
               fill={fill(id)}
               stroke={id === selected ? colors.text : ground}
-              strokeWidth={id === selected ? stroke * 2.5 : stroke}
-              onPress={onSelect ? () => pick(id) : undefined}
-              accessibilityLabel={labelFor?.(id)}
+              strokeWidth={id === selected ? stroke * 2.5 : undefined}
+              label={labelFor?.(id)}
+              onPick={onSelect ? pick : undefined}
             />
           ))}
           {Object.entries(COUNTRY_DOTS).map(([id, [x, y]]) => (
