@@ -50,7 +50,7 @@ export default function ProgressSegments({ total, current, answered, flush = fal
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', gap: 3, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
+    row: { flexDirection: 'row', gap: spacing.xxs, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
     flush: { paddingHorizontal: 0, paddingTop: 0, marginHorizontal: 0, marginTop: 0 },
     seg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.track },
     ok: { backgroundColor: colors.success },
