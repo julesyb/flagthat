@@ -7,7 +7,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { RootStackParamList } from '../types/navigation';
-import { decodeChallenge, buildChallengeQuestions, getScreenForMode, challengeLength, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse, serverCodeOf, DecodeResult } from '../utils/challengeCode';
+import { decodeChallenge, challengeTimeLabel, buildChallengeQuestions, getScreenForMode, challengeLength, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse, serverCodeOf, DecodeResult } from '../utils/challengeCode';
 import { fetchServerChallenge, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import { hapticTap, hapticWrong, hapticCorrect } from '../utils/feedback';
@@ -287,6 +287,10 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
               <View style={styles.opponentHero}>
                 <Text style={styles.opponentName}>{preview.hostName}</Text>
                 <Text style={styles.opponentScore}>{hostScore}/{challengeLength(preview)}</Text>
+                {/* The time to beat on a tie; none kept on rounds from before times were */}
+                {preview.hostResults.some((r) => r.timeMs > 0) && (
+                  <Text style={styles.opponentTime}>{challengeTimeLabel(preview.hostResults, preview.mode)}</Text>
+                )}
               </View>
 
               {/* Divider with "vs" */}
@@ -497,6 +501,11 @@ const createStyles = (colors: ThemeColors) => {
     fontSize: fontSize.hero,
     color: colors.ink,
     lineHeight: Math.round(fontSize.hero * 1.1),
+  },
+  opponentTime: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: spacing.xs,
   },
   // ── VS divider
   vsDivider: {

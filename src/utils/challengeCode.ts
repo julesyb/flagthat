@@ -456,6 +456,17 @@ export function generateShortCode(data: ChallengeData): string {
 }
 
 /**
+ * A played round's time as challenges show it: Name them all the whole round
+ * ("16.8s total"), other games a pace per answer ("5.6s avg").
+ */
+export function challengeTimeLabel(results: { timeMs: number }[], mode?: GameMode): string {
+  const totalMs = results.reduce((s, r) => s + r.timeMs, 0);
+  if (mode === 'list') return t('challenge.shareCardTotal', { time: formatTime(totalMs) });
+  const avg = results.length > 0 ? Math.round(totalMs / results.length / 100) / 10 : 0;
+  return t('challenge.shareCardAvg', { time: avg });
+}
+
+/**
  * Generate a Wordle-style challenge share card.
  * Shows a visual grid of results with speed indicators,
  * the host's score, and a deep link to play.
@@ -482,14 +493,8 @@ export function generateChallengeShareCard(
   }
   const gridStr = rows.join('\n');
 
-  const avgTime = results.length > 0
-    ? Math.round(results.reduce((s, r) => s + r.timeMs, 0) / results.length / 100) / 10
-    : 0;
-
   const header = t('challenge.shareCardHeader', { correct, total });
-  const avg = mode === 'list'
-    ? t('challenge.shareCardTotal', { time: formatTime(results.reduce((s, r) => s + r.timeMs, 0)) })
-    : t('challenge.shareCardAvg', { time: avgTime });
+  const avg = challengeTimeLabel(results, mode);
   const cta = t('challenge.shareCardCta', { name: hostName });
 
   return `${header}\n${avg}\n\n${gridStr}\n\n${cta}\n${challengeUrl}`;
