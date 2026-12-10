@@ -8,6 +8,7 @@ import { RootStackParamList } from '../types/navigation';
 import { t } from '../utils/i18n';
 import { APP_URL, SERVER_NAME_MAX } from '../utils/config';
 import { getChallengeName, saveChallengeName, getPlayerId } from '../utils/storage';
+import { checkName } from '../utils/nameFilter';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
 import { confirmAction } from '../utils/confirm';
@@ -61,11 +62,19 @@ export default function LiveScreen({ navigation, route }: Props) {
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [nameDone, setNameDone] = useState(false);
+  // A blocked name gets one red line under the box and never reaches the room
+  const [nameBlocked, setNameBlocked] = useState(false);
   useEffect(() => {
     // The device id plus one for this screen, so two tabs (or two phones sharing
     // storage) are two players in the room. Saved stats use the device id alone.
     getPlayerId().then((id) => setPlayerId(`${id}.${Math.random().toString(36).slice(2, 8)}`)).catch(() => {});
-    getChallengeName().then((n) => { if (n.trim()) { setName(n.trim()); setNameDone(true); } }).catch(() => {});
+    // A saved name joins straight away, unless it is blocked: then it waits in the box
+    getChallengeName().then((n) => {
+      const saved = checkName(n, SERVER_NAME_MAX);
+      if (!saved.name) return;
+      setName(saved.name);
+      if (saved.blocked) setNameBlocked(true); else setNameDone(true);
+    }).catch(() => {});
   }, []);
   // In the room from the start; the name follows once typed
   const me: LivePlayer | null = playerId ? { id: playerId, name: nameDone ? name : '', host: isHost } : null;
@@ -201,8 +210,9 @@ export default function LiveScreen({ navigation, route }: Props) {
   const [nameFocused, setNameFocused] = useState(false);
 
   const saveName = () => {
-    const n = name.trim().slice(0, SERVER_NAME_MAX);
+    const { name: n, blocked } = checkName(name, SERVER_NAME_MAX);
     if (!n) return;
+    if (blocked) { setNameBlocked(true); return; }
     setName(n);
     saveChallengeName(n);
     setNameDone(true);
@@ -246,7 +256,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           onFocus={() => setNameFocused(true)}
           onBlur={() => setNameFocused(false)}
           value={name}
-          onChangeText={setName}
+          onChangeText={(text) => { setNameBlocked(false); setName(text); }}
           maxLength={SERVER_NAME_MAX}
           autoFocus
           returnKeyType="go"
@@ -255,6 +265,11 @@ export default function LiveScreen({ navigation, route }: Props) {
           placeholderTextColor={colors.textTertiary}
           accessibilityLabel={t('live.yourName')}
         />
+        {nameBlocked && (
+          <Text style={styles.nameError} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {t('challenge.nameBlockedTitle')}
+          </Text>
+        )}
         <PressableScale style={[styles.primary, !name.trim() && styles.disabled]} disabled={!name.trim()} onPress={saveName} accessibilityRole="button" accessibilityLabel={t('live.join')}>
           <Text style={[styles.primaryText, !name.trim() && styles.disabledText]}>{t('live.join')}</Text>
         </PressableScale>
@@ -596,6 +611,7 @@ const createStyles = (colors: ThemeColors) => {
     // The name step: title, then the box and Join, with room between them
     nameBlock: { gap: spacing.xl, width: '100%', maxWidth: 420, alignSelf: 'center', paddingTop: spacing.xxl },
     nameForm: { gap: spacing.md },
+    nameError: { ...typography.caption, color: colors.errorText, textAlign: 'center' },
     primary: { ...btn.primary },
     primaryText: { ...btn.primaryText },
     secondary: { ...btn.secondary },
