@@ -81,3 +81,12 @@ export function isNameBlocked(name: string): boolean {
 
   return false;
 }
+
+/**
+ * A typed display name as it would be sent (trimmed, cut to `max`), and
+ * whether that name is blocked, so a blocked one is never sent.
+ */
+export function checkName(raw: string, max: number): { name: string; blocked: boolean } {
+  const name = raw.trim().slice(0, max);
+  return { name, blocked: isNameBlocked(name) };
+}
