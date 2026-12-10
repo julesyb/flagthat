@@ -1,3 +1,4 @@
+import { playerLabel } from '../utils/playerNames';
 import { useMemo } from 'react';
 import { View, Text, ScrollView, Modal, StyleSheet, Pressable } from 'react-native';
 import PressableScale from './PressableScale';
@@ -41,13 +42,13 @@ export type ChallengeDisplayRow = ChallengeHistoryEntry & {
 /** Everyone who played, best first: the server's board, or you and whoever sent results back. */
 export function challengePlayers(ch: ChallengeDisplayRow): ChallengePlayer[] {
   if (ch.players && ch.players.length > 0) {
-    return ch.players.map((p) => ({ name: p.isMe ? ch.myName || t('challenge.you') : p.name, correct: p.correct, results: p.results, timeMs: p.timeMs, isMe: p.isMe }));
+    return ch.players.map((p) => ({ name: playerLabel(p.isMe ? ch.myName : p.name, p.isMe), correct: p.correct, results: p.results, timeMs: p.timeMs, isMe: p.isMe }));
   }
-  const me: ChallengePlayer = { name: ch.myName || t('challenge.you'), correct: ch.myScore, results: ch.myResults, isMe: true };
+  const me: ChallengePlayer = { name: playerLabel(ch.myName, true), correct: ch.myScore, results: ch.myResults, isMe: true };
   const others: ChallengePlayer[] = ch.opponents && ch.opponents.length > 0
-    ? ch.opponents.map((o) => ({ name: o.name, correct: o.score, results: o.results, isMe: false }))
+    ? ch.opponents.map((o) => ({ name: playerLabel(o.name), correct: o.score, results: o.results, isMe: false }))
     : ch.opponentName !== null && ch.opponentScore !== null
-      ? [{ name: ch.opponentName, correct: ch.opponentScore, results: ch.opponentResults, isMe: false }]
+      ? [{ name: playerLabel(ch.opponentName), correct: ch.opponentScore, results: ch.opponentResults, isMe: false }]
       : [];
   return [me, ...others].sort((a, b) => b.correct - a.correct);
 }

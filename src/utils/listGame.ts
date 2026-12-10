@@ -23,7 +23,7 @@ export const LIST_KINDS: readonly ListKind[] = ['letter', 'capital', 'borders', 
  * cases: a language with special or regional status elsewhere is left out.
  * New entries go at the end: a list's code is its place here.
  */
-export const LIST_LANGUAGES: readonly { key: string; ids: readonly string[] }[] = [
+export const LIST_LANGUAGES: readonly { key: string; ids: readonly string[]; retired?: true }[] = [
   { key: 'spanish', ids: ['es', 'mx', 'gt', 'hn', 'sv', 'ni', 'cr', 'pa', 'cu', 'do', 'co', 've', 'ec', 'pe', 'bo', 'cl', 'ar', 'uy', 'py', 'gq'] },
   { key: 'portuguese', ids: ['pt', 'br', 'ao', 'mz', 'cv', 'gw', 'st', 'tl', 'gq'] },
   { key: 'arabic', ids: ['dz', 'bh', 'td', 'km', 'dj', 'eg', 'iq', 'jo', 'kw', 'lb', 'ly', 'mr', 'ma', 'om', 'ps', 'qa', 'sa', 'so', 'sd', 'sy', 'tn', 'ae', 'ye'] },
@@ -33,7 +33,9 @@ export const LIST_LANGUAGES: readonly { key: string; ids: readonly string[] }[] 
   { key: 'russian', ids: ['ru', 'by', 'kz', 'kg'] },
   { key: 'swahili', ids: ['tz', 'ke', 'ug', 'rw'] },
   { key: 'malay', ids: ['my', 'bn', 'sg'] },
-  { key: 'chinese', ids: ['cn', 'tw', 'sg'] },
+  // Too few to play since Taiwan left the game (see src/data/disputed.ts); kept so later codes keep their place
+  { key: 'chinese', ids: ['cn', 'sg'], retired: true },
+  { key: 'sotho', ids: ['ls', 'za', 'zw'] },
 ];
 
 /**

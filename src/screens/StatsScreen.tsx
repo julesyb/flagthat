@@ -1,3 +1,4 @@
+import { playerLabel } from '../utils/playerNames';
 import React, { useState, useCallback, useRef, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Animated, Easing } from 'react-native';
 import PressableScale from '../components/PressableScale';
@@ -209,7 +210,7 @@ export default function StatsScreen() {
 
   const weakFlags = React.useMemo(() => {
     return Object.entries(flagStats)
-      .filter(([, s]) => s.wrong > 0 && s.rightStreak < MASTERED_STREAK)
+      .filter(([id, s]) => s.wrong > 0 && s.rightStreak < MASTERED_STREAK && !!flagNameMap[id])
       .sort(([, a], [, b]) => {
         // Primary: most wrong answers first
         if (a.wrong !== b.wrong) return b.wrong - a.wrong;
@@ -219,7 +220,7 @@ export default function StatsScreen() {
         return avgB - avgA;
       })
       .slice(0, STATS_WEAK_FLAGS_LIMIT);
-  }, [flagStats]);
+  }, [flagStats, flagNameMap]);
 
 
   const today = getTodayDateString();
@@ -424,7 +425,7 @@ export default function StatsScreen() {
                 // Who it was against: one friend by name, more as a count, nobody yet as waiting
                 const against = !hasOpponent ? t('challenge.waitingFriend')
                   : playerCount > 2 ? t('challenge.playedCount', { count: playerCount })
-                  : `${t('common.vs')} ${ch.displayOpponentName}`;
+                  : `${t('common.vs')} ${playerLabel(ch.displayOpponentName)}`;
                 const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                 return (
                   <PressableScale

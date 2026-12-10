@@ -67,8 +67,8 @@ exactly these two, and nothing else:
 
 Why:
 - Solo play never touches a server. Progress lives in AsyncStorage on the device.
-- Live games with friends send the display name a player types and their
-  answers, scores and times to the room (Supabase). Nothing is saved once the
+- Live games with friends send a made-up name (an animal and a number, never
+  typed) and the player's answers, scores and times to the room (Supabase). Nothing is saved once the
   game ends.
 - Challenges save the round, the sender's typed name and result under a
   six-letter code, and each friend's name and result when they play it.
@@ -109,9 +109,9 @@ Answer **None** / **No** to every question:
 Result: **4+**
 
 Note on user-generated content: the only thing a player types is a display
-name (20 characters at most), shown to the people in the same private live
-room (joined with a PIN a friend shared) or to people who open a challenge
-link a friend sent. Names on Today's board are made up by the app, not typed.
+name for a challenge (20 characters at most), shown to people who open the
+challenge link a friend sent. Names in live rooms and on Today's board are
+made up by the app, not typed.
 There is no chat and nothing is listed publicly, so "No" fits. If App Review disagrees, the answer
 changes to Yes and they may ask for a way to report a name.
 

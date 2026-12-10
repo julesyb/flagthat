@@ -4,7 +4,7 @@ import { FLAG_SPECS, FlagSpec } from '../../data/flagSpecs';
 import { countries } from '../../data/countries';
 import {
   DIFFICULTY_MIX, FALLBACK_FAKE, FUN_PALETTE, FakeDifficulty, FakeFlag, MIN_DIFFERENCE, REAL_PALETTE,
-  closestRealFlag, generateFakeFlag, hasSplitBand, generateImpostorFlag, isPlausible, looksLikeRealFlag, mulberry32, pickDifficulty,
+  closestRealFlag, generateFakeFlag, hasSplitBand, generateImpostorFlag, isPlausible, looksLikeRealFlag, mulberry32, pickDifficulty, offensiveFlag,
 } from '../fakeFlags';
 import { GRID_CELLS, colorFamily, specColors, specToShapes } from '../flagGeometry';
 
@@ -177,5 +177,39 @@ describe('no circles', () => {
       expect(src).not.toMatch(/\b(Circle|Ellipse)\b/);
       expect(src).not.toMatch(/kind: 'circle'|kind: 'disc'/);
     }
+  });
+});
+
+describe('no hate symbols', () => {
+  const K = '#000000';
+  const W = '#FFFFFF';
+  const R = '#DD0000';
+  const B = '#002868';
+  const spec = (field: FlagSpec['field'], elements: FlagSpec['elements'] = []): FlagSpec => ({ id: 'x', ratio: 1.5, field, elements });
+  it('spots each one', () => {
+    expect(offensiveFlag(spec({ dir: 'h', colors: [K, W, R] }))).toBe('imperialTricolour');
+    expect(offensiveFlag(spec({ dir: 'h', colors: [W] }, [{ kind: 'cross', x: 0.4, y: 0.5, t: 0.15, color: K }, { kind: 'rect', x: 0, y: 0, w: 0.3, h: 0.3, color: R }]))).toBe('warFlagCross');
+    expect(offensiveFlag(spec({ dir: 'h', colors: [R] }, [{ kind: 'greekCross', cx: 0.5, cy: 0.5, arm: 0.3, t: 0.1, color: K }]))).toBe('warFlagCross');
+    expect(offensiveFlag(spec({ dir: 'h', colors: [R] }, [{ kind: 'saltire', t: 0.2, color: B }]))).toBe('confederate');
+    expect(offensiveFlag(spec({ dir: 'h', colors: [B] }, [{ kind: 'star', cx: 0.5, cy: 0.5, r: 0.2, points: 5, rot: 36, color: W }]))).toBe('invertedPentagram');
+    expect(offensiveFlag(spec({ dir: 'h', colors: [K] }, [{ kind: 'star', cx: 0.5, cy: 0.5, r: 0.2, points: 5, color: W }]))).toBe('blackStandard');
+  });
+  it('lets ordinary flags through', () => {
+    // Yemen's red-white-black, England's red cross on white, Jamaica's saltire, an upright star
+    expect(offensiveFlag(spec({ dir: 'h', colors: [R, W, K] }))).toBeNull();
+    expect(offensiveFlag(spec({ dir: 'h', colors: [W] }, [{ kind: 'cross', x: 0.5, y: 0.5, t: 0.2, color: R }]))).toBeNull();
+    expect(offensiveFlag(spec({ dir: 'h', colors: ['#009B3A'] }, [{ kind: 'saltire', t: 0.2, color: '#FED100' }]))).toBeNull();
+    expect(offensiveFlag(spec({ dir: 'h', colors: [B] }, [{ kind: 'star', cx: 0.5, cy: 0.5, r: 0.2, points: 5, color: W }]))).toBeNull();
+  });
+  it('do not catch any real flag', () => {
+    expect(FLAG_SPECS.filter((s) => offensiveFlag(s)).map((s) => s.id)).toEqual([]);
+  });
+  it('are never dealt as a fake, at any difficulty', () => {
+    const rng = mulberry32(2024);
+    for (let i = 0; i < 6000; i++) {
+      const d: FakeDifficulty = i % 3 === 0 ? 'hard' : i % 3 === 1 ? 'medium' : 'obvious';
+      expect(offensiveFlag(generateFakeFlag(rng, d).spec)).toBeNull();
+    }
+    expect(offensiveFlag(FALLBACK_FAKE.spec)).toBeNull();
   });
 });

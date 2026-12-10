@@ -1,6 +1,6 @@
 # Flag That
 
-A calm flag quiz covering all 197 countries, for iPhone, iPad and the web (flagthat.app).
+A calm flag quiz covering all 195 countries, for iPhone, iPad and the web (flagthat.app).
 
 ## What's in it
 

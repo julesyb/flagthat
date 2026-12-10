@@ -1,11 +1,13 @@
 import { GameConfig, REGION_IDS } from '../types';
 import { COUNT_IN_SECONDS } from './config';
+import { BOARD_ANIMALS, boardAnimal, isBoardName, makeBoardName, seededBoardName } from './boardNames';
 import { generateQuestions, shuffleArray } from './gameEngine';
 import { getFlagById, getFlagByName, getAllFlags } from '../data';
 import { countryNeighbors } from '../data/countryNeighbors';
 import { getNeighborPool, MIN_NEIGHBOR_POOL } from './neighborPool';
 import { FakeFlag, generateImpostorFlag, mulberry32 } from './fakeFlags';
 import { countryCapitals } from '../data/countryCapitals';
+import { hasDisputedCapital, isDisputed } from '../data/disputed';
 import { generateSeededGeoQuiz, GeoQuizQuestion } from '../data/facts';
 
 /*
@@ -135,7 +137,7 @@ export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, cou
       return !!rival && q.options.some((o) => getFlagByName(o)?.id === rival);
     };
     return flagRound
-      .filter((q) => q.options.every((o) => !!capitalOf(o)) && !contested(q))
+      .filter((q) => q.options.every((o) => !!capitalOf(o) && !hasDisputedCapital(getFlagByName(o)?.id ?? '')) && !contested(q))
       .slice(0, count)
       .map((q) => ({ kind: 'capital' as const, flagId: q.flag.id, options: q.options.map(capitalOf), answer: capitalOf(q.flag.name) }));
   }
@@ -154,7 +156,7 @@ function dealNeighbors(count: number, category: GameConfig['category'] = 'all'):
     const borders = new Set(countryNeighbors[id] ?? []);
     const answer = byId.get(shuffleArray([...borders].filter((n) => byId.has(n)))[0])!;
     const region = REGION_IDS.find((r) => country.tags.includes(r));
-    const notBorders = all.filter((f) => f.id !== id && !borders.has(f.id));
+    const notBorders = all.filter((f) => f.id !== id && !borders.has(f.id) && !isDisputed(f.id));
     const near = shuffleArray(notBorders.filter((f) => !!region && f.tags.includes(region)));
     const far = shuffleArray(notBorders.filter((f) => !(region && f.tags.includes(region))));
     const decoys = [...near, ...far].slice(0, 3);
@@ -375,6 +377,36 @@ export function roundRoster(present: LivePlayer[], seen: LivePlayer[], answers: 
   return [...present, ...gone.filter((p) => (goneIds.has(p.id) ? false : (goneIds.add(p.id), true)))];
 }
 
+/**
+ * The name key a player shows under in a live room. Names are made up, an
+ * animal and a number like Today's board, so nobody can type a real name, a
+ * classmate's or a rude one. Older builds still send a typed name: that player
+ * shows under a made-up one from their id instead. No name: still joining.
+ */
+export function roomNameKey(name: unknown, id: string): string {
+  if (typeof name !== 'string' || !name) return '';
+  return isBoardName(name) ? name : seededBoardName(id);
+}
+
+/**
+ * My name key in the room: one animal per player, so nobody has to tell two
+ * otters apart. Two players with the same animal: the one whose id sorts first
+ * keeps it, the other takes an animal nobody in the room has. Once every animal
+ * is taken (more players than animals), only the whole name has to differ.
+ */
+export function uniqueRoomName(mine: string, myId: string, players: LivePlayer[], rand: () => number = Math.random): string {
+  const others = players.filter((p) => p.id !== myId && p.name);
+  const takenNames = new Set(others.map((p) => p.name));
+  const takenAnimals = new Set(others.map((p) => boardAnimal(p.name)));
+  const free = BOARD_ANIMALS.filter((a) => !takenAnimals.has(a));
+  const clash = (p: LivePlayer) => p.name === mine || (free.length > 0 && boardAnimal(p.name) === boardAnimal(mine));
+  if (!others.some((p) => p.id < myId && clash(p))) return mine;
+  for (;;) {
+    const next = makeBoardName(rand, mine, free.length > 0 ? free : BOARD_ANIMALS);
+    if (!takenNames.has(next)) return next;
+  }
+}
+
 /*
  * Removing a player. The host names whole devices (the saved player id, not the
  * per-screen tag), so the same phone can't come straight back in with the PIN
@@ -408,4 +440,27 @@ export function acceptRemovals(msg: { from?: unknown; removed?: unknown }, playe
   hosts.add(deviceOf(msg.from));
   const list = msg.removed.filter((d): d is string => typeof d === 'string' && d.length > 0 && d.length <= REMOVED_ID_MAX && !hosts.has(d));
   return [...new Set(list)];
+}
+
+/*
+ * Locking a room. The host locks it to the devices in it now: anyone else who
+ * comes in with the PIN is turned away. Unlocking lets new players in again.
+ */
+
+/** Whether a room id is kept out by a lock (`allowed` is null when the room is open). */
+export function isLockedOut(id: string, allowed: readonly string[] | null): boolean {
+  return allowed !== null && !allowed.includes(deviceOf(id));
+}
+
+/**
+ * The devices a lock lets in, null for open, or undefined when the message
+ * doesn't count: only the room's host may lock or unlock, and their own device
+ * is always in.
+ */
+export function acceptLock(msg: { from?: unknown; allowed?: unknown }, players: LivePlayer[]): string[] | null | undefined {
+  if (typeof msg.from !== 'string' || !players.some((p) => p.id === msg.from && p.host)) return undefined;
+  if (msg.allowed === null) return null;
+  if (!Array.isArray(msg.allowed)) return undefined;
+  const list = msg.allowed.filter((d): d is string => typeof d === 'string' && d.length > 0 && d.length <= REMOVED_ID_MAX);
+  return [...new Set([...list, deviceOf(msg.from)])];
 }

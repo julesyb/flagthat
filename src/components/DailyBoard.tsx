@@ -133,7 +133,7 @@ export default function DailyBoard({ day, correct, timeMs }: Props) {
             title={t('daily.boardTitle')}
             count={board.players}
             entries={board.rows.map((r) => ({
-              rank: r.rank, name: boardNameLabel(r.name), score: r.correct, totalTimeMs: r.timeMs, isMe: r.isMe,
+              rank: r.rank, name: r.name, score: r.correct, totalTimeMs: r.timeMs, isMe: r.isMe,
             }))}
           />
         ) : null}

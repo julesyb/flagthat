@@ -84,8 +84,10 @@ describe('capital, language and group lists', () => {
   it('every language and group list is playable and names real countries', () => {
     for (const kind of ['language', 'group'] as const) {
       const all = kind === 'language' ? LIST_LANGUAGES : LIST_GROUPS;
-      expect(allListSpecs([kind])).toHaveLength(all.length);
+      // A retired list (too few countries left to play) keeps its place but is never dealt
+      expect(allListSpecs([kind])).toHaveLength(all.filter((e) => !('retired' in e && e.retired)).length);
       all.forEach((entry, i) => {
+        if ('retired' in entry && entry.retired) return;
         const list = buildList({ kind, param: i });
         expect(list?.answers.length).toBe(new Set(entry.ids).size);
       });

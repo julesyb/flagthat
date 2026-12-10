@@ -22,8 +22,9 @@ const all = feature(world, world.objects.countries).features.filter((f) => f.id 
 const projection = geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], { type: 'FeatureCollection', features: all });
 const path = geoPath(projection).digits(1);
 
-// Natural Earth ids are ISO numeric; a few disputed areas use names instead
-const byName = { Kosovo: 'xk', 'N. Cyprus': null, Somaliland: null };
+// Natural Earth ids are ISO numeric; a few disputed areas use names instead.
+// Places the app leaves out (see src/data/disputed.ts) stay blank on the map.
+const byName = { Kosovo: null, 'N. Cyprus': null, Somaliland: null };
 const coarseById = new Map(feature(coarse, coarse.objects.countries).features.map((f) => [f.id, f]));
 const shapes = {};
 for (const detailed of all) {

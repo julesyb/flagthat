@@ -654,9 +654,41 @@ function withoutWhiteEdges(spec: FlagSpec): FlagSpec | null {
   return { ...spec, field };
 }
 
+/*
+ * Fakes mix parts of real flags, so by chance one could land on a flag people
+ * know as a hate symbol. Children from every background play this, so these
+ * are never dealt. Circles are already never drawn (no Nazi disc, no rising
+ * sun, no Celtic cross), and nothing makes hooked or rune shapes.
+ */
+export type OffensiveFlag = 'imperialTricolour' | 'warFlagCross' | 'confederate' | 'invertedPentagram' | 'blackStandard';
+
+const reds = new Set(['red', 'maroon']);
+
+/** Why a flag would read as a hate symbol, or null when it doesn't. */
+export function offensiveFlag(spec: FlagSpec): OffensiveFlag | null {
+  const field = spec.field.colors.map(colorFamily);
+  const families = new Set(specColors(spec).map(colorFamily));
+  const isRed = (f: string) => reds.has(f);
+  // Black, white and red top to bottom (or hoist to fly): the old German imperial flag, flown by neo-Nazis
+  if (field.length === 3 && field[0] === 'black' && field[1] === 'white' && isRed(field[2])) return 'imperialTricolour';
+  // Only black, white and red with a cross on it: the Nazi war flag, the Iron Cross
+  const onlyBlackWhiteRed = [...families].every((f) => f === 'black' || f === 'white' || isRed(f));
+  const hasCross = spec.elements.some((el) => el.kind === 'cross' || el.kind === 'greekCross' || el.kind === 'saltire');
+  if (onlyBlackWhiteRed && families.has('black') && [...families].some(isRed) && hasCross) return 'warFlagCross';
+  // A blue saltire over red: the Confederate battle flag
+  if (field.some(isRed) && spec.elements.some((el) => el.kind === 'saltire' && colorFamily(el.color) === 'blue')) return 'confederate';
+  // A five-point star with a point straight down reads as an upside-down pentagram
+  if (spec.elements.some((el) => el.kind === 'star' && el.points === 5 && (((el.rot ?? 0) % 72) + 72) % 72 === 36)) return 'invertedPentagram';
+  // A black field with only white marks: the black standard of jihadist groups
+  if (field.every((f) => f === 'black') && spec.elements.length > 0
+    && spec.elements.every((el) => el.kind !== 'unionJack' && colorFamily(el.color) === 'white')) return 'blackStandard';
+  return null;
+}
+
 function isValid(fake: FakeFlag): boolean {
   const { spec, difficulty, changes } = fake;
   if (!changes.length) return false;
+  if (offensiveFlag(spec)) return false;
   if (difficulty === 'hard' && specColors(spec).some((c) => !REAL_PALETTE_SET.has(c))) return false;
   if (difficulty === 'obvious' && !specColors(spec).some((c) => FUN_PALETTE.includes(c))) return false;
   if (!isPlausible(spec) || looksLikeRealFlag(spec)) return false;

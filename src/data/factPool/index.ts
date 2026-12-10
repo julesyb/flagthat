@@ -6,6 +6,7 @@ import { geographyFacts } from './geography';
 import { historyFacts } from './history';
 import { cultureFacts } from './culture';
 import { extraFacts } from './extra';
+import { isDisputed, mentionsDisputedPlace } from '../disputed';
 
 // ─── The fact pool ───────────────────────────────────────────
 // Every curated fact in the app, written in English, one file per category.
@@ -26,7 +27,13 @@ export const FACT_LEVELS: FactLevel[] = ['easy', 'medium', 'hard', 'expert'];
 
 const tag = (category: FactCategory, seeds: FactSeed[]): Fact[] => seeds.map((s) => ({ ...s, category }));
 
-export const FACT_POOL: Fact[] = [
+/** A fact about a disputed place: one is its flag or an option, or its text names one. These are never shown. */
+export function isDisputedFact(f: FactSeed): boolean {
+  return (!!f.flag && isDisputed(f.flag)) || (f.c ?? []).some(isDisputed) || mentionsDisputedPlace(f.q, f.fact, ...(f.a ?? []));
+}
+
+/** Every fact as authored, including those left out; translations cover all of them. */
+export const AUTHORED_FACTS: Fact[] = [
   ...tag('flags', flagFacts),
   ...tag('records', recordFacts),
   ...tag('nature', natureFacts),
@@ -35,3 +42,6 @@ export const FACT_POOL: Fact[] = [
   ...tag('culture', cultureFacts),
   ...FACT_CATEGORIES.flatMap((category) => tag(category, extraFacts[category])),
 ];
+
+/** Every curated fact the app shows: none about a disputed place (see ../disputed.ts). */
+export const FACT_POOL: Fact[] = AUTHORED_FACTS.filter((f) => !isDisputedFact(f));

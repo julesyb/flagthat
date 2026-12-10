@@ -1,25 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { callServer } from './server';
-import { t } from './i18n';
+import { BOARD_NAME_KEY } from './boardNames';
 import { saveDailyBoardCache } from './boardCache';
+
+export { BOARD_ANIMALS, SKIPPED_NUMBERS, makeBoardName, isBoardName, seededBoardName, getBoardName, saveBoardName } from './boardNames';
+export { boardNameLabel, playerLabel } from './playerNames';
 
 /*
  * Today's board for the Daily Challenge. A player posts only when they tap
- * "Post my score". Names are generated: an animal and a number, stored as a
- * key ("otter-42") and shown in each phone's language. Nobody types a name, so
- * there is nothing personal to keep and nothing rude to moderate. The list is
- * picked to be fine for kids in every language: no animal with a slang second
- * meaning, and no joke numbers.
+ * "Post my score", under a made-up name (see boardNames.ts).
  */
 
-/** Keep in step with the list in the flagthat_daily_board migration. */
-export const BOARD_ANIMALS = [
-  'otter', 'fox', 'owl', 'panda', 'koala', 'tiger', 'falcon', 'dolphin', 'penguin', 'lynx', 'heron',
-  'badger', 'bison', 'camel', 'eagle', 'gecko', 'jaguar', 'kiwi', 'lemur', 'llama', 'moose',
-  'orca', 'puffin', 'raven', 'seal', 'swan', 'toucan', 'walrus', 'yak', 'zebra',
-] as const;
-
-const NAME_KEY = '@flagsareus_board_name';
 const POSTED_KEY = '@flagsareus_board_posted';
 
 export interface BoardRow {
@@ -36,47 +27,6 @@ export interface Board {
   me: BoardRow | null;
 }
 
-/** Numbers kids pass around as rude jokes. Never dealt (the server refuses them too). */
-export const SKIPPED_NUMBERS: readonly number[] = [69];
-
-/** A fresh name key, e.g. "otter-42". Never the same as `not`. */
-export function makeBoardName(rand: () => number = Math.random, not?: string): string {
-  for (;;) {
-    const animal = BOARD_ANIMALS[Math.floor(rand() * BOARD_ANIMALS.length)];
-    const n = 1 + Math.floor(rand() * 99);
-    const key = `${animal}-${n}`;
-    if (key !== not && !SKIPPED_NUMBERS.includes(n)) return key;
-  }
-}
-
-const NAME_RE = /^([a-z]{2,12})-([1-9][0-9]?)$/;
-
-export function isBoardName(key: string): boolean {
-  const m = NAME_RE.exec(key);
-  return !!m && (BOARD_ANIMALS as readonly string[]).includes(m[1]) && !SKIPPED_NUMBERS.includes(Number(m[2]));
-}
-
-/** "otter-42" as the player reads it: "Otter 42", "Loutre 42", "水獭 42". */
-export function boardNameLabel(key: string): string {
-  const m = NAME_RE.exec(key);
-  if (!m) return key;
-  return `${t(`animals.${m[1]}`)} ${m[2]}`;
-}
-
-/** This phone's board name, made on first ask. */
-export async function getBoardName(): Promise<string> {
-  try {
-    const saved = await AsyncStorage.getItem(NAME_KEY);
-    if (saved && isBoardName(saved)) return saved;
-  } catch { /* fall through */ }
-  const fresh = makeBoardName();
-  await saveBoardName(fresh);
-  return fresh;
-}
-
-export async function saveBoardName(key: string): Promise<void> {
-  try { await AsyncStorage.setItem(NAME_KEY, key); } catch { /* ignore */ }
-}
 
 /** The day this phone last posted, so Results shows the board straight away on a second look. */
 export async function getPostedDay(): Promise<string | null> {
@@ -89,7 +39,7 @@ export async function hasPostedDaily(): Promise<boolean> {
 }
 
 export async function clearPostedDaily(): Promise<void> {
-  try { await AsyncStorage.multiRemove([POSTED_KEY, NAME_KEY]); } catch { /* ignore */ }
+  try { await AsyncStorage.multiRemove([POSTED_KEY, BOARD_NAME_KEY]); } catch { /* ignore */ }
 }
 
 export async function postDailyScore(day: string, playerId: string, name: string, correct: number, timeMs: number): Promise<void> {

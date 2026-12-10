@@ -3,6 +3,7 @@ import { getAllFlags } from './index';
 import { countryCapitals } from './countryCapitals';
 import { countryCities } from './countryCities';
 import { countryNeighbors } from './countryNeighbors';
+import { isDisputed, hasDisputedCapital, hasDisputedBorder } from './disputed';
 import { countryNamesByLocale } from './countryNames';
 import { placeName } from './placeNames';
 import type { FactLevel } from './factPool';
@@ -44,7 +45,8 @@ export interface BuiltQuestion {
   typedAnswer?: string;
 }
 
-const flags = getAllFlags();
+// No question about a disputed place, as the subject or an option (see disputed.ts)
+const flags = getAllFlags().filter((f) => !isDisputed(f.id));
 const byId = new Map<string, FlagItem>(flags.map((f) => [f.id, f]));
 
 // Countries most players know. Their questions are a level easier.
@@ -75,7 +77,7 @@ const CONTESTED_CAPITALS: Record<string, string> = { il: 'ps', ps: 'il' };
 // The usual list of landlocked countries (Caspian Sea coasts count as landlocked).
 export const LANDLOCKED = new Set([
   'af', 'ad', 'am', 'at', 'az', 'by', 'bt', 'bo', 'bw', 'bf', 'bi', 'cf', 'td', 'cz', 'sz',
-  'et', 'hu', 'kz', 'xk', 'kg', 'la', 'ls', 'li', 'lu', 'mw', 'ml', 'md', 'mn', 'np', 'ne',
+  'et', 'hu', 'kz', 'kg', 'la', 'ls', 'li', 'lu', 'mw', 'ml', 'md', 'mn', 'np', 'ne',
   'mk', 'py', 'rw', 'sm', 'rs', 'sk', 'ss', 'ch', 'tj', 'tm', 'ug', 'uz', 'va', 'zm', 'zw',
 ]);
 
@@ -180,7 +182,7 @@ const tier = (id: string, easy: FactLevel, other: FactLevel): FactLevel => (famo
 // ─── Families ────────────────────────────────────────────────
 
 function capitals(): QuestionRecipe[] {
-  const withCapital = flags.filter((f) => countryCapitals[f.id] && !NO_CAPITAL.has(f.id));
+  const withCapital = flags.filter((f) => countryCapitals[f.id] && !NO_CAPITAL.has(f.id) && !hasDisputedCapital(f.id));
   const allCapitals = withCapital.map((f) => countryCapitals[f.id]);
   const out: QuestionRecipe[] = [];
   for (const f of withCapital) {
@@ -196,7 +198,7 @@ function capitals(): QuestionRecipe[] {
       ...(UNTYPED_CAPITALS.has(f.id) ? {} : { typed: 'place' as const }),
       build: () => {
         // Wrong answers: capitals of nearby countries, so the region gives nothing away.
-        const near = nearby(f.id, skip, 3, (x) => Boolean(countryCapitals[x.id])).map((id) => countryCapitals[id]);
+        const near = nearby(f.id, skip, 3, (x) => Boolean(countryCapitals[x.id]) && !hasDisputedCapital(x.id)).map((id) => countryCapitals[id]);
         const rest = shuffle(allCapitals).filter((c) => c !== rivalCapital);
         return {
           prompt: t('geofacts.qCapital', { country: name(f.id) }),
@@ -274,7 +276,7 @@ export function borderExclusions(id: string): Set<string> {
 function borders(): QuestionRecipe[] {
   const out: QuestionRecipe[] = [];
   for (const [id, neighbours] of Object.entries(countryNeighbors)) {
-    if (!byId.has(id) || neighbours.length === 0) continue;
+    if (!byId.has(id) || neighbours.length === 0 || hasDisputedBorder(id)) continue;
     const touching = borderExclusions(id);
     const fact = () => t('geofacts.tNeighbours', { country: name(id), list: listOf(neighbours.map(name)) });
     out.push({

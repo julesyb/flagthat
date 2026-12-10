@@ -501,10 +501,6 @@ export const countryAliases: Record<string, string> = {
   'siria': 'Syria',
   'sirya': 'Syria',
 
-  // Taiwan
-  'tiawan': 'Taiwan',
-  'tawain': 'Taiwan',
-  'tawiwan': 'Taiwan',
 
   // Tajikistan
   'tajakistan': 'Tajikistan',
@@ -667,9 +663,6 @@ export const countryAliases: Record<string, string> = {
   'italty': 'Italy',
   'italia': 'Italy',
 
-  // Kosovo
-  'kossovo': 'Kosovo',
-  'kosova': 'Kosovo',
 
   // Latvia
   'latva': 'Latvia',

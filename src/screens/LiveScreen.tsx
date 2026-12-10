@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../contexts/ThemeContext';
 import { spacing, typography, borderRadius, buildButtons, ThemeColors, fontFamily, fontSize, layout } from '../utils/theme';
 import { RootStackParamList } from '../types/navigation';
 import { t } from '../utils/i18n';
-import { APP_URL, SERVER_NAME_MAX } from '../utils/config';
-import { getChallengeName, saveChallengeName, getPlayerId } from '../utils/storage';
-import { checkName } from '../utils/nameFilter';
+import { APP_URL } from '../utils/config';
+import { getPlayerId } from '../utils/storage';
+import { getBoardName, boardNameLabel, makeBoardName } from '../utils/dailyBoard';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
 import { confirmAction } from '../utils/confirm';
@@ -17,7 +17,7 @@ import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
   generatePin, dealLiveRound, phaseAt, racePhaseAt, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
-  answeredByPresent, roundRoster,
+  answeredByPresent, roundRoster, uniqueRoomName,
   LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
@@ -58,31 +58,29 @@ export default function LiveScreen({ navigation, route }: Props) {
   const [pin] = useState(() => route.params?.pin ?? generatePin());
   const config = route.params?.config ?? { mode: 'medium' as const, category: 'all' as const };
 
-  // Who I am in the room: a saved name, or one typed here first
+  // Who I am in the room: a made-up name (an animal and a number), never typed,
+  // so no real names, no classmate's name and nothing rude
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [nameDone, setNameDone] = useState(false);
-  // A blocked name gets one red line under the box and never reaches the room
-  const [nameBlocked, setNameBlocked] = useState(false);
   useEffect(() => {
     // The device id plus one for this screen, so two tabs (or two phones sharing
     // storage) are two players in the room. Saved stats use the device id alone.
     getPlayerId().then((id) => setPlayerId(`${id}.${Math.random().toString(36).slice(2, 8)}`)).catch(() => {});
-    // A saved name joins straight away, unless it is blocked: then it waits in the box
-    getChallengeName().then((n) => {
-      const saved = checkName(n, SERVER_NAME_MAX);
-      if (!saved.name) return;
-      setName(saved.name);
-      if (saved.blocked) setNameBlocked(true); else setNameDone(true);
-    }).catch(() => {});
+    getBoardName().then(setName).catch(() => setName(makeBoardName()));
   }, []);
-  // In the room from the start; the name follows once typed
-  const me: LivePlayer | null = playerId ? { id: playerId, name: nameDone ? name : '', host: isHost } : null;
+  const me: LivePlayer | null = playerId ? { id: playerId, name, host: isHost } : null;
 
-  const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer } = useLiveRoom(pin, me);
+  const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer, locked, setRoomLocked } = useLiveRoom(pin, me);
   const removedMe = status === 'removed';
+  const lockedOut = status === 'locked';
   // Players with a name are in; the rest are still joining
   const players = useMemo(() => everyone.filter((p) => !!p.name), [everyone]);
+  // Someone already here has my name: take another for this room (the saved one stays)
+  useEffect(() => {
+    if (!playerId || !name) return;
+    const next = uniqueRoomName(name, playerId, everyone);
+    if (next !== name) setName(next);
+  }, [everyone, playerId, name]);
   const joining = everyone.length - players.length;
   // The host starts once everyone is in and there is someone to play
   const canStart = players.length >= LIVE_MIN_PLAYERS && joining === 0;
@@ -180,7 +178,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   });
 
   const leave = async () => {
-    const inRound = phase && phase.kind !== 'done' && !removedMe;
+    const inRound = phase && phase.kind !== 'done' && !removedMe && !lockedOut;
     if (inRound) {
       const ok = await confirmAction({ title: t('live.leaveTitle'), message: t('live.leaveBody'), confirmLabel: t('game.leave'), cancelLabel: t('common.cancel'), destructive: true });
       if (!ok) return;
@@ -206,22 +204,10 @@ export default function LiveScreen({ navigation, route }: Props) {
     } catch { /* nothing copied, the button stays as it was */ }
   };
 
-  // The name box shows its focus with the app's own edge, not the browser ring
-  const [nameFocused, setNameFocused] = useState(false);
-
-  const saveName = () => {
-    const { name: n, blocked } = checkName(name, SERVER_NAME_MAX);
-    if (!n) return;
-    if (blocked) { setNameBlocked(true); return; }
-    setName(n);
-    saveChallengeName(n);
-    setNameDone(true);
-  };
-
   // Host: take someone out of the room, after asking
   const canRemove = (p: LivePlayer) => isHost && !p.host && p.id !== playerId;
   const askRemove = async (p: LivePlayer) => {
-    const who = p.name || t('live.joining');
+    const who = p.name ? boardNameLabel(p.name) : t('live.joining');
     const ok = await confirmAction({ title: t('live.removeTitle', { name: who }), message: t('live.removeBody'), confirmLabel: t('live.remove'), cancelLabel: t('common.cancel'), destructive: true });
     if (ok) removePlayer(p.id);
   };
@@ -233,48 +219,13 @@ export default function LiveScreen({ navigation, route }: Props) {
   };
 
   // ── Removed by the host ──
-  if (removedMe) {
+  if (removedMe || lockedOut) {
     return (
       <Shell styles={styles} onLeave={leave} centered>
-        <Text style={styles.title} accessibilityLiveRegion="polite">{t('live.removed')}</Text>
+        <Text style={styles.title} accessibilityLiveRegion="polite">{t(lockedOut ? 'live.lockedOut' : 'live.removed')}</Text>
         <PressableScale style={styles.secondary} onPress={leave} accessibilityRole="button" accessibilityLabel={t('game.leave')}>
           <Text style={styles.secondaryText}>{t('game.leave')}</Text>
         </PressableScale>
-      </Shell>
-    );
-  }
-
-  // ── Name first ──
-  if (!nameDone) {
-    return (
-      <Shell styles={styles} onLeave={leave}>
-        <View style={styles.nameBlock}>
-        <Text style={styles.title}>{t('live.yourName')}</Text>
-        <View style={styles.nameForm}>
-        <TextInput
-          style={[styles.input, nameFocused && styles.inputFocused]}
-          onFocus={() => setNameFocused(true)}
-          onBlur={() => setNameFocused(false)}
-          value={name}
-          onChangeText={(text) => { setNameBlocked(false); setName(text); }}
-          maxLength={SERVER_NAME_MAX}
-          autoFocus
-          returnKeyType="go"
-          onSubmitEditing={saveName}
-          placeholder={t('live.namePlaceholder')}
-          placeholderTextColor={colors.textTertiary}
-          accessibilityLabel={t('live.yourName')}
-        />
-        {nameBlocked && (
-          <Text style={styles.nameError} accessibilityRole="alert" accessibilityLiveRegion="polite">
-            {t('challenge.nameBlockedTitle')}
-          </Text>
-        )}
-        <PressableScale style={[styles.primary, !name.trim() && styles.disabled]} disabled={!name.trim()} onPress={saveName} accessibilityRole="button" accessibilityLabel={t('live.join')}>
-          <Text style={[styles.primaryText, !name.trim() && styles.disabledText]}>{t('live.join')}</Text>
-        </PressableScale>
-        </View>
-        </View>
       </Shell>
     );
   }
@@ -283,9 +234,9 @@ export default function LiveScreen({ navigation, route }: Props) {
     <View style={styles.roster} accessibilityLabel={t('live.players', { count: players.length })}>
       {everyone.map((p) => (
         <View key={p.id} style={[styles.player, p.id === playerId && styles.playerMe]}>
-          <Text style={[styles.playerName, !p.name && styles.playerJoining]} numberOfLines={1}>{p.name || t('live.joining')}</Text>
+          <Text style={[styles.playerName, !p.name && styles.playerJoining]} numberOfLines={1}>{p.name ? boardNameLabel(p.name) : t('live.joining')}</Text>
           {canRemove(p) && (
-            <PressableScale onPress={() => askRemove(p)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: p.name || t('live.joining') })}>
+            <PressableScale onPress={() => askRemove(p)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: p.name ? boardNameLabel(p.name) : t('live.joining') })}>
               <CrossIcon size={14} color={colors.textSecondary} />
             </PressableScale>
           )}
@@ -311,6 +262,11 @@ export default function LiveScreen({ navigation, route }: Props) {
             <Text style={styles.secondaryText}>{copied ? t('common.linkCopied') : t('common.copyLink')}</Text>
           </PressableScale>
         </View>
+        {/* Lock: nobody new can come in with the PIN */}
+        <PressableScale style={styles.secondary} onPress={() => setRoomLocked(!locked)} accessibilityRole="button" accessibilityLabel={locked ? t('live.unlock') : t('live.lock')} accessibilityState={{ selected: locked }}>
+          <Text style={styles.secondaryText}>{locked ? t('live.unlock') : t('live.lock')}</Text>
+        </PressableScale>
+        {locked && <Text style={styles.note}>{t('live.lockedNote')}</Text>}
       </View>
     ) : undefined;
     return (
@@ -340,6 +296,7 @@ export default function LiveScreen({ navigation, route }: Props) {
               <Text style={styles.count}>{everyone.length}</Text>
             </View>
             {roster}
+            {name && <Text style={styles.note}>{t('live.playingAs', { name: boardNameLabel(name) })}</Text>}
             {!isHost && <Text style={styles.note}>{t('live.waiting')}</Text>}
           </View>
         )}
@@ -574,10 +531,10 @@ function StandingsList({ rows, meId, styles, onRemove, canRemove }: {
       {rows.map((r) => (
         <View key={r.player.id} style={[styles.standRow, r.player.id === meId && styles.standRowMe]}>
           <Text style={styles.standRank}>{r.rank}</Text>
-          <Text style={styles.standName} numberOfLines={1}>{r.player.name}</Text>
+          <Text style={styles.standName} numberOfLines={1}>{boardNameLabel(r.player.name)}</Text>
           <Text style={styles.standPoints}>{r.points}</Text>
           {onRemove && canRemove?.(r.player) && (
-            <PressableScale onPress={() => onRemove(r.player)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: r.player.name })}>
+            <PressableScale onPress={() => onRemove(r.player)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: boardNameLabel(r.player.name) })}>
               <CrossIcon size={14} color={colors.textSecondary} />
             </PressableScale>
           )}
@@ -600,18 +557,6 @@ const createStyles = (colors: ThemeColors) => {
     title: { ...typography.title, color: colors.text, textAlign: 'center' },
     pinLabel: { ...typography.bodyBold, color: colors.textSecondary, textAlign: 'center' },
     pin: { fontFamily: fontFamily.display, fontSize: fontSize.hero, letterSpacing: spacing.sm, color: colors.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
-    input: {
-      ...typography.body, color: colors.text, textAlign: 'center',
-      minHeight: 56, paddingHorizontal: spacing.md,
-      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md,
-      outlineWidth: 0,
-      outlineStyle: 'solid', // with no width: no browser focus ring; the border shows focus
-    },
-    inputFocused: { borderColor: colors.accentMark },
-    // The name step: title, then the box and Join, with room between them
-    nameBlock: { gap: spacing.xl, width: '100%', maxWidth: 420, alignSelf: 'center', paddingTop: spacing.xxl },
-    nameForm: { gap: spacing.md },
-    nameError: { ...typography.caption, color: colors.errorText, textAlign: 'center' },
     primary: { ...btn.primary },
     primaryText: { ...btn.primaryText },
     secondary: { ...btn.secondary },

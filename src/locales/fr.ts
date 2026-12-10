@@ -430,6 +430,7 @@ const fr: DeepPartial<TranslationStrings> = {
       swahili: 'le swahili',
       malay: 'le malais',
       chinese: 'le chinois',
+      sotho: 'le sotho',
     },
     group: {
       g7: 'Pays du G7',
@@ -519,6 +520,7 @@ const fr: DeepPartial<TranslationStrings> = {
     noGame: 'Aucune partie avec ce code',
     waiting: 'En attente de l\'hôte',
     joining: 'Arrive',
+    playingAs: 'Vous êtes {name}',
     waitingPlayers: 'En attente de tous les joueurs',
     revealIn: 'Réponses révélées dans {seconds} s',
     start: 'Lancer',
@@ -538,6 +540,10 @@ const fr: DeepPartial<TranslationStrings> = {
     removeTitle: 'Retirer {name} ?',
     removeBody: 'Cette personne quittera la partie et ne pourra pas la rejoindre.',
     removed: 'L\'hôte vous a retiré de cette partie',
+    lock: 'Verrouiller',
+    unlock: 'Déverrouiller',
+    lockedNote: 'Verrouillée. Personne d\'autre ne peut entrer.',
+    lockedOut: 'Cette partie est verrouillée',
   },
   challenge: {
     sentOffline: 'Envoyé hors ligne : le lien contient toute la partie. Il marche quand même.',
@@ -608,42 +614,40 @@ const fr: DeepPartial<TranslationStrings> = {
   // Board names: an animal and a number
   animals: {
     otter: 'Loutre',
-    fox: 'Renard',
-    owl: 'Hibou',
+   
+   
     panda: 'Panda',
     koala: 'Koala',
     tiger: 'Tigre',
     falcon: 'Faucon',
     dolphin: 'Dauphin',
-    penguin: 'Manchot',
+    penguin: 'Pingouin',
     lynx: 'Lynx',
     heron: 'Héron',
-    badger: 'Blaireau',
+   
     bison: 'Bison',
-    camel: 'Chameau',
+   
     eagle: 'Aigle',
     gecko: 'Gecko',
     jaguar: 'Jaguar',
     kiwi: 'Kiwi',
     lemur: 'Lémurien',
-    llama: 'Lama',
+   
     moose: 'Élan',
-    orca: 'Orque',
+   
     puffin: 'Macareux',
     raven: 'Corbeau',
-    seal: 'Phoque',
+   
     swan: 'Cygne',
     toucan: 'Toucan',
-    walrus: 'Morse',
+   
     yak: 'Yack',
     zebra: 'Zèbre',
   },
   passPlay: {
     start: 'Jouer à tour de rôle',
-    whoNext: 'Qui joue ensuite ?',
     next: 'Joueur suivant',
     done: 'Terminé',
-    firstPlayer: 'Joueur 1',
   },
 };
 

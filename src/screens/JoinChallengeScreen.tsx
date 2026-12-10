@@ -1,3 +1,4 @@
+import { playerLabel } from '../utils/playerNames';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';
@@ -18,7 +19,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import BottomNav from '../components/BottomNav';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { t } from '../utils/i18n';
-import { getChallengeName, saveChallengeName, getChallengeHistory, ChallengeHistoryEntry, getPlayerId } from '../utils/storage';
+import { getChallengeName, getChallengeHistory, ChallengeHistoryEntry, getPlayerId } from '../utils/storage';
 import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
@@ -172,11 +173,9 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       return;
     }
 
-    saveChallengeName(name.trim());
-
     // GeoFacts plays its quiz inside its own screen
     if (challenge.mode === 'geofacts') {
-      navigation.replace('GeoFacts', { challenge, playerName: name.trim() });
+      navigation.replace('GeoFacts', { challenge, playerName: name });
       return;
     }
 
@@ -184,7 +183,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
     const gameParams = {
       config: challengeGameConfig(challenge),
       challenge,
-      playerName: name.trim(),
+      playerName: name,
     };
 
     (navigation.replace as (screen: string, params: typeof gameParams) => void)(screen, gameParams);
@@ -288,7 +287,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
 
               {/* Opponent score hero */}
               <View style={styles.opponentHero}>
-                <Text style={styles.opponentName}>{preview.hostName}</Text>
+                <Text style={styles.opponentName}>{playerLabel(preview.hostName)}</Text>
                 <Text style={styles.opponentScore}>{hostScore}/{challengeLength(preview)}</Text>
                 {/* The time to beat on a tie; none kept on rounds from before times were */}
                 {preview.hostResults.some((r) => r.timeMs > 0) && (
@@ -390,21 +389,8 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
 
           {preview && !previousAttempt && !ownChallenge && (
             <Animated.View style={{ opacity: cardOpacity }}>
-              <Text style={styles.nameLabel}>{t('challenge.enterName')}</Text>
-              <TextInput
-                style={styles.nameInput}
-                value={name}
-                onChangeText={setName}
-                placeholder={t('challenge.namePlaceholder')}
-                placeholderTextColor={colors.textTertiary}
-                autoCapitalize="words"
-                autoCorrect={false}
-                maxLength={8}
-                autoFocus={!!initialCode}
-                returnKeyType="done"
-                onSubmitEditing={canPlay ? handlePlay : undefined}
-                accessibilityLabel={t('challenge.namePlaceholder')}
-              />
+              {/* Nobody types a name: you play under this phone's made-up one */}
+              {!!name && <Text style={styles.nameLabel}>{t('live.playingAs', { name: playerLabel(name) })}</Text>}
             </Animated.View>
           )}
 
@@ -416,11 +402,11 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
                 onPress={handlePlay}
                 disabled={!canPlay}
                 accessibilityRole="button"
-                accessibilityLabel={t('a11y.acceptChallenge', { name: preview.hostName })}
+                accessibilityLabel={t('a11y.acceptChallenge', { name: playerLabel(preview.hostName) })}
                 accessibilityState={{ disabled: !canPlay }}
               >
                 <PlayIcon size={16} color={canPlay ? colors.onButton : colors.textSecondary} />
-                <Text style={[styles.playButtonText, !canPlay && styles.disabledText]}>{t('challenge.playName', { name: preview.hostName })}</Text>
+                <Text style={[styles.playButtonText, !canPlay && styles.disabledText]}>{t('challenge.playName', { name: playerLabel(preview.hostName) })}</Text>
               </PressableScale>
             </Animated.View>
           )}

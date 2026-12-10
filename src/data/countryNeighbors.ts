@@ -96,7 +96,7 @@ export const countryNeighbors: Record<string, string[]> = {
   ye: ['sa', 'om'],                                              // Yemen
 
   // ============ EUROPE ============
-  al: ['me', 'xk', 'mk', 'gr'],                                 // Albania
+  al: ['me', 'mk', 'gr'],                                 // Albania
   ad: ['fr', 'es'],                                              // Andorra
   at: ['de', 'cz', 'sk', 'hu', 'si', 'it', 'ch', 'li'],        // Austria
   by: ['ru', 'ua', 'pl', 'lt', 'lv'],                           // Belarus
@@ -114,23 +114,22 @@ export const countryNeighbors: Record<string, string[]> = {
   hu: ['at', 'sk', 'ua', 'ro', 'rs', 'hr', 'si'],              // Hungary
   ie: ['gb'],                                                     // Ireland
   it: ['fr', 'ch', 'at', 'si', 'sm', 'va'],                    // Italy
-  xk: ['rs', 'me', 'al', 'mk'],                                 // Kosovo
   lv: ['ee', 'lt', 'ru', 'by'],                                 // Latvia
   li: ['at', 'ch'],                                              // Liechtenstein
   lt: ['lv', 'by', 'pl', 'ru'],                                 // Lithuania
   lu: ['be', 'de', 'fr'],                                       // Luxembourg
   md: ['ro', 'ua'],                                              // Moldova
   mc: ['fr'],                                                    // Monaco
-  me: ['hr', 'ba', 'rs', 'xk', 'al'],                           // Montenegro
+  me: ['hr', 'ba', 'rs', 'al'],                           // Montenegro
   nl: ['be', 'de'],                                              // Netherlands
-  mk: ['rs', 'xk', 'al', 'gr', 'bg'],                           // North Macedonia
+  mk: ['rs', 'al', 'gr', 'bg'],                           // North Macedonia
   no: ['se', 'fi', 'ru'],                                       // Norway
   pl: ['de', 'cz', 'sk', 'ua', 'by', 'lt', 'ru'],              // Poland
   pt: ['es'],                                                    // Portugal
   ro: ['md', 'ua', 'hu', 'rs', 'bg'],                           // Romania
   ru: ['no', 'fi', 'ee', 'lv', 'lt', 'pl', 'by', 'ua', 'ge', 'az', 'kz', 'mn', 'cn', 'kp'], // Russia
   sm: ['it'],                                                    // San Marino
-  rs: ['hu', 'ro', 'bg', 'mk', 'xk', 'me', 'ba', 'hr'],       // Serbia
+  rs: ['hu', 'ro', 'bg', 'mk', 'me', 'ba', 'hr'],       // Serbia
   sk: ['pl', 'ua', 'hu', 'at', 'cz'],                           // Slovakia
   si: ['it', 'at', 'hu', 'hr'],                                 // Slovenia
   es: ['pt', 'fr', 'ad'],                                       // Spain

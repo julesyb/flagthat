@@ -381,6 +381,7 @@ const en = {
     noGame: 'No game with that PIN',
     waiting: 'Waiting for the host',
     joining: 'Joining',
+    playingAs: 'You\'re {name}',
     waitingPlayers: 'Waiting for everyone to join',
     revealIn: 'Answers will be revealed in {seconds}s',
     start: 'Start',
@@ -400,6 +401,10 @@ const en = {
     removeTitle: 'Remove {name}?',
     removeBody: 'They\'ll leave the game and can\'t rejoin it.',
     removed: 'The host removed you from this game',
+    lock: 'Lock game',
+    unlock: 'Unlock game',
+    lockedNote: 'Locked. Nobody new can join.',
+    lockedOut: 'This game is locked',
   },
   challenge: {
     sentOffline: 'Sent offline, so the link holds the whole round. It still works.',
@@ -531,6 +536,7 @@ const en = {
       swahili: 'Swahili',
       malay: 'Malay',
       chinese: 'Chinese',
+      sotho: 'Sotho',
     },
     group: {
       g7: 'Countries in the G7',
@@ -629,8 +635,8 @@ const en = {
   // Board names: an animal and a number
   animals: {
     otter: 'Otter',
-    fox: 'Fox',
-    owl: 'Owl',
+   
+   
     panda: 'Panda',
     koala: 'Koala',
     tiger: 'Tiger',
@@ -639,32 +645,30 @@ const en = {
     penguin: 'Penguin',
     lynx: 'Lynx',
     heron: 'Heron',
-    badger: 'Badger',
+   
     bison: 'Bison',
-    camel: 'Camel',
+   
     eagle: 'Eagle',
     gecko: 'Gecko',
     jaguar: 'Jaguar',
     kiwi: 'Kiwi',
     lemur: 'Lemur',
-    llama: 'Llama',
+   
     moose: 'Moose',
-    orca: 'Orca',
+   
     puffin: 'Puffin',
     raven: 'Raven',
-    seal: 'Seal',
+   
     swan: 'Swan',
     toucan: 'Toucan',
-    walrus: 'Walrus',
+   
     yak: 'Yak',
     zebra: 'Zebra',
   },
   passPlay: {
     start: 'Pass and play',
-    whoNext: 'Who\'s next?',
     next: 'Next player',
     done: 'Done',
-    firstPlayer: 'Player 1',
   },
 };
 

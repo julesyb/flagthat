@@ -316,13 +316,52 @@ export function getDailyVariant(dateStr?: string): DailyVariant {
   return DAILY_VARIANTS[mod(n, DAILY_VARIANTS.length)];
 }
 
+/*
+ * Flags taken out of the game since the daily schedule began (Taiwan and
+ * Kosovo, see src/data/disputed.ts), at their old place in the country list.
+ * Decks are still shuffled with them in; a retired flag's place is then
+ * taken by the deck's last flag, so every day already played keeps its flags
+ * (Taiwan's and Kosovo's days get one flag from the end of the deck instead).
+ */
+const RETIRED_FLAGS: ReadonlyArray<readonly [number, FlagItem]> = [
+  [93, { id: 'tw', name: 'Taiwan', region: 'Asia', tags: ['asia', 'island_nations'] }],
+  [122, { id: 'xk', name: 'Kosovo', region: 'Europe', tags: ['europe'] }],
+];
+const RETIRED_IDS = new Set(RETIRED_FLAGS.map(([, f]) => f.id));
+let dailySourceList: FlagItem[] | null = null;
+/** The country list as the daily schedule first knew it. */
+function dailySource(): FlagItem[] {
+  if (!dailySourceList) {
+    const list = [...getAllFlags()];
+    for (const [i, f] of RETIRED_FLAGS) list.splice(i, 0, f);
+    dailySourceList = list;
+  }
+  return dailySourceList;
+}
+
 // Decks of every flag, one after another from DAILY_SCHEDULE_FROM. Each deck
 // shuffles the first half of the one before among themselves, then the second
 // half, so a flag dealt late in one deck is dealt late in the next too and
 // never comes back within days.
+/** A deck with each retired flag's place taken by the deck's last flag. */
+function withoutRetired(deck: FlagItem[]): FlagItem[] {
+  const out = [...deck];
+  for (let i = 0; i < out.length;) {
+    if (!RETIRED_IDS.has(out[i].id)) { i++; continue; }
+    const last = out.pop()!;
+    if (i < out.length) out[i] = last;
+  }
+  return out;
+}
+
 const dailyDecks: FlagItem[][] = [];
+/**
+ * Deck `c` as it is dealt. The first was shuffled with every flag the schedule
+ * began with, retired ones then swapped for its last flags; each one after is
+ * built from the deck dealt before it.
+ */
 function dailyDeck(c: number): FlagItem[] {
-  if (dailyDecks.length === 0) dailyDecks.push(seededShuffle(getAllFlags(), 0x5eed));
+  if (dailyDecks.length === 0) dailyDecks.push(withoutRetired(seededShuffle(dailySource(), 0x5eed)));
   while (dailyDecks.length <= c) {
     const i = dailyDecks.length;
     const prev = dailyDecks[i - 1];
@@ -343,7 +382,10 @@ function dailyDeck(c: number): FlagItem[] {
 export function getDailyFlags(dateStr: string, keep?: (f: FlagItem) => boolean): FlagItem[] {
   const all = getAllFlags();
   if (isLegacyDay(dateStr)) {
-    return seededShuffle(keep ? all.filter(keep) : all, dateSeed(dateStr)).slice(0, DAILY_QUESTION_COUNT);
+    const source = dailySource();
+    return seededShuffle(keep ? source.filter(keep) : source, dateSeed(dateStr))
+      .filter((f) => !RETIRED_IDS.has(f.id))
+      .slice(0, DAILY_QUESTION_COUNT);
   }
   const picked: FlagItem[] = [];
   const seen = new Set<string>();

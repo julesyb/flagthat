@@ -26,10 +26,10 @@ import CornerFrame from '../components/CornerFrame';
 import { confirmAction } from '../utils/confirm';
 import { useGameControls } from '../hooks/useGameControls';
 import { ChallengeData, challengeLength, generateChallengeShareCard } from '../utils/challengeCode';
-import { getChallengeName, saveChallengeName, updateStats } from '../utils/storage';
+import { getChallengeName, updateStats } from '../utils/storage';
+import { playerLabel } from '../utils/playerNames';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
-import { MAX_CHALLENGE_NAME_LENGTH } from '../utils/config';
 import { makeChallengeLink, recordSentChallenge, recordReceivedChallenge, postPlayAndFetchBoard, boardEntries, padToRound } from '../utils/challengeSend';
 import type { ChallengePlay } from '../utils/challengeServer';
 import DailyLeaderboard from '../components/DailyLeaderboard';
@@ -338,7 +338,6 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     const host = name.trim();
     if (!host || round.seed === null || sendingRef.current) return;
     hapticTap();
-    saveChallengeName(host);
     // Ended early: the friend still gets the whole round, the rest counted as missed
     const hostResults = padToRound(answers.map((a) => ({ correct: a.correct, timeMs: a.timeMs })), questions.length);
     const data: ChallengeData = {
@@ -409,7 +408,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
         </View>
         {challenge && (
           <Text style={styles.doneTitle}>
-            {t('geofacts.versus', { me: playerName || t('live.you'), mine: score, theirs: hostScore, host: challenge.hostName })}
+            {t('geofacts.versus', { me: playerName ? playerLabel(playerName, true) : t('live.you'), mine: score, theirs: hostScore, host: playerLabel(challenge.hostName) })}
           </Text>
         )}
         {challenge && playerName && board && board.length > 1 && (
@@ -421,15 +420,8 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
         )}
         {sending && (
           <>
-            <TextInput
-              style={styles.nameInput}
-              value={name}
-              onChangeText={setName}
-              maxLength={MAX_CHALLENGE_NAME_LENGTH}
-              placeholder={t('live.namePlaceholder')}
-              placeholderTextColor={colors.textTertiary}
-              accessibilityLabel={t('live.yourName')}
-            />
+            {/* Nobody types a name: the challenge goes under this phone's made-up one */}
+            {!!name && <Text style={styles.scoreOf}>{t('live.playingAs', { name: playerLabel(name) })}</Text>}
             {/* Challenge shares the message, Copy link copies the link */}
             <View style={styles.btnRow}>
               <PressableScale

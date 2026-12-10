@@ -430,6 +430,7 @@ const de: DeepPartial<TranslationStrings> = {
       swahili: 'Swahili',
       malay: 'Malaiisch',
       chinese: 'Chinesisch',
+      sotho: 'Sesotho',
     },
     group: {
       g7: 'Länder der G7',
@@ -519,6 +520,7 @@ const de: DeepPartial<TranslationStrings> = {
     noGame: 'Kein Spiel mit dieser PIN',
     waiting: 'Warte auf den Gastgeber',
     joining: 'Kommt dazu',
+    playingAs: 'Du bist {name}',
     waitingPlayers: 'Warten, bis alle da sind',
     revealIn: 'Antworten in {seconds} s',
     start: 'Starten',
@@ -538,6 +540,10 @@ const de: DeepPartial<TranslationStrings> = {
     removeTitle: '{name} entfernen?',
     removeBody: 'Die Person verlässt das Spiel und kann nicht wieder beitreten.',
     removed: 'Der Gastgeber hat dich aus diesem Spiel entfernt',
+    lock: 'Spiel sperren',
+    unlock: 'Entsperren',
+    lockedNote: 'Gesperrt. Niemand Neues kann beitreten.',
+    lockedOut: 'Dieses Spiel ist gesperrt',
   },
   challenge: {
     sentOffline: 'Offline gesendet: Der Link enthält die ganze Runde. Er funktioniert trotzdem.',
@@ -608,8 +614,8 @@ const de: DeepPartial<TranslationStrings> = {
   // Board names: an animal and a number
   animals: {
     otter: 'Otter',
-    fox: 'Fuchs',
-    owl: 'Eule',
+   
+   
     panda: 'Panda',
     koala: 'Koala',
     tiger: 'Tiger',
@@ -618,32 +624,30 @@ const de: DeepPartial<TranslationStrings> = {
     penguin: 'Pinguin',
     lynx: 'Luchs',
     heron: 'Reiher',
-    badger: 'Dachs',
+   
     bison: 'Bison',
-    camel: 'Kamel',
+   
     eagle: 'Adler',
     gecko: 'Gecko',
     jaguar: 'Jaguar',
     kiwi: 'Kiwi',
     lemur: 'Lemur',
-    llama: 'Lama',
+   
     moose: 'Elch',
-    orca: 'Orca',
+   
     puffin: 'Papageitaucher',
     raven: 'Rabe',
-    seal: 'Robbe',
+   
     swan: 'Schwan',
     toucan: 'Tukan',
-    walrus: 'Walross',
+   
     yak: 'Yak',
     zebra: 'Zebra',
   },
   passPlay: {
     start: 'Reihum spielen',
-    whoNext: 'Wer ist dran?',
     next: 'Nächster Spieler',
     done: 'Fertig',
-    firstPlayer: 'Spieler 1',
   },
 };
 

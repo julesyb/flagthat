@@ -5,8 +5,9 @@ import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
-  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, deviceOf, isRemoved, acceptRemovals,
+  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
 } from '../live';
+import { BOARD_ANIMALS, boardAnimal, isBoardName } from '../boardNames';
 
 describe('PINs', () => {
   it('are the right length and read cleanly', () => {
@@ -288,5 +289,77 @@ describe('live capitals rounds', () => {
         expect(q.options).not.toContain(countryCapitals[rival]);
       }
     }
+  });
+});
+
+describe('live room names', () => {
+  it('keeps a made-up name as it is', () => {
+    expect(roomNameKey('otter-42', 'p1')).toBe('otter-42');
+  });
+  it("shows an older build's typed name as a made-up one, the same each time", () => {
+    for (const typed of ['Sam Smith', 'Mrs Jones', 'fuck you', 'otter-69', 'beaver-3']) {
+      const key = roomNameKey(typed, 'abc.123');
+      expect(isBoardName(key)).toBe(true);
+      expect(roomNameKey(typed, 'abc.123')).toBe(key);
+    }
+  });
+  it('keeps a player with no name joining', () => {
+    expect(roomNameKey('', 'p1')).toBe('');
+    expect(roomNameKey(undefined, 'p1')).toBe('');
+    expect(roomNameKey(42, 'p1')).toBe('');
+  });
+  const p = (id: string, name: string): LivePlayer => ({ id, name, host: false });
+  it('keeps my name when nobody else has it', () => {
+    expect(uniqueRoomName('otter-42', 'b', [p('a', 'fox-1'), p('b', 'otter-42')])).toBe('otter-42');
+  });
+  it('lets the first id keep a shared name', () => {
+    expect(uniqueRoomName('otter-42', 'a', [p('a', 'otter-42'), p('b', 'otter-42')])).toBe('otter-42');
+  });
+  it('gives the other player an animal nobody in the room has', () => {
+    const room = [p('a', 'otter-42'), p('b', 'otter-42'), p('c', 'panda-1')];
+    for (let i = 0; i < 50; i++) {
+      const next = uniqueRoomName('otter-42', 'b', room);
+      expect(isBoardName(next)).toBe(true);
+      expect(['otter', 'panda']).not.toContain(boardAnimal(next));
+    }
+  });
+  it('never has two of the same animal, even with different numbers', () => {
+    expect(boardAnimal(uniqueRoomName('otter-7', 'b', [p('a', 'otter-42'), p('b', 'otter-7')]))).not.toBe('otter');
+    expect(uniqueRoomName('otter-7', 'a', [p('a', 'otter-7'), p('b', 'otter-42')])).toBe('otter-7');
+  });
+  it('gives a full room of players one animal each', () => {
+    let room: LivePlayer[] = BOARD_ANIMALS.map((_, i) => p(`p${String(i).padStart(2, '0')}`, 'otter-42'));
+    // Everyone settles the way the lobby does: one pass per presence update
+    for (let pass = 0; pass < room.length; pass++) {
+      room = room.map((me) => ({ ...me, name: uniqueRoomName(me.name, me.id, room) }));
+    }
+    expect(new Set(room.map((x) => boardAnimal(x.name))).size).toBe(BOARD_ANIMALS.length);
+  });
+  it('lets animals repeat only once every animal is taken, names still differ', () => {
+    const room = BOARD_ANIMALS.map((a, i) => p(`p${String(i).padStart(2, '0')}`, `${a}-1`));
+    const next = uniqueRoomName('otter-1', 'z', [...room, p('z', 'otter-1')]);
+    expect(isBoardName(next)).toBe(true);
+    expect(room.map((x) => x.name)).not.toContain(next);
+  });
+});
+
+describe('locking a room', () => {
+  const host: LivePlayer = { id: 'hostdev.aa', name: 'otter-1', host: true };
+  const kid: LivePlayer = { id: 'kiddev.bb', name: 'panda-2', host: false };
+  it('only counts from the host', () => {
+    expect(acceptLock({ from: kid.id, allowed: ['kiddev'] }, [host, kid])).toBeUndefined();
+    expect(acceptLock({ allowed: ['kiddev'] }, [host, kid])).toBeUndefined();
+    expect(acceptLock({ from: host.id, allowed: 'x' }, [host, kid])).toBeUndefined();
+  });
+  it("locks to the devices named, always with the host's own", () => {
+    expect(acceptLock({ from: host.id, allowed: ['kiddev'] }, [host, kid])?.sort()).toEqual(['hostdev', 'kiddev']);
+  });
+  it('opens again with null', () => {
+    expect(acceptLock({ from: host.id, allowed: null }, [host, kid])).toBeNull();
+  });
+  it('keeps out anyone not in the room when it was locked, by device', () => {
+    expect(isLockedOut('newdev.cc', ['hostdev', 'kiddev'])).toBe(true);
+    expect(isLockedOut('kiddev.zz', ['hostdev', 'kiddev'])).toBe(false);
+    expect(isLockedOut('newdev.cc', null)).toBe(false);
   });
 });

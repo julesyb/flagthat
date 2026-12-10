@@ -2,7 +2,7 @@
  * Guards the fact pool and its translations: every fact is well formed in
  * English, and every other locale carries the same facts with the same shape.
  */
-import { FACT_POOL, FACT_CATEGORIES, FACT_LEVELS } from '../factPool';
+import { FACT_POOL, AUTHORED_FACTS, FACT_CATEGORIES, FACT_LEVELS } from '../factPool';
 import type { FactText } from '../factPool';
 import { FACT_TEXT } from '../factText';
 import { getAllFlags } from '../index';
@@ -60,7 +60,8 @@ describe('fact pool [en]', () => {
 
 describe.each(Object.entries(FACT_TEXT))('fact translations [%s]', (_locale, table: Record<string, FactText>) => {
   it('has the same ids as the pool, no more and no fewer', () => {
-    const poolIds = FACT_POOL.map((f) => f.id).sort();
+    // Facts left out (disputed places) keep their translations, so ids match the authored list
+    const poolIds = AUTHORED_FACTS.map((f) => f.id).sort();
     expect(Object.keys(table).sort()).toEqual(poolIds);
   });
 

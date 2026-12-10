@@ -1,3 +1,4 @@
+import { isDisputed } from '../data/disputed';
 import { useState, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, Animated, type ScrollViewInstance } from 'react-native';
 import PressableScale from '../components/PressableScale';
@@ -58,7 +59,7 @@ function buildRoundForCountry(code: string): RoundData | null {
   // first, then the same region, then anywhere
   const nearby = new Set(neighborIds.flatMap((id) => countryNeighbors[id] ?? []));
   const region = REGION_IDS.find((r) => country.tags.includes(r));
-  const allOther = countries.filter((c) => !excludeSet.has(c.id));
+  const allOther = countries.filter((c) => !excludeSet.has(c.id) && !isDisputed(c.id));
   const tiers = [
     allOther.filter((c) => nearby.has(c.id)),
     allOther.filter((c) => !nearby.has(c.id) && !!region && c.tags.includes(region)),

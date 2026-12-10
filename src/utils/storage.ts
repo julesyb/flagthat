@@ -1,3 +1,5 @@
+import { getBoardName } from './boardNames';
+import { getFlagById } from '../data';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { UserStats, GameConfig, GameMode, GameResult, RegionId } from '../types';
 import type { ChallengeData } from './challengeCode';
@@ -79,17 +81,9 @@ export async function getLatestResultsReview(): Promise<LatestResultsReview | nu
 }
 
 // ─── Challenge Name ─────────────────────────────────────────
-export async function getChallengeName(): Promise<string> {
-  try {
-    const val = await AsyncStorage.getItem(CHALLENGE_NAME_KEY);
-    return val || '';
-  } catch { return ''; }
-}
-
-export async function saveChallengeName(name: string): Promise<void> {
-  try {
-    await AsyncStorage.setItem(CHALLENGE_NAME_KEY, name);
-  } catch { /* ignore */ }
+/** The name this phone plays under: always made up (an animal and a number), never typed. */
+export function getChallengeName(): Promise<string> {
+  return getBoardName();
 }
 
 // ─── Player id (live play) ─────────────────────────────────
@@ -487,7 +481,8 @@ export function startFlagCycle(poolKey: string, at: number): void {
 export async function getMissedFlagIds(): Promise<string[]> {
   const stats = await getFlagStats();
   return Object.entries(stats)
-    .filter(([, s]) => s.wrong > 0 && s.rightStreak < MASTERED_STREAK)
+    // Only flags still in the game (progress on Taiwan and Kosovo stays saved but unused)
+    .filter(([id, s]) => s.wrong > 0 && s.rightStreak < MASTERED_STREAK && !!getFlagById(id))
     .sort(([, a], [, b]) => b.wrong - a.wrong)
     .map(([id]) => id);
 }

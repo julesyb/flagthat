@@ -430,6 +430,7 @@ const es: DeepPartial<TranslationStrings> = {
       swahili: 'suajili',
       malay: 'malayo',
       chinese: 'chino',
+      sotho: 'sesoto',
     },
     group: {
       g7: 'Países del G7',
@@ -519,6 +520,7 @@ const es: DeepPartial<TranslationStrings> = {
     noGame: 'No hay ninguna partida con ese código',
     waiting: 'Esperando al anfitrión',
     joining: 'Entrando',
+    playingAs: 'Eres {name}',
     waitingPlayers: 'Esperando a que entren todos',
     revealIn: 'Las respuestas se revelan en {seconds} s',
     start: 'Empezar',
@@ -538,6 +540,10 @@ const es: DeepPartial<TranslationStrings> = {
     removeTitle: '¿Quitar a {name}?',
     removeBody: 'Saldrá de la partida y no podrá volver a entrar.',
     removed: 'El anfitrión te quitó de esta partida',
+    lock: 'Bloquear partida',
+    unlock: 'Desbloquear',
+    lockedNote: 'Bloqueada. Nadie más puede unirse.',
+    lockedOut: 'Esta partida está bloqueada',
   },
   challenge: {
     sentOffline: 'Enviado sin conexión: el enlace lleva toda la ronda. Funciona igual.',
@@ -608,8 +614,8 @@ const es: DeepPartial<TranslationStrings> = {
   // Board names: an animal and a number
   animals: {
     otter: 'Nutria',
-    fox: 'Zorro',
-    owl: 'Búho',
+   
+   
     panda: 'Panda',
     koala: 'Koala',
     tiger: 'Tigre',
@@ -618,32 +624,30 @@ const es: DeepPartial<TranslationStrings> = {
     penguin: 'Pingüino',
     lynx: 'Lince',
     heron: 'Garza',
-    badger: 'Tejón',
+   
     bison: 'Bisonte',
-    camel: 'Camello',
+   
     eagle: 'Águila',
     gecko: 'Geco',
     jaguar: 'Jaguar',
     kiwi: 'Kiwi',
     lemur: 'Lémur',
-    llama: 'Llama',
+   
     moose: 'Alce',
-    orca: 'Orca',
+   
     puffin: 'Frailecillo',
     raven: 'Cuervo',
-    seal: 'Foca',
+   
     swan: 'Cisne',
     toucan: 'Tucán',
-    walrus: 'Morsa',
+   
     yak: 'Yak',
     zebra: 'Cebra',
   },
   passPlay: {
     start: 'Pasar el móvil',
-    whoNext: '¿Quién sigue?',
     next: 'Siguiente jugador',
     done: 'Listo',
-    firstPlayer: 'Jugador 1',
   },
 };
 

@@ -20,7 +20,8 @@ import {
 import { getPostedDay, dayBefore, canStillPost } from '../dailyBoard';
 import { getTodayDateString } from '../gameEngine';
 import { saveChallengeBoards, getCachedChallengeBoards, saveDailyBoardCache, getCachedDailyBoard } from '../boardCache';
-import { startPassPlay, addPassPlayer, passStandings, passChallenge } from '../passPlay';
+import { startPassPlay, addPassPlayer, passStandings, passChallenge, nextPassName } from '../passPlay';
+import { boardAnimal, isBoardName } from '../boardNames';
 import type { ChallengePlay } from '../challengeServer';
 
 const play = { name: 'Ana', results: [{ correct: true, timeMs: 1000 }, { correct: false, timeMs: 2000 }] };
@@ -169,5 +170,19 @@ describe('pass and play', () => {
     const round = passChallenge({ hostName: 'Ana', mode: 'medium', timeLimit: 15, flagIds: ['fr'], hostResults: [{ correct: true, timeMs: 1 }], serverCode: 'ABCDEF' }, 'pass-9');
     expect(round.serverCode).toBeUndefined();
     expect(round.passPlay).toBe('pass-9');
+  });
+});
+
+describe('pass and play names', () => {
+  it('gives each next player a made-up name with an animal nobody in the game has', () => {
+    const id = startPassPlay({ name: 'otter-4', correct: 5, timeMs: 1000 });
+    const animals = new Set(['otter']);
+    for (let i = 0; i < 10; i++) {
+      const name = nextPassName(id);
+      expect(isBoardName(name)).toBe(true);
+      expect(animals.has(boardAnimal(name))).toBe(false);
+      animals.add(boardAnimal(name));
+      addPassPlayer(id, { name, correct: 1, timeMs: 1 });
+    }
   });
 });

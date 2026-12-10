@@ -430,6 +430,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
       swahili: 'suaíli',
       malay: 'malaio',
       chinese: 'chinês',
+      sotho: 'soto',
     },
     group: {
       g7: 'Países do G7',
@@ -519,6 +520,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     noGame: 'Nenhuma partida com esse PIN',
     waiting: 'Esperando o anfitrião',
     joining: 'Entrando',
+    playingAs: 'Você é {name}',
     waitingPlayers: 'Esperando todos entrarem',
     revealIn: 'Respostas reveladas em {seconds} s',
     start: 'Começar',
@@ -538,6 +540,10 @@ const ptBR: DeepPartial<TranslationStrings> = {
     removeTitle: 'Remover {name}?',
     removeBody: 'A pessoa sai da partida e não pode voltar.',
     removed: 'O anfitrião removeu você desta partida',
+    lock: 'Trancar partida',
+    unlock: 'Destrancar',
+    lockedNote: 'Trancada. Ninguém novo pode entrar.',
+    lockedOut: 'Esta partida está trancada',
   },
   challenge: {
     sentOffline: 'Enviado offline: o link leva a rodada inteira. Funciona do mesmo jeito.',
@@ -608,8 +614,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
   // Board names: an animal and a number
   animals: {
     otter: 'Lontra',
-    fox: 'Raposa',
-    owl: 'Coruja',
+   
+   
     panda: 'Panda',
     koala: 'Coala',
     tiger: 'Tigre',
@@ -618,32 +624,30 @@ const ptBR: DeepPartial<TranslationStrings> = {
     penguin: 'Pinguim',
     lynx: 'Lince',
     heron: 'Garça',
-    badger: 'Texugo',
+   
     bison: 'Bisão',
-    camel: 'Camelo',
+   
     eagle: 'Águia',
     gecko: 'Lagartixa',
     jaguar: 'Onça',
     kiwi: 'Kiwi',
     lemur: 'Lêmure',
-    llama: 'Lhama',
+   
     moose: 'Alce',
-    orca: 'Orca',
+   
     puffin: 'Papagaio-do-mar',
     raven: 'Corvo',
-    seal: 'Foca',
+   
     swan: 'Cisne',
     toucan: 'Tucano',
-    walrus: 'Morsa',
+   
     yak: 'Iaque',
     zebra: 'Zebra',
   },
   passPlay: {
     start: 'Passar o celular',
-    whoNext: 'Quem é o próximo?',
     next: 'Próximo jogador',
     done: 'Pronto',
-    firstPlayer: 'Jogador 1',
   },
 };
 
