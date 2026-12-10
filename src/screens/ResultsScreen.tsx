@@ -620,7 +620,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
             ══════════════════════════════════════════════════════════ */}
         {!isChallenge && (
         <Animated.View style={[styles.heroCard, { transform: [{ scale: heroPop }] }]}>
-          <Text style={styles.heroEyebrow}>
+          <Text style={styles.heroEyebrow} accessibilityRole="header">
             {isDaily ? t('results.dailyTitle') : listPrompt ?? modeLabel}
           </Text>
 
@@ -888,7 +888,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* ── REVIEW ── */}
         <Animated.View style={{ opacity: restFade }}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('common.review')}</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">{t('common.review')}</Text>
             <Text style={styles.sectionMeta}>{correct}/{questionTotal} {t('results.correct').toLowerCase()}</Text>
           </View>
           {isChallenge && challenge && (
