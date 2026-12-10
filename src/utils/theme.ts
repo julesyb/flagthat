@@ -323,7 +323,7 @@ export function buildButtons(c: ThemeColors) {
       backgroundColor: c.button,
       borderWidth: 1,
       borderColor: c.buttonEdge,
-      minHeight: 48,
+      minHeight: layout.touchTarget,
       paddingVertical: spacing.buttonY,
       paddingHorizontal: spacing.lg,
       alignItems: 'center' as const,
@@ -339,7 +339,7 @@ export function buildButtons(c: ThemeColors) {
       flexDirection: 'row' as const,
       gap: spacing.sm,
       backgroundColor: c.surface,
-      minHeight: 48,
+      minHeight: layout.touchTarget,
       paddingVertical: spacing.buttonY,
       paddingHorizontal: spacing.lg,
       alignItems: 'center' as const,
@@ -425,7 +425,7 @@ export function buildNav(c: ThemeColors) {
   return {
     backButton: {
       padding: spacing.sm,
-      width: 60,
+      width: layout.backButtonWidth,
     },
     backText: {
       fontSize: fontSize.sm,
@@ -440,6 +440,10 @@ export const layout = {
   maxContentWidth: 600,
   maxGameWidth: 600,
   maxFlagWidth: 420,
+  /** Minimum height of anything tappable: buttons, list rows, menu items. */
+  touchTarget: 48,
+  /** Width of the back/exit button, and of the slot that balances it on the other side of a top bar. */
+  backButtonWidth: 60,
   breakpoints: {
     tablet: 768,
     desktop: 1024,
