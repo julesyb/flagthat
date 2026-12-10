@@ -10,7 +10,7 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview } from '../utils/storage';
 import { RegionId, GameMode, CategoryId, REGION_IDS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -410,6 +410,13 @@ export default function ResultsScreen({ route, navigation }: Props) {
   useEffect(() => {
     // ── Data processing ──
     async function processResults() {
+      if (!reviewOnly) {
+        await saveLatestResultsReview({
+          results, config, ...(roundSize !== undefined && { questionTotal: roundSize }),
+          ...(challenge && { challenge, ...(playerName && { playerName }) }),
+          ...(notReached?.length && { notReached }),
+        });
+      }
       const { preSeen, wasNewBestStreak } =
         await snapshotPreGameState(streak);
 
