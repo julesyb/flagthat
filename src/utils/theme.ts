@@ -186,6 +186,8 @@ export const spacing = {
   lg: 24,
   xl: 32,
   xxl: 48,
+  // Off the 4px grid on purpose: keeps primary and secondary buttons at their current height.
+  buttonY: 14,
 };
 
 export const borderRadius = {
@@ -321,8 +323,8 @@ export function buildButtons(c: ThemeColors) {
       borderWidth: 1,
       borderColor: c.buttonEdge,
       minHeight: 48,
-      paddingVertical: 14,
-      paddingHorizontal: 24,
+      paddingVertical: spacing.buttonY,
+      paddingHorizontal: spacing.lg,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       borderRadius: borderRadius.md,
@@ -337,8 +339,8 @@ export function buildButtons(c: ThemeColors) {
       gap: spacing.sm,
       backgroundColor: c.surface,
       minHeight: 48,
-      paddingVertical: 14,
-      paddingHorizontal: 24,
+      paddingVertical: spacing.buttonY,
+      paddingHorizontal: spacing.lg,
       alignItems: 'center' as const,
       justifyContent: 'center' as const,
       borderWidth: 1,
