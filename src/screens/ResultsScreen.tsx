@@ -5,7 +5,7 @@ import BackBar from '../components/BackBar';
 import { prefersReducedMotion } from '../hooks/useReduceMotion';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, statusDotStyles, ThemeColors } from '../utils/theme';
 import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
@@ -1058,7 +1058,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     marginBottom: spacing.md,
   },
   timelineDot: {
-    width: 16, height: 16, borderRadius: borderRadius.xs,
+    ...statusDotStyles.timeline,
   },
   timelineDotCorrect: { backgroundColor: colors.success },
   timelineDotWrong: { backgroundColor: colors.error },
@@ -1220,9 +1220,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     gap: spacing.xxs,
   },
   h2hDotSmall: {
-    width: 6,
-    height: 6,
-    borderRadius: borderRadius.full,
+    ...statusDotStyles.compact,
   },
   h2hDotCorrect: {
     backgroundColor: colors.successSoft,
@@ -1232,9 +1230,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   h2hDotWin: {
     backgroundColor: colors.success,
-    width: 8,
-    height: 8,
-    borderRadius: borderRadius.xs,
+    ...statusDotStyles.small,
   },
 
   challengeBoard: {
