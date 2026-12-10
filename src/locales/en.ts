@@ -391,6 +391,11 @@ const en = {
     rightOf: '{right} of {total}',
     scorecard: 'Your answers',
     noAnswer: 'No answer',
+    remove: 'Remove',
+    removePlayer: 'Remove {name}',
+    removeTitle: 'Remove {name}?',
+    removeBody: 'They\'ll leave the game and can\'t rejoin it.',
+    removed: 'The host removed you from this game',
   },
   challenge: {
     startTag: 'Play 10 flags, then send them to friends',

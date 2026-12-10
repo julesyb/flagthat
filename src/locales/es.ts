@@ -527,6 +527,11 @@ const es: DeepPartial<TranslationStrings> = {
     rightOf: '{right} de {total}',
     scorecard: 'Tus respuestas',
     noAnswer: 'Sin respuesta',
+    remove: 'Quitar',
+    removePlayer: 'Quitar a {name}',
+    removeTitle: '¿Quitar a {name}?',
+    removeBody: 'Saldrá de la partida y no podrá volver a entrar.',
+    removed: 'El anfitrión te quitó de esta partida',
   },
   challenge: {
     startTag: 'Juega 10 banderas y env\u00edaselas a tus amigos',

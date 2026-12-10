@@ -527,6 +527,11 @@ const de: DeepPartial<TranslationStrings> = {
     rightOf: '{right} von {total}',
     scorecard: 'Deine Antworten',
     noAnswer: 'Keine Antwort',
+    remove: 'Entfernen',
+    removePlayer: '{name} entfernen',
+    removeTitle: '{name} entfernen?',
+    removeBody: 'Die Person verlässt das Spiel und kann nicht wieder beitreten.',
+    removed: 'Der Gastgeber hat dich aus diesem Spiel entfernt',
   },
   challenge: {
     startTag: 'Spiel 10 Flaggen und schick sie an Freunde',

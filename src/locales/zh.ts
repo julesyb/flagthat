@@ -526,6 +526,11 @@ const zh: DeepPartial<TranslationStrings> = {
     rightOf: '{right}/{total}',
     scorecard: '\u4f60\u7684\u7b54\u6848',
     noAnswer: '\u672a\u4f5c\u7b54',
+    remove: '移除',
+    removePlayer: '移除{name}',
+    removeTitle: '移除{name}？',
+    removeBody: '对方将离开游戏，且无法重新加入。',
+    removed: '房主已将你移出本局游戏',
   },
   challenge: {
     startTag: '\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb',

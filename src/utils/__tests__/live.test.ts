@@ -5,7 +5,7 @@ import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
-  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer,
+  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, deviceOf, isRemoved, acceptRemovals,
 } from '../live';
 
 describe('PINs', () => {
@@ -247,6 +247,34 @@ describe('who the room listens to', () => {
     const answers: LiveAnswer[] = [{ playerId: 'gone.1', index: 0, choice: 'a', ms: 1 }];
     const roster = roundRoster(room, [host, guest, gone, quiet, gone], answers);
     expect(roster.map((p) => p.id)).toEqual(['h.1', 'g.1', 'gone.1']);
+  });
+});
+
+describe('removing a player', () => {
+  const host: LivePlayer = { id: 'phost.1', name: 'Host', host: true };
+  const guest: LivePlayer = { id: 'pguest.a1', name: 'Guest', host: false };
+  const room = [host, guest];
+
+  it('names the device, not the screen', () => {
+    expect(deviceOf('pguest.a1')).toBe('pguest');
+    expect(deviceOf('pguest')).toBe('pguest');
+    // The same phone from a new screen is still out
+    expect(isRemoved('pguest.zz9', ['pguest'])).toBe(true);
+    expect(isRemoved('pother.a1', ['pguest'])).toBe(false);
+    expect(isRemoved('pguest.a1', [])).toBe(false);
+  });
+
+  it('takes removals only from the host', () => {
+    expect(acceptRemovals({ from: 'phost.1', removed: ['pguest'] }, room)).toEqual(['pguest']);
+    expect(acceptRemovals({ from: 'pguest.a1', removed: ['pguest'] }, room)).toEqual([]);
+    expect(acceptRemovals({ from: 'pstranger.1', removed: ['pguest'] }, room)).toEqual([]);
+    // Unlike rounds, a removal with no sender counts for nothing
+    expect(acceptRemovals({ removed: ['pguest'] }, room)).toEqual([]);
+    expect(acceptRemovals({ from: 'phost.1', removed: 'pguest' }, room)).toEqual([]);
+  });
+
+  it('never removes the host and drops anything that is not a device id', () => {
+    expect(acceptRemovals({ from: 'phost.1', removed: ['phost', 'pguest', 'pguest', 3, '', 'x'.repeat(65)] }, room)).toEqual(['pguest']);
   });
 });
 
