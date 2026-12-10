@@ -533,6 +533,10 @@ const de: DeepPartial<TranslationStrings> = {
     removeTitle: '{name} entfernen?',
     removeBody: 'Die Person verlässt das Spiel und kann nicht wieder beitreten.',
     removed: 'Der Gastgeber hat dich aus diesem Spiel entfernt',
+    lock: 'Spiel sperren',
+    unlock: 'Entsperren',
+    lockedNote: 'Gesperrt. Niemand Neues kann beitreten.',
+    lockedOut: 'Dieses Spiel ist gesperrt',
   },
   challenge: {
     startTag: 'Spiel 10 Flaggen und schick sie an Freunde',

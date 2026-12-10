@@ -532,6 +532,10 @@ const zh: DeepPartial<TranslationStrings> = {
     removeTitle: '移除{name}？',
     removeBody: '对方将离开游戏，且无法重新加入。',
     removed: '房主已将你移出本局游戏',
+    lock: '锁定房间',
+    unlock: '解锁',
+    lockedNote: '已锁定，新玩家无法加入。',
+    lockedOut: '这个房间已锁定',
   },
   challenge: {
     startTag: '\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb',

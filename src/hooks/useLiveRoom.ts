@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, acceptRemovals, deviceOf, isRemoved, roomNameKey } from '../utils/live';
+import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, acceptRemovals, deviceOf, isRemoved, roomNameKey, acceptLock, isLockedOut } from '../utils/live';
 
 /** Seconds a guest waits for a host before the PIN is called out as empty. */
 const HOST_WAIT_MS = 6000;
@@ -59,7 +59,13 @@ interface RemoveMessage {
   removed: string[];
 }
 
-export type LiveStatus = 'connecting' | 'joined' | 'error' | 'removed';
+/** The host locks the room to the devices in it, or opens it again (allowed: null). */
+interface LockMessage {
+  from?: string;
+  allowed: string[] | null;
+}
+
+export type LiveStatus = 'connecting' | 'joined' | 'error' | 'removed' | 'locked';
 
 /** PINs this phone was removed from, so it can't go straight back in. */
 const removedFromPins = new Set<string>();
@@ -77,6 +83,9 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
   const [noHost, setNoHost] = useState(false);
   const [removed, setRemoved] = useState<string[]>([]);
   const removedRef = useRef<string[]>([]);
+  // Devices a locked room lets in; null while it is open
+  const [locked, setLocked] = useState<string[] | null>(null);
+  const lockedRef = useRef<string[] | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   // Latest values for the presence handler, which is set up once
   const roundRef = useRef<RoundState | null>(null);
@@ -126,6 +135,12 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         pendingRemoval.current = null;
         onRemove(waitingRemoval);
       }
+      // A lock that came in before the host's presence did
+      const waitingLock = pendingLock.current;
+      if (waitingLock && list.some((p) => p.id === waitingLock.from && p.host)) {
+        pendingLock.current = null;
+        onLock(waitingLock);
+      }
     };
 
     /*
@@ -168,6 +183,29 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       }
     };
 
+    /*
+     * The host locked the room: anyone not in it when it was locked is turned
+     * away, and a phone that finds itself locked out leaves.
+     */
+    const pendingLock: { current: LockMessage | null } = { current: null };
+    const onLock = (msg: LockMessage) => {
+      const allowed = acceptLock(msg, playersRef.current);
+      if (allowed === undefined) {
+        if (typeof msg.from === 'string' && !playersRef.current.some((p) => p.id === msg.from)) pendingLock.current = msg;
+        return;
+      }
+      lockedRef.current = allowed;
+      setLocked(allowed);
+      if (allowed) setAnswers((cur) => cur.filter((a) => !isLockedOut(a.playerId, allowed)));
+      if (!gone && isLockedOut(self.id, allowed)) {
+        gone = true;
+        setStatus('locked');
+        channelRef.current = null;
+        channel.untrack().catch(() => {});
+        supabase().removeChannel(channel).catch(() => {});
+      }
+    };
+
     const applyRound = (msg: RoundMessage) => {
       const next: RoundState = { id: msg.id, questions: msg.questions, questionMs: msg.questionMs ?? LIVE_QUESTION_MS, ...(msg.raceMs && { raceMs: msg.raceMs }), startedAt: Date.now() - msg.elapsedMs, cut: [] };
       setRound((cur) => (cur && cur.id === msg.id ? cur : next));
@@ -187,6 +225,10 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         if (self.host && removedRef.current.length > 0) {
           channel.send({ type: 'broadcast', event: 'remove', payload: { from: self.id, removed: removedRef.current } satisfies RemoveMessage });
         }
+        // ...and, in a locked room, that it is locked, so a newcomer is turned away
+        if (self.host && lockedRef.current) {
+          channel.send({ type: 'broadcast', event: 'lock', payload: { from: self.id, allowed: lockedRef.current } satisfies LockMessage });
+        }
         // The host brings anyone who joins mid-round up to date
         const r = roundRef.current;
         const length = r?.raceMs ? LIVE_COUNTDOWN_MS + r.raceMs : r ? roundLengthMs(r.questions.length, r.questionMs) : 0;
@@ -201,6 +243,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       .on('presence', { event: 'leave' }, syncPlayers)
       .on('broadcast', { event: 'round' }, ({ payload }) => onRound(payload as RoundMessage))
       .on('broadcast', { event: 'remove' }, ({ payload }) => onRemove(payload as RemoveMessage))
+      .on('broadcast', { event: 'lock' }, ({ payload }) => onLock(payload as LockMessage))
       .on('broadcast', { event: 'cut' }, ({ payload }) => {
         const c = payload as CutMessage;
         if (!isHostSender(c.from, playersRef.current) || typeof c.shiftMs !== 'number' || c.shiftMs <= 0) return;
@@ -211,7 +254,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       .on('broadcast', { event: 'answer' }, ({ payload }) => {
         const a = payload as AnswerMessage;
         const r = roundRef.current;
-        if (!r || a.roundId !== r.id || (typeof a.playerId === 'string' && isRemoved(a.playerId, removedRef.current))) return;
+        if (!r || a.roundId !== r.id || (typeof a.playerId === 'string' && (isRemoved(a.playerId, removedRef.current) || isLockedOut(a.playerId, lockedRef.current)))) return;
         setAnswers((cur) => (acceptAnswer(a, a.from, cur, r.questions.length)
           ? [...cur, { playerId: a.playerId, index: a.index, choice: a.choice, ms: a.ms }]
           : cur));
@@ -301,8 +344,20 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     });
   }, [meId, meHost]);
 
-  // Removed players are out of the room on this phone, even if their own phone never left
-  const inRoom = useMemo(() => (removed.length > 0 ? players.filter((p) => !isRemoved(p.id, removed)) : players), [players, removed]);
+  /** Host: lock the room to the devices in it now, or open it again. */
+  const setRoomLocked = useCallback((on: boolean) => {
+    if (!meId || !meHost) return;
+    const allowed = on ? [...new Set([deviceOf(meId), ...playersRef.current.filter((p) => !isRemoved(p.id, removedRef.current)).map((p) => deviceOf(p.id))])] : null;
+    lockedRef.current = allowed;
+    setLocked(allowed);
+    channelRef.current?.send({ type: 'broadcast', event: 'lock', payload: { from: meId, allowed } satisfies LockMessage });
+  }, [meId, meHost]);
 
-  return { status, players: inRoom, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer };
+  // Removed and locked-out players are out of the room on this phone, even if their own phone never left
+  const inRoom = useMemo(
+    () => (removed.length > 0 || locked ? players.filter((p) => !isRemoved(p.id, removed) && !isLockedOut(p.id, locked)) : players),
+    [players, removed, locked],
+  );
+
+  return { status, players: inRoom, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer, locked: locked !== null, setRoomLocked };
 }

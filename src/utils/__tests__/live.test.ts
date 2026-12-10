@@ -5,7 +5,7 @@ import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
-  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals,
+  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
 } from '../live';
 import { BOARD_ANIMALS, boardAnimal, isBoardName } from '../boardNames';
 
@@ -340,5 +340,26 @@ describe('live room names', () => {
     const next = uniqueRoomName('otter-1', 'z', [...room, p('z', 'otter-1')]);
     expect(isBoardName(next)).toBe(true);
     expect(room.map((x) => x.name)).not.toContain(next);
+  });
+});
+
+describe('locking a room', () => {
+  const host: LivePlayer = { id: 'hostdev.aa', name: 'otter-1', host: true };
+  const kid: LivePlayer = { id: 'kiddev.bb', name: 'panda-2', host: false };
+  it('only counts from the host', () => {
+    expect(acceptLock({ from: kid.id, allowed: ['kiddev'] }, [host, kid])).toBeUndefined();
+    expect(acceptLock({ allowed: ['kiddev'] }, [host, kid])).toBeUndefined();
+    expect(acceptLock({ from: host.id, allowed: 'x' }, [host, kid])).toBeUndefined();
+  });
+  it("locks to the devices named, always with the host's own", () => {
+    expect(acceptLock({ from: host.id, allowed: ['kiddev'] }, [host, kid])?.sort()).toEqual(['hostdev', 'kiddev']);
+  });
+  it('opens again with null', () => {
+    expect(acceptLock({ from: host.id, allowed: null }, [host, kid])).toBeNull();
+  });
+  it('keeps out anyone not in the room when it was locked, by device', () => {
+    expect(isLockedOut('newdev.cc', ['hostdev', 'kiddev'])).toBe(true);
+    expect(isLockedOut('kiddev.zz', ['hostdev', 'kiddev'])).toBe(false);
+    expect(isLockedOut('newdev.cc', null)).toBe(false);
   });
 });

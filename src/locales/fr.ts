@@ -533,6 +533,10 @@ const fr: DeepPartial<TranslationStrings> = {
     removeTitle: 'Retirer {name} ?',
     removeBody: 'Cette personne quittera la partie et ne pourra pas la rejoindre.',
     removed: 'L\'hôte vous a retiré de cette partie',
+    lock: 'Verrouiller',
+    unlock: 'Déverrouiller',
+    lockedNote: 'Verrouillée. Personne d\'autre ne peut entrer.',
+    lockedOut: 'Cette partie est verrouillée',
   },
   challenge: {
     startTag: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis',

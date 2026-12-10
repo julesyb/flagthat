@@ -397,6 +397,10 @@ const en = {
     removeTitle: 'Remove {name}?',
     removeBody: 'They\'ll leave the game and can\'t rejoin it.',
     removed: 'The host removed you from this game',
+    lock: 'Lock game',
+    unlock: 'Unlock game',
+    lockedNote: 'Locked. Nobody new can join.',
+    lockedOut: 'This game is locked',
   },
   challenge: {
     startTag: 'Play 10 flags, then send them to friends',

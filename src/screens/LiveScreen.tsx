@@ -70,8 +70,9 @@ export default function LiveScreen({ navigation, route }: Props) {
   }, []);
   const me: LivePlayer | null = playerId ? { id: playerId, name, host: isHost } : null;
 
-  const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer } = useLiveRoom(pin, me);
+  const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer, locked, setRoomLocked } = useLiveRoom(pin, me);
   const removedMe = status === 'removed';
+  const lockedOut = status === 'locked';
   // Players with a name are in; the rest are still joining
   const players = useMemo(() => everyone.filter((p) => !!p.name), [everyone]);
   // Someone already here has my name: take another for this room (the saved one stays)
@@ -177,7 +178,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   });
 
   const leave = async () => {
-    const inRound = phase && phase.kind !== 'done' && !removedMe;
+    const inRound = phase && phase.kind !== 'done' && !removedMe && !lockedOut;
     if (inRound) {
       const ok = await confirmAction({ title: t('live.leaveTitle'), message: t('live.leaveBody'), confirmLabel: t('game.leave'), cancelLabel: t('common.cancel'), destructive: true });
       if (!ok) return;
@@ -218,10 +219,10 @@ export default function LiveScreen({ navigation, route }: Props) {
   };
 
   // ── Removed by the host ──
-  if (removedMe) {
+  if (removedMe || lockedOut) {
     return (
       <Shell styles={styles} onLeave={leave} centered>
-        <Text style={styles.title} accessibilityLiveRegion="polite">{t('live.removed')}</Text>
+        <Text style={styles.title} accessibilityLiveRegion="polite">{t(lockedOut ? 'live.lockedOut' : 'live.removed')}</Text>
         <PressableScale style={styles.secondary} onPress={leave} accessibilityRole="button" accessibilityLabel={t('game.leave')}>
           <Text style={styles.secondaryText}>{t('game.leave')}</Text>
         </PressableScale>
@@ -261,6 +262,11 @@ export default function LiveScreen({ navigation, route }: Props) {
             <Text style={styles.secondaryText}>{copied ? t('common.linkCopied') : t('common.copyLink')}</Text>
           </PressableScale>
         </View>
+        {/* Lock: nobody new can come in with the PIN */}
+        <PressableScale style={styles.secondary} onPress={() => setRoomLocked(!locked)} accessibilityRole="button" accessibilityLabel={locked ? t('live.unlock') : t('live.lock')} accessibilityState={{ selected: locked }}>
+          <Text style={styles.secondaryText}>{locked ? t('live.unlock') : t('live.lock')}</Text>
+        </PressableScale>
+        {locked && <Text style={styles.note}>{t('live.lockedNote')}</Text>}
       </View>
     ) : undefined;
     return (

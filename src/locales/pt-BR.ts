@@ -533,6 +533,10 @@ const ptBR: DeepPartial<TranslationStrings> = {
     removeTitle: 'Remover {name}?',
     removeBody: 'A pessoa sai da partida e não pode voltar.',
     removed: 'O anfitrião removeu você desta partida',
+    lock: 'Trancar partida',
+    unlock: 'Destrancar',
+    lockedNote: 'Trancada. Ninguém novo pode entrar.',
+    lockedOut: 'Esta partida está trancada',
   },
   challenge: {
     startTag: 'Jogue 10 bandeiras e envie para amigos',

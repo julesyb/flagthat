@@ -440,3 +440,26 @@ export function acceptRemovals(msg: { from?: unknown; removed?: unknown }, playe
   const list = msg.removed.filter((d): d is string => typeof d === 'string' && d.length > 0 && d.length <= REMOVED_ID_MAX && !hosts.has(d));
   return [...new Set(list)];
 }
+
+/*
+ * Locking a room. The host locks it to the devices in it now: anyone else who
+ * comes in with the PIN is turned away. Unlocking lets new players in again.
+ */
+
+/** Whether a room id is kept out by a lock (`allowed` is null when the room is open). */
+export function isLockedOut(id: string, allowed: readonly string[] | null): boolean {
+  return allowed !== null && !allowed.includes(deviceOf(id));
+}
+
+/**
+ * The devices a lock lets in, null for open, or undefined when the message
+ * doesn't count: only the room's host may lock or unlock, and their own device
+ * is always in.
+ */
+export function acceptLock(msg: { from?: unknown; allowed?: unknown }, players: LivePlayer[]): string[] | null | undefined {
+  if (typeof msg.from !== 'string' || !players.some((p) => p.id === msg.from && p.host)) return undefined;
+  if (msg.allowed === null) return null;
+  if (!Array.isArray(msg.allowed)) return undefined;
+  const list = msg.allowed.filter((d): d is string => typeof d === 'string' && d.length > 0 && d.length <= REMOVED_ID_MAX);
+  return [...new Set([...list, deviceOf(msg.from)])];
+}
