@@ -1186,7 +1186,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   h2hScoreSub: {
     ...typography.body,
     color: colors.textTertiary,
-    marginTop: -4,
+    marginTop: -spacing.xs,
   },
   h2hTime: {
     ...typography.micro,
