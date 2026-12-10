@@ -11,16 +11,17 @@ import { isShortcutsHelpOpen } from '../utils/shortcutsHelp';
  * key held, and while typing in a text field unless allowInInputs is set.
  * Enter and Space on a focused button are left to the button itself.
  * Paused while a dialog (or the shortcuts sheet) is open, unless whenDialogOpen is set,
- * so keys never act on the screen behind it.
+ * so keys never act on the screen behind it. A dialog's own keys pass its id as dialogId:
+ * they keep working while it is open and pause only for another dialog.
  * Set capture to hear keys before text fields do (they stop key events from bubbling).
  * Only the screen in front hears keys: screens lower in the stack stay mounted
  * but are skipped. No-op on iOS and Android.
  */
 export function useKeyShortcuts(
   handler: (key: string) => boolean,
-  options: { allowInInputs?: boolean; whenDialogOpen?: boolean; capture?: boolean } = {},
+  options: { allowInInputs?: boolean; whenDialogOpen?: boolean; capture?: boolean; dialogId?: string } = {},
 ): void {
-  const { allowInInputs = false, whenDialogOpen = false, capture = false } = options;
+  const { allowInInputs = false, whenDialogOpen = false, capture = false, dialogId } = options;
   const handlerRef = useRef(handler);
   handlerRef.current = handler;
   // Undefined outside a screen (e.g. app-level shortcuts), which counts as in front.
@@ -33,7 +34,7 @@ export function useKeyShortcuts(
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.defaultPrevented) return;
-      if (!whenDialogOpen && (isShortcutsHelpOpen() || isWebDialogOpen())) return;
+      if (!whenDialogOpen && (isShortcutsHelpOpen() || isWebDialogOpen(dialogId))) return;
       if (navRef.current && !navRef.current.isFocused()) return;
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
@@ -45,5 +46,5 @@ export function useKeyShortcuts(
 
     window.addEventListener('keydown', onKeyDown, capture);
     return () => window.removeEventListener('keydown', onKeyDown, capture);
-  }, [allowInInputs, whenDialogOpen, capture]);
+  }, [allowInInputs, whenDialogOpen, capture, dialogId]);
 }

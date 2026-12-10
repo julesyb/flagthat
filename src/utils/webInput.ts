@@ -28,16 +28,50 @@ export function swipesEnabled(): boolean {
   return matches('(pointer: coarse)');
 }
 
-/** True while a dialog (an RN Modal) is open on web. */
-export function isWebDialogOpen(): boolean {
+/**
+ * True while a dialog (an RN Modal, or a sheet marked aria-modal) is open on web.
+ * The dialog with id `exceptId` doesn't count, so a dialog's own keys keep working.
+ */
+export function isWebDialogOpen(exceptId?: string): boolean {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return false;
-  return document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
+  const open = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]'));
+  return open.some((el) => !exceptId || el.id !== exceptId);
 }
 
 const FOCUSABLE = '[role="button"], [role="tab"], [role="link"], button, input, textarea';
 
 function isDisabled(el: Element): boolean {
   return el.getAttribute('aria-disabled') === 'true' || el.hasAttribute('disabled');
+}
+
+/** Visible, enabled controls a keyboard can reach, in page order. */
+function controlsIn(root: ParentNode): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.offsetParent !== null && !isDisabled(el) && el.tabIndex >= 0 && !el.closest('[inert]'),
+  );
+}
+
+/**
+ * Moves keyboard focus to the first visible, enabled control inside the
+ * element with this id (its nativeID). Returns true when focus moved.
+ */
+export function focusFirstWithin(id: string): boolean {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return false;
+  const root = document.getElementById(id);
+  const first = root ? controlsIn(root)[0] : undefined;
+  if (!first) return false;
+  first.focus();
+  return true;
+}
+
+/**
+ * Makes a view and everything in it unreachable on web while `on`: no Tab
+ * stops, no clicks, hidden from screen readers. Pass the View's ref; a no-op
+ * on iOS and Android, which use aria-hidden on the view instead.
+ */
+export function setWebInert(node: unknown, on: boolean): void {
+  if (Platform.OS !== 'web' || typeof HTMLElement === 'undefined' || !(node instanceof HTMLElement)) return;
+  node.inert = on;
 }
 
 /** True for a focused element the browser will press on Enter or Space itself. */
@@ -55,11 +89,7 @@ export function isPressableTarget(target: EventTarget | null): boolean {
  */
 export function moveWebFocus(step: -1 | 1, skipWithinId?: string): boolean {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return false;
-  const nodes = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => {
-    if (el.offsetParent === null || isDisabled(el) || el.tabIndex < 0) return false;
-    if (skipWithinId && el.closest(`#${skipWithinId}`)) return false;
-    return true;
-  });
+  const nodes = controlsIn(document).filter((el) => !skipWithinId || !el.closest(`#${skipWithinId}`));
   if (nodes.length === 0) return false;
 
   const current = nodes.indexOf(document.activeElement as HTMLElement);

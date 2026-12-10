@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { ComponentRef, useEffect, useMemo, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, AccessibilityInfo, Platform } from 'react-native';
 import { prefersReducedMotion } from '../hooks/useReduceMotion';
 import PressableScale from './PressableScale';
 import { useTheme } from '../contexts/ThemeContext';
@@ -16,6 +16,11 @@ import { useSwipe } from '../hooks/useSwipe';
 import { useLayout } from '../utils/useLayout';
 import { isContinueKey } from '../utils/shortcuts';
 import { NATIVE_DRIVER } from '../utils/motion';
+import { focusFirstWithin } from '../utils/webInput';
+
+/** DOM ids on web: the sheet (a modal dialog) and the title that names it. */
+const SHEET_ID = 'learn-card';
+const TITLE_ID = 'learn-card-title';
 
 interface Props {
   /** What the player answered: a country name (English) or free text in hard mode. */
@@ -29,6 +34,8 @@ interface Props {
  * Shown after a wrong answer: the flag the player picked next to the right one,
  * so they can see the difference while it still matters. One tap to move on,
  * or swipe the sheet down (or left) on touch screens.
+ * A modal dialog: focus starts inside it ("Got it" on web, the title for screen
+ * readers). The screen behind is the caller's to hide while it is up.
  */
 export default function LearnCard({ picked, answer, onDone }: Props) {
   const { colors } = useTheme();
@@ -41,6 +48,13 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
   const slide = useRef(new Animated.Value(0)).current;
   // How far the sheet is dragged down by a finger
   const drag = useRef(new Animated.Value(0)).current;
+  const titleRef = useRef<ComponentRef<typeof Text>>(null);
+
+  // Focus moves into the card as it opens
+  useEffect(() => {
+    if (Platform.OS === 'web') focusFirstWithin(SHEET_ID);
+    else if (titleRef.current) AccessibilityInfo.sendAccessibilityEvent(titleRef.current, 'focus');
+  }, []);
 
   useEffect(() => {
     if (prefersReducedMotion()) slide.setValue(1);
@@ -52,12 +66,12 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
     onDone();
   };
 
-  // Web: Enter or Space continues. Allowed from the (now locked) hard-mode text field too.
+  // Web: Enter, Space or Esc continues. Allowed from the (now locked) hard-mode text field too.
   useKeyShortcuts((key) => {
-    if (!isContinueKey(key)) return false;
+    if (!isContinueKey(key) && key !== 'Escape') return false;
     handleDone();
     return true;
-  }, { allowInInputs: true });
+  }, { allowInInputs: true, dialogId: SHEET_ID });
 
   const sheetSwipe = useSwipe({
     axis: 'both',
@@ -110,10 +124,13 @@ export default function LearnCard({ picked, answer, onDone }: Props) {
           },
         ]}
         {...sheetSwipe}
-        accessibilityViewIsModal
+        nativeID={SHEET_ID}
+        role="dialog"
+        aria-modal
+        aria-labelledby={TITLE_ID}
         accessibilityLiveRegion="polite"
       >
-        <Text style={styles.title} accessibilityRole="header">{t('game.learnTitle')}</Text>
+        <Text ref={titleRef} nativeID={TITLE_ID} style={styles.title} accessibilityRole="header">{t('game.learnTitle')}</Text>
         <View style={styles.row}>
           {pickedFlag && pickedFlag.id !== answer.id && column(pickedFlag, 'game.youPicked')}
           {column(answer, 'game.answer')}

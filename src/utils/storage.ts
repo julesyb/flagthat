@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { UserStats, GameMode, GameResult, RegionId } from '../types';
+import { UserStats, GameConfig, GameMode, GameResult, RegionId } from '../types';
+import type { ChallengeData } from './challengeCode';
 import { MS_PER_DAY, MASTERED_STREAK, UNLOCK_THRESHOLD, MAX_CHALLENGE_HISTORY, DAILY_LEADERBOARD_MAX_AGE_DAYS } from './config';
 
 // Re-export for existing consumers
@@ -35,6 +36,44 @@ const PLAYER_ID_KEY = '@flagsareus_player_id';
 // No longer kept (the activity grid is gone); Reset data still clears what older builds saved
 const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
 const PENDING_CHALLENGE_PLAYS_KEY = '@flagsareus_pending_challenge_plays';
+const LATEST_RESULTS_REVIEW_KEY = '@flagsareus_latest_results_review';
+
+export interface LatestResultsReview {
+  results: GameResult[];
+  config: GameConfig;
+  questionTotal?: number;
+  challenge?: ChallengeData;
+  playerName?: string;
+  notReached?: string[];
+}
+
+function isLatestResultsReview(value: unknown): value is LatestResultsReview {
+  if (!value || typeof value !== 'object') return false;
+  const review = value as Partial<LatestResultsReview>;
+  const config = review.config;
+  if (!Array.isArray(review.results) || review.results.length === 0 || !config || typeof config !== 'object') return false;
+  if (typeof config.mode !== 'string' || typeof config.category !== 'string' || !Number.isFinite(config.questionCount)) return false;
+  return review.results.every((result) => {
+    if (!result || typeof result !== 'object') return false;
+    const question = result.question;
+    return typeof result.correct === 'boolean' && typeof result.userAnswer === 'string' && Number.isFinite(result.timeTaken)
+      && !!question && typeof question === 'object' && !!question.flag
+      && typeof question.flag.id === 'string' && typeof question.flag.name === 'string';
+  });
+}
+
+export async function saveLatestResultsReview(review: LatestResultsReview): Promise<void> {
+  try { await AsyncStorage.setItem(LATEST_RESULTS_REVIEW_KEY, JSON.stringify(review)); } catch { /* ignore */ }
+}
+
+export async function getLatestResultsReview(): Promise<LatestResultsReview | null> {
+  try {
+    const json = await AsyncStorage.getItem(LATEST_RESULTS_REVIEW_KEY);
+    if (!json) return null;
+    const value: unknown = JSON.parse(json);
+    return isLatestResultsReview(value) ? value : null;
+  } catch { return null; }
+}
 
 // ─── Challenge Name ─────────────────────────────────────────
 export async function getChallengeName(): Promise<string> {
@@ -182,6 +221,7 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(PERFECT_STREAK_KEY);
     await AsyncStorage.removeItem(DAY_GAME_COUNTS_KEY);
     await AsyncStorage.removeItem(PENDING_CHALLENGE_PLAYS_KEY);
+    await AsyncStorage.removeItem(LATEST_RESULTS_REVIEW_KEY);
     await AsyncStorage.removeItem(LEGACY_PLAYED_LIVE_KEY);
     // Kept: which flags were shown lately and today's answered fact, so a fresh
     // start carries on with new flags instead of the same opening questions

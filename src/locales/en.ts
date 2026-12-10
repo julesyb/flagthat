@@ -36,6 +36,7 @@ const en = {
     allQuestions: 'All questions',
     seconds: 'seconds',
     secondsAbbr: 's',
+    time: 'Time',
     seeAllModes: 'See all game modes',
   },
 
@@ -390,6 +391,11 @@ const en = {
     rightOf: '{right} of {total}',
     scorecard: 'Your answers',
     noAnswer: 'No answer',
+    remove: 'Remove',
+    removePlayer: 'Remove {name}',
+    removeTitle: 'Remove {name}?',
+    removeBody: 'They\'ll leave the game and can\'t rejoin it.',
+    removed: 'The host removed you from this game',
   },
   challenge: {
     startTag: 'Play 10 flags, then send them to friends',
@@ -407,6 +413,7 @@ const en = {
     enterName: 'Your name',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s avg',
+    shareCardTotal: '{time} total',
     shareCardCta: 'Can you beat {name}?',
     headToHead: 'Head to head',
     you: 'You',

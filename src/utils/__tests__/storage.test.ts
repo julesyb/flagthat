@@ -21,7 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   getDayStreakInfo, addChallengeToHistory, getChallengeHistory,
   ChallengeHistoryEntry, addPendingChallengePlay, getPendingChallengePlays, removePendingChallengePlay,
-  sortLeaderboard,
+  sortLeaderboard, getLatestResultsReview, saveLatestResultsReview, resetStats,
 } from '../storage';
 
 const DAY_STREAK_KEY = '@flagsareus_day_streak';
@@ -125,6 +125,29 @@ describe('getDayStreakInfo', () => {
     const info = await getDayStreakInfo();
     // Even around DST, the T00:00:00 approach should give diffDays = 1
     expect(info.current).toBe(2);
+  });
+});
+
+describe('latest Results review', () => {
+  const review = {
+    results: [{
+      question: { flag: { id: 'us', name: 'United States', region: 'americas', tags: [] }, options: ['United States', 'Canada'] },
+      userAnswer: 'United States', correct: true, timeTaken: 1200,
+    }],
+    config: { mode: 'easy' as const, category: 'all' as const, questionCount: 10 },
+    questionTotal: 10,
+  };
+
+  it('saves a review for refresh and clears it with reset data', async () => {
+    await saveLatestResultsReview(review);
+    expect(await getLatestResultsReview()).toEqual(review);
+    await resetStats();
+    expect(await getLatestResultsReview()).toBeNull();
+  });
+
+  it('ignores malformed saved reviews', async () => {
+    await AsyncStorage.setItem('@flagsareus_latest_results_review', JSON.stringify({ results: [], config: {} }));
+    expect(await getLatestResultsReview()).toBeNull();
   });
 });
 

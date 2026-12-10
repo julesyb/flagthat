@@ -37,6 +37,7 @@ const zh: DeepPartial<TranslationStrings> = {
     allQuestions: '\u6240\u6709\u9898\u76ee',
     seconds: '\u79d2',
     secondsAbbr: '秒',
+    time: '用时',
     seeAllModes: '\u67e5\u770b\u6240\u6709\u6e38\u620f\u6a21\u5f0f',
   },
 
@@ -525,6 +526,11 @@ const zh: DeepPartial<TranslationStrings> = {
     rightOf: '{right}/{total}',
     scorecard: '\u4f60\u7684\u7b54\u6848',
     noAnswer: '\u672a\u4f5c\u7b54',
+    remove: '移除',
+    removePlayer: '移除{name}',
+    removeTitle: '移除{name}？',
+    removeBody: '对方将离开游戏，且无法重新加入。',
+    removed: '房主已将你移出本局游戏',
   },
   challenge: {
     startTag: '\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb',
@@ -548,6 +554,7 @@ const zh: DeepPartial<TranslationStrings> = {
     previewMode: '\u6a21\u5f0f',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s \u5e73\u5747',
+    shareCardTotal: '总用时 {time}',
     shareCardCta: '\u4f60\u80fd\u6253\u8d25 {name} \u5417\uff1f',
     playName: '\u6311\u6218 {name}',
     dare: '挑战好友',

@@ -6,6 +6,7 @@ import PressableScale from '../components/PressableScale';
 import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import FlagImage from '../components/FlagImage';
+import ElapsedTime from '../components/ElapsedTime';
 import { RootStackParamList } from '../types/navigation';
 import { GameConfig, GameResult } from '../types';
 import { countries } from '../data/countries';
@@ -17,7 +18,7 @@ import { hapticCorrect, hapticWrong } from '../utils/feedback';
 import { useGameControls } from '../hooks/useGameControls';
 import { useGameExit, useAdvanceTimer } from '../hooks/useGameExit';
 import { confirmAction } from '../utils/confirm';
-import { buildList, guessList, pickList, specFromCode, GameList } from '../utils/listGame';
+import { buildList, guessList, listGaps, pickList, specFromCode, GameList } from '../utils/listGame';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ListGame'>;
 
@@ -54,6 +55,8 @@ export default function ListGameScreen({ navigation, route }: Props) {
   const [text, setText] = useState('');
   const [note, setNote] = useState<'notOnList' | 'already' | null>(null);
   const startedAt = useRef(Date.now());
+  // The clock stops on the last name
+  const [stoppedAt, setStoppedAt] = useState<number>();
   const finishedRef = useRef(false);
 
   useEffect(() => {
@@ -65,14 +68,16 @@ export default function ListGameScreen({ navigation, route }: Props) {
   // Every country on the list, in the list's order: named or missed
   const buildResults = useCallback((): GameResult[] => {
     if (!list) return [];
+    // Times add up to when the last name was found
+    const gaps = listGaps(foundAt.current, startedAt.current);
     return list.answers.map((id) => {
       const flag = byId.get(id)!;
-      const at = foundAt.current.get(id);
+      const gap = gaps.get(id);
       return {
         question: { flag, options: [] },
-        userAnswer: at !== undefined ? flagName(flag) : '',
-        correct: at !== undefined,
-        timeTaken: at !== undefined ? at - startedAt.current : 0,
+        userAnswer: gap !== undefined ? flagName(flag) : '',
+        correct: gap !== undefined,
+        timeTaken: gap ?? 0,
       };
     });
   }, [list]);
@@ -117,13 +122,15 @@ export default function ListGameScreen({ navigation, route }: Props) {
 
   const accept = (id: string) => {
     if (!list) return;
-    foundAt.current.set(id, Date.now());
+    const at = Date.now();
+    foundAt.current.set(id, at);
     const next = [...found, id];
     setFound(next);
     setText('');
     setNote(null);
     hapticCorrect();
     if (next.length === list.answers.length) {
+      setStoppedAt(at);
       doneTimer.schedule(end, FULL_LIST_MS);
     }
   };
@@ -170,6 +177,7 @@ export default function ListGameScreen({ navigation, route }: Props) {
           <GameTopBar
             onExit={exit}
             center={<Text style={styles.counter} accessibilityLiveRegion="polite">{counter}</Text>}
+            right={<ElapsedTime startedAt={startedAt.current} stoppedAt={stoppedAt} />}
           />
           <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <Text style={styles.prompt} accessibilityRole="header">{list.prompt}</Text>

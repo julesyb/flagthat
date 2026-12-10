@@ -37,6 +37,7 @@ const de: DeepPartial<TranslationStrings> = {
     allQuestions: 'Alle Fragen',
     seconds: 'Sekunden',
     secondsAbbr: 's',
+    time: 'Zeit',
     seeAllModes: 'Alle Spielmodi anzeigen',
   },
 
@@ -526,6 +527,11 @@ const de: DeepPartial<TranslationStrings> = {
     rightOf: '{right} von {total}',
     scorecard: 'Deine Antworten',
     noAnswer: 'Keine Antwort',
+    remove: 'Entfernen',
+    removePlayer: '{name} entfernen',
+    removeTitle: '{name} entfernen?',
+    removeBody: 'Die Person verlässt das Spiel und kann nicht wieder beitreten.',
+    removed: 'Der Gastgeber hat dich aus diesem Spiel entfernt',
   },
   challenge: {
     startTag: 'Spiel 10 Flaggen und schick sie an Freunde',
@@ -549,6 +555,7 @@ const de: DeepPartial<TranslationStrings> = {
     previewMode: 'Modus',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s Durchschnitt',
+    shareCardTotal: '{time} insgesamt',
     shareCardCta: 'Kannst du {name} schlagen?',
     playName: 'Gegen {name} spielen',
     dare: 'Herausfordern',
