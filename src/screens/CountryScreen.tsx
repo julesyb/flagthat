@@ -1,3 +1,4 @@
+import { isDisputed, hasDisputedCapital, hasDisputedBorder } from '../data/disputed';
 import { useState, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -51,10 +52,13 @@ export default function CountryScreen({ navigation, route }: Props) {
     }).catch(() => {});
   }, [id]));
 
-  const capital = countryCapitals[id];
-  const population = countryPopulation[id];
-  const cities = countryLargestCities[id] ?? [];
-  const neighbours = (countryNeighbors[id] ?? []).filter((n) => getFlagById(n));
+  // A disputed place shows its flag and map only; a disputed capital or border isn't stated (see disputed.ts)
+  const disputed = isDisputed(id);
+  const capital = hasDisputedCapital(id) ? undefined : countryCapitals[id];
+  const population = disputed ? undefined : countryPopulation[id];
+  const cities = disputed ? [] : countryLargestCities[id] ?? [];
+  const neighbours = hasDisputedBorder(id) ? [] : (countryNeighbors[id] ?? []).filter((n) => getFlagById(n));
+  const showNeighbours = !hasDisputedBorder(id);
   if (!flag) {
     return (
       <SafeAreaView style={styles.container}>
@@ -93,7 +97,7 @@ export default function CountryScreen({ navigation, route }: Props) {
             <MapImage countryCode={id} size="hero" />
 
             {/* The numbers at a glance: capital and people side by side */}
-            <View style={styles.pair}>
+            {!disputed && <View style={styles.pair}>
               <View style={styles.tile}>
                 <Text style={styles.label}>{t('country.capital')}</Text>
                 <Text style={styles.value}>{capital ? placeName(capital) : '-'}</Text>
@@ -103,7 +107,7 @@ export default function CountryScreen({ navigation, route }: Props) {
                 <Text style={styles.value}>{population ? formatPopulation(population) : '-'}</Text>
                 <Text style={styles.note}>{t('country.popYear', { year: POPULATION_YEAR })}</Text>
               </View>
-            </View>
+            </View>}
 
             {cities.length > 1 && (
               <View style={styles.section}>
@@ -120,7 +124,7 @@ export default function CountryScreen({ navigation, route }: Props) {
               </View>
             )}
 
-            <View style={styles.section}>
+            {showNeighbours && <View style={styles.section}>
               <Text style={styles.sectionTitle}>{t('browse.secNeighbours')}</Text>
               {neighbours.length === 0 ? (
                 <Text style={styles.meta}>{t('browse.noNeighbours')}</Text>
@@ -144,7 +148,7 @@ export default function CountryScreen({ navigation, route }: Props) {
                   })}
                 </View>
               )}
-            </View>
+            </View>}
 
             {standingText && (
               <View style={styles.section}>

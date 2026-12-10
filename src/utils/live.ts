@@ -7,6 +7,7 @@ import { countryNeighbors } from '../data/countryNeighbors';
 import { getNeighborPool, MIN_NEIGHBOR_POOL } from './neighborPool';
 import { FakeFlag, generateImpostorFlag, mulberry32 } from './fakeFlags';
 import { countryCapitals } from '../data/countryCapitals';
+import { hasDisputedCapital, isDisputed } from '../data/disputed';
 import { generateSeededGeoQuiz, GeoQuizQuestion } from '../data/facts';
 
 /*
@@ -136,7 +137,7 @@ export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, cou
       return !!rival && q.options.some((o) => getFlagByName(o)?.id === rival);
     };
     return flagRound
-      .filter((q) => q.options.every((o) => !!capitalOf(o)) && !contested(q))
+      .filter((q) => q.options.every((o) => !!capitalOf(o) && !hasDisputedCapital(getFlagByName(o)?.id ?? '')) && !contested(q))
       .slice(0, count)
       .map((q) => ({ kind: 'capital' as const, flagId: q.flag.id, options: q.options.map(capitalOf), answer: capitalOf(q.flag.name) }));
   }
@@ -155,7 +156,7 @@ function dealNeighbors(count: number, category: GameConfig['category'] = 'all'):
     const borders = new Set(countryNeighbors[id] ?? []);
     const answer = byId.get(shuffleArray([...borders].filter((n) => byId.has(n)))[0])!;
     const region = REGION_IDS.find((r) => country.tags.includes(r));
-    const notBorders = all.filter((f) => f.id !== id && !borders.has(f.id));
+    const notBorders = all.filter((f) => f.id !== id && !borders.has(f.id) && !isDisputed(f.id));
     const near = shuffleArray(notBorders.filter((f) => !!region && f.tags.includes(region)));
     const far = shuffleArray(notBorders.filter((f) => !(region && f.tags.includes(region))));
     const decoys = [...near, ...far].slice(0, 3);

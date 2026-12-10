@@ -1,3 +1,4 @@
+import { hasDisputedCapital } from '../data/disputed';
 import { useState, useMemo, useRef, useCallback } from 'react';
 import { View, Text, StyleSheet, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';
@@ -46,7 +47,7 @@ function buildQuestionForFlag(flag: FlagItem, difficulty?: 'easy' | 'medium' | '
   const contestedCapital = CONTESTED_CAPITALS[flag.id] ? countryCapitals[CONTESTED_CAPITALS[flag.id]] : undefined;
   const localCities = (countryCities[flag.id] ?? []).filter((c) => c !== correctCapital && c !== contestedCapital);
   const contested = CONTESTED_CAPITALS[flag.id];
-  const eligible = countries.filter((c) => countryCapitals[c.id]);
+  const eligible = countries.filter((c) => countryCapitals[c.id] && !hasDisputedCapital(c.id));
   const otherCapitals = shuffleArray(
     eligible.filter((c) => c.id !== flag.id && c.id !== contested).map((c) => countryCapitals[c.id])
   );
@@ -86,7 +87,7 @@ function generateQuestions(count: number, category: CategoryId, challengeFlagIds
   }
 
   // Only countries in the chosen region or theme
-  const eligible = getFlagsForCategory(category).filter((c) => countryCapitals[c.id]);
+  const eligible = getFlagsForCategory(category).filter((c) => countryCapitals[c.id] && !hasDisputedCapital(c.id));
   const selected = selectFlagsForGame(eligible, count, (c) => c.id);
 
   const questions: QuestionData[] = [];

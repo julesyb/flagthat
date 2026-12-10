@@ -2,6 +2,7 @@
  * Structural rules for the country data behind generated questions: a quiz
  * must never have two right options, and a typed answer must be the only one.
  */
+import { hasDisputedCapital } from '../disputed';
 import { countryNeighbors } from '../countryNeighbors';
 import { countryCapitals } from '../countryCapitals';
 import { countryCities } from '../countryCities';
@@ -70,19 +71,18 @@ describe('islands', () => {
 
 describe('capitals', () => {
   it('countries with more than one capital are never typed', () => {
-    for (const id of UNTYPED_CAPITALS) {
+    // Disputed capitals have no question at all (see disputed.test.ts)
+    for (const id of [...UNTYPED_CAPITALS].filter((x) => !hasDisputedCapital(x))) {
       const r = recipe(`q-cap-${id}`);
       expect(r).toBeDefined();
       expect({ id, typed: r!.typed }).toEqual({ id, typed: undefined });
     }
   });
 
-  it('Jerusalem is never a wrong answer for Palestine, nor Palestine for Israel', () => {
-    for (let i = 0; i < REPEATS; i++) {
-      expect(recipe('q-cap-ps')!.build().options).not.toContain('Jerusalem');
-      expect(recipe('q-cap-il')!.build().options).not.toContain('Ramallah');
-      expect(recipe('q-rcap-il')!.build().countries).not.toContain('ps');
-      expect(recipe('q-rcap-ps')!.build().countries).not.toContain('il');
+  it('asks nothing about the disputed capital of Israel and Palestine, and never offers Jerusalem', () => {
+    for (const id of ['q-cap-ps', 'q-cap-il', 'q-rcap-il', 'q-rcap-ps']) expect(recipe(id)).toBeUndefined();
+    for (const r of GENERATED_QUESTIONS.filter((x) => x.id.startsWith('q-cap-'))) {
+      for (let i = 0; i < 3; i++) expect(r.build().options).not.toContain('Jerusalem');
     }
   });
 
