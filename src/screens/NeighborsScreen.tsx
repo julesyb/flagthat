@@ -400,7 +400,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   counter: { fontFamily: fontFamily.display, fontSize: fontSize.lg + 2, fontVariant: ['tabular-nums'], color: colors.text },
   scoreText: { ...typography.caption, color: colors.textSecondary },
   livesText: { ...typography.bodyBold, color: colors.errorText, width: layout.backButtonWidth, textAlign: 'right' },
-  content: { padding: spacing.lg, paddingBottom: 120 },
+  content: { padding: spacing.lg, paddingBottom: layout.navClearance },
   prompt: { ...typography.headingUpper, color: colors.text, textAlign: 'center', marginBottom: spacing.lg },
   flagCenter: { alignItems: 'center', marginBottom: spacing.lg },
   countryName: { ...typography.statValue, color: colors.ink, marginTop: spacing.sm },
