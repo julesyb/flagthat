@@ -67,6 +67,8 @@ export function rotateByLeastRecentlyShown<T>(
 //   ROTATION LANE (hard cycle guarantee):
 //     Each pool goes through passes. Pick at random among the flags not
 //     yet shown in this pass; flags already shown in it are hard-excluded.
+//     Flags in the most recently shown half of the pool wait too, so the
+//     end of one pass doesn't come straight back early in the next.
 //     Once too few are left, finish them and start a new pass, filling
 //     from the stalest half of the pool so the last game doesn't repeat.
 //
@@ -179,10 +181,20 @@ export function selectFlagsForGame<T>(
     return !!shownAt && shownAt >= cycleStart;
   };
   const unseen = rotationPool.filter((item) => !seenThisPass(item));
+  // The most recently shown half of the pool sits out, even across a new pass
+  const byAge = rotateByLeastRecentlyShown(rotationPool, getId, lastShown);
+  const recent = new Set(
+    byAge.slice(byAge.length - Math.floor(byAge.length / 2)).filter((item) => !!lastShown[getId(item)]).map(getId),
+  );
+  const ready = unseen.filter((item) => !recent.has(getId(item)));
 
   let rotationPicks: T[];
-  if (unseen.length >= rotationCount) {
-    rotationPicks = shuffleArray(unseen).slice(0, rotationCount);
+  if (ready.length >= rotationCount) {
+    rotationPicks = shuffleArray(ready).slice(0, rotationCount);
+  } else if (unseen.length >= rotationCount) {
+    // Not enough have waited long enough: top up with the stalest of the rest
+    const waiting = rotateByLeastRecentlyShown(unseen.filter((item) => recent.has(getId(item))), getId, lastShown);
+    rotationPicks = [...ready, ...waiting.slice(0, rotationCount - ready.length)];
   } else {
     // Pass complete: finish what's left and start a new pass. Fill from the
     // stalest half at random, so the flags just played don't come straight

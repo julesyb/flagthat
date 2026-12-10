@@ -380,9 +380,12 @@ describe('selectFlagsForGame across passes', () => {
       groups.add(group);
     }
 
-    // And no flag is played in two games in a row, even where a pass ends
+    // And no flag comes back until at least half the pool has been played
+    // since (two more games of ten), even where one pass ends and the next starts
     for (let g = 1; g < games.length; g++) {
-      expect(games[g].filter((id) => games[g - 1].includes(id))).toEqual([]);
+      for (let back = 1; back <= 2 && g - back >= 0; back++) {
+        expect(games[g].filter((id) => games[g - back].includes(id))).toEqual([]);
+      }
     }
   });
 });
