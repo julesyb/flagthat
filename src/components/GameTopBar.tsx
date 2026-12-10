@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import PressableScale from './PressableScale';
-import { spacing, buildNav, ThemeColors } from '../utils/theme';
+import { spacing, buildNav, ThemeColors, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { CrossIcon } from './Icons';
@@ -74,7 +74,7 @@ const createStyles = (colors: ThemeColors) => {
     alignItems: 'center',
   },
   spacer: {
-    width: 60,
+    width: layout.backButtonWidth,
   },
   });
 };

@@ -575,7 +575,7 @@ const createStyles = (colors: ThemeColors) => {
   livesText: {
     ...typography.bodyBold,
     color: colors.errorText,
-    width: 60,
+    width: layout.backButtonWidth,
     textAlign: 'right',
   },
   livesTextUrgent: {

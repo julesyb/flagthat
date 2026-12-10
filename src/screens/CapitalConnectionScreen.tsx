@@ -341,7 +341,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     ...typography.caption,
     color: colors.accent,
   },
-  livesText: { ...typography.bodyBold, color: colors.errorText, width: 60, textAlign: 'right' },
+  livesText: { ...typography.bodyBold, color: colors.errorText, width: layout.backButtonWidth, textAlign: 'right' },
   // The question starts under the top bar (not centred), like every other game
   questionContainer: {
     flex: 1,

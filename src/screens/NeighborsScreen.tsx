@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, Animated, type ScrollViewInstance }
 import PressableScale from '../components/PressableScale';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors, MAP_SERIES } from '../utils/theme';
+import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors, MAP_SERIES, layout } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
 import { shuffleArray, selectFlagsForGame } from '../utils/gameEngine';
@@ -399,7 +399,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   centerInfo: { alignItems: 'center' },
   counter: { fontFamily: fontFamily.display, fontSize: fontSize.lg + 2, fontVariant: ['tabular-nums'], color: colors.text },
   scoreText: { ...typography.caption, color: colors.textSecondary },
-  livesText: { ...typography.bodyBold, color: colors.errorText, width: 60, textAlign: 'right' },
+  livesText: { ...typography.bodyBold, color: colors.errorText, width: layout.backButtonWidth, textAlign: 'right' },
   content: { padding: spacing.lg, paddingBottom: 120 },
   prompt: { ...typography.headingUpper, color: colors.text, textAlign: 'center', marginBottom: spacing.lg },
   flagCenter: { alignItems: 'center', marginBottom: spacing.lg },

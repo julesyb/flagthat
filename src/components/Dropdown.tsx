@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Modal, Pressable, ScrollView } from 'react-nati
 import PressableScale from './PressableScale';
 import { ChevronDownIcon, CheckIcon } from './Icons';
 import { useTheme } from '../contexts/ThemeContext';
-import { spacing, typography, borderRadius, buildButtons, ThemeColors } from '../utils/theme';
+import { spacing, typography, borderRadius, buildButtons, ThemeColors, layout } from '../utils/theme';
 import { hapticSelect } from '../utils/feedback';
 import { t } from '../utils/i18n';
 
@@ -127,7 +127,7 @@ const createStyles = (colors: ThemeColors) => {
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.sm,
-      minHeight: 48,
+      minHeight: layout.touchTarget,
       paddingHorizontal: spacing.md,
     },
     itemText: { ...typography.body, color: colors.text, flex: 1 },

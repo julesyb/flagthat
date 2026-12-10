@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '../contexts/ThemeContext';
-import { spacing, typography, borderRadius, buildButtons, ThemeColors, fontFamily, fontSize } from '../utils/theme';
+import { spacing, typography, borderRadius, buildButtons, ThemeColors, fontFamily, fontSize, layout } from '../utils/theme';
 import { RootStackParamList } from '../types/navigation';
 import { t } from '../utils/i18n';
 import { APP_URL, SERVER_NAME_MAX } from '../utils/config';
@@ -617,7 +617,7 @@ const createStyles = (colors: ThemeColors) => {
     standings: { gap: spacing.xs },
     standRow: {
       flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-      paddingHorizontal: spacing.md, minHeight: 48,
+      paddingHorizontal: spacing.md, minHeight: layout.touchTarget,
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.md,
     },
     standRowMe: { borderColor: colors.accentMark },

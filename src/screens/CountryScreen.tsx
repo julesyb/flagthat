@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTheme } from '../contexts/ThemeContext';
-import { spacing, typography, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, borderRadius, ThemeColors, layout } from '../utils/theme';
 import { RootStackParamList } from '../types/navigation';
 import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
@@ -190,7 +190,7 @@ const createStyles = (colors: ThemeColors) =>
       borderRadius: borderRadius.lg,
       overflow: 'hidden',
     },
-    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48, paddingHorizontal: spacing.md },
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: layout.touchTarget, paddingHorizontal: spacing.md },
     rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
     rank: { ...typography.captionBold, color: colors.textTertiary, width: spacing.md },
     rowFlag: { width: 36, aspectRatio: 3 / 2 },
