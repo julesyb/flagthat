@@ -421,7 +421,7 @@ export function buildButtons(c: ThemeColors) {
 export function buildNav(c: ThemeColors) {
   return {
     backButton: {
-      padding: 8,
+      padding: spacing.sm,
       width: 60,
     },
     backText: {
