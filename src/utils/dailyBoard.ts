@@ -1,15 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { callServer } from './server';
-import { isBoardName, makeBoardName } from './boardNames';
+import { BOARD_NAME_KEY } from './boardNames';
 
-export { BOARD_ANIMALS, SKIPPED_NUMBERS, makeBoardName, isBoardName, seededBoardName, boardNameLabel } from './boardNames';
+export { BOARD_ANIMALS, SKIPPED_NUMBERS, makeBoardName, isBoardName, seededBoardName, boardNameLabel, playerLabel, getBoardName, saveBoardName } from './boardNames';
 
 /*
  * Today's board for the Daily Challenge. A player posts only when they tap
  * "Post my score", under a made-up name (see boardNames.ts).
  */
 
-const NAME_KEY = '@flagsareus_board_name';
 const POSTED_KEY = '@flagsareus_board_posted';
 
 export interface BoardRow {
@@ -26,20 +25,6 @@ export interface Board {
   me: BoardRow | null;
 }
 
-/** This phone's board name, made on first ask. */
-export async function getBoardName(): Promise<string> {
-  try {
-    const saved = await AsyncStorage.getItem(NAME_KEY);
-    if (saved && isBoardName(saved)) return saved;
-  } catch { /* fall through */ }
-  const fresh = makeBoardName();
-  await saveBoardName(fresh);
-  return fresh;
-}
-
-export async function saveBoardName(key: string): Promise<void> {
-  try { await AsyncStorage.setItem(NAME_KEY, key); } catch { /* ignore */ }
-}
 
 /** The day this phone last posted, so Results shows the board straight away on a second look. */
 export async function getPostedDay(): Promise<string | null> {
@@ -52,7 +37,7 @@ export async function hasPostedDaily(): Promise<boolean> {
 }
 
 export async function clearPostedDaily(): Promise<void> {
-  try { await AsyncStorage.multiRemove([POSTED_KEY, NAME_KEY]); } catch { /* ignore */ }
+  try { await AsyncStorage.multiRemove([POSTED_KEY, BOARD_NAME_KEY]); } catch { /* ignore */ }
 }
 
 export async function postDailyScore(day: string, playerId: string, name: string, correct: number, timeMs: number): Promise<void> {

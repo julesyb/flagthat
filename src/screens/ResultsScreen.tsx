@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, ScrollView, Animated, Easing, Platform, Keyboard, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Animated, Easing, Platform, Alert } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import BackBar from '../components/BackBar';
 import { prefersReducedMotion } from '../hooks/useReduceMotion';
@@ -10,7 +10,7 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, saveChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview } from '../utils/storage';
 import { RegionId, GameMode, CategoryId, REGION_IDS } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -31,7 +31,7 @@ import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, gener
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import DailyBoard from '../components/DailyBoard';
-import NameInputModal from '../components/NameInputModal';
+import { playerLabel } from '../utils/boardNames';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -198,11 +198,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Daily leaderboard state
   const [leaderboardEntries, setLeaderboardEntries] = useState<DailyLeaderboardEntry[]>([]);
-  const [showDailyNameModal, setShowDailyNameModal] = useState(false);
   const [dailyName, setDailyName] = useState('');
 
   // Challenge modal state
-  const [showChallengeModal, setShowChallengeModal] = useState(false);
   // One server challenge per round, however many times it is sent
   const sendingRef = useRef(false);
   const sentCodeRef = useRef<string | null>(null);
@@ -339,28 +337,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
     const id = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(id);
   }, [copied]);
-  // Which button asked for a name first, so the name box goes on to do that
-  const pendingHowRef = useRef<'share' | 'copy'>('share');
-
-  const handleChallengeShare = async () => {
-    if (challengeName.trim().length === 0) return;
-    Keyboard.dismiss();
-    setShowChallengeModal(false);
+  // Shares under this phone's made-up name: nobody types one
+  const handleChallengeTap = async (how: 'share' | 'copy' = 'share') => {
     hapticTap();
-    saveChallengeName(challengeName.trim());
-    await doShareChallenge(challengeName.trim(), pendingHowRef.current);
-  };
-
-  const handleChallengeTap = (how: 'share' | 'copy' = 'share') => {
-    hapticTap();
-    pendingHowRef.current = how;
-    if (challengeName.trim().length > 0) {
-      // Name already saved, share directly
-      doShareChallenge(challengeName.trim(), how);
-    } else {
-      // Need name first
-      setShowChallengeModal(true);
-    }
+    await doShareChallenge(challengeName || await getChallengeName(), how);
   };
 
   const doShareResponse = async () => {
@@ -550,7 +530,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
     const code = encodeDailyShare({ name, date: dateStr, score: correct, totalTimeMs });
     const link = `${APP_URL}/d/${code}`;
     const gridText = generateDailyShareGrid(results);
-    const message = `${gridText}\n\n${t('daily.shareInvite', { name })}\n${link}`;
+    const message = `${gridText}\n\n${t('daily.shareInvite', { name: playerLabel(name) })}\n${link}`;
 
     // Save own entry to leaderboard
     const updated = await addDailyLeaderboardEntry(dateStr, {
@@ -561,26 +541,12 @@ export default function ResultsScreen({ route, navigation }: Props) {
     });
     setLeaderboardEntries(updated);
 
-    // Persist name before sharing so it's remembered even if share is cancelled
-    saveChallengeName(name.trim());
     await shareMessage(message);
   };
 
-  const handleDailyShareTap = () => {
+  const handleDailyShareTap = async () => {
     hapticTap();
-    if (dailyName.trim().length > 0) {
-      doDailyShare(dailyName.trim());
-    } else {
-      setShowDailyNameModal(true);
-    }
-  };
-
-  const handleDailyNameSubmit = async () => {
-    if (dailyName.trim().length === 0) return;
-    Keyboard.dismiss();
-    setShowDailyNameModal(false);
-    hapticTap();
-    await doDailyShare(dailyName.trim());
+    await doDailyShare(dailyName || await getChallengeName());
   };
 
 
@@ -606,9 +572,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Web: Enter plays again, same as the main button. Not while a dialog is up,
   // and not on a round to send, where it would throw the round away
-  const dialogOpen = showChallengeModal || showDailyNameModal;
   useKeyShortcuts((key) => {
-    if (key !== 'Enter' || isDaily || isChallenge || config.hostChallenge || dialogOpen) return false;
+    if (key !== 'Enter' || isDaily || isChallenge || config.hostChallenge) return false;
     playAgain();
     return true;
   });
@@ -657,7 +622,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
             <View style={styles.h2hBanner}>
               <Text style={styles.h2hBannerText}>
                 {h2h.winner === 'player' ? t('challenge.youWin')
-                  : h2h.winner === 'host' ? t('challenge.theyWin', { name: challenge.hostName })
+                  : h2h.winner === 'host' ? t('challenge.theyWin', { name: playerLabel(challenge.hostName) })
                   : t('challenge.tie')}
               </Text>
             </View>
@@ -670,7 +635,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 <Text style={[
                   styles.h2hName,
                   h2h.winner === 'player' && styles.h2hNameWinner,
-                ]}>{playerName || t('challenge.you')}</Text>
+                ]}>{playerLabel(playerName, true)}</Text>
                 <Text style={[styles.h2hScoreBig, h2h.winner === 'player' && styles.h2hScoreWinner]}>{h2h.playerCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
                 <Text style={styles.h2hTime}>{h2h.playerTime}</Text>
@@ -686,7 +651,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 <Text style={[
                   styles.h2hName,
                   h2h.winner === 'host' && styles.h2hNameWinner,
-                ]}>{challenge.hostName}</Text>
+                ]}>{playerLabel(challenge.hostName)}</Text>
                 <Text style={[styles.h2hScoreBig, h2h.winner === 'host' && styles.h2hScoreWinner]}>{h2h.hostCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
                 <Text style={styles.h2hTime}>{h2h.hostTime}</Text>
@@ -918,8 +883,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
           {isChallenge && challenge && (
             <View style={styles.reviewH2hHeader}>
               <View style={{ flex: 1 }} />
-              <Text style={[styles.reviewH2hLabel, { width: 64, textAlign: 'center' }]}>{playerName || t('challenge.you')}</Text>
-              <Text style={[styles.reviewH2hLabel, { width: 64, textAlign: 'center' }]}>{challenge.hostName}</Text>
+              <Text style={[styles.reviewH2hLabel, { width: 64, textAlign: 'center' }]}>{playerLabel(playerName, true)}</Text>
+              <Text style={[styles.reviewH2hLabel, { width: 64, textAlign: 'center' }]}>{playerLabel(challenge.hostName)}</Text>
             </View>
           )}
         </Animated.View>
@@ -1012,26 +977,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
         </ScreenContainer>
       </ScrollView>
       <BottomNav activeTab="Home" onNavigate={onNavigate} />
-
-      {/* ── Challenge name modal (only shown if no saved name) ── */}
-      <NameInputModal
-        visible={showChallengeModal}
-        value={challengeName}
-        onChangeText={setChallengeName}
-        title={t('challenge.enterName')}
-        onSubmit={handleChallengeShare}
-        onClose={() => setShowChallengeModal(false)}
-      />
-
-      {/* ── Daily share name modal ── */}
-      <NameInputModal
-        visible={showDailyNameModal}
-        value={dailyName}
-        onChangeText={setDailyName}
-        title={t('daily.enterName')}
-        onSubmit={handleDailyNameSubmit}
-        onClose={() => setShowDailyNameModal(false)}
-      />
 
     </SafeAreaView>
   );

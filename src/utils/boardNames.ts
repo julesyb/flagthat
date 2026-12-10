@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { t } from './i18n';
 import { mulberry32 } from './fakeFlags';
 
@@ -69,4 +70,33 @@ export function boardNameLabel(key: string): string {
 /** The animal in a name key: "otter" for "otter-42". */
 export function boardAnimal(key: string): string {
   return key.split('-')[0];
+}
+
+/**
+ * Any player name as it is shown: a made-up name in this phone's language.
+ * Names typed in older builds (in links, on the server, in saved history) never
+ * show as typed: your own reads as "You", anyone else's as a made-up name.
+ */
+export function playerLabel(name: string | null | undefined, isMe = false): string {
+  if (name && isBoardName(name)) return boardNameLabel(name);
+  if (isMe) return t('challenge.you');
+  return boardNameLabel(name ?? '');
+}
+
+export const BOARD_NAME_KEY = '@flagsareus_board_name';
+const NAME_KEY = BOARD_NAME_KEY;
+
+/** This phone's made-up name, made on first ask. The one name for live rooms, challenges and the board. */
+export async function getBoardName(): Promise<string> {
+  try {
+    const saved = await AsyncStorage.getItem(NAME_KEY);
+    if (saved && isBoardName(saved)) return saved;
+  } catch { /* fall through */ }
+  const fresh = makeBoardName();
+  await saveBoardName(fresh);
+  return fresh;
+}
+
+export async function saveBoardName(key: string): Promise<void> {
+  try { await AsyncStorage.setItem(NAME_KEY, key); } catch { /* ignore */ }
 }

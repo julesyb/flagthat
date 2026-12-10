@@ -1,3 +1,4 @@
+import { playerLabel } from '../utils/boardNames';
 import { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { spacing, typography, fontSize, borderRadius, ThemeColors } from '../utils/theme';
@@ -49,7 +50,7 @@ export default function DailyLeaderboard({ entries, title, count, total: questio
               styles.row,
               entry.isMe && styles.rowMe,
             ]}
-            accessibilityLabel={t('daily.leaderboardEntry', { rank, name: entry.name, score: entry.score, total: questions, time: formatTime(entry.totalTimeMs) })}
+            accessibilityLabel={t('daily.leaderboardEntry', { rank, name: playerLabel(entry.name, entry.isMe), score: entry.score, total: questions, time: formatTime(entry.totalTimeMs) })}
           >
             <View style={[styles.rankBadge, isTopThree && styles.rankBadgeTop]}>
               {rank === 1 ? (
@@ -65,8 +66,8 @@ export default function DailyLeaderboard({ entries, title, count, total: questio
                 style={[styles.name, entry.isMe && styles.nameMe]}
                 numberOfLines={1}
               >
-                {entry.name}
-                {entry.isMe && entry.name !== t('challenge.you') ? ` (${t('challenge.you')})` : ''}
+                {playerLabel(entry.name, entry.isMe)}
+                {entry.isMe && playerLabel(entry.name, true) !== t('challenge.you') ? ` (${t('challenge.you')})` : ''}
               </Text>
             </View>
             <View style={styles.statsContainer}>

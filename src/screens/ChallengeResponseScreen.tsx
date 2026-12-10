@@ -1,3 +1,4 @@
+import { playerLabel } from '../utils/boardNames';
 import { useEffect, useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import PressableScale from '../components/PressableScale';
@@ -81,7 +82,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
               <Text style={styles.title}>{t('challenge.responseReceived')}</Text>
               <Text style={styles.subtitle}>
                 {t('challenge.responseReceivedDesc', {
-                  name: result.name || '',
+                  name: result.name ? playerLabel(result.name) : '',
                   score: String(result.score ?? 0),
                   total: String(result.total ?? 0),
                 })}
@@ -106,7 +107,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
               {result.name && (
                 <Text style={styles.subtitle}>
                   {t('challenge.responseReceivedDesc', {
-                    name: result.name,
+                    name: playerLabel(result.name),
                     score: String(result.score ?? 0),
                     total: String(result.total ?? 0),
                   })}

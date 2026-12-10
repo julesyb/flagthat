@@ -1,3 +1,4 @@
+import { playerLabel } from '../utils/boardNames';
 import React, { useState, useCallback, useRef, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Animated, Easing } from 'react-native';
 import PressableScale from '../components/PressableScale';
@@ -421,7 +422,7 @@ export default function StatsScreen() {
                 // Who it was against: one friend by name, more as a count, nobody yet as waiting
                 const against = !hasOpponent ? t('challenge.waitingFriend')
                   : playerCount > 2 ? t('challenge.playedCount', { count: playerCount })
-                  : `${t('common.vs')} ${ch.displayOpponentName}`;
+                  : `${t('common.vs')} ${playerLabel(ch.displayOpponentName)}`;
                 const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                 return (
                   <PressableScale

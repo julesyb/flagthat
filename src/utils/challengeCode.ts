@@ -1,3 +1,4 @@
+import { isBoardName, playerLabel } from './boardNames';
 import { getAllFlags } from '../data';
 import { FlagItem, GameQuestion, GameMode, GeoDifficulty, GEO_DIFFICULTIES, DisplayMode } from '../types';
 import { FACT_CATEGORIES } from '../data/factPool';
@@ -109,7 +110,8 @@ export function sanitizeName(name: string): string {
 
 /** The name written into a link: ASCII stays as it is, so older links read the same. */
 function nameForLink(name: string): string {
-  return encodeURIComponent(sanitizeName(name));
+  // A made-up name ("otter-42") travels as it is
+  return isBoardName(name) ? name : encodeURIComponent(sanitizeName(name));
 }
 
 /**
@@ -495,7 +497,7 @@ export function generateChallengeShareCard(
 
   const header = t('challenge.shareCardHeader', { correct, total });
   const avg = challengeTimeLabel(results, mode);
-  const cta = t('challenge.shareCardCta', { name: hostName });
+  const cta = t('challenge.shareCardCta', { name: playerLabel(hostName) });
 
   return `${header}\n${avg}\n\n${gridStr}\n\n${cta}\n${challengeUrl}`;
 }

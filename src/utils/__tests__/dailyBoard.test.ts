@@ -74,5 +74,11 @@ describe('board names', () => {
     const list = /any \(array\[([\s\S]*?)\]\)/.exec(sql)?.[1] ?? '';
     const server = [...list.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
     expect(server).toEqual([...BOARD_ANIMALS]);
+    // Challenge plays take the same names as the board
+    const lists = [...sql.matchAll(/any \(array\[([\s\S]*?)\]\)/g)].map((m) => [...m[1].matchAll(/'([a-z]+)'/g)].map((x) => x[1]));
+    for (const each of lists) expect(each).toEqual([...BOARD_ANIMALS]);
+    const numbers = [...sql.matchAll(/<> all \(array\[([^\]]*)\]\)/g)].map((m) => [...m[1].matchAll(/'(\d+)'/g)].map((x) => Number(x[1])));
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const each of numbers) expect(each).toEqual([...SKIPPED_NUMBERS]);
   });
 });
