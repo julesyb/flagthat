@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const es: DeepPartial<TranslationStrings> = {
   common: {
+    asOf: 'Actualizado: {time}',
     copyLink: 'Copiar enlace',
     linkCopied: 'Enlace copiado',
     loading: 'Cargando...',
@@ -76,6 +77,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    liveOffline: 'Necesita conexión',
     changeGame: 'elegir otro juego',
     flagImpostor: 'Bandera falsa',
     flagImpostorDesc: 'Detecta la bandera falsa',
@@ -189,6 +191,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    offlineNote: 'Todo funciona sin conexión, salvo las partidas con amigos, los códigos de desafío y la clasificación de hoy.',
     dataLocal: 'Tu progreso se queda en este dispositivo. Solo se guardan en línea las partidas en vivo, los desafíos y las puntuaciones publicadas. Restablecer borra todo.',
     title: 'Ajustes',
     appearance: 'Apariencia',
@@ -364,6 +367,8 @@ const es: DeepPartial<TranslationStrings> = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardQueued: 'Se publicará como {name} cuando vuelva la conexión',
+    boardOffline: 'La clasificación de hoy aparece cuando vuelva la conexión.',
     boardTitle: 'Clasificación de hoy',
     boardPost: 'Publicar mi puntuación',
     boardAs: 'como {name}',
@@ -500,6 +505,7 @@ const es: DeepPartial<TranslationStrings> = {
   },
 
   live: {
+    needsConnection: 'Las partidas con amigos necesitan conexión. Un jugador funciona sin conexión.',
     whichBorders: '¿Qué país limita con {country}?',
     you: 'Tú',
     create: 'Crear partida',
@@ -534,6 +540,8 @@ const es: DeepPartial<TranslationStrings> = {
     removed: 'El anfitrión te quitó de esta partida',
   },
   challenge: {
+    sentOffline: 'Enviado sin conexión: el enlace lleva toda la ronda. Funciona igual.',
+    codeOffline: 'Estás sin conexión. Los códigos se abren cuando vuelva la conexión.',
     startTag: 'Juega 10 banderas y env\u00edaselas a tus amigos',
     startChallenge: 'Crear un desaf\u00edo',
     joinGame: 'Unirse a una partida',
@@ -629,6 +637,13 @@ const es: DeepPartial<TranslationStrings> = {
     walrus: 'Morsa',
     yak: 'Yak',
     zebra: 'Cebra',
+  },
+  passPlay: {
+    start: 'Pasar el móvil',
+    whoNext: '¿Quién sigue?',
+    next: 'Siguiente jugador',
+    done: 'Listo',
+    firstPlayer: 'Jugador 1',
   },
 };
 

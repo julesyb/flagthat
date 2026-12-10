@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { callServer } from './server';
 import { SERVER_NAME_MAX } from './config';
 import { packBits, unpackBits } from './challengeCode';
+import { saveChallengeBoards } from './boardCache';
 
 /*
  * Challenges kept on the server. Sending one saves the round under a short
@@ -80,7 +81,7 @@ export async function postChallengePlay(code: string, playerId: string, play: Pl
   await callServer('flagthat_challenge_play', { p_code: code, ...playArgs(play) }, playerId);
 }
 
-/** Everyone who played each challenge, best first, by code. */
+/** Everyone who played each challenge, best first, by code. Each fetch is kept for offline (boardCache). */
 export async function fetchChallengeBoards(codes: string[], playerId: string): Promise<Map<string, ChallengePlay[]>> {
   const boards = new Map<string, ChallengePlay[]>();
   if (codes.length === 0) return boards;
@@ -100,5 +101,6 @@ export async function fetchChallengeBoards(codes: string[], playerId: string): P
     const code = String(r.code);
     boards.set(code, [...(boards.get(code) ?? []), play]);
   }
+  await saveChallengeBoards(boards, codes);
   return boards;
 }

@@ -26,6 +26,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { t } from '../utils/i18n';
 import { hapticSelect } from '../utils/feedback';
+import { useOnline } from '../utils/connectivity';
 import SegBtn, { SegTrack } from '../components/SegBtn';
 import Dropdown from '../components/Dropdown';
 import ConfigRow, { ConfigCard } from '../components/ConfigRow';
@@ -111,6 +112,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const initialMode = route.params?.initialMode;
 
   const [displayMode, setDisplayMode] = useState<DisplayMode>('flag');
+  // Live needs a connection; everything else plays offline
+  const online = useOnline();
   // Playing with friends is playing on your own, then sending the same round to them
   const [withFriends, setWithFriends] = useState(!!route.params?.withFriends);
   // With friends: everyone at once (live), or the same round sent to play later
@@ -335,9 +338,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // A live game needs a time per question in range
   const showsSoloQuestions = showQuestionCount || (hasTimeLimit && isFlagPuzzle);
   const canStart = isRace
-    ? true
+    ? online
     : isLive
-    ? liveQuestionMs !== null && liveQuestions !== null
+    ? online && liveQuestionMs !== null && liveQuestions !== null
     : (!showsSoloQuestions || soloQuestions !== null) && (!usesLives || livesUnlimited || soloLives !== null);
   const startButtonLabel = isLive
     ? t('live.create')
@@ -456,7 +459,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               />
               <SegBtn
                 label={t('setup.live')}
-                sublabel={t('setup.liveDesc')}
+                sublabel={online ? t('setup.liveDesc') : t('setup.liveOffline')}
                 active={isLive}
                 onPress={() => { setWithFriends(true); setLive(true); }}
               />
@@ -486,6 +489,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         >
           <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
         </PressableScale>
+        {isLive && !online && <Text style={styles.offlineNote}>{t('live.needsConnection')}</Text>}
 
         {/* 4. Rules */}
 
@@ -815,6 +819,7 @@ const createStyles = (colors: ThemeColors) => {
   },
   startButtonOff: { ...btn.disabled },
   startButtonTextOff: { ...btn.disabledText },
+  offlineNote: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.sm },
   livesRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   ruleError: { ...typography.caption, color: colors.errorText, marginTop: spacing.xs },
 }); };

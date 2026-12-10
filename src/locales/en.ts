@@ -1,6 +1,7 @@
 const en = {
   // ─── Common ──────────────────────────────────────────────
   common: {
+    asOf: 'As of {time}',
     copyLink: 'Copy link',
     linkCopied: 'Link copied',
     loading: 'Loading...',
@@ -79,6 +80,7 @@ const en = {
 
   // ─── Game Setup ──────────────────────────────────────────
   setup: {
+    liveOffline: 'Needs a connection',
     changeGame: 'pick another game',
     flagImpostor: 'Flag Impostor',
     flagImpostorDesc: 'Spot the fake flag',
@@ -197,6 +199,7 @@ const en = {
 
   // ─── Settings Screen ────────────────────────────────────
   settings: {
+    offlineNote: 'Everything works offline except live games, challenge codes and Today\'s board.',
     dataLocal: 'Your progress stays on this device. Only live games, challenges and posted scores are saved online. Reset clears both.',
     title: 'Settings',
     soundHaptics: 'Sound & haptics',
@@ -364,6 +367,7 @@ const en = {
 
   // ─── Challenge Mode ────────────────────────────────────
   live: {
+    needsConnection: 'Live games need a connection. Solo rounds work offline.',
     whichBorders: 'Which country borders {country}?',
     you: 'You',
     create: 'Create game',
@@ -398,6 +402,8 @@ const en = {
     removed: 'The host removed you from this game',
   },
   challenge: {
+    sentOffline: 'Sent offline, so the link holds the whole round. It still works.',
+    codeOffline: 'You\'re offline. Codes open once you\'re back online.',
     startTag: 'Play 10 flags, then send them to friends',
     startChallenge: 'Start a challenge',
     joinGame: 'Join a game',
@@ -460,6 +466,8 @@ const en = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardQueued: 'Posting as {name} once you\'re back online',
+    boardOffline: 'Today\'s board shows once you\'re back online.',
     boardTitle: "Today's board",
     boardPost: 'Post my score',
     boardAs: 'as {name}',
@@ -650,6 +658,13 @@ const en = {
     walrus: 'Walrus',
     yak: 'Yak',
     zebra: 'Zebra',
+  },
+  passPlay: {
+    start: 'Pass and play',
+    whoNext: 'Who\'s next?',
+    next: 'Next player',
+    done: 'Done',
+    firstPlayer: 'Player 1',
   },
 };
 

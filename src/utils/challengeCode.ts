@@ -1,5 +1,5 @@
 import { getAllFlags } from '../data';
-import { FlagItem, GameQuestion, GameMode, GeoDifficulty, GEO_DIFFICULTIES, DisplayMode } from '../types';
+import { FlagItem, GameQuestion, GameMode, GameConfig, GeoDifficulty, GEO_DIFFICULTIES, DisplayMode } from '../types';
 import { FACT_CATEGORIES } from '../data/factPool';
 import type { GeoTopic } from '../data/facts';
 import { shuffleArray } from './gameEngine';
@@ -52,6 +52,8 @@ export interface ChallengeData {
   displayMode?: DisplayMode;
   /** The six-letter code a server challenge is saved under. Never part of the encoded round. */
   serverCode?: string;
+  /** Pass and play: the game on this phone the round belongs to (passPlay.ts). Never part of the encoded round. */
+  passPlay?: string;
 }
 
 // GeoFacts topics by their place in a link (0 is all)
@@ -407,6 +409,20 @@ export function buildChallengeQuestions(flagIds: string[], mode: GameMode, diffi
 
 /** Screen names that support challenge play */
 export type ChallengeScreenName = 'Game' | 'FlagPuzzle' | 'Neighbors' | 'CapitalConnection' | 'FlagImpostor' | 'GeoFacts' | 'ListGame';
+
+/** The game settings that deal a challenge's round again: same mode, flags, clock and look. */
+export function challengeGameConfig(challenge: ChallengeData): GameConfig {
+  return {
+    mode: challenge.mode,
+    category: 'all',
+    questionCount: challengeLength(challenge),
+    ...(challenge.seed !== undefined && { seed: challenge.seed }),
+    timeLimit: challenge.timeLimit,
+    ...(challenge.difficulty && { difficulty: challenge.difficulty }),
+    // A Map Quiz challenge is played on the map, as it was sent
+    ...(challenge.displayMode && { displayMode: challenge.displayMode }),
+  };
+}
 
 export function getScreenForMode(mode: GameMode): ChallengeScreenName {
   const map: Partial<Record<GameMode, ChallengeScreenName>> = {
