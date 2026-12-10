@@ -30,6 +30,7 @@ import LearnCard from '../components/LearnCard';
 import ScreenContainer from '../components/ScreenContainer';
 import { buildChallengeQuestions } from '../utils/challengeCode';
 import { countCorrect } from '../utils/gameHelpers';
+import { canResumeRounds, clearRound, loadRound, newRoundId, resumePoint, saveRound, SavedRound } from '../utils/roundResume';
 import { focusFirstWithin, setWebInert } from '../utils/webInput';
 
 /** DOM id of the question on web, so focus can land on its first answer. */
@@ -40,8 +41,12 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
 export default function GameScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { config, challenge, playerName } = route.params;
+  const { config, challenge, playerName, round } = route.params;
   const isTimeAttack = config.mode === 'timeattack';
+  // On the web a refresh comes back to the same round. Not Timed Quiz (its clock
+  // can't be paused across a reload) or a friend's round (a reload drops it).
+  const resumable = !isTimeAttack && !challenge && canResumeRounds();
+  const roundIdRef = useRef<string | null>(null);
   const [questions, setQuestions] = useState<GameQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [results, setResults] = useState<GameResult[]>([]);
@@ -65,7 +70,32 @@ export default function GameScreen({ route, navigation }: Props) {
     else navigation.replace('Home');
   }, [navigation]);
 
+  // A refreshed page: the same flags, the answers given, the lives and streak they left
+  const resume = (saved: SavedRound) => {
+    const at = resumePoint(saved.results, saved.questions.length, guessLimit);
+    roundIdRef.current = saved.id;
+    resultsRef.current = saved.results;
+    wrongCountRef.current = at.wrongCount;
+    setQuestions(saved.questions);
+    setResults(saved.results);
+    setCurrentIndex(at.index);
+    setWrongCount(at.wrongCount);
+    setCurrentStreak(at.streak);
+    setQuestionStartTime(Date.now());
+    // Reloaded after the last answer, before Results opened
+    if (at.over) {
+      navigatedRef.current = true;
+      const notReached = at.outOfLives ? saved.questions.slice(saved.results.length).map((q) => q.flag.id) : undefined;
+      finish(saved.results, saved.questions.length, notReached);
+    }
+  };
+
   useEffect(() => {
+    const saved = resumable && round ? loadRound(round) : null;
+    if (saved) {
+      resume(saved);
+      return;
+    }
     const start = (q: GameQuestion[]) => {
       if (q.length === 0) {
         leave();
@@ -73,6 +103,12 @@ export default function GameScreen({ route, navigation }: Props) {
       }
       setQuestions(q);
       setQuestionStartTime(Date.now());
+      if (resumable) {
+        const id = newRoundId();
+        roundIdRef.current = id;
+        saveRound({ id, questions: q, results: [] });
+        navigation.setParams({ round: id });
+      }
     };
     if (challenge) {
       start(buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || []);
@@ -122,6 +158,7 @@ export default function GameScreen({ route, navigation }: Props) {
     onLeave: () => {
       navigatedRef.current = true;
       advance.clear();
+      if (roundIdRef.current) clearRound();
     },
   });
   // Under "End this round?" the clocks and auto-advance hold still
@@ -241,6 +278,7 @@ export default function GameScreen({ route, navigation }: Props) {
       const newResults = [...resultsRef.current, result];
       pendingResultsRef.current = newResults;
       resultsRef.current = newResults;
+      if (roundIdRef.current) saveRound({ id: roundIdRef.current, questions, results: newResults });
 
       // Check if guess limit reached (game over)
       const isEliminated = guessLimit > 0 && wrongCountRef.current >= guessLimit;
