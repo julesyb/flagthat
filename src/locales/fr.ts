@@ -526,6 +526,11 @@ const fr: DeepPartial<TranslationStrings> = {
     rightOf: '{right} sur {total}',
     scorecard: 'Vos réponses',
     noAnswer: 'Pas de r\u00e9ponse',
+    remove: 'Retirer',
+    removePlayer: 'Retirer {name}',
+    removeTitle: 'Retirer {name} ?',
+    removeBody: 'Cette personne quittera la partie et ne pourra pas la rejoindre.',
+    removed: 'L\'hôte vous a retiré de cette partie',
   },
   challenge: {
     startTag: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis',

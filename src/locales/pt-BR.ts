@@ -526,6 +526,11 @@ const ptBR: DeepPartial<TranslationStrings> = {
     rightOf: '{right} de {total}',
     scorecard: 'Suas respostas',
     noAnswer: 'Sem resposta',
+    remove: 'Remover',
+    removePlayer: 'Remover {name}',
+    removeTitle: 'Remover {name}?',
+    removeBody: 'A pessoa sai da partida e não pode voltar.',
+    removed: 'O anfitrião removeu você desta partida',
   },
   challenge: {
     startTag: 'Jogue 10 bandeiras e envie para amigos',
