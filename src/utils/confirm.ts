@@ -1,4 +1,5 @@
 import { Alert, Platform } from 'react-native';
+import { hasConfirmHost, requestConfirm } from './confirmDialog';
 
 interface ConfirmOptions {
   title: string;
@@ -11,10 +12,12 @@ interface ConfirmOptions {
 
 /**
  * Ask a yes/no question the platform's way: the native alert on iOS and
- * Android, the browser's confirm dialog on web. Resolves true on confirm.
+ * Android, a dialog with the caller's own button labels on web (the browser's
+ * confirm dialog if that dialog is not mounted). Resolves true on confirm.
  */
 export function confirmAction({ title, message, confirmLabel, cancelLabel, destructive }: ConfirmOptions): Promise<boolean> {
   if (Platform.OS === 'web') {
+    if (hasConfirmHost()) return requestConfirm({ title, message, confirmLabel, cancelLabel, destructive });
     return Promise.resolve(typeof window !== 'undefined' && window.confirm(`${title}\n\n${message}`));
   }
   return new Promise((resolve) => {

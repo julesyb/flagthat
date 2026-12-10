@@ -16,6 +16,7 @@ import { t } from '../utils/i18n';
 import { hapticCorrect, hapticWrong } from '../utils/feedback';
 import { useGameControls } from '../hooks/useGameControls';
 import { useGameExit, useAdvanceTimer } from '../hooks/useGameExit';
+import { confirmAction } from '../utils/confirm';
 import { buildList, guessList, pickList, specFromCode, GameList } from '../utils/listGame';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ListGame'>;
@@ -37,8 +38,9 @@ function listFor(config: GameConfig, challengeIds?: string[]): GameList | null {
 
 /**
  * Name them all: one list, typed from memory. A name counts as soon as it is
- * spelled out (or on Enter, which also forgives a small slip). Give up, or
- * name the last one, and Results shows every country on the list.
+ * spelled out (or on Enter, which also forgives a small slip). Give up (after
+ * a confirm, so a stray tap doesn't end the round), or name the last one, and
+ * Results shows every country on the list.
  */
 export default function ListGameScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
@@ -93,6 +95,22 @@ export default function ListGameScreen({ navigation, route }: Props) {
     finishedRef.current = true;
     finish(buildResults());
   }, [finish, buildResults]);
+
+  // Give up sits under the keyboard, so a stray tap asks before ending the round
+  const confirming = useRef(false);
+  const giveUp = useCallback(async () => {
+    if (finishedRef.current || confirming.current || !list) return;
+    confirming.current = true;
+    const ok = await confirmAction({
+      title: t('list.giveUpTitle'),
+      message: t('list.giveUpBody', { found: foundAt.current.size, total: list.answers.length }),
+      confirmLabel: t('list.giveUp'),
+      cancelLabel: t('list.keepPlaying'),
+      destructive: true,
+    });
+    confirming.current = false;
+    if (ok) end();
+  }, [end, list]);
 
   // Typing owns the keys; Esc still leaves through the top bar
   const controls = useGameControls({ canPick: false, canContinue: false, canSwipe: false });
@@ -198,7 +216,7 @@ export default function ListGameScreen({ navigation, route }: Props) {
           <View style={styles.bottomBar}>
             <PressableScale
               style={styles.secondary}
-              onPress={end}
+              onPress={giveUp}
               disabled={complete}
               accessibilityRole="button"
               accessibilityLabel={t('list.giveUp')}

@@ -31,6 +31,7 @@ import ChallengeResponseScreen from './src/screens/ChallengeResponseScreen';
 import DailyShareReceiveScreen from './src/screens/DailyShareReceiveScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import ShortcutsHelp from './src/components/ShortcutsHelp';
+import WebConfirmDialog from './src/components/WebConfirmDialog';
 import { useKeyShortcuts } from './src/hooks/useKeyShortcuts';
 import { isShortcutsHelpOpen, setShortcutsHelpOpen } from './src/utils/shortcutsHelp';
 import { isWebDialogOpen } from './src/utils/webInput';
@@ -276,6 +277,7 @@ function AppContent() {
       </Stack.Navigator>
     </NavigationContainer>
     <ShortcutsHelp />
+    <WebConfirmDialog />
     </>
   );
 }
