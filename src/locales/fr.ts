@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const fr: DeepPartial<TranslationStrings> = {
   common: {
+    asOf: 'Mis à jour : {time}',
     copyLink: 'Copier le lien',
     linkCopied: 'Lien copi\u00e9',
     loading: 'Chargement...',
@@ -76,6 +77,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    liveOffline: 'Connexion requise',
     changeGame: 'choisir un autre jeu',
     flagImpostor: 'Faux drapeau',
     flagImpostorDesc: 'Rep\u00e9rez le faux drapeau',
@@ -189,6 +191,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    offlineNote: 'Tout marche hors ligne, sauf les parties entre amis, les codes de défi et le classement du jour.',
     dataLocal: 'Votre progression reste sur cet appareil. Seuls les défis, les parties en direct et les scores publiés sont enregistrés en ligne. Réinitialiser efface tout.',
     title: 'Paramètres',
     appearance: 'Apparence',
@@ -364,6 +367,8 @@ const fr: DeepPartial<TranslationStrings> = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardQueued: 'Publié en tant que {name} dès le retour de la connexion',
+    boardOffline: 'Le classement du jour s\'affiche dès le retour de la connexion.',
     boardTitle: 'Classement du jour',
     boardPost: 'Publier mon score',
     boardAs: 'en tant que {name}',
@@ -501,6 +506,7 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   live: {
+    needsConnection: 'Les parties entre amis demandent une connexion. Le solo marche hors ligne.',
     whichBorders: 'Quel pays a une frontière avec {country} ?',
     you: 'Vous',
     create: 'Créer une partie',
@@ -540,6 +546,8 @@ const fr: DeepPartial<TranslationStrings> = {
     lockedOut: 'Cette partie est verrouillée',
   },
   challenge: {
+    sentOffline: 'Envoyé hors ligne : le lien contient toute la partie. Il marche quand même.',
+    codeOffline: 'Vous êtes hors ligne. Les codes s\'ouvrent dès le retour de la connexion.',
     startTag: 'Jouez 10 drapeaux, puis envoyez-les \u00e0 vos amis',
     startChallenge: 'Lancer un d\u00e9fi',
     joinGame: 'Rejoindre une partie',
@@ -635,6 +643,11 @@ const fr: DeepPartial<TranslationStrings> = {
    
     yak: 'Yack',
     zebra: 'Zèbre',
+  },
+  passPlay: {
+    start: 'Jouer à tour de rôle',
+    next: 'Joueur suivant',
+    done: 'Terminé',
   },
 };
 

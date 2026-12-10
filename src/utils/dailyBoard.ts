@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { callServer } from './server';
 import { BOARD_NAME_KEY } from './boardNames';
+import { saveDailyBoardCache } from './boardCache';
 
 export { BOARD_ANIMALS, SKIPPED_NUMBERS, makeBoardName, isBoardName, seededBoardName, getBoardName, saveBoardName } from './boardNames';
 export { boardNameLabel, playerLabel } from './playerNames';
@@ -59,5 +60,18 @@ export async function fetchDailyBoard(day: string, playerId: string): Promise<Bo
     isMe: r.is_me === true,
   }));
   const players = data.length ? Number((data[0] as Record<string, unknown>).players) || 0 : 0;
-  return { rows, players, me: rows.find((r) => r.isMe) ?? null };
+  const board = { rows, players, me: rows.find((r) => r.isMe) ?? null };
+  await saveDailyBoardCache(day, board);
+  return board;
+}
+
+/** The day before a YYYY-MM-DD day. */
+export function dayBefore(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
+
+/** Whether the server still takes a post for this day: it allows only a day either side of its own today. */
+export function canStillPost(day: string, today: string): boolean {
+  return day >= dayBefore(today);
 }

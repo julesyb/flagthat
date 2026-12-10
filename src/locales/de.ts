@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const de: DeepPartial<TranslationStrings> = {
   common: {
+    asOf: 'Stand: {time}',
     copyLink: 'Link kopieren',
     linkCopied: 'Link kopiert',
     loading: 'Laden...',
@@ -76,6 +77,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    liveOffline: 'Braucht Verbindung',
     changeGame: 'anderes Spiel wählen',
     flagImpostor: 'Flaggen-Hochstapler',
     flagImpostorDesc: 'Erkenne die falsche Flagge',
@@ -189,6 +191,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    offlineNote: 'Alles funktioniert offline, außer Spielen mit Freunden, Herausforderungscodes und der Bestenliste von heute.',
     dataLocal: 'Dein Fortschritt bleibt auf diesem Gerät. Nur Live-Spiele, Herausforderungen und gepostete Ergebnisse werden online gespeichert. Zurücksetzen löscht beides.',
     title: 'Einstellungen',
     appearance: 'Erscheinungsbild',
@@ -364,6 +367,8 @@ const de: DeepPartial<TranslationStrings> = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardQueued: 'Wird als {name} gepostet, sobald du wieder online bist',
+    boardOffline: 'Die Bestenliste von heute erscheint, sobald du wieder online bist.',
     boardTitle: 'Bestenliste von heute',
     boardPost: 'Punktzahl eintragen',
     boardAs: 'als {name}',
@@ -501,6 +506,7 @@ const de: DeepPartial<TranslationStrings> = {
   },
 
   live: {
+    needsConnection: 'Spiele mit Freunden brauchen eine Verbindung. Einzelspieler geht auch offline.',
     whichBorders: 'Welches Land grenzt an {country}?',
     you: 'Du',
     create: 'Spiel erstellen',
@@ -540,6 +546,8 @@ const de: DeepPartial<TranslationStrings> = {
     lockedOut: 'Dieses Spiel ist gesperrt',
   },
   challenge: {
+    sentOffline: 'Offline gesendet: Der Link enthält die ganze Runde. Er funktioniert trotzdem.',
+    codeOffline: 'Du bist offline. Codes öffnen sich, sobald du wieder online bist.',
     startTag: 'Spiel 10 Flaggen und schick sie an Freunde',
     startChallenge: 'Herausforderung starten',
     joinGame: 'Spiel beitreten',
@@ -635,6 +643,11 @@ const de: DeepPartial<TranslationStrings> = {
    
     yak: 'Yak',
     zebra: 'Zebra',
+  },
+  passPlay: {
+    start: 'Reihum spielen',
+    next: 'Nächster Spieler',
+    done: 'Fertig',
   },
 };
 

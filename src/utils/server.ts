@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { getPlayerSecret } from './playerSecret';
 import { SERVER_TIMEOUT_MS } from './config';
+import { isOnline } from './connectivity';
 
 /*
  * The one way the app calls the server. Every flagthat_* function is listed
@@ -35,13 +36,15 @@ function withTimeout<T>(p: PromiseLike<T>): Promise<T> {
 /**
  * Call a server function and return what it gives back. Pass `playerId` for
  * any function that acts as a player: the id and this phone's secret are added.
- * Throws when offline, timed out or refused.
+ * Throws when offline, timed out or refused. Known to be offline, it throws
+ * straight away instead of waiting out the timeout.
  */
 export async function callServer(
   fn: ServerFunction,
   args: Record<string, unknown>,
   playerId?: string,
 ): Promise<unknown> {
+  if (!isOnline()) throw new Error('offline');
   const params = playerId === undefined
     ? args
     : { ...args, p_player_id: playerId, p_secret: await getPlayerSecret() };

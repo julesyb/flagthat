@@ -92,6 +92,16 @@ write('mark.png', markPng);
 fs.writeFileSync(path.join(ROOT, 'public', 'mark.png'), markPng);
 console.log('wrote public/mark.png');
 write('favicon.png', render(svg({ background: ACCENT, body: iconBody, rounded: true }), 64));
+// The installable web app (public/manifest.webmanifest): the icon at the sizes
+// browsers ask for, and a maskable one with the hand inside the safe zone
+function writePublic(name, buf) {
+  fs.writeFileSync(path.join(ROOT, 'public', name), buf);
+  console.log('wrote public/' + name);
+}
+writePublic('icon-192.png', toOpaqueRgb(render(svg({ background: ACCENT, body: iconBody }), 192)));
+writePublic('icon-512.png', toOpaqueRgb(render(svg({ background: ACCENT, body: iconBody }), 512)));
+writePublic('icon-maskable-512.png', toOpaqueRgb(render(svg({ background: ACCENT, body: hand({ tile: ACCENT, ink: INK, pattern: ACCENT, scale: 0.62 }) }), 512)));
+writePublic('apple-touch-icon.png', toOpaqueRgb(render(svg({ background: ACCENT, body: iconBody }), 180)));
 // Android adaptive icon: the hand inside the safe zone, background is the tile colour
 write('android-icon-foreground.png', render(svg({ body: hand({ tile: ACCENT, ink: INK, pattern: ACCENT, scale: 0.62 }) }), 1024));
 write('android-icon-background.png', toOpaqueRgb(render(svg({ background: ACCENT, body: '' }), 1024)));

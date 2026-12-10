@@ -10,7 +10,7 @@ import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, REGION_IDS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId, getPendingChallengePlays, removePendingChallengePlay } from '../utils/storage';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId } from '../utils/storage';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
@@ -25,7 +25,9 @@ import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
 import { ChallengeDetailModal, ChallengeDisplayRow, challengePlayers } from '../components/StatsModals';
-import { fetchChallengeBoards, postChallengePlay, ChallengePlay } from '../utils/challengeServer';
+import { fetchChallengeBoards, ChallengePlay } from '../utils/challengeServer';
+import { getCachedChallengeBoards } from '../utils/boardCache';
+import { syncPending, onSynced } from '../utils/offlineSync';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -72,19 +74,6 @@ async function loadStatsData(): Promise<StatsData> {
   return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
 }
 
-/** Send again every challenge play that failed to post; each one leaves the queue once the server has it. */
-async function sendPendingPlays(playerId: string): Promise<void> {
-  const pending = await getPendingChallengePlays();
-  for (const p of pending) {
-    try {
-      await postChallengePlay(p.code, playerId, p.play);
-      await removePendingChallengePlay(p.code);
-    } catch {
-      // Still offline: try again next time Stats opens
-    }
-  }
-}
-
 export default function StatsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Stats'>>();
@@ -125,16 +114,20 @@ export default function StatsScreen() {
 
         setData(loaded);
 
-        const codes = loaded.challengeHistory.filter((h) => h.server).map((h) => h.shortCode);
-        getPlayerId()
-          .then(async (id) => {
-            // Friends' plays that didn't reach the server go first, so the boards include them
-            await sendPendingPlays(id);
-            if (codes.length === 0) return;
-            const b = await fetchChallengeBoards(codes, id);
-            if (!cancelled) setBoards(b);
-          })
-          .catch(() => { /* offline: what this phone saved still shows */ });
+        const serverCodes = (history: ChallengeHistoryEntry[]) => history.filter((h) => h.server).map((h) => h.shortCode);
+        // The boards as last fetched show straight away, and stay up offline
+        getCachedChallengeBoards(serverCodes(loaded.challengeHistory))
+          .then((cached) => { if (!cancelled && cached) setBoards((b) => (b.size ? b : cached.value)); })
+          .catch(() => {});
+        (async () => {
+          // Whatever was saved offline goes first, so the boards include it.
+          // When something was sent, onSynced (below) refetches history and boards
+          if (await syncPending()) return;
+          const codes = serverCodes(loaded.challengeHistory);
+          if (codes.length === 0) return;
+          const b = await fetchChallengeBoards(codes, await getPlayerId());
+          if (!cancelled) setBoards(b);
+        })().catch(() => { /* offline: what this phone saved still shows */ });
 
         const acc = loaded.stats.totalAnswered > 0
           ? Math.round((loaded.stats.totalCorrect / loaded.stats.totalAnswered) * 100) : 0;
@@ -183,6 +176,16 @@ export default function StatsScreen() {
       };
     }, []),
   );
+
+  // Sent in the background (back online, app to the front): show the new codes and boards
+  React.useEffect(() => onSynced(() => {
+    (async () => {
+      const history = await getChallengeHistory();
+      setData((d) => (d ? { ...d, challengeHistory: history } : d));
+      const codes = history.filter((h) => h.server).map((h) => h.shortCode);
+      if (codes.length) setBoards(await fetchChallengeBoards(codes, await getPlayerId()));
+    })().catch(() => {});
+  }), []);
 
   // Auto-open challenge detail when navigated with highlightChallenge param
   React.useEffect(() => {

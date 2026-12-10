@@ -39,6 +39,8 @@ const PLAYER_ID_KEY = '@flagsareus_player_id';
 // No longer kept (the activity grid is gone); Reset data still clears what older builds saved
 const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
 const PENDING_CHALLENGE_PLAYS_KEY = '@flagsareus_pending_challenge_plays';
+const PENDING_CHALLENGE_UPLOADS_KEY = '@flagsareus_pending_challenge_uploads';
+const PENDING_DAILY_POST_KEY = '@flagsareus_pending_daily_post';
 const LATEST_RESULTS_REVIEW_KEY = '@flagsareus_latest_results_review';
 
 export interface LatestResultsReview {
@@ -216,6 +218,8 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(PERFECT_STREAK_KEY);
     await AsyncStorage.removeItem(DAY_GAME_COUNTS_KEY);
     await AsyncStorage.removeItem(PENDING_CHALLENGE_PLAYS_KEY);
+    await AsyncStorage.removeItem(PENDING_CHALLENGE_UPLOADS_KEY);
+    await AsyncStorage.removeItem(PENDING_DAILY_POST_KEY);
     await AsyncStorage.removeItem(LATEST_RESULTS_REVIEW_KEY);
     await AsyncStorage.removeItem(LEGACY_PLAYED_LIVE_KEY);
     // Kept: which flags were shown lately and today's answered fact, so a fresh
@@ -505,6 +509,7 @@ export interface ChallengeHistoryEntry {
   opponentResults?: boolean[]; // Per-question correct/wrong for opponent
   opponents?: ChallengeOpponent[]; // All opponents who responded (multiplayer)
   server?: boolean;         // Saved on the server: shortCode is its code, and everyone who played is fetched from there
+  localCode?: string;       // Sent offline, saved on the server later: the short code it had before, which old /r/ links still name
 }
 
 export async function getChallengeHistory(): Promise<ChallengeHistoryEntry[]> {
@@ -566,7 +571,7 @@ export async function updateSentChallengeWithOpponent(
   try {
     const history = await getChallengeHistory();
     const idx = history.findIndex(
-      (h) => h.shortCode === shortCode && h.direction === 'sent',
+      (h) => (h.shortCode === shortCode || h.localCode === shortCode) && h.direction === 'sent',
     );
     if (idx < 0) return false;
 
@@ -653,6 +658,105 @@ export async function removePendingChallengePlay(code: string): Promise<void> {
   } catch {
     // Silently fail
   }
+}
+
+// ─── Challenges sent offline, waiting to be saved on the server ───────────
+// Sent with no connection, a challenge goes out as the long link. Once back
+// online it is saved on the server too, so its history entry gets a six-letter
+// code and a board, and sending it again from Stats sends the short link.
+export interface PendingChallengeUpload {
+  /** The short code its history entry has until then */
+  shortCode: string;
+  /** The round's encoded string */
+  code: string;
+  play: { name: string; results: { correct: boolean; timeMs: number }[] };
+  queuedAt: number;
+}
+
+export async function getPendingChallengeUploads(): Promise<PendingChallengeUpload[]> {
+  try {
+    const json = await AsyncStorage.getItem(PENDING_CHALLENGE_UPLOADS_KEY);
+    const data: unknown = json ? JSON.parse(json) : [];
+    if (!Array.isArray(data)) return [];
+    const now = Date.now();
+    return (data as PendingChallengeUpload[]).filter((p) =>
+      p && typeof p.shortCode === 'string' && typeof p.code === 'string' && p.play && typeof p.queuedAt === 'number'
+      && now - p.queuedAt < PENDING_PLAY_MAX_AGE_MS);
+  } catch {
+    return [];
+  }
+}
+
+/** Queue a challenge sent offline; one per round. */
+export async function addPendingChallengeUpload(pending: PendingChallengeUpload): Promise<void> {
+  try {
+    const list = (await getPendingChallengeUploads()).filter((p) => p.shortCode !== pending.shortCode);
+    list.push(pending);
+    await AsyncStorage.setItem(PENDING_CHALLENGE_UPLOADS_KEY, JSON.stringify(list.slice(-MAX_CHALLENGE_HISTORY)));
+  } catch {
+    // Silently fail
+  }
+}
+
+export async function removePendingChallengeUpload(shortCode: string): Promise<void> {
+  try {
+    const list = await getPendingChallengeUploads();
+    await AsyncStorage.setItem(PENDING_CHALLENGE_UPLOADS_KEY, JSON.stringify(list.filter((p) => p.shortCode !== shortCode)));
+  } catch {
+    // Silently fail
+  }
+}
+
+/** Whether a sent challenge is still in history and not yet on the server. */
+export async function isSentOffline(shortCode: string): Promise<boolean> {
+  const history = await getChallengeHistory();
+  return history.some((h) => h.shortCode === shortCode && h.direction === 'sent' && !h.server);
+}
+
+/**
+ * A challenge sent offline is now on the server: its entry takes the server's
+ * code, keeping the old one so results sent back on an old /r/ link still land.
+ */
+export async function upgradeSentChallenge(localCode: string, serverCode: string): Promise<boolean> {
+  try {
+    const history = await getChallengeHistory();
+    const idx = history.findIndex((h) => h.shortCode === localCode && h.direction === 'sent');
+    if (idx < 0) return false;
+    history[idx] = { ...history[idx], shortCode: serverCode, server: true, localCode };
+    await AsyncStorage.setItem(CHALLENGE_HISTORY_KEY, JSON.stringify(history));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ─── A Daily score waiting to be posted to Today's board ───────────
+// Post my score with no connection keeps the score here and posts it once
+// back online. The server takes a day only around today, so an older one is let go.
+export interface PendingDailyPost {
+  day: string;
+  name: string;
+  correct: number;
+  timeMs: number;
+}
+
+export async function getPendingDailyPost(): Promise<PendingDailyPost | null> {
+  try {
+    const json = await AsyncStorage.getItem(PENDING_DAILY_POST_KEY);
+    const data = json ? (JSON.parse(json) as PendingDailyPost) : null;
+    if (!data || typeof data.day !== 'string' || typeof data.name !== 'string' || typeof data.correct !== 'number') return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+export async function setPendingDailyPost(post: PendingDailyPost): Promise<void> {
+  try { await AsyncStorage.setItem(PENDING_DAILY_POST_KEY, JSON.stringify(post)); } catch { /* ignore */ }
+}
+
+export async function clearPendingDailyPost(): Promise<void> {
+  try { await AsyncStorage.removeItem(PENDING_DAILY_POST_KEY); } catch { /* ignore */ }
 }
 
 // ─── Region Score History ─────────────────────────────────
