@@ -37,6 +37,7 @@ const de: DeepPartial<TranslationStrings> = {
     allQuestions: 'Alle Fragen',
     seconds: 'Sekunden',
     secondsAbbr: 's',
+    time: 'Zeit',
     seeAllModes: 'Alle Spielmodi anzeigen',
   },
 
@@ -549,6 +550,7 @@ const de: DeepPartial<TranslationStrings> = {
     previewMode: 'Modus',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s Durchschnitt',
+    shareCardTotal: '{time} insgesamt',
     shareCardCta: 'Kannst du {name} schlagen?',
     playName: 'Gegen {name} spielen',
     dare: 'Herausfordern',

@@ -1,4 +1,4 @@
-import { allListSpecs, buildList, guessList, listCode, pickList, specFromCode, LIST_MIN, LIST_MAX, LIST_KINDS, LIST_LANGUAGES, LIST_GROUPS } from '../listGame';
+import { allListSpecs, buildList, guessList, listCode, listGaps, pickList, specFromCode, LIST_MIN, LIST_MAX, LIST_KINDS, LIST_LANGUAGES, LIST_GROUPS } from '../listGame';
 import { encodeChallenge, decodeChallenge } from '../challengeCode';
 
 describe('Name them all lists', () => {
@@ -95,5 +95,17 @@ describe('capital, language and group lists', () => {
   it('round-trips through a code', () => {
     const list = buildList({ kind: 'group', param: 4 });
     expect(list && specFromCode(list.code)).toEqual({ kind: 'group', param: 4 });
+  });
+});
+
+describe('Name them all round time', () => {
+  it('times each name from the one before, so the round adds up to the last name', () => {
+    const foundAt = new Map([['jp', 1_000 + 12_000], ['jm', 1_000 + 4_000], ['jo', 1_000 + 30_000]]);
+    const gaps = listGaps(foundAt, 1_000);
+    expect(gaps.get('jm')).toBe(4_000);
+    expect(gaps.get('jp')).toBe(8_000);
+    expect(gaps.get('jo')).toBe(18_000);
+    expect([...gaps.values()].reduce((s, g) => s + g, 0)).toBe(30_000);
+    expect(listGaps(new Map(), 1_000).size).toBe(0);
   });
 });
