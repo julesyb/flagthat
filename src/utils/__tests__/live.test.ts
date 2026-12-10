@@ -7,7 +7,7 @@ import {
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
   isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName,
 } from '../live';
-import { isBoardName } from '../boardNames';
+import { BOARD_ANIMALS, boardAnimal, isBoardName } from '../boardNames';
 
 describe('PINs', () => {
   it('are the right length and read cleanly', () => {
@@ -287,10 +287,30 @@ describe('live room names', () => {
   it('lets the first id keep a shared name', () => {
     expect(uniqueRoomName('otter-42', 'a', [p('a', 'otter-42'), p('b', 'otter-42')])).toBe('otter-42');
   });
-  it('gives the other player a fresh name nobody in the room has', () => {
-    const room = [p('a', 'otter-42'), p('b', 'otter-42'), p('c', 'fox-1')];
-    const next = uniqueRoomName('otter-42', 'b', room);
+  it('gives the other player an animal nobody in the room has', () => {
+    const room = [p('a', 'otter-42'), p('b', 'otter-42'), p('c', 'panda-1')];
+    for (let i = 0; i < 50; i++) {
+      const next = uniqueRoomName('otter-42', 'b', room);
+      expect(isBoardName(next)).toBe(true);
+      expect(['otter', 'panda']).not.toContain(boardAnimal(next));
+    }
+  });
+  it('never has two of the same animal, even with different numbers', () => {
+    expect(boardAnimal(uniqueRoomName('otter-7', 'b', [p('a', 'otter-42'), p('b', 'otter-7')]))).not.toBe('otter');
+    expect(uniqueRoomName('otter-7', 'a', [p('a', 'otter-7'), p('b', 'otter-42')])).toBe('otter-7');
+  });
+  it('gives a full room of players one animal each', () => {
+    let room: LivePlayer[] = BOARD_ANIMALS.map((_, i) => p(`p${String(i).padStart(2, '0')}`, 'otter-42'));
+    // Everyone settles the way the lobby does: one pass per presence update
+    for (let pass = 0; pass < room.length; pass++) {
+      room = room.map((me) => ({ ...me, name: uniqueRoomName(me.name, me.id, room) }));
+    }
+    expect(new Set(room.map((x) => boardAnimal(x.name))).size).toBe(BOARD_ANIMALS.length);
+  });
+  it('lets animals repeat only once every animal is taken, names still differ', () => {
+    const room = BOARD_ANIMALS.map((a, i) => p(`p${String(i).padStart(2, '0')}`, `${a}-1`));
+    const next = uniqueRoomName('otter-1', 'z', [...room, p('z', 'otter-1')]);
     expect(isBoardName(next)).toBe(true);
-    expect(['otter-42', 'fox-1']).not.toContain(next);
+    expect(room.map((x) => x.name)).not.toContain(next);
   });
 });

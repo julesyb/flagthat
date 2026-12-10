@@ -1,6 +1,6 @@
 import { GameConfig, REGION_IDS } from '../types';
 import { COUNT_IN_SECONDS } from './config';
-import { isBoardName, makeBoardName, seededBoardName } from './boardNames';
+import { BOARD_ANIMALS, boardAnimal, isBoardName, makeBoardName, seededBoardName } from './boardNames';
 import { generateQuestions, shuffleArray } from './gameEngine';
 import { getFlagById, getFlagByName, getAllFlags } from '../data';
 import { countryNeighbors } from '../data/countryNeighbors';
@@ -388,15 +388,20 @@ export function roomNameKey(name: unknown, id: string): string {
 }
 
 /**
- * My name key in the room. Two players with the same name: the one whose id
- * sorts first keeps it, the other takes a fresh one nobody in the room has.
+ * My name key in the room: one animal per player, so nobody has to tell two
+ * otters apart. Two players with the same animal: the one whose id sorts first
+ * keeps it, the other takes an animal nobody in the room has. Once every animal
+ * is taken (more players than animals), only the whole name has to differ.
  */
 export function uniqueRoomName(mine: string, myId: string, players: LivePlayer[], rand: () => number = Math.random): string {
-  const others = players.filter((p) => p.id !== myId);
-  if (!others.some((p) => p.name === mine && p.id < myId)) return mine;
-  const taken = new Set(others.map((p) => p.name));
+  const others = players.filter((p) => p.id !== myId && p.name);
+  const takenNames = new Set(others.map((p) => p.name));
+  const takenAnimals = new Set(others.map((p) => boardAnimal(p.name)));
+  const free = BOARD_ANIMALS.filter((a) => !takenAnimals.has(a));
+  const clash = (p: LivePlayer) => p.name === mine || (free.length > 0 && boardAnimal(p.name) === boardAnimal(mine));
+  if (!others.some((p) => p.id < myId && clash(p))) return mine;
   for (;;) {
-    const next = makeBoardName(rand, mine);
-    if (!taken.has(next)) return next;
+    const next = makeBoardName(rand, mine, free.length > 0 ? free : BOARD_ANIMALS);
+    if (!takenNames.has(next)) return next;
   }
 }

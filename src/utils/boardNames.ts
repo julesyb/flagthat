@@ -31,10 +31,10 @@ export const BOARD_ANIMALS = [
  */
 export const SKIPPED_NUMBERS: readonly number[] = [2, 13, 14, 18, 28, 38, 69, 88];
 
-/** A fresh name key, e.g. "otter-42". Never the same as `not`. */
-export function makeBoardName(rand: () => number = Math.random, not?: string): string {
+/** A fresh name key, e.g. "otter-42", with an animal from `animals` (all of them by default). Never the same as `not`. */
+export function makeBoardName(rand: () => number = Math.random, not?: string, animals: readonly string[] = BOARD_ANIMALS): string {
   for (;;) {
-    const animal = BOARD_ANIMALS[Math.floor(rand() * BOARD_ANIMALS.length)];
+    const animal = animals[Math.floor(rand() * animals.length)];
     const n = 1 + Math.floor(rand() * 99);
     const key = `${animal}-${n}`;
     if (key !== not && !SKIPPED_NUMBERS.includes(n)) return key;
@@ -64,4 +64,9 @@ export function boardNameLabel(key: string): string {
   const m = NAME_RE.exec(isBoardName(key) ? key : seededBoardName(key));
   if (!m) return '';
   return `${t(`animals.${m[1]}`)} ${m[2]}`;
+}
+
+/** The animal in a name key: "otter" for "otter-42". */
+export function boardAnimal(key: string): string {
+  return key.split('-')[0];
 }
