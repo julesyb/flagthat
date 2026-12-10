@@ -6,6 +6,7 @@ import { shuffleArray } from './gameEngine';
 import { twinPairs } from '../data/countryAliases';
 import { APP_DOMAIN, MAX_CHALLENGE_FLAGS, MAX_CHALLENGE_NAME_LENGTH, MAX_HOSTNAME_LENGTH, SHORT_CODE_LENGTH, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUNT, STANDARD_CHOICE_COUNT } from './config';
 import { t } from './i18n';
+import { formatTime } from './gameHelpers';
 
 /** Longest time limit a challenge link may carry, in seconds */
 const MAX_CHALLENGE_TIME_LIMIT = 600;
@@ -458,11 +459,13 @@ export function generateShortCode(data: ChallengeData): string {
  * Generate a Wordle-style challenge share card.
  * Shows a visual grid of results with speed indicators,
  * the host's score, and a deep link to play.
+ * Name them all shows the round's total time: a pace per answer means little in a list.
  */
 export function generateChallengeShareCard(
   results: { correct: boolean; timeMs: number }[],
   hostName: string,
   challengeUrl: string,
+  mode?: GameMode,
 ): string {
   const correct = results.filter((r) => r.correct).length;
   const total = results.length;
@@ -484,7 +487,9 @@ export function generateChallengeShareCard(
     : 0;
 
   const header = t('challenge.shareCardHeader', { correct, total });
-  const avg = t('challenge.shareCardAvg', { time: avgTime });
+  const avg = mode === 'list'
+    ? t('challenge.shareCardTotal', { time: formatTime(results.reduce((s, r) => s + r.timeMs, 0)) })
+    : t('challenge.shareCardAvg', { time: avgTime });
   const cta = t('challenge.shareCardCta', { name: hostName });
 
   return `${header}\n${avg}\n\n${gridStr}\n\n${cta}\n${challengeUrl}`;

@@ -303,6 +303,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       hostResults,
       name,
       link,
+      config.mode,
     );
     // Save to challenge history: one entry per round, even when a send that
     // went out as a long link (offline) is sent again once the server answers

@@ -408,6 +408,7 @@ const en = {
     enterName: 'Your name',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s avg',
+    shareCardTotal: '{time} total',
     shareCardCta: 'Can you beat {name}?',
     headToHead: 'Head to head',
     you: 'You',

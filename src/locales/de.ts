@@ -550,6 +550,7 @@ const de: DeepPartial<TranslationStrings> = {
     previewMode: 'Modus',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s Durchschnitt',
+    shareCardTotal: '{time} insgesamt',
     shareCardCta: 'Kannst du {name} schlagen?',
     playName: 'Gegen {name} spielen',
     dare: 'Herausfordern',

@@ -549,6 +549,7 @@ const zh: DeepPartial<TranslationStrings> = {
     previewMode: '\u6a21\u5f0f',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s \u5e73\u5747',
+    shareCardTotal: '总用时 {time}',
     shareCardCta: '\u4f60\u80fd\u6253\u8d25 {name} \u5417\uff1f',
     playName: '\u6311\u6218 {name}',
     dare: '挑战好友',

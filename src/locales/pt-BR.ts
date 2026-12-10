@@ -550,6 +550,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     previewMode: 'Modo',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s em m\u00e9dia',
+    shareCardTotal: '{time} no total',
     shareCardCta: 'Consegue vencer {name}?',
     playName: 'Jogar contra {name}',
     dare: 'Desafiar',

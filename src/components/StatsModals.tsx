@@ -79,7 +79,7 @@ export function ChallengeDetailModal({
     if (!challenge || !detail?.round) return;
     hapticTap();
     const link = `${APP_URL}/c/${challenge.server ? challenge.shortCode : challenge.fullCode}`;
-    await shareMessage(generateChallengeShareCard(detail.round.hostResults, detail.round.hostName, link));
+    await shareMessage(generateChallengeShareCard(detail.round.hostResults, detail.round.hostName, link, detail.round.mode));
   };
 
   return (
