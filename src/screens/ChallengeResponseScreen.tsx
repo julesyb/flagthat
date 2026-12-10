@@ -124,7 +124,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
 
           {result.status === 'invalid' && (
             <View style={styles.centered}>
-              <View style={[styles.iconCircle, { backgroundColor: colors.error + '18' }]}>
+              <View style={[styles.iconCircle, { backgroundColor: colors.errorSoft }]}>
                 <CrossIcon size={28} color={colors.error} />
               </View>
               <Text style={styles.title}>{t('challenge.invalidCodeTitle')}</Text>

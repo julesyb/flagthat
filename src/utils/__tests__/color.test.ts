@@ -35,6 +35,15 @@ function flatten(color: string, ground: string): string {
   return rgbToHex([mix(Number(r), gr), mix(Number(g), gg), mix(Number(b), gb)]);
 }
 
+describe('soft theme colors', () => {
+  it('provides theme-specific success and error fills', () => {
+    expect(darkColors.successSoft).toBe('rgba(34,197,94,0.38)');
+    expect(darkColors.errorSoft).toBe('rgba(239,68,68,0.38)');
+    expect(lightColors.successSoft).toBe('rgba(22,163,74,0.38)');
+    expect(lightColors.errorSoft).toBe('rgba(220,38,38,0.38)');
+  });
+});
+
 describe('derived theme stays accessible', () => {
   const pairs: Array<[string, string, string, number]> = [];
   for (const [name, c] of [['dark', darkColors], ['light', lightColors]] as const) {
