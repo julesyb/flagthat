@@ -195,7 +195,7 @@ export default function ListGameScreen({ navigation, route }: Props) {
               spellCheck={false}
               autoComplete="off"
               textContentType="none"
-              returnKeyType="go"
+              returnKeyType="done"
               blurOnSubmit={false}
               editable={!complete}
               accessibilityLabel={t('list.placeholder')}
