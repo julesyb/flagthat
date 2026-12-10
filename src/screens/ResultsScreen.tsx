@@ -894,8 +894,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
           {isChallenge && challenge && (
             <View style={styles.reviewH2hHeader}>
               <View style={{ flex: 1 }} />
-              <Text numberOfLines={1} style={[styles.reviewH2hLabel, { width: 40, textAlign: 'center' }]}>{playerName || t('challenge.you')}</Text>
-              <Text numberOfLines={1} style={[styles.reviewH2hLabel, { width: 40, textAlign: 'center' }]}>{challenge.hostName}</Text>
+              <Text style={[styles.reviewH2hLabel, { width: 64, textAlign: 'center' }]}>{playerName || t('challenge.you')}</Text>
+              <Text style={[styles.reviewH2hLabel, { width: 64, textAlign: 'center' }]}>{challenge.hostName}</Text>
             </View>
           )}
         </Animated.View>
@@ -1142,7 +1142,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     ...typography.eyebrow, color: colors.textTertiary,
   },
   reviewH2hIcons: {
-    width: 40, alignItems: 'center', justifyContent: 'center',
+    width: 64, alignItems: 'center', justifyContent: 'center',
   },
 
   // ── Head-to-head
@@ -1186,7 +1186,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   h2hScoreSub: {
     ...typography.body,
     color: colors.textTertiary,
-    marginTop: -4,
+    marginTop: -spacing.xs,
   },
   h2hTime: {
     ...typography.micro,
