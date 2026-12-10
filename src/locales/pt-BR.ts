@@ -37,6 +37,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     allQuestions: 'Todas as perguntas',
     seconds: 'segundos',
     secondsAbbr: 's',
+    time: 'Tempo',
     seeAllModes: 'Ver todos os modos de jogo',
   },
 
@@ -527,6 +528,11 @@ const ptBR: DeepPartial<TranslationStrings> = {
     rightOf: '{right} de {total}',
     scorecard: 'Suas respostas',
     noAnswer: 'Sem resposta',
+    remove: 'Remover',
+    removePlayer: 'Remover {name}',
+    removeTitle: 'Remover {name}?',
+    removeBody: 'A pessoa sai da partida e não pode voltar.',
+    removed: 'O anfitrião removeu você desta partida',
   },
   challenge: {
     startTag: 'Jogue 10 bandeiras e envie para amigos',
@@ -550,6 +556,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     previewMode: 'Modo',
     shareCardHeader: 'Flag That {correct}/{total}',
     shareCardAvg: '{time}s em m\u00e9dia',
+    shareCardTotal: '{time} no total',
     shareCardCta: 'Consegue vencer {name}?',
     playName: 'Jogar contra {name}',
     dare: 'Desafiar',

@@ -9,6 +9,8 @@ export type RootStackParamList = {
     config: GameConfig;
     challenge?: ChallengeData;
     playerName?: string;
+    /** Set by the game itself: a refreshed web page comes back to this round (`roundResume.ts`). */
+    round?: string;
   };
   FlagPuzzle: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   Neighbors: { config: GameConfig; challenge?: ChallengeData; playerName?: string };

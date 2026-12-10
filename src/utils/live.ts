@@ -405,3 +405,38 @@ export function uniqueRoomName(mine: string, myId: string, players: LivePlayer[]
     if (!takenNames.has(next)) return next;
   }
 }
+
+/*
+ * Removing a player. The host names whole devices (the saved player id, not the
+ * per-screen tag), so the same phone can't come straight back in with the PIN
+ * from a new screen or tab. Every phone drops a removed device from the room
+ * and the standings.
+ */
+
+/** The device a room id belongs to: the saved player id, without the per-screen tag. */
+export function deviceOf(id: string): string {
+  const dot = id.lastIndexOf('.');
+  return dot > 0 ? id.slice(0, dot) : id;
+}
+
+/** Whether a room id is from a device the host removed. */
+export function isRemoved(id: string, removed: readonly string[]): boolean {
+  return removed.length > 0 && removed.includes(deviceOf(id));
+}
+
+/** Longest device id a removal may name (saved player ids are far shorter). */
+const REMOVED_ID_MAX = 64;
+
+/**
+ * The devices a removal names, if it is from the room's host as presence shows it.
+ * Unlike rounds, a removal with no sender counts for nothing, and the host's own
+ * device can never be removed.
+ */
+export function acceptRemovals(msg: { from?: unknown; removed?: unknown }, players: LivePlayer[]): string[] {
+  if (typeof msg.from !== 'string' || !Array.isArray(msg.removed)) return [];
+  if (!players.some((p) => p.id === msg.from && p.host)) return [];
+  const hosts = new Set(players.filter((p) => p.host).map((p) => deviceOf(p.id)));
+  hosts.add(deviceOf(msg.from));
+  const list = msg.removed.filter((d): d is string => typeof d === 'string' && d.length > 0 && d.length <= REMOVED_ID_MAX && !hosts.has(d));
+  return [...new Set(list)];
+}

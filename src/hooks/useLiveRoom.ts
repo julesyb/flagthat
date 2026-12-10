@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, roomNameKey } from '../utils/live';
+import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, acceptRemovals, deviceOf, isRemoved, roomNameKey } from '../utils/live';
 
 /** Seconds a guest waits for a host before the PIN is called out as empty. */
 const HOST_WAIT_MS = 6000;
@@ -51,7 +51,18 @@ interface AnswerMessage {
   ms: number;
 }
 
-export type LiveStatus = 'connecting' | 'joined' | 'error';
+/** The host takes players out: every device removed so far, so late joiners hear it too. */
+interface RemoveMessage {
+  /** The sender's room id: only the host's removals count. */
+  from?: string;
+  /** Device ids (room ids without the per-screen tag). */
+  removed: string[];
+}
+
+export type LiveStatus = 'connecting' | 'joined' | 'error' | 'removed';
+
+/** PINs this phone was removed from, so it can't go straight back in. */
+const removedFromPins = new Set<string>();
 
 /**
  * One live room: a Realtime channel named after the PIN. Presence says who is
@@ -64,6 +75,8 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
   const [round, setRound] = useState<RoundState | null>(null);
   const [answers, setAnswers] = useState<LiveAnswer[]>([]);
   const [noHost, setNoHost] = useState(false);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const removedRef = useRef<string[]>([]);
   const channelRef = useRef<RealtimeChannel | null>(null);
   // Latest values for the presence handler, which is set up once
   const roundRef = useRef<RoundState | null>(null);
@@ -84,6 +97,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
 
   useEffect(() => {
     if (!meId) return;
+    if (removedFromPins.has(pin)) { setStatus('removed'); return; }
     const self: LivePlayer = { id: meId, name: selfRef.current?.name ?? '', host: !!meHost };
     const channel = supabase().channel(`flagthat-live-${pin}`, {
       config: { broadcast: { self: true }, presence: { key: meId } },
@@ -106,6 +120,12 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         pendingRound.current = null;
         applyRound(waiting);
       }
+      // A removal that came in before the host's presence did
+      const waitingRemoval = pendingRemoval.current;
+      if (waitingRemoval && list.some((p) => p.id === waitingRemoval.from && p.host)) {
+        pendingRemoval.current = null;
+        onRemove(waitingRemoval);
+      }
     };
 
     /*
@@ -118,6 +138,34 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       if (isHostSender(msg.from, playersRef.current)) applyRound(msg);
       // The host's presence may not have arrived yet: hold the latest round until it does
       else if (typeof msg.from === 'string') pendingRound.current = msg;
+    };
+
+    /*
+     * The host removed someone: drop them from the room and their answers from
+     * the standings. A phone that finds itself removed leaves the room.
+     */
+    let gone = false;
+    const pendingRemoval: { current: RemoveMessage | null } = { current: null };
+    const onRemove = (msg: RemoveMessage) => {
+      const list = acceptRemovals(msg, playersRef.current);
+      if (list.length > 0) applyRemovals(list);
+      else if (typeof msg.from === 'string' && !playersRef.current.some((p) => p.id === msg.from)) pendingRemoval.current = msg;
+    };
+    const applyRemovals = (list: string[]) => {
+      const next = [...new Set([...removedRef.current, ...list])];
+      if (next.length !== removedRef.current.length) {
+        removedRef.current = next;
+        setRemoved(next);
+        setAnswers((cur) => cur.filter((a) => !isRemoved(a.playerId, next)));
+      }
+      if (!gone && isRemoved(self.id, next)) {
+        gone = true;
+        removedFromPins.add(pin);
+        setStatus('removed');
+        channelRef.current = null;
+        channel.untrack().catch(() => {});
+        supabase().removeChannel(channel).catch(() => {});
+      }
     };
 
     const applyRound = (msg: RoundMessage) => {
@@ -135,6 +183,10 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       .on('presence', { event: 'sync' }, syncPlayers)
       .on('presence', { event: 'join' }, () => {
         syncPlayers();
+        // The host tells anyone who joins who is out, so a removed phone can't slip back in
+        if (self.host && removedRef.current.length > 0) {
+          channel.send({ type: 'broadcast', event: 'remove', payload: { from: self.id, removed: removedRef.current } satisfies RemoveMessage });
+        }
         // The host brings anyone who joins mid-round up to date
         const r = roundRef.current;
         const length = r?.raceMs ? LIVE_COUNTDOWN_MS + r.raceMs : r ? roundLengthMs(r.questions.length, r.questionMs) : 0;
@@ -148,6 +200,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       })
       .on('presence', { event: 'leave' }, syncPlayers)
       .on('broadcast', { event: 'round' }, ({ payload }) => onRound(payload as RoundMessage))
+      .on('broadcast', { event: 'remove' }, ({ payload }) => onRemove(payload as RemoveMessage))
       .on('broadcast', { event: 'cut' }, ({ payload }) => {
         const c = payload as CutMessage;
         if (!isHostSender(c.from, playersRef.current) || typeof c.shiftMs !== 'number' || c.shiftMs <= 0) return;
@@ -158,12 +211,13 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       .on('broadcast', { event: 'answer' }, ({ payload }) => {
         const a = payload as AnswerMessage;
         const r = roundRef.current;
-        if (!r || a.roundId !== r.id) return;
+        if (!r || a.roundId !== r.id || (typeof a.playerId === 'string' && isRemoved(a.playerId, removedRef.current))) return;
         setAnswers((cur) => (acceptAnswer(a, a.from, cur, r.questions.length)
           ? [...cur, { playerId: a.playerId, index: a.index, choice: a.choice, ms: a.ms }]
           : cur));
       })
       .subscribe(async (s) => {
+        if (gone) return;
         if (s === 'SUBSCRIBED') {
           setStatus('joined');
           subscribed.current = true;
@@ -233,5 +287,22 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     });
   }, [meId]);
 
-  return { status, players, round, answers, noHost, startRound, answer, endQuestionEarly };
+  /** Host: take a player out of the room and the standings, and keep their phone out of this PIN. */
+  const removePlayer = useCallback((playerId: string) => {
+    if (!meId || !meHost || deviceOf(playerId) === deviceOf(meId)) return;
+    const next = [...new Set([...removedRef.current, deviceOf(playerId)])];
+    removedRef.current = next;
+    setRemoved(next);
+    setAnswers((cur) => cur.filter((a) => !isRemoved(a.playerId, next)));
+    channelRef.current?.send({
+      type: 'broadcast',
+      event: 'remove',
+      payload: { from: meId, removed: next } satisfies RemoveMessage,
+    });
+  }, [meId, meHost]);
+
+  // Removed players are out of the room on this phone, even if their own phone never left
+  const inRoom = useMemo(() => (removed.length > 0 ? players.filter((p) => !isRemoved(p.id, removed)) : players), [players, removed]);
+
+  return { status, players: inRoom, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer };
 }

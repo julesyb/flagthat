@@ -15,6 +15,7 @@ import { modeLabelKey } from '../utils/gameEngine';
 import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 import { shareMessage } from '../utils/share';
+import { formatTime } from '../utils/gameHelpers';
 
 /** One player on a challenge's board: from the server, or pieced together from an old link. */
 export interface ChallengePlayer {
@@ -79,7 +80,7 @@ export function ChallengeDetailModal({
     if (!challenge || !detail?.round) return;
     hapticTap();
     const link = `${APP_URL}/c/${challenge.server ? challenge.shortCode : challenge.fullCode}`;
-    await shareMessage(generateChallengeShareCard(detail.round.hostResults, detail.round.hostName, link));
+    await shareMessage(generateChallengeShareCard(detail.round.hostResults, detail.round.hostName, link, detail.round.mode));
   };
 
   return (
@@ -114,6 +115,8 @@ export function ChallengeDetailModal({
                           {detail.places[i] === 1 ? <TrophyIcon size={14} color={colors.goldText} /> : <Text style={styles.boardRankText}>{detail.places[i]}</Text>}
                         </View>
                         <Text style={[styles.boardName, p.isMe && styles.boardNameMe]} numberOfLines={1}>{p.name}</Text>
+                        {/* The round's time settles a tie, so it sits beside the score */}
+                        {p.timeMs !== undefined && p.timeMs > 0 && <Text style={styles.boardTime}>{formatTime(p.timeMs)}</Text>}
                         <Text style={styles.boardScore}>{p.correct}/{ch.totalFlags}</Text>
                       </View>
                     ))}
@@ -212,6 +215,7 @@ const createStyles = (colors: ThemeColors) => {
     boardName: { ...typography.body, color: colors.text, flex: 1 },
     boardNameMe: { ...typography.bodyBold, color: colors.onAccentSoft },
     boardScore: { ...typography.bodyBold, color: colors.text },
+    boardTime: { ...typography.caption, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
     questions: { marginBottom: spacing.md },
     qHeader: { flexDirection: 'row', alignItems: 'center', paddingBottom: spacing.xs },
     qHeaderText: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },

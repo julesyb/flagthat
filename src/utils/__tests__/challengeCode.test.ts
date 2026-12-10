@@ -13,7 +13,7 @@ jest.mock('../gameEngine', () => ({
   shuffleArray: <T>(arr: T[]) => arr,
 }));
 
-import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength, serverCodeOf, encodeDailyShare, decodeDailyShare } from '../challengeCode';
+import { encodeChallenge, decodeChallenge, generateShortCode, ChallengeData, encodeResponse, decodeResponse, ChallengeResponseData, challengeLength, serverCodeOf, encodeDailyShare, decodeDailyShare, generateChallengeShareCard } from '../challengeCode';
 import { generateImpostorFlag, mulberry32 } from '../fakeFlags';
 import { MAX_CHALLENGE_FLAGS } from '../config';
 
@@ -529,5 +529,17 @@ describe('daily share names', () => {
     expect(result.status === 'ok' && result.data.name).toBe('Zoë');
     // Older links still read
     expect(decodeDailyShare('D~Sam~2026-12-01~7~512').status).toBe('ok');
+  });
+});
+
+describe('challenge share card', () => {
+  const results = [{ correct: true, timeMs: 12_700 }, { correct: true, timeMs: 2_200 }, { correct: false, timeMs: 1_900 }];
+  it('shows a pace per answer', () => {
+    expect(generateChallengeShareCard(results, 'Ana', 'https://flagthat.app/c/ABCDEF', 'medium')).toContain('5.6s avg');
+  });
+  it('shows the round time for Name them all', () => {
+    const card = generateChallengeShareCard(results, 'Ana', 'https://flagthat.app/c/ABCDEF', 'list');
+    expect(card).toContain('16.8s total');
+    expect(card).not.toContain('avg');
   });
 });

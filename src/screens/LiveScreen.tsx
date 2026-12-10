@@ -70,7 +70,8 @@ export default function LiveScreen({ navigation, route }: Props) {
   }, []);
   const me: LivePlayer | null = playerId ? { id: playerId, name, host: isHost } : null;
 
-  const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly } = useLiveRoom(pin, me);
+  const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer } = useLiveRoom(pin, me);
+  const removedMe = status === 'removed';
   // Players with a name are in; the rest are still joining
   const players = useMemo(() => everyone.filter((p) => !!p.name), [everyone]);
   // Someone already here has my name: take another for this room (the saved one stays)
@@ -176,7 +177,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   });
 
   const leave = async () => {
-    const inRound = phase && phase.kind !== 'done';
+    const inRound = phase && phase.kind !== 'done' && !removedMe;
     if (inRound) {
       const ok = await confirmAction({ title: t('live.leaveTitle'), message: t('live.leaveBody'), confirmLabel: t('game.leave'), cancelLabel: t('common.cancel'), destructive: true });
       if (!ok) return;
@@ -202,17 +203,42 @@ export default function LiveScreen({ navigation, route }: Props) {
     } catch { /* nothing copied, the button stays as it was */ }
   };
 
+  // Host: take someone out of the room, after asking
+  const canRemove = (p: LivePlayer) => isHost && !p.host && p.id !== playerId;
+  const askRemove = async (p: LivePlayer) => {
+    const who = p.name ? boardNameLabel(p.name) : t('live.joining');
+    const ok = await confirmAction({ title: t('live.removeTitle', { name: who }), message: t('live.removeBody'), confirmLabel: t('live.remove'), cancelLabel: t('common.cancel'), destructive: true });
+    if (ok) removePlayer(p.id);
+  };
+
   const deal = () => {
     hapticTap();
     if (config.raceMs) startRound(dealLiveRound(config, raceDeckSize(config.raceMs)), LIVE_QUESTION_MS, config.raceMs);
     else startRound(dealLiveRound(config, config.questionCount ?? LIVE_ROUND_SIZE), config.questionMs ?? LIVE_QUESTION_MS);
   };
 
+  // ── Removed by the host ──
+  if (removedMe) {
+    return (
+      <Shell styles={styles} onLeave={leave} centered>
+        <Text style={styles.title} accessibilityLiveRegion="polite">{t('live.removed')}</Text>
+        <PressableScale style={styles.secondary} onPress={leave} accessibilityRole="button" accessibilityLabel={t('game.leave')}>
+          <Text style={styles.secondaryText}>{t('game.leave')}</Text>
+        </PressableScale>
+      </Shell>
+    );
+  }
+
   const roster = (
     <View style={styles.roster} accessibilityLabel={t('live.players', { count: players.length })}>
       {everyone.map((p) => (
         <View key={p.id} style={[styles.player, p.id === playerId && styles.playerMe]}>
           <Text style={[styles.playerName, !p.name && styles.playerJoining]} numberOfLines={1}>{p.name ? boardNameLabel(p.name) : t('live.joining')}</Text>
+          {canRemove(p) && (
+            <PressableScale onPress={() => askRemove(p)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: p.name ? boardNameLabel(p.name) : t('live.joining') })}>
+              <CrossIcon size={14} color={colors.textSecondary} />
+            </PressableScale>
+          )}
         </View>
       ))}
     </View>
@@ -242,7 +268,7 @@ export default function LiveScreen({ navigation, route }: Props) {
         {final ? (
           <>
             <Text style={styles.title}>{t('live.standings')}</Text>
-            <StandingsList rows={final} meId={playerId} styles={styles} />
+            <StandingsList rows={final} meId={playerId} styles={styles} onRemove={isHost ? askRemove : undefined} canRemove={canRemove} />
             {/* A race scores only the flags reached */}
             {round && <Scorecard questions={round.raceMs ? round.questions.slice(0, answeredMine) : round.questions} picks={picks} styles={styles} />}
           </>
@@ -488,9 +514,12 @@ function Scorecard({ questions, picks, styles }: {
   );
 }
 
-function StandingsList({ rows, meId, styles }: {
+function StandingsList({ rows, meId, styles, onRemove, canRemove }: {
   rows: ReturnType<typeof standings>; meId: string | null; styles: ReturnType<typeof createStyles>;
+  /** Host only: a remove control on each other player's row. */
+  onRemove?: (player: LivePlayer) => void; canRemove?: (player: LivePlayer) => boolean;
 }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.standings}>
       {rows.map((r) => (
@@ -498,6 +527,11 @@ function StandingsList({ rows, meId, styles }: {
           <Text style={styles.standRank}>{r.rank}</Text>
           <Text style={styles.standName} numberOfLines={1}>{boardNameLabel(r.player.name)}</Text>
           <Text style={styles.standPoints}>{r.points}</Text>
+          {onRemove && canRemove?.(r.player) && (
+            <PressableScale onPress={() => onRemove(r.player)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: boardNameLabel(r.player.name) })}>
+              <CrossIcon size={14} color={colors.textSecondary} />
+            </PressableScale>
+          )}
         </View>
       ))}
     </View>
@@ -534,6 +568,7 @@ const createStyles = (colors: ThemeColors) => {
     count: { ...typography.bodyBold, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
     roster: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center' },
     player: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
       paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.full,
     },

@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
+import { ComponentRef, useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ActivityIndicator, KeyboardAvoidingView, Platform, AccessibilityInfo } from 'react-native';
 import AnswerSuggestions from '../components/AnswerSuggestions';
 import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import PressableScale from '../components/PressableScale';
@@ -30,14 +30,23 @@ import LearnCard from '../components/LearnCard';
 import ScreenContainer from '../components/ScreenContainer';
 import { buildChallengeQuestions } from '../utils/challengeCode';
 import { countCorrect } from '../utils/gameHelpers';
+import { canResumeRounds, clearRound, loadRound, newRoundId, resumePoint, saveRound, SavedRound } from '../utils/roundResume';
+import { focusFirstWithin, setWebInert } from '../utils/webInput';
+
+/** DOM id of the question on web, so focus can land on its first answer. */
+const QUESTION_ID = 'game-question';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
 
 export default function GameScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { config, challenge, playerName } = route.params;
+  const { config, challenge, playerName, round } = route.params;
   const isTimeAttack = config.mode === 'timeattack';
+  // On the web a refresh comes back to the same round. Not Timed Quiz (its clock
+  // can't be paused across a reload) or a friend's round (a reload drops it).
+  const resumable = !isTimeAttack && !challenge && canResumeRounds();
+  const roundIdRef = useRef<string | null>(null);
   const [questions, setQuestions] = useState<GameQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [results, setResults] = useState<GameResult[]>([]);
@@ -61,7 +70,32 @@ export default function GameScreen({ route, navigation }: Props) {
     else navigation.replace('Home');
   }, [navigation]);
 
+  // A refreshed page: the same flags, the answers given, the lives and streak they left
+  const resume = (saved: SavedRound) => {
+    const at = resumePoint(saved.results, saved.questions.length, guessLimit);
+    roundIdRef.current = saved.id;
+    resultsRef.current = saved.results;
+    wrongCountRef.current = at.wrongCount;
+    setQuestions(saved.questions);
+    setResults(saved.results);
+    setCurrentIndex(at.index);
+    setWrongCount(at.wrongCount);
+    setCurrentStreak(at.streak);
+    setQuestionStartTime(Date.now());
+    // Reloaded after the last answer, before Results opened
+    if (at.over) {
+      navigatedRef.current = true;
+      const notReached = at.outOfLives ? saved.questions.slice(saved.results.length).map((q) => q.flag.id) : undefined;
+      finish(saved.results, saved.questions.length, notReached);
+    }
+  };
+
   useEffect(() => {
+    const saved = resumable && round ? loadRound(round) : null;
+    if (saved) {
+      resume(saved);
+      return;
+    }
     const start = (q: GameQuestion[]) => {
       if (q.length === 0) {
         leave();
@@ -69,6 +103,12 @@ export default function GameScreen({ route, navigation }: Props) {
       }
       setQuestions(q);
       setQuestionStartTime(Date.now());
+      if (resumable) {
+        const id = newRoundId();
+        roundIdRef.current = id;
+        saveRound({ id, questions: q, results: [] });
+        navigation.setParams({ round: id });
+      }
     };
     if (challenge) {
       start(buildChallengeQuestions(challenge.flagIds, challenge.mode, challenge.difficulty) || []);
@@ -94,6 +134,16 @@ export default function GameScreen({ route, navigation }: Props) {
   useEffect(() => {
     getSettings().then((st) => { missTipsRef.current = st.missTips; }).catch(() => {});
   }, []);
+  const learnOpen = learnPick !== null;
+
+  // While the card is up, the game behind it can't be reached (inert on web, aria-hidden for screen readers)
+  const boardRef = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => setWebInert(boardRef.current, learnOpen), [learnOpen]);
+
+  // After "Got it", the next question takes focus: its first answer (or the answer box) on web,
+  // "Question X of Y" for screen readers
+  const focusQuestionRef = useRef(false);
+  const counterRef = useRef<ComponentRef<typeof Text>>(null);
 
   const pendingResultsRef = useRef<GameResult[] | null>(null);
   const wrongCountRef = useRef(0);
@@ -108,6 +158,7 @@ export default function GameScreen({ route, navigation }: Props) {
     onLeave: () => {
       navigatedRef.current = true;
       advance.clear();
+      if (roundIdRef.current) clearRound();
     },
   });
   // Under "End this round?" the clocks and auto-advance hold still
@@ -138,6 +189,13 @@ export default function GameScreen({ route, navigation }: Props) {
       }
     }
   }, [timeLeft]);
+
+  useEffect(() => {
+    if (!focusQuestionRef.current) return;
+    focusQuestionRef.current = false;
+    if (Platform.OS === 'web') focusFirstWithin(QUESTION_ID);
+    else if (counterRef.current) AccessibilityInfo.sendAccessibilityEvent(counterRef.current, 'focus');
+  }, [currentIndex]);
 
   const currentQuestion = questions[currentIndex];
   const isHard = config.mode === 'hard' || config.difficulty === 'hard';
@@ -220,6 +278,7 @@ export default function GameScreen({ route, navigation }: Props) {
       const newResults = [...resultsRef.current, result];
       pendingResultsRef.current = newResults;
       resultsRef.current = newResults;
+      if (roundIdRef.current) saveRound({ id: roundIdRef.current, questions, results: newResults });
 
       // Check if guess limit reached (game over)
       const isEliminated = guessLimit > 0 && wrongCountRef.current >= guessLimit;
@@ -294,6 +353,7 @@ export default function GameScreen({ route, navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container} {...gameSwipe}>
+      <View ref={boardRef} style={styles.board} aria-hidden={learnOpen}>
       {isTimeAttack ? (
         <View style={styles.timerBar}>
           <Text style={[styles.timerText, timeLeft <= 10 && styles.timerTextUrgent]}>
@@ -315,7 +375,7 @@ export default function GameScreen({ route, navigation }: Props) {
                 {t('game.correctCount', { count: countCorrect(results) })}
               </Text>
             ) : (
-              <Text style={styles.counter}>
+              <Text ref={counterRef} style={styles.counter}>
                 {t('game.questionOf', { current: currentIndex + 1, total: questions.length })}
               </Text>
             )}
@@ -345,6 +405,7 @@ export default function GameScreen({ route, navigation }: Props) {
 
       <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Animated.View
+        nativeID={QUESTION_ID}
         style={[
           styles.questionContainer,
           { opacity: fadeAnim },
@@ -493,6 +554,7 @@ export default function GameScreen({ route, navigation }: Props) {
       </Animated.View>
       </KeyboardAvoidingView>
       </ScreenContainer>
+      </View>
       {learnPick !== null && (
         <LearnCard
           picked={learnPick}
@@ -507,6 +569,7 @@ export default function GameScreen({ route, navigation }: Props) {
               return;
             }
             // Leave the right answer on screen for a moment; a key or swipe still skips ahead
+            focusQuestionRef.current = true;
             advance.schedule(goToNext, AFTER_LEARN_MS);
           }}
         />
@@ -522,6 +585,7 @@ const createStyles = (colors: ThemeColors) => {
     flex: 1,
     backgroundColor: colors.background,
   },
+  board: { flex: 1 },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

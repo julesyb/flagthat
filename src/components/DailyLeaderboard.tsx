@@ -5,6 +5,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { DailyLeaderboardEntry, sortLeaderboard } from '../utils/storage';
 import { DAILY_QUESTION_COUNT } from '../utils/config';
 import { t } from '../utils/i18n';
+import { formatTime } from '../utils/gameHelpers';
 import { TrophyIcon } from './Icons';
 
 interface Props {
@@ -17,17 +18,7 @@ interface Props {
   total?: number;
 }
 
-/** A round's time: 57.9s (57.9秒 in Chinese), or 1:05 past a minute. A day from before times were kept shows "-". */
-export function formatTime(ms: number): string {
-  if (!(ms > 0)) return '-';
-  const totalSeconds = ms / 1000;
-  if (totalSeconds < 60) {
-    return `${Math.round(totalSeconds * 10) / 10}${t('common.secondsAbbr')}`;
-  }
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = Math.round(totalSeconds % 60);
-  return `${minutes}:${String(seconds).padStart(2, '0')}`;
-}
+export { formatTime };
 
 export default function DailyLeaderboard({ entries, title, count, total: questions = DAILY_QUESTION_COUNT }: Props) {
   const { colors } = useTheme();

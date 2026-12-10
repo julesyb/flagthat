@@ -8,6 +8,8 @@ import { APP_DOMAIN, DAILY_QUESTION_COUNT, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUN
 import {
   getFlagLastShownSync,
   getFlagStatsSync,
+  getFlagCycleStartSync,
+  startFlagCycle,
   FlagLastShown,
   FlagStats,
 } from './storage';
@@ -63,9 +65,16 @@ export function rotateByLeastRecentlyShown<T>(
 // Solution: two lanes.
 //
 //   ROTATION LANE (hard cycle guarantee):
-//     Sort pool by lastShown ascending (ties randomized). Take exactly
-//     the N stalest flags. Everything else is hard-excluded. Shuffle
-//     the slice so in-game ordering stays unpredictable.
+//     Each pool goes through passes. Pick at random among the flags not
+//     yet shown in this pass; flags already shown in it are hard-excluded.
+//     Flags in the most recently shown half of the pool wait too, so the
+//     end of one pass doesn't come straight back early in the next.
+//     Once too few are left, finish them and start a new pass, filling
+//     from the stalest half of the pool so the last game doesn't repeat.
+//
+//     Why not just take the N stalest? A game stamps all its flags with
+//     the same time, so the next pass would deal those same flags
+//     together again, game after game, in the same order.
 //
 //   URGENT LANE (spaced repetition override):
 //     Reserve up to ~20% of question slots (min 1, max 2) for flags the
@@ -100,16 +109,33 @@ export function weightedSampleWithoutReplacement<T>(
   return keyed.slice(0, count).map((x) => x.item);
 }
 
+/** A short, stable fingerprint of a pool's ids, so each pool keeps its own pass. */
+function poolKey(ids: string[]): string {
+  const sorted = [...ids].sort();
+  let h = 0x811c9dc5;
+  for (const id of sorted) {
+    for (let i = 0; i < id.length; i++) {
+      h ^= id.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    h ^= 0x2c; // separator, so ['ab','c'] and ['a','bc'] differ
+    h = Math.imul(h, 0x01000193);
+  }
+  return `${sorted.length}:${(h >>> 0).toString(36)}`;
+}
+
 /**
  * The main selection primitive used by every non-deterministic game mode.
  *
  * Guarantees:
  *   • Hard cycle: a flag cannot appear in the rotation lane until every
  *     other flag in the pool has been shown first.
+ *   • Fresh groupings: within a pass, flags are drawn at random from those
+ *     still to come, so the same flags don't keep landing in one game.
  *   • Spaced repetition: flags the user is struggling with can re-surface
  *     within 1-2 games via the urgent lane, even if they were just shown.
- *   • Non-determinism: ties in lastShown are randomized, the urgent lane
- *     uses weighted sampling, and the final result is shuffled.
+ *   • Non-determinism: rotation picks are random within the pass, the
+ *     urgent lane uses weighted sampling, and the final result is shuffled.
  */
 export function selectFlagsForGame<T>(
   pool: T[],
@@ -148,12 +174,37 @@ export function selectFlagsForGame<T>(
   // ── Rotation lane: hard cycle for the remaining slots ──
   const rotationCount = actualCount - urgentPicks.length;
   const rotationPool = pool.filter((item) => !urgentSet.has(getId(item)));
-  const rotated = rotateByLeastRecentlyShown(rotationPool, getId, lastShown);
+  const key = poolKey(pool.map(getId));
+  const cycleStart = getFlagCycleStartSync(key);
+  const seenThisPass = (item: T) => {
+    const shownAt = lastShown[getId(item)];
+    return !!shownAt && shownAt >= cycleStart;
+  };
+  const unseen = rotationPool.filter((item) => !seenThisPass(item));
+  // The most recently shown half of the pool sits out, even across a new pass
+  const byAge = rotateByLeastRecentlyShown(rotationPool, getId, lastShown);
+  const recent = new Set(
+    byAge.slice(byAge.length - Math.floor(byAge.length / 2)).filter((item) => !!lastShown[getId(item)]).map(getId),
+  );
+  const ready = unseen.filter((item) => !recent.has(getId(item)));
 
-  // Hard cycle: take exactly rotationCount from the front of the rotation.
-  // These are the stalest flags, and everything behind them is excluded.
-  // Shuffle the slice so in-game ordering stays unpredictable.
-  const rotationPicks = shuffleArray(rotated.slice(0, rotationCount));
+  let rotationPicks: T[];
+  if (ready.length >= rotationCount) {
+    rotationPicks = shuffleArray(ready).slice(0, rotationCount);
+  } else if (unseen.length >= rotationCount) {
+    // Not enough have waited long enough: top up with the stalest of the rest
+    const waiting = rotateByLeastRecentlyShown(unseen.filter((item) => recent.has(getId(item))), getId, lastShown);
+    rotationPicks = [...ready, ...waiting.slice(0, rotationCount - ready.length)];
+  } else {
+    // Pass complete: finish what's left and start a new pass. Fill from the
+    // stalest half at random, so the flags just played don't come straight
+    // back and the opening game of each pass isn't the same group.
+    const seen = rotateByLeastRecentlyShown(rotationPool.filter(seenThisPass), getId, lastShown);
+    const fill = rotationCount - unseen.length;
+    const window = seen.slice(0, Math.max(fill, Math.ceil(seen.length / 2)));
+    rotationPicks = [...unseen, ...shuffleArray(window).slice(0, fill)];
+    startFlagCycle(key, Date.now());
+  }
 
   // ── Combine and shuffle so urgent flags don't cluster at the start ──
   return shuffleArray([...urgentPicks, ...rotationPicks]);
