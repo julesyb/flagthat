@@ -1,7 +1,14 @@
 import * as fs from 'fs';
 import * as path from 'path';
 jest.mock('../supabase', () => ({ supabase: jest.fn() }));
-import { BOARD_ANIMALS, boardNameLabel, isBoardName, makeBoardName } from '../dailyBoard';
+import { BOARD_ANIMALS, SKIPPED_NUMBERS, boardNameLabel, isBoardName, makeBoardName, seededBoardName } from '../dailyBoard';
+import { isNameBlocked } from '../nameFilter';
+import en from '../../locales/en';
+import fr from '../../locales/fr';
+import es from '../../locales/es';
+import de from '../../locales/de';
+import ptBR from '../../locales/pt-BR';
+import zh from '../../locales/zh';
 import { mulberry32 } from '../fakeFlags';
 
 describe('board names', () => {
@@ -22,11 +29,41 @@ describe('board names', () => {
   });
 
   it('reject anything typed by hand', () => {
-    for (const bad of ['otter', 'otter-0', 'otter-100', 'Otter-4', 'dragon-4', 'otter-4 ', '', 'otter-69', 'beaver-4']) expect(isBoardName(bad)).toBe(false);
+    for (const bad of ['otter', 'otter-0', 'otter-100', 'Otter-4', 'dragon-4', 'otter-4 ', '', 'otter-69', 'otter-88', 'otter-14', 'beaver-4', 'seal-4', 'llama-4']) expect(isBoardName(bad)).toBe(false);
   });
 
   it('read as a word and a number', () => {
     expect(boardNameLabel('otter-42')).toBe('Otter 42');
+  });
+
+  it('never deal a number with a rude or hateful meaning', () => {
+    const rand = mulberry32(5);
+    for (let i = 0; i < 5000; i++) {
+      expect(SKIPPED_NUMBERS).not.toContain(Number(makeBoardName(rand).split('-')[1]));
+    }
+    for (const n of [2, 13, 14, 18, 28, 38, 69, 88]) expect(SKIPPED_NUMBERS).toContain(n);
+  });
+
+  it('leave out animals that are rude or an insult in some language', () => {
+    for (const a of ['beaver', 'seal', 'orca', 'walrus', 'camel', 'badger', 'owl', 'fox', 'llama']) {
+      expect(BOARD_ANIMALS as readonly string[]).not.toContain(a);
+    }
+  });
+
+  it('pass the name filter in every language', () => {
+    for (const locale of [en, fr, es, de, ptBR, zh]) {
+      const animals = locale.animals as Record<string, string>;
+      expect(Object.keys(animals).sort()).toEqual([...BOARD_ANIMALS].sort());
+      for (const word of Object.values(animals)) expect(isNameBlocked(word)).toBe(false);
+    }
+  });
+
+  it('read anything else as a made-up name, never as sent', () => {
+    for (const sent of ['seal-4', 'Sam Smith', 'otter-69']) {
+      expect(boardNameLabel(sent)).not.toContain(sent);
+      expect(isBoardName(seededBoardName(sent))).toBe(true);
+      expect(seededBoardName(sent)).toBe(seededBoardName(sent));
+    }
   });
 
   it('match the list the server accepts', () => {

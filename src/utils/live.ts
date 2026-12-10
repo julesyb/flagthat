@@ -1,6 +1,6 @@
 import { GameConfig, REGION_IDS } from '../types';
-import { COUNT_IN_SECONDS, SERVER_NAME_MAX } from './config';
-import { isNameBlocked } from './nameFilter';
+import { COUNT_IN_SECONDS } from './config';
+import { isBoardName, makeBoardName, seededBoardName } from './boardNames';
 import { generateQuestions, shuffleArray } from './gameEngine';
 import { getFlagById, getFlagByName, getAllFlags } from '../data';
 import { countryNeighbors } from '../data/countryNeighbors';
@@ -377,21 +377,26 @@ export function roundRoster(present: LivePlayer[], seen: LivePlayer[], answers: 
 }
 
 /**
- * A name typed (or saved earlier) for a live room: trimmed to what the server
- * keeps, and whether the name filter blocks it. Null when there is no name.
+ * The name key a player shows under in a live room. Names are made up, an
+ * animal and a number like Today's board, so nobody can type a real name, a
+ * classmate's or a rude one. Older builds still send a typed name: that player
+ * shows under a made-up one from their id instead. No name: still joining.
  */
-export function liveName(input: string): { name: string; blocked: boolean } | null {
-  const name = input.trim().slice(0, SERVER_NAME_MAX);
-  if (!name) return null;
-  return { name, blocked: isNameBlocked(name) };
+export function roomNameKey(name: unknown, id: string): string {
+  if (typeof name !== 'string' || !name) return '';
+  return isBoardName(name) ? name : seededBoardName(id);
 }
 
 /**
- * Another player's name as shown in the room. Older builds and edited web
- * clients can skip the name check, so a blocked name shows as `hidden`.
- * No name stays empty: that player is still joining.
+ * My name key in the room. Two players with the same name: the one whose id
+ * sorts first keeps it, the other takes a fresh one nobody in the room has.
  */
-export function shownName(name: unknown, hidden: string): string {
-  if (typeof name !== 'string') return '';
-  return name && isNameBlocked(name) ? hidden : name;
+export function uniqueRoomName(mine: string, myId: string, players: LivePlayer[], rand: () => number = Math.random): string {
+  const others = players.filter((p) => p.id !== myId);
+  if (!others.some((p) => p.name === mine && p.id < myId)) return mine;
+  const taken = new Set(others.map((p) => p.name));
+  for (;;) {
+    const next = makeBoardName(rand, mine);
+    if (!taken.has(next)) return next;
+  }
 }

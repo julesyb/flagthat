@@ -512,7 +512,7 @@ const de: DeepPartial<TranslationStrings> = {
     noGame: 'Kein Spiel mit dieser PIN',
     waiting: 'Warte auf den Gastgeber',
     joining: 'Kommt dazu',
-    hiddenName: 'Spieler',
+    playingAs: 'Du bist {name}',
     waitingPlayers: 'Warten, bis alle da sind',
     revealIn: 'Antworten in {seconds} s',
     start: 'Starten',
@@ -594,8 +594,8 @@ const de: DeepPartial<TranslationStrings> = {
   // Board names: an animal and a number
   animals: {
     otter: 'Otter',
-    fox: 'Fuchs',
-    owl: 'Eule',
+   
+   
     panda: 'Panda',
     koala: 'Koala',
     tiger: 'Tiger',
@@ -604,23 +604,23 @@ const de: DeepPartial<TranslationStrings> = {
     penguin: 'Pinguin',
     lynx: 'Luchs',
     heron: 'Reiher',
-    badger: 'Dachs',
+   
     bison: 'Bison',
-    camel: 'Kamel',
+   
     eagle: 'Adler',
     gecko: 'Gecko',
     jaguar: 'Jaguar',
     kiwi: 'Kiwi',
     lemur: 'Lemur',
-    llama: 'Lama',
+   
     moose: 'Elch',
-    orca: 'Orca',
+   
     puffin: 'Papageitaucher',
     raven: 'Rabe',
-    seal: 'Robbe',
+   
     swan: 'Schwan',
     toucan: 'Tukan',
-    walrus: 'Walross',
+   
     yak: 'Yak',
     zebra: 'Zebra',
   },

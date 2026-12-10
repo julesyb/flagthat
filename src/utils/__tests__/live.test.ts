@@ -5,9 +5,9 @@ import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
-  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, liveName, shownName,
+  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName,
 } from '../live';
-import { SERVER_NAME_MAX } from '../config';
+import { isBoardName } from '../boardNames';
 
 describe('PINs', () => {
   it('are the right length and read cleanly', () => {
@@ -265,31 +265,32 @@ describe('live capitals rounds', () => {
 });
 
 describe('live room names', () => {
-  it('trims a typed name to what the server keeps', () => {
-    expect(liveName('  Ana  ')).toEqual({ name: 'Ana', blocked: false });
-    expect(liveName('x'.repeat(SERVER_NAME_MAX + 5))?.name).toHaveLength(SERVER_NAME_MAX);
+  it('keeps a made-up name as it is', () => {
+    expect(roomNameKey('otter-42', 'p1')).toBe('otter-42');
   });
-  it('has no name for an empty or blank box', () => {
-    expect(liveName('')).toBeNull();
-    expect(liveName('   ')).toBeNull();
-  });
-  it('blocks names the filter blocks, typed or saved', () => {
-    expect(liveName('fuck')?.blocked).toBe(true);
-    expect(liveName(' Big Ass ')?.blocked).toBe(true);
-    expect(liveName('sh1t')?.blocked).toBe(true);
-  });
-  it('lets ordinary names through', () => {
-    for (const n of ['Richard', 'Scunthorpe', 'Cassandra', 'Hancock', 'Zoë', '小明']) {
-      expect(liveName(n)?.blocked).toBe(false);
+  it("shows an older build's typed name as a made-up one, the same each time", () => {
+    for (const typed of ['Sam Smith', 'Mrs Jones', 'fuck you', 'otter-69', 'beaver-3']) {
+      const key = roomNameKey(typed, 'abc.123');
+      expect(isBoardName(key)).toBe(true);
+      expect(roomNameKey(typed, 'abc.123')).toBe(key);
     }
   });
-  it("shows another player's blocked name as the hidden label", () => {
-    expect(shownName('fuck you', 'Player')).toBe('Player');
-    expect(shownName('Ana', 'Player')).toBe('Ana');
-  });
   it('keeps a player with no name joining', () => {
-    expect(shownName('', 'Player')).toBe('');
-    expect(shownName(undefined, 'Player')).toBe('');
-    expect(shownName(42, 'Player')).toBe('');
+    expect(roomNameKey('', 'p1')).toBe('');
+    expect(roomNameKey(undefined, 'p1')).toBe('');
+    expect(roomNameKey(42, 'p1')).toBe('');
+  });
+  const p = (id: string, name: string): LivePlayer => ({ id, name, host: false });
+  it('keeps my name when nobody else has it', () => {
+    expect(uniqueRoomName('otter-42', 'b', [p('a', 'fox-1'), p('b', 'otter-42')])).toBe('otter-42');
+  });
+  it('lets the first id keep a shared name', () => {
+    expect(uniqueRoomName('otter-42', 'a', [p('a', 'otter-42'), p('b', 'otter-42')])).toBe('otter-42');
+  });
+  it('gives the other player a fresh name nobody in the room has', () => {
+    const room = [p('a', 'otter-42'), p('b', 'otter-42'), p('c', 'fox-1')];
+    const next = uniqueRoomName('otter-42', 'b', room);
+    expect(isBoardName(next)).toBe(true);
+    expect(['otter-42', 'fox-1']).not.toContain(next);
   });
 });

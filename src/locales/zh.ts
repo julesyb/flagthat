@@ -511,7 +511,7 @@ const zh: DeepPartial<TranslationStrings> = {
     noGame: '没有这个房间码的游戏',
     waiting: '等待房主开始',
     joining: '正在加入',
-    hiddenName: '玩家',
+    playingAs: '你是 {name}',
     waitingPlayers: '等待所有人加入',
     revealIn: '{seconds} 秒后揭晓答案',
     start: '开始',
@@ -593,8 +593,8 @@ const zh: DeepPartial<TranslationStrings> = {
   // Board names: an animal and a number
   animals: {
     otter: '水獭',
-    fox: '狐狸',
-    owl: '猫头鹰',
+   
+   
     panda: '熊猫',
     koala: '考拉',
     tiger: '老虎',
@@ -603,23 +603,23 @@ const zh: DeepPartial<TranslationStrings> = {
     penguin: '企鹅',
     lynx: '猞猁',
     heron: '苍鹭',
-    badger: '獾',
+   
     bison: '野牛',
-    camel: '骆驼',
+   
     eagle: '鹰',
     gecko: '壁虎',
     jaguar: '美洲豹',
     kiwi: '几维鸟',
     lemur: '狐猴',
-    llama: '羊驼',
+   
     moose: '驼鹿',
-    orca: '虎鲸',
+   
     puffin: '海鹦',
     raven: '渡鸦',
-    seal: '海豹',
+   
     swan: '天鹅',
     toucan: '巨嘴鸟',
-    walrus: '海象',
+   
     yak: '牦牛',
     zebra: '斑马',
   },
