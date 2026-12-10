@@ -54,7 +54,6 @@ export const countryCities: Record<string, string[]> = {
   kr: ['Busan', 'Incheon', 'Daegu', 'Daejeon'],
   lk: ['Kandy', 'Galle', 'Jaffna'],
   sy: ['Aleppo', 'Homs', 'Latakia'],
-  tw: ['Kaohsiung', 'Taichung', 'Tainan'],
   th: ['Chiang Mai', 'Phuket', 'Pattaya', 'Hat Yai'],
   tr: ['Istanbul', 'Izmir', 'Antalya', 'Bursa'],
   ae: ['Dubai', 'Sharjah', 'Ajman'],

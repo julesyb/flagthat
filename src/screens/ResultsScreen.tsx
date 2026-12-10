@@ -31,7 +31,7 @@ import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, gener
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import DailyBoard from '../components/DailyBoard';
-import { playerLabel } from '../utils/boardNames';
+import { playerLabel } from '../utils/playerNames';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';

@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { t } from './i18n';
 import { mulberry32 } from './fakeFlags';
 
 /*
@@ -42,7 +41,7 @@ export function makeBoardName(rand: () => number = Math.random, not?: string, an
   }
 }
 
-const NAME_RE = /^([a-z]{2,12})-([1-9][0-9]?)$/;
+export const NAME_RE = /^([a-z]{2,12})-([1-9][0-9]?)$/;
 
 export function isBoardName(key: string): boolean {
   const m = NAME_RE.exec(key);
@@ -56,32 +55,12 @@ export function seededBoardName(seed: string): string {
   return makeBoardName(mulberry32(h));
 }
 
-/**
- * "otter-42" as the player reads it: "Otter 42", "Loutre 42", "水獭 42".
- * Anything else (an animal taken off the list, a typed name) reads as a
- * made-up name instead, never as it was sent.
- */
-export function boardNameLabel(key: string): string {
-  const m = NAME_RE.exec(isBoardName(key) ? key : seededBoardName(key));
-  if (!m) return '';
-  return `${t(`animals.${m[1]}`)} ${m[2]}`;
-}
 
 /** The animal in a name key: "otter" for "otter-42". */
 export function boardAnimal(key: string): string {
   return key.split('-')[0];
 }
 
-/**
- * Any player name as it is shown: a made-up name in this phone's language.
- * Names typed in older builds (in links, on the server, in saved history) never
- * show as typed: your own reads as "You", anyone else's as a made-up name.
- */
-export function playerLabel(name: string | null | undefined, isMe = false): string {
-  if (name && isBoardName(name)) return boardNameLabel(name);
-  if (isMe) return t('challenge.you');
-  return boardNameLabel(name ?? '');
-}
 
 export const BOARD_NAME_KEY = '@flagsareus_board_name';
 const NAME_KEY = BOARD_NAME_KEY;

@@ -77,7 +77,7 @@ const CONTESTED_CAPITALS: Record<string, string> = { il: 'ps', ps: 'il' };
 // The usual list of landlocked countries (Caspian Sea coasts count as landlocked).
 export const LANDLOCKED = new Set([
   'af', 'ad', 'am', 'at', 'az', 'by', 'bt', 'bo', 'bw', 'bf', 'bi', 'cf', 'td', 'cz', 'sz',
-  'et', 'hu', 'kz', 'xk', 'kg', 'la', 'ls', 'li', 'lu', 'mw', 'ml', 'md', 'mn', 'np', 'ne',
+  'et', 'hu', 'kz', 'kg', 'la', 'ls', 'li', 'lu', 'mw', 'ml', 'md', 'mn', 'np', 'ne',
   'mk', 'py', 'rw', 'sm', 'rs', 'sk', 'ss', 'ch', 'tj', 'tm', 'ug', 'uz', 'va', 'zm', 'zw',
 ]);
 

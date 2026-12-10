@@ -1,4 +1,4 @@
-import { playerLabel } from '../utils/boardNames';
+import { playerLabel } from '../utils/playerNames';
 import { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { spacing, typography, fontSize, borderRadius, ThemeColors } from '../utils/theme';

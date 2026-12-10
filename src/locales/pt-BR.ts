@@ -425,6 +425,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
       swahili: 'suaíli',
       malay: 'malaio',
       chinese: 'chinês',
+      sotho: 'soto',
     },
     group: {
       g7: 'Países do G7',

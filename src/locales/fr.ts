@@ -425,6 +425,7 @@ const fr: DeepPartial<TranslationStrings> = {
       swahili: 'le swahili',
       malay: 'le malais',
       chinese: 'le chinois',
+      sotho: 'le sotho',
     },
     group: {
       g7: 'Pays du G7',

@@ -27,7 +27,7 @@ import { confirmAction } from '../utils/confirm';
 import { useGameControls } from '../hooks/useGameControls';
 import { ChallengeData, challengeLength, generateChallengeShareCard } from '../utils/challengeCode';
 import { getChallengeName, updateStats } from '../utils/storage';
-import { playerLabel } from '../utils/boardNames';
+import { playerLabel } from '../utils/playerNames';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
 import { makeChallengeLink, recordSentChallenge, recordReceivedChallenge, postPlayAndFetchBoard, boardEntries, padToRound } from '../utils/challengeSend';

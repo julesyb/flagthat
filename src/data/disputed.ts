@@ -3,11 +3,16 @@ import { countryNeighbors } from './countryNeighbors';
 /*
  * Disputed places. Players come from every background, so Flag That takes no
  * side: it follows the UN, and asks no question and shows no fact about a
- * place whose status, capital or borders are in dispute. Its flag can still
- * come up in a flag round.
+ * place whose status, capital or borders are in dispute.
+ *
+ * The countries in the game are the UN's 193 members and 2 observer states
+ * (Palestine, Vatican City). Taiwan and Kosovo were taken out: they stay here
+ * so any fact naming them stays out too, and the daily schedule keeps their
+ * old place (RETIRED_FLAGS in gameEngine.ts). Palestine's flag still comes up
+ * in flag rounds, with no fact or question about it.
  */
 
-/** Places whose status is disputed: Taiwan, Kosovo and Palestine. */
+/** Places whose status is disputed: Taiwan and Kosovo (not in the game) and Palestine. */
 export const DISPUTED_COUNTRIES: ReadonlySet<string> = new Set(['tw', 'xk', 'ps']);
 
 /** Countries whose capital is disputed: Israel and Palestine both claim Jerusalem, which the UN does not recognise as either's. */

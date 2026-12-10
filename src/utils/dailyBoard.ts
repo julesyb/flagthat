@@ -2,7 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { callServer } from './server';
 import { BOARD_NAME_KEY } from './boardNames';
 
-export { BOARD_ANIMALS, SKIPPED_NUMBERS, makeBoardName, isBoardName, seededBoardName, boardNameLabel, playerLabel, getBoardName, saveBoardName } from './boardNames';
+export { BOARD_ANIMALS, SKIPPED_NUMBERS, makeBoardName, isBoardName, seededBoardName, getBoardName, saveBoardName } from './boardNames';
+export { boardNameLabel, playerLabel } from './playerNames';
 
 /*
  * Today's board for the Daily Challenge. A player posts only when they tap

@@ -424,6 +424,7 @@ const zh: DeepPartial<TranslationStrings> = {
       swahili: '斯瓦希里语',
       malay: '马来语',
       chinese: '中文',
+      sotho: '塞索托语',
     },
     group: {
       g7: '七国集团成员',

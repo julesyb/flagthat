@@ -1,4 +1,4 @@
-import { playerLabel } from '../utils/boardNames';
+import { playerLabel } from '../utils/playerNames';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Keyboard, Alert, Platform, Animated } from 'react-native';
 import PressableScale from '../components/PressableScale';

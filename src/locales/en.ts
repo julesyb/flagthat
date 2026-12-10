@@ -528,6 +528,7 @@ const en = {
       swahili: 'Swahili',
       malay: 'Malay',
       chinese: 'Chinese',
+      sotho: 'Sotho',
     },
     group: {
       g7: 'Countries in the G7',

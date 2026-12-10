@@ -1,4 +1,5 @@
-import { isBoardName, playerLabel } from './boardNames';
+import { isBoardName } from './boardNames';
+import { playerLabel } from './playerNames';
 import { getAllFlags } from '../data';
 import { FlagItem, GameQuestion, GameMode, GeoDifficulty, GEO_DIFFICULTIES, DisplayMode } from '../types';
 import { FACT_CATEGORIES } from '../data/factPool';
