@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
+import { BRAND_NAME } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { fontFamily, spacing, borderRadius, ThemeColors } from '../utils/theme';
 
@@ -13,7 +14,7 @@ export default function Wordmark({ size = 26, mark = true }: { size?: number; ma
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors, size), [colors, size]);
   return (
-    <View style={styles.row} accessible accessibilityRole="header" accessibilityLabel="Flag That">
+    <View style={styles.row} accessible accessibilityRole="header" accessibilityLabel={BRAND_NAME}>
       {mark ? <Image source={MARK} style={styles.mark} /> : null}
       <Text style={styles.text}>
         flag<Text style={styles.that}>that</Text>
