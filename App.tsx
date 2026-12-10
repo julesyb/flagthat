@@ -9,7 +9,7 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { CommonActions, NavigationContainer, NavigationContainerRefWithCurrent, NavigationState, useNavigationContainerRef } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
 import HomeScreen from './src/screens/HomeScreen';
 import GameSetupScreen from './src/screens/GameSetupScreen';
 import GameScreen from './src/screens/GameScreen';
@@ -42,7 +42,7 @@ import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
 import { initLocale, onLocaleChange } from './src/utils/i18n';
-import { primeFlagLastShownCache, primeFlagStatsCache, getSettings } from './src/utils/storage';
+import { primeFlagLastShownCache, primeFlagStatsCache, getSettings, getLatestResultsReview } from './src/utils/storage';
 import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -136,7 +136,28 @@ const GuardedNeighbors = withConfigGuard(NeighborsScreen);
 const GuardedListGame = withConfigGuard(ListGameScreen);
 const GuardedFlagImpostor = withConfigGuard(FlagImpostorScreen);
 const GuardedCapitalConnection = withConfigGuard(CapitalConnectionScreen);
-const GuardedResults = withConfigGuard(ResultsScreen);
+function ResultsGuard(props: NativeStackScreenProps<RootStackParamList, 'Results'>) {
+  const params = props.route.params as RootStackParamList['Results'] | undefined;
+  const hasResults = !!params && !!params.config && typeof params.config === 'object' && Array.isArray(params.results);
+
+  useEffect(() => {
+    if (hasResults) return;
+    let cancelled = false;
+    getLatestResultsReview().then((review) => {
+      if (cancelled) return;
+      if (review) props.navigation.setParams({ ...review, reviewOnly: true });
+      else props.navigation.replace('Home');
+    }).catch(() => {
+      if (!cancelled) props.navigation.replace('Home');
+    });
+    return () => { cancelled = true; };
+  }, [hasResults, props.navigation]);
+
+  if (!hasResults) return null;
+  return <ResultsScreen {...props} />;
+}
+
+const GuardedResults = ResultsGuard;
 
 function AppContent() {
   const [localeReady, setLocaleReady] = useState(false);

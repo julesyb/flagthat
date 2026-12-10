@@ -57,6 +57,17 @@ describe('linking', () => {
     expect(routeOf('/country/zz-nope').params?.id).toBe('');
   });
 
+  it('keeps the Results refresh URL independent of round data', () => {
+    const path = pathOf('Results', { results: [{ correct: true }], config: { mode: 'easy' } });
+    expect(path).toContain('results=');
+    expect(path).toContain('config=');
+    expect(path).not.toContain('correct');
+    const route = routeOf(path);
+    expect(route.name).toBe('Results');
+    expect(route.params?.results).toBeUndefined();
+    expect(route.params?.config).toBeUndefined();
+  });
+
   it('reads Games with friends back as a boolean', () => {
     expect(routeOf('/games?withFriends=true').params?.withFriends).toBe(true);
   });
