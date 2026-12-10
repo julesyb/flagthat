@@ -1225,10 +1225,10 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     borderRadius: borderRadius.full,
   },
   h2hDotCorrect: {
-    backgroundColor: colors.success + '60',
+    backgroundColor: colors.successSoft,
   },
   h2hDotWrong: {
-    backgroundColor: colors.error + '60',
+    backgroundColor: colors.errorSoft,
   },
   h2hDotWin: {
     backgroundColor: colors.success,
