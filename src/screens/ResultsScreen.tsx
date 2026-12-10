@@ -1058,7 +1058,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     marginBottom: spacing.md,
   },
   timelineDot: {
-    width: 16, height: 16, borderRadius: 4,
+    width: 16, height: 16, borderRadius: borderRadius.xs,
   },
   timelineDotCorrect: { backgroundColor: colors.success },
   timelineDotWrong: { backgroundColor: colors.error },
@@ -1222,7 +1222,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   h2hDotSmall: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: borderRadius.full,
   },
   h2hDotCorrect: {
     backgroundColor: colors.success + '60',
@@ -1234,7 +1234,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     backgroundColor: colors.success,
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: borderRadius.xs,
   },
 
   challengeBoard: {

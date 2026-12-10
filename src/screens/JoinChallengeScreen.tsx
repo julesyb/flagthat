@@ -555,7 +555,7 @@ const createStyles = (colors: ThemeColors) => {
   dot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: borderRadius.xs,
   },
   dotCorrect: {
     backgroundColor: colors.success,
