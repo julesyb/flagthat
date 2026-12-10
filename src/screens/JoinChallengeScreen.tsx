@@ -4,7 +4,7 @@ import PressableScale from '../components/PressableScale';
 import BackBar from '../components/BackBar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { spacing, fontFamily, fontSize, buildButtons, borderRadius, typography, ThemeColors, APP_URL } from '../utils/theme';
+import { spacing, fontFamily, fontSize, buildButtons, borderRadius, statusDotStyles, typography, ThemeColors, APP_URL } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { RootStackParamList } from '../types/navigation';
 import { decodeChallenge, buildChallengeQuestions, getScreenForMode, challengeLength, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse, serverCodeOf, DecodeResult } from '../utils/challengeCode';
@@ -553,9 +553,7 @@ const createStyles = (colors: ThemeColors) => {
     marginTop: spacing.sm,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: borderRadius.xs,
+    ...statusDotStyles.small,
   },
   dotCorrect: {
     backgroundColor: colors.success,

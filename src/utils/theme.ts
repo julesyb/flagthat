@@ -203,6 +203,12 @@ export const borderRadius = {
   full: 999,
 };
 
+export const statusDotStyles = {
+  compact: { width: 6, height: 6, borderRadius: borderRadius.full },
+  small: { width: 8, height: 8, borderRadius: borderRadius.xs },
+  timeline: { width: 16, height: 16, borderRadius: borderRadius.xs },
+} as const;
+
 // Font family names - must match the keys loaded in App.tsx.
 // One family, Inter (the face Linear uses): bold for titles and numbers,
 // semibold for labels, regular and medium for reading.
