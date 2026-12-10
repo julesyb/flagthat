@@ -36,6 +36,7 @@ const en = {
     allQuestions: 'All questions',
     seconds: 'seconds',
     secondsAbbr: 's',
+    time: 'Time',
     seeAllModes: 'See all game modes',
   },
 

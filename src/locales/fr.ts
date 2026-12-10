@@ -37,6 +37,7 @@ const fr: DeepPartial<TranslationStrings> = {
     allQuestions: 'Toutes les questions',
     seconds: 'secondes',
     secondsAbbr: 's',
+    time: 'Temps',
     seeAllModes: 'Voir tous les modes de jeu',
   },
 

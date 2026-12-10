@@ -29,7 +29,7 @@ import { flagName, translateName } from '../data/countryNames';
 import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
-import DailyLeaderboard from '../components/DailyLeaderboard';
+import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import DailyBoard from '../components/DailyBoard';
 import NameInputModal from '../components/NameInputModal';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
@@ -148,8 +148,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS;
   const correct = countCorrect(results);
   const isDaily = config.mode === 'daily';
-  // Name them all: the list played leads the card; order and speed mean little in a list
+  // Name them all: the list played leads the card. Pace per answer means little in a
+  // list, so it shows the round's time instead (its times add up to the last name found)
   const isList = config.mode === 'list';
+  const roundMs = results.reduce((sum, r) => sum + r.timeTaken, 0);
   const listPrompt = useMemo(() => {
     const spec = isList && config.seed !== undefined ? specFromCode(config.seed) : null;
     return spec ? buildList(spec, results.map((r) => r.question.flag.id))?.prompt : undefined;
@@ -396,14 +398,20 @@ export default function ResultsScreen({ route, navigation }: Props) {
     // Display values rounded to 1 decimal
     const hostAvg = Math.round(hostAvgMs / 100) / 10;
     const playerAvg = Math.round(playerAvgMs / 100) / 10;
-    // Winner: more correct wins. Tie-break: the faster average, but only by a
+    // Name them all compares the whole round's time
+    const hostMs = challenge.hostResults.reduce((s, r) => s + r.timeMs, 0);
+    const hostTime = isList ? formatTime(hostMs) : t('challenge.shareCardAvg', { time: hostAvg });
+    const playerTime = isList ? formatTime(roundMs) : t('challenge.shareCardAvg', { time: playerAvg });
+    // Winner: more correct wins. Tie-break: the faster time, but only by a
     // gap the screen shows, so two equal-looking results are never split
+    const [playerPace, hostPace] = isList ? [roundMs, hostMs] : [playerAvg, hostAvg];
     let winner: 'host' | 'player' | 'tie' = 'tie';
     if (playerCorrect > hostCorrect) winner = 'player';
     else if (hostCorrect > playerCorrect) winner = 'host';
-    else if (playerAvg < hostAvg) winner = 'player';
-    else if (hostAvg < playerAvg) winner = 'host';
-    return { hostCorrect, playerCorrect, hostAvg, playerAvg, h2hTotal, winner };
+    else if (playerTime === hostTime) winner = 'tie';
+    else if (playerPace < hostPace) winner = 'player';
+    else if (hostPace < playerPace) winner = 'host';
+    return { hostCorrect, playerCorrect, hostTime, playerTime, h2hTotal, winner };
   })() : null;
 
 
@@ -657,7 +665,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 ]}>{playerName || t('challenge.you')}</Text>
                 <Text style={[styles.h2hScoreBig, h2h.winner === 'player' && styles.h2hScoreWinner]}>{h2h.playerCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
-                <Text style={styles.h2hTime}>{t('challenge.shareCardAvg', { time: h2h.playerAvg })}</Text>
+                <Text style={styles.h2hTime}>{h2h.playerTime}</Text>
               </View>
 
               {/* VS circle */}
@@ -673,7 +681,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 ]}>{challenge.hostName}</Text>
                 <Text style={[styles.h2hScoreBig, h2h.winner === 'host' && styles.h2hScoreWinner]}>{h2h.hostCorrect}</Text>
                 <Text style={styles.h2hScoreSub}>/{h2h.h2hTotal}</Text>
-                <Text style={styles.h2hTime}>{t('challenge.shareCardAvg', { time: h2h.hostAvg })}</Text>
+                <Text style={styles.h2hTime}>{h2h.hostTime}</Text>
               </View>
             </View>
 
@@ -771,6 +779,14 @@ export default function ResultsScreen({ route, navigation }: Props) {
               />
             ))}
           </View>
+          {isList && roundMs > 0 && (
+            <Animated.View style={[styles.timelineStats, { opacity: statsFade }]}>
+              <View style={styles.timelineStat}>
+                <Text style={styles.timelineStatValue}>{formatTime(roundMs)}</Text>
+                <Text style={styles.timelineStatLabel}>{t('common.time')}</Text>
+              </View>
+            </Animated.View>
+          )}
           {!isList && <Animated.View style={[styles.timelineStats, { opacity: statsFade }]}>
             <View style={styles.timelineStat}>
               <Text style={styles.timelineStatValue}>{streak}</Text>

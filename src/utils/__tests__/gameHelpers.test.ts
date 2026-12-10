@@ -1,7 +1,7 @@
 /**
  * Tests for gameHelpers utility functions.
  */
-import { countCorrect, countWrong, calculateProgress } from '../gameHelpers';
+import { countCorrect, countWrong, calculateProgress, formatClock } from '../gameHelpers';
 import { GameResult } from '../../types';
 
 function makeResult(correct: boolean): GameResult {
@@ -82,5 +82,15 @@ describe('calculateProgress', () => {
 
   it('returns correct fraction for single question', () => {
     expect(calculateProgress(0, 1)).toBeCloseTo(1.0);
+  });
+});
+
+describe('formatClock', () => {
+  it('shows minutes and seconds, and hours past an hour', () => {
+    expect(formatClock(0)).toBe('0:00');
+    expect(formatClock(9_999)).toBe('0:09');
+    expect(formatClock(65_000)).toBe('1:05');
+    expect(formatClock(3_725_000)).toBe('1:02:05');
+    expect(formatClock(-5)).toBe('0:00');
   });
 });

@@ -37,6 +37,7 @@ const zh: DeepPartial<TranslationStrings> = {
     allQuestions: '\u6240\u6709\u9898\u76ee',
     seconds: '\u79d2',
     secondsAbbr: '秒',
+    time: '用时',
     seeAllModes: '\u67e5\u770b\u6240\u6709\u6e38\u620f\u6a21\u5f0f',
   },
 

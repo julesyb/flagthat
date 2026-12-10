@@ -227,3 +227,17 @@ export function guessList(list: GameList, found: ReadonlySet<string>, text: stri
   return found.has(c.id) ? (exactOnly ? null : { status: 'already', id: c.id }) : { status: 'found', id: c.id };
 }
 
+/**
+ * Each name's time as the gap since the one named before it (the first since
+ * the start), so a round's times add up to when its last name was found. That
+ * total is the round's time, and settles a tie on names in a challenge.
+ */
+export function listGaps(foundAt: ReadonlyMap<string, number>, startedAt: number): Map<string, number> {
+  const gaps = new Map<string, number>();
+  let prev = startedAt;
+  for (const [id, at] of [...foundAt].sort((a, b) => a[1] - b[1])) {
+    gaps.set(id, Math.max(0, at - prev));
+    prev = at;
+  }
+  return gaps;
+}
