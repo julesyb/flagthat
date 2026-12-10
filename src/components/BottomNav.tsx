@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PressableScale from './PressableScale';
-import { fontFamily, fontSize, spacing, layout, ThemeColors } from '../utils/theme';
+import { fontFamily, fontSize, spacing, layout, borderRadius, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { HomeIcon, CrosshairIcon, BarChartIcon, GlobeIcon, GearIcon } from './Icons';
 import { t } from '../utils/i18n';
@@ -104,7 +104,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     width: 22,
     height: 2,
     backgroundColor: colors.accentMark,
-    borderRadius: 1,
+    borderRadius: borderRadius.xxs,
   },
 });
 

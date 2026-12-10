@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
-import { ThemeColors, spacing } from '../utils/theme';
+import { ThemeColors, spacing, borderRadius } from '../utils/theme';
 
 interface Props {
   total: number;
@@ -52,10 +52,10 @@ const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     row: { flexDirection: 'row', gap: spacing.xxs, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
     flush: { paddingHorizontal: 0, paddingTop: 0, marginHorizontal: 0, marginTop: 0 },
-    seg: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.track },
+    seg: { flex: 1, height: 3, borderRadius: borderRadius.xxs, backgroundColor: colors.track },
     ok: { backgroundColor: colors.success },
     no: { backgroundColor: colors.error },
     current: { backgroundColor: colors.text },
-    bar: { height: 3, marginHorizontal: spacing.md, marginTop: spacing.sm, borderRadius: 2, backgroundColor: colors.track, overflow: 'hidden' },
+    bar: { height: 3, marginHorizontal: spacing.md, marginTop: spacing.sm, borderRadius: borderRadius.xxs, backgroundColor: colors.track, overflow: 'hidden' },
     fill: { height: '100%', backgroundColor: colors.text },
   });

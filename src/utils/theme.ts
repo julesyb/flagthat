@@ -192,6 +192,7 @@ export const spacing = {
 
 export const borderRadius = {
   none: 0,
+  xxs: 2,   // thin bars
   xs: 4,   // key chips, thumbnails, progress segments
   sm: 6,   // flags inside cards
   md: 10,  // buttons, answer rows, game flag frame
