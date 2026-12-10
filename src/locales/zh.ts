@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const zh: DeepPartial<TranslationStrings> = {
   common: {
+    asOf: '更新于 {time}',
     copyLink: '\u590d\u5236\u94fe\u63a5',
     linkCopied: '\u94fe\u63a5\u5df2\u590d\u5236',
     loading: '\u52a0\u8f7d\u4e2d...',
@@ -76,6 +77,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    liveOffline: '需要联网',
     changeGame: '换一个游戏',
     flagImpostor: '\u5047\u56fd\u65d7',
     flagImpostorDesc: '\u627e\u51fa\u5047\u56fd\u65d7',
@@ -189,6 +191,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    offlineNote: '除和朋友玩、挑战码和今日排行外，其他功能离线都能用。',
     dataLocal: '你的进度只保存在这台设备上。只有实时游戏、挑战和发布的得分会保存在线上。重置会全部清除。',
     title: '设置',
     appearance: '外观',
@@ -364,6 +367,8 @@ const zh: DeepPartial<TranslationStrings> = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardQueued: '联网后将以 {name} 发布',
+    boardOffline: '联网后即可查看今日排行。',
     boardTitle: '今日排行',
     boardPost: '提交我的成绩',
     boardAs: '昵称：{name}',
@@ -499,6 +504,7 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   live: {
+    needsConnection: '和朋友玩需要联网。单人模式离线也能玩。',
     whichBorders: '哪个国家与{country}接壤？',
     you: '你',
     create: '创建游戏',
@@ -533,6 +539,8 @@ const zh: DeepPartial<TranslationStrings> = {
     removed: '房主已将你移出本局游戏',
   },
   challenge: {
+    sentOffline: '离线发送，链接包含整局题目，照样能玩。',
+    codeOffline: '当前离线。联网后即可打开挑战码。',
     startTag: '\u73a9 10 \u9762\u56fd\u65d7\uff0c\u518d\u53d1\u7ed9\u670b\u53cb',
     startChallenge: '\u53d1\u8d77\u6311\u6218',
     joinGame: '加入游戏',
@@ -628,6 +636,13 @@ const zh: DeepPartial<TranslationStrings> = {
     walrus: '海象',
     yak: '牦牛',
     zebra: '斑马',
+  },
+  passPlay: {
+    start: '轮流玩',
+    whoNext: '下一位是谁？',
+    next: '下一位',
+    done: '完成',
+    firstPlayer: '玩家 1',
   },
 };
 

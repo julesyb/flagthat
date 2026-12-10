@@ -33,6 +33,8 @@ import ErrorBoundary from './src/components/ErrorBoundary';
 import ShortcutsHelp from './src/components/ShortcutsHelp';
 import WebConfirmDialog from './src/components/WebConfirmDialog';
 import { useKeyShortcuts } from './src/hooks/useKeyShortcuts';
+import { useOfflineSync } from './src/hooks/useOfflineSync';
+import { registerServiceWorker } from './src/utils/pwa';
 import { isShortcutsHelpOpen, setShortcutsHelpOpen } from './src/utils/shortcutsHelp';
 import { isWebDialogOpen } from './src/utils/webInput';
 import { RootStackParamList } from './src/types/navigation';
@@ -164,6 +166,8 @@ function AppContent() {
   const screenOptions = useScreenOptions();
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
   useGlobalShortcuts(navigationRef);
+  // Watch the connection and send whatever was saved offline once it is back
+  useOfflineSync();
 
   // A language change redraws every screen in the stack, keeping the player where they are
   const [localeKey, setLocaleKey] = useState(0);
@@ -177,6 +181,7 @@ function AppContent() {
   useEffect(() => {
     if (Platform.OS === 'web') {
       document.title = 'Flag That';
+      registerServiceWorker();
     }
     // Everything the first screen needs, read together
     Promise.all([

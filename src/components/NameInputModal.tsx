@@ -17,9 +17,11 @@ interface Props {
   title: string;
   onSubmit: () => void;
   onClose: () => void;
+  /** The button's word: Share unless the name starts something else (Play) */
+  submitLabel?: string;
 }
 
-export default function NameInputModal({ visible, value, onChangeText, title, onSubmit, onClose }: Props) {
+export default function NameInputModal({ visible, value, onChangeText, title, onSubmit, onClose, submitLabel = t('common.share') }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const canSubmit = value.trim().length > 0;
@@ -85,10 +87,10 @@ export default function NameInputModal({ visible, value, onChangeText, title, on
               onPress={handleSubmit}
               disabled={!canSubmit}
               accessibilityRole="button"
-              accessibilityLabel={t('common.share')}
+              accessibilityLabel={submitLabel}
               accessibilityState={{ disabled: !canSubmit }}
             >
-              <Text style={[styles.shareBtnText, !canSubmit && styles.disabledText]}>{t('common.share')}</Text>
+              <Text style={[styles.shareBtnText, !canSubmit && styles.disabledText]}>{submitLabel}</Text>
             </PressableScale>
           </Pressable>
         </Pressable>

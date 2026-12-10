@@ -7,7 +7,9 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, fontFamily, fontSize, buildButtons, borderRadius, statusDotStyles, typography, ThemeColors, APP_URL } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { RootStackParamList } from '../types/navigation';
-import { decodeChallenge, challengeTimeLabel, buildChallengeQuestions, getScreenForMode, challengeLength, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse, serverCodeOf, DecodeResult } from '../utils/challengeCode';
+import { decodeChallenge, challengeTimeLabel, buildChallengeQuestions, getScreenForMode, challengeLength, challengeGameConfig, ChallengeData, ChallengeScreenName, generateShortCode, encodeResponse, serverCodeOf, DecodeResult } from '../utils/challengeCode';
+import { getCachedChallengeBoards } from '../utils/boardCache';
+import { useOnline } from '../utils/connectivity';
 import { fetchServerChallenge, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 import { hapticTap, hapticWrong, hapticCorrect } from '../utils/feedback';
@@ -55,14 +57,17 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
   // A six-letter code is a challenge saved on the server: fetch its round first
   const serverCode = serverCodeOf(code);
   const [server, setServer] = useState<{ code: string; payload: string | null; offline?: boolean } | null>(null);
+  const online = useOnline();
   useEffect(() => {
     if (!serverCode) return;
+    // Known to be offline: say so now; the code is looked up once the connection is back
+    if (!online) { setServer({ code: serverCode, payload: null, offline: true }); return; }
     let live = true;
     fetchServerChallenge(serverCode)
       .then((payload) => { if (live) setServer({ code: serverCode, payload }); })
       .catch(() => { if (live) setServer({ code: serverCode, payload: null, offline: true }); });
     return () => { live = false; };
-  }, [serverCode]);
+  }, [serverCode, online]);
   const serverLoaded = !!serverCode && server?.code === serverCode;
 
   const decoded: DecodeResult | null = useMemo(() => {
@@ -76,7 +81,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
     return decodeChallenge(trimmed);
   }, [code, serverCode, serverLoaded, server]);
   const serverError = serverLoaded && !server?.payload
-    ? (server?.offline ? t('challenge.offline') : t('challenge.notFound'))
+    ? (server?.offline ? t(online ? 'challenge.offline' : 'challenge.codeOffline') : t('challenge.notFound'))
     : null;
 
   const preview: ChallengeData | null = decoded?.status === 'ok' ? decoded.data : null;
@@ -96,7 +101,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       );
       setPreviousAttempt(existing ?? null);
       // Your own challenge: you can't play against yourself
-      setOwnChallenge(history.some((h) => h.shortCode === shortCode && h.direction === 'sent'));
+      setOwnChallenge(history.some((h) => (h.shortCode === shortCode || h.localCode === shortCode) && h.direction === 'sent'));
     }).catch(() => {});
   }, [preview]);
 
@@ -109,6 +114,8 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
     getPlayerId()
       .then((id) => fetchChallengeBoards([code], id))
       .then((boards) => { if (live) setBoard(boards.get(code) ?? []); })
+      // Offline: the board as last fetched
+      .catch(() => getCachedChallengeBoards([code]).then((cached) => { if (live && cached) setBoard(cached.value.get(code) ?? []); }))
       .catch(() => {});
     return () => { live = false; };
   }, [preview, previousAttempt, ownChallenge]);
@@ -175,16 +182,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
 
     const screen: ChallengeScreenName = getScreenForMode(challenge.mode);
     const gameParams = {
-      config: {
-        mode: challenge.mode,
-        category: 'all' as const,
-        questionCount: challengeLength(challenge),
-        ...(challenge.seed !== undefined && { seed: challenge.seed }),
-        timeLimit: challenge.timeLimit,
-        ...(challenge.difficulty && { difficulty: challenge.difficulty }),
-        // A Map Quiz challenge is played on the map, as it was sent
-        ...(challenge.displayMode && { displayMode: challenge.displayMode }),
-      },
+      config: challengeGameConfig(challenge),
       challenge,
       playerName: name.trim(),
     };
@@ -215,7 +213,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
   // A five-letter PIN joins a live game; anything longer is a challenge code
   const livePin = normalisePin(code);
   const joinLive = () => {
-    if (!livePin) return;
+    if (!livePin || !online) return;
     navigation.navigate('Live', { pin: livePin });
   };
 
@@ -252,17 +250,22 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
               />
 
               {livePin ? (
-                <PressableScale
-                  style={styles.startButton}
-                  onPress={joinLive}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('live.join')}
-                >
-                  <Text style={styles.startButtonText}>{t('live.join')}</Text>
-                </PressableScale>
+                <>
+                  <PressableScale
+                    style={online ? styles.startButton : styles.startButtonOff}
+                    onPress={joinLive}
+                    disabled={!online}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('live.join')}
+                    accessibilityState={{ disabled: !online }}
+                  >
+                    <Text style={online ? styles.startButtonText : styles.startButtonTextOff}>{t('live.join')}</Text>
+                  </PressableScale>
+                  {!online && <Text style={styles.offlineNote}>{t('live.needsConnection')}</Text>}
+                </>
               ) : (
                 <>
-                  {serverError && <Text style={styles.error}>{serverError}</Text>}
+                  {serverError && <Text style={server?.offline && !online ? styles.offlineNote : styles.error}>{serverError}</Text>}
                   {code.trim().length > 0 && decoded?.status === 'invalid' && (
                     <Text style={styles.error}>{t('challenge.invalidCode')}</Text>
                   )}
@@ -642,6 +645,20 @@ const createStyles = (colors: ThemeColors) => {
   },
   startButtonText: {
     ...btn.primaryText,
+  },
+  startButtonOff: {
+    ...btn.disabled,
+    alignSelf: 'stretch',
+  },
+  startButtonTextOff: {
+    ...btn.disabledText,
+  },
+  // Offline is a state, not a mistake: no red
+  offlineNote: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.sm,
   },
   playButton: {
     ...btn.primary,

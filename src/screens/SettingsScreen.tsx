@@ -9,6 +9,7 @@ import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, The
 import { confirmAction, showNotice } from '../utils/confirm';
 import { forgetServerData } from '../utils/forgetServer';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId } from '../utils/storage';
+import { clearBoardCache } from '../utils/boardCache';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
 import { t, setLocale, getLocale, SUPPORTED_LOCALES, LocaleCode } from '../utils/i18n';
@@ -135,6 +136,7 @@ export default function SettingsScreen() {
     let serverDone = true;
     try { await forgetServerData(await getPlayerId()); } catch { serverDone = false; }
     await resetStats();
+    await clearBoardCache();
     if (!serverDone) showNotice(t('settings.resetOfflineTitle'), t('settings.resetOfflineMsg'));
   };
 
@@ -399,6 +401,7 @@ export default function SettingsScreen() {
             <ChevronRightIcon size={18} color={colors.textTertiary} />
           </PressableScale>
         </View>
+        <Text style={styles.offlineNote}>{t('settings.offlineNote')}</Text>
 
         {/* Danger zone */}
         <Text style={styles.sectionTitle}>{t('settings.data')}</Text>
@@ -505,5 +508,11 @@ const createStyles = (colors: ThemeColors) => {
     textAlign: 'center',
     marginTop: spacing.sm,
     marginBottom: spacing.lg,
+  },
+  offlineNote: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.sm,
   },
 }); };

@@ -1,6 +1,8 @@
 import { ChallengeData, encodeChallenge, generateShortCode } from './challengeCode';
 import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from './challengeServer';
-import { addChallengeToHistory, getPlayerId } from './storage';
+import { addChallengeToHistory, addPendingChallengeUpload, addPendingChallengePlay, getPlayerId } from './storage';
+import { getCachedChallengeBoards } from './boardCache';
+import { upgradedCodeFor } from './offlineSync';
 import { APP_URL } from './config';
 
 /*
@@ -28,7 +30,8 @@ export interface ChallengeLink {
 export async function makeChallengeLink(data: ChallengeData, earlierServerCode: string | null = null): Promise<ChallengeLink | null> {
   const code = encodeChallenge(data);
   if (!code) return null;
-  let serverCode = earlierServerCode;
+  // Sent offline earlier and saved on the server since: the same code, not a second save
+  let serverCode = earlierServerCode ?? upgradedCodeFor(generateShortCode(data)) ?? null;
   if (!serverCode) {
     try {
       serverCode = await createServerChallenge(await getPlayerId(), code, { name: data.hostName, results: data.hostResults });
@@ -39,9 +42,9 @@ export async function makeChallengeLink(data: ChallengeData, earlierServerCode: 
   return { code, serverCode, shortCode: serverCode ?? generateShortCode(data), link: `${APP_URL}/c/${serverCode ?? code}` };
 }
 
-/** The sender's own entry in challenge history. */
-export function recordSentChallenge(sent: ChallengeLink, data: ChallengeData): Promise<void> {
-  return addChallengeToHistory({
+/** The sender's own entry in challenge history. Sent offline, it is saved on the server once back online. */
+export async function recordSentChallenge(sent: ChallengeLink, data: ChallengeData): Promise<void> {
+  await addChallengeToHistory({
     shortCode: sent.shortCode,
     mode: data.mode,
     date: new Date().toISOString(),
@@ -55,6 +58,11 @@ export function recordSentChallenge(sent: ChallengeLink, data: ChallengeData): P
     myResults: data.hostResults.map((r) => r.correct),
     ...(sent.serverCode && { server: true }),
   });
+  if (!sent.serverCode) {
+    await addPendingChallengeUpload({
+      shortCode: sent.shortCode, code: sent.code, play: { name: data.hostName, results: data.hostResults }, queuedAt: Date.now(),
+    });
+  }
 }
 
 /** Questions never reached count as missed, so a play is out of the whole round. */
@@ -82,12 +90,26 @@ export function recordReceivedChallenge(challenge: ChallengeData, myName: string
   });
 }
 
-/** Saves a friend's play (padded to the whole round) on the server, then fetches everyone who played. */
+/**
+ * Saves a friend's play (padded to the whole round) on the server, then fetches everyone who played.
+ * Offline, the play waits in storage for offlineSync, and the board is the one last fetched, if any.
+ */
 export async function postPlayAndFetchBoard(serverCode: string, name: string, played: PlayedAnswer[], roundLength: number): Promise<ChallengePlay[]> {
   const playerId = await getPlayerId();
-  await postChallengePlay(serverCode, playerId, { name, results: padToRound(played, roundLength) });
-  const boards = await fetchChallengeBoards([serverCode], playerId);
-  return boards.get(serverCode) ?? [];
+  const play = { name, results: padToRound(played, roundLength) };
+  try {
+    await postChallengePlay(serverCode, playerId, play);
+  } catch {
+    await addPendingChallengePlay({ code: serverCode, play, queuedAt: Date.now() });
+  }
+  try {
+    const boards = await fetchChallengeBoards([serverCode], playerId);
+    return boards.get(serverCode) ?? [];
+  } catch (e) {
+    const cached = await getCachedChallengeBoards([serverCode]);
+    if (!cached) throw e;
+    return cached.value.get(serverCode) ?? [];
+  }
 }
 
 /** Board rows for DailyLeaderboard, ties sharing a place, with this player's own name. */

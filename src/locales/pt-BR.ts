@@ -2,6 +2,7 @@ import { DeepPartial, TranslationStrings } from './types';
 
 const ptBR: DeepPartial<TranslationStrings> = {
   common: {
+    asOf: 'Atualizado: {time}',
     copyLink: 'Copiar link',
     linkCopied: 'Link copiado',
     loading: 'Carregando...',
@@ -76,6 +77,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   setup: {
+    liveOffline: 'Precisa de conexão',
     changeGame: 'escolher outro jogo',
     flagImpostor: 'Bandeira falsa',
     flagImpostorDesc: 'Encontre a bandeira falsa',
@@ -189,6 +191,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   settings: {
+    offlineNote: 'Tudo funciona offline, menos partidas com amigos, códigos de desafio e o ranking de hoje.',
     dataLocal: 'Seu progresso fica neste aparelho. Só as partidas ao vivo, os desafios e as pontuações publicadas ficam salvos online. Redefinir apaga tudo.',
     title: 'Ajustes',
     appearance: 'Aparência',
@@ -364,6 +367,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
 
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
+    boardQueued: 'Será publicado como {name} quando a conexão voltar',
+    boardOffline: 'O ranking de hoje aparece quando a conexão voltar.',
     boardTitle: 'Ranking de hoje',
     boardPost: 'Publicar minha pontuação',
     boardAs: 'como {name}',
@@ -500,6 +505,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   live: {
+    needsConnection: 'Partidas com amigos precisam de conexão. Um jogador funciona offline.',
     whichBorders: 'Qual país faz fronteira com {country}?',
     you: 'Você',
     create: 'Criar partida',
@@ -534,6 +540,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
     removed: 'O anfitrião removeu você desta partida',
   },
   challenge: {
+    sentOffline: 'Enviado offline: o link leva a rodada inteira. Funciona do mesmo jeito.',
+    codeOffline: 'Você está offline. Os códigos abrem quando a conexão voltar.',
     startTag: 'Jogue 10 bandeiras e envie para amigos',
     startChallenge: 'Criar um desafio',
     joinGame: 'Entrar numa partida',
@@ -629,6 +637,13 @@ const ptBR: DeepPartial<TranslationStrings> = {
     walrus: 'Morsa',
     yak: 'Iaque',
     zebra: 'Zebra',
+  },
+  passPlay: {
+    start: 'Passar o celular',
+    whoNext: 'Quem é o próximo?',
+    next: 'Próximo jogador',
+    done: 'Pronto',
+    firstPlayer: 'Jogador 1',
   },
 };
 
