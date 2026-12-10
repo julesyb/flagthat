@@ -31,6 +31,7 @@ const DAILY_LEADERBOARD_KEY = '@flagsareus_daily_leaderboard';
 const SKILL_LEVEL_KEY = '@flagsareus_skill_level';
 const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
+const FLAG_CYCLE_START_KEY = '@flagsareus_flag_cycle_start';
 const SEEN_FACTS_KEY = '@flagsareus_seen_facts';
 const PLAYER_ID_KEY = '@flagsareus_player_id';
 // No longer kept (the activity grid is gone); Reset data still clears what older builds saved
@@ -437,6 +438,12 @@ export async function primeFlagLastShownCache(): Promise<void> {
   } catch {
     cachedLastShown = {};
   }
+  try {
+    const json = await AsyncStorage.getItem(FLAG_CYCLE_START_KEY);
+    cachedCycleStarts = json ? JSON.parse(json) : {};
+  } catch {
+    cachedCycleStarts = {};
+  }
 }
 
 export function getFlagLastShownSync(): FlagLastShown {
@@ -454,6 +461,23 @@ export async function recordFlagsShown(flagIds: string[]): Promise<void> {
   } catch {
     // Silently fail
   }
+}
+
+// When each pool of flags last began a new pass through the list, keyed by a
+// fingerprint of the pool. A flag shown at or after that time has been seen in
+// this pass; the rest are still to come, and selection picks among them at random.
+let cachedCycleStarts: Record<string, number> | null = null;
+
+export function getFlagCycleStartSync(poolKey: string): number {
+  return cachedCycleStarts?.[poolKey] ?? 0;
+}
+
+export function startFlagCycle(poolKey: string, at: number): void {
+  if (!cachedCycleStarts) cachedCycleStarts = {};
+  cachedCycleStarts[poolKey] = at;
+  AsyncStorage.setItem(FLAG_CYCLE_START_KEY, JSON.stringify(cachedCycleStarts)).catch(() => {
+    // Silently fail
+  });
 }
 
 export async function getMissedFlagIds(): Promise<string[]> {

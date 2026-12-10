@@ -7,6 +7,8 @@
  *  - Urgent lane: struggling flags re-surface within 1-2 games
  *  - Mastered flags are deprioritized in the rotation lane
  *  - Non-determinism: repeated runs don't produce identical orderings
+ *  - Fresh groupings: the flags dealt together in one pass aren't dealt
+ *    together again in the next
  *  - Edge cases: empty pool, pool smaller than requested count, tiny games
  */
 
@@ -198,30 +200,23 @@ describe('selectFlagsForGame', () => {
     expect(seen.size).toBe(20);
   });
 
-  it('prefers the stale flag over recent ones', async () => {
-    const pool = makeFlags(['recent1', 'recent2', 'recent3', 'stale']);
+  it('starts a new pass from the stalest half, never the flags just played', async () => {
     const now = Date.now();
-    const sixWeeksAgo = now - 42 * 86400000;
-    await recordFlagsShown(['stale', 'recent1', 'recent2', 'recent3']);
-    const cache = getFlagLastShownSync();
-    cache.stale = sixWeeksAgo;
-    cache.recent1 = now;
-    cache.recent2 = now;
-    cache.recent3 = now;
+    const lastShown = { stale: now - 42 * 86400000, recent1: now - 3, recent2: now - 2, recent3: now - 1 };
+    const pool = makeFlags(Object.keys(lastShown));
 
-    // Picking 1: rotation puts stale first. Window = min(3, 1+1)=2
-    // from rotation pool of 4. Stale is always in the window because
-    // it's the oldest. Weighted sampling with all-neutral weights from
-    // a 2-item window — stale should appear in most runs.
-    let staleCount = 0;
-    const runs = 30;
-    for (let i = 0; i < runs; i++) {
-      const picks = selectFlagsForGame(pool, 1, (f) => f.id);
-      if (picks[0].id === 'stale') staleCount++;
+    // Every flag has been shown, so each call opens a new pass. Picking 1,
+    // the window is the stalest half: stale and recent1.
+    const picked = new Set<string>();
+    for (let i = 0; i < 30; i++) {
+      await AsyncStorage.clear();
+      await primeFlagLastShownCache();
+      const [pick] = selectFlagsForGame(pool, 1, (f) => f.id, { lastShown, flagStats: {} });
+      picked.add(pick.id);
     }
-    // stale is 1 of 2 in the window, so ~50%. With any staleness
-    // advantage it should be well over 30%.
-    expect(staleCount / runs).toBeGreaterThan(0.3);
+    expect(picked.has('stale')).toBe(true);
+    expect(picked.has('recent2')).toBe(false);
+    expect(picked.has('recent3')).toBe(false);
   });
 
   // ── URGENT LANE: STRUGGLING FLAGS RE-SURFACE ──
@@ -347,6 +342,51 @@ describe('selectFlagsForGame', () => {
 
   it('handles empty pool', () => {
     expect(selectFlagsForGame([], 5, (f: FlagItem) => f.id)).toEqual([]);
+  });
+});
+
+// ── Fresh groupings across passes ───────────────────────────────────────
+
+describe('selectFlagsForGame across passes', () => {
+  // Every game is recorded at a later time, as it would be in play
+  let clock = 0;
+  beforeEach(() => {
+    clock = 1_000_000;
+    jest.spyOn(Date, 'now').mockImplementation(() => ++clock);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('does not keep dealing the same flags together, and still covers the pool each pass', async () => {
+    const pool = makeFlags(Array.from({ length: 40 }, (_, i) => `f${i}`));
+    const games: string[][] = [];
+    for (let g = 0; g < 24; g++) {
+      const picks = selectFlagsForGame(pool, 10, (f) => f.id);
+      games.push(picks.map((p) => p.id).sort());
+      await recordFlagsShown(picks.map((p) => p.id));
+    }
+
+    // Each pass of four games still shows all 40 flags once
+    for (let pass = 0; pass < 6; pass++) {
+      expect(new Set(games.slice(pass * 4, pass * 4 + 4).flat()).size).toBe(40);
+    }
+
+    // No group of ten comes round again
+    const groups = new Set<string>();
+    for (const game of games) {
+      const group = game.join(',');
+      expect(groups.has(group)).toBe(false);
+      groups.add(group);
+    }
+
+    // And no flag comes back until at least half the pool has been played
+    // since (two more games of ten), even where one pass ends and the next starts
+    for (let g = 1; g < games.length; g++) {
+      for (let back = 1; back <= 2 && g - back >= 0; back++) {
+        expect(games[g].filter((id) => games[g - back].includes(id))).toEqual([]);
+      }
+    }
   });
 });
 
