@@ -446,6 +446,8 @@ export const layout = {
   touchTarget: 48,
   /** Width of the back/exit button, and of the slot that balances it on the other side of a top bar. */
   backButtonWidth: 60,
+  /** Bottom padding that keeps scroll content clear of the bottom nav. */
+  navClearance: 120,
   breakpoints: {
     tablet: 768,
     desktop: 1024,
