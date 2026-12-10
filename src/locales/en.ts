@@ -376,6 +376,7 @@ const en = {
     noGame: 'No game with that PIN',
     waiting: 'Waiting for the host',
     joining: 'Joining',
+    hiddenName: 'Player',
     waitingPlayers: 'Waiting for everyone to join',
     revealIn: 'Answers will be revealed in {seconds}s',
     start: 'Start',

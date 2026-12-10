@@ -512,6 +512,7 @@ const fr: DeepPartial<TranslationStrings> = {
     noGame: 'Aucune partie avec ce code',
     waiting: 'En attente de l\'hôte',
     joining: 'Arrive',
+    hiddenName: 'Joueur',
     waitingPlayers: 'En attente de tous les joueurs',
     revealIn: 'Réponses révélées dans {seconds} s',
     start: 'Lancer',

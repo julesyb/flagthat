@@ -5,8 +5,9 @@ import {
   generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
-  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer,
+  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, liveName, shownName,
 } from '../live';
+import { SERVER_NAME_MAX } from '../config';
 
 describe('PINs', () => {
   it('are the right length and read cleanly', () => {
@@ -260,5 +261,35 @@ describe('live capitals rounds', () => {
         expect(q.options).not.toContain(countryCapitals[rival]);
       }
     }
+  });
+});
+
+describe('live room names', () => {
+  it('trims a typed name to what the server keeps', () => {
+    expect(liveName('  Ana  ')).toEqual({ name: 'Ana', blocked: false });
+    expect(liveName('x'.repeat(SERVER_NAME_MAX + 5))?.name).toHaveLength(SERVER_NAME_MAX);
+  });
+  it('has no name for an empty or blank box', () => {
+    expect(liveName('')).toBeNull();
+    expect(liveName('   ')).toBeNull();
+  });
+  it('blocks names the filter blocks, typed or saved', () => {
+    expect(liveName('fuck')?.blocked).toBe(true);
+    expect(liveName(' Big Ass ')?.blocked).toBe(true);
+    expect(liveName('sh1t')?.blocked).toBe(true);
+  });
+  it('lets ordinary names through', () => {
+    for (const n of ['Richard', 'Scunthorpe', 'Cassandra', 'Hancock', 'Zoë', '小明']) {
+      expect(liveName(n)?.blocked).toBe(false);
+    }
+  });
+  it("shows another player's blocked name as the hidden label", () => {
+    expect(shownName('fuck you', 'Player')).toBe('Player');
+    expect(shownName('Ana', 'Player')).toBe('Ana');
+  });
+  it('keeps a player with no name joining', () => {
+    expect(shownName('', 'Player')).toBe('');
+    expect(shownName(undefined, 'Player')).toBe('');
+    expect(shownName(42, 'Player')).toBe('');
   });
 });

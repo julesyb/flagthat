@@ -512,6 +512,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     noGame: 'Nenhuma partida com esse PIN',
     waiting: 'Esperando o anfitrião',
     joining: 'Entrando',
+    hiddenName: 'Jogador',
     waitingPlayers: 'Esperando todos entrarem',
     revealIn: 'Respostas reveladas em {seconds} s',
     start: 'Começar',

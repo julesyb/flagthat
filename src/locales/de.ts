@@ -512,6 +512,7 @@ const de: DeepPartial<TranslationStrings> = {
     noGame: 'Kein Spiel mit dieser PIN',
     waiting: 'Warte auf den Gastgeber',
     joining: 'Kommt dazu',
+    hiddenName: 'Spieler',
     waitingPlayers: 'Warten, bis alle da sind',
     revealIn: 'Antworten in {seconds} s',
     start: 'Starten',

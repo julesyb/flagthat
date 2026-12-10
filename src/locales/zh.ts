@@ -511,6 +511,7 @@ const zh: DeepPartial<TranslationStrings> = {
     noGame: '没有这个房间码的游戏',
     waiting: '等待房主开始',
     joining: '正在加入',
+    hiddenName: '玩家',
     waitingPlayers: '等待所有人加入',
     revealIn: '{seconds} 秒后揭晓答案',
     start: '开始',

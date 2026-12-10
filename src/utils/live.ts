@@ -1,5 +1,6 @@
 import { GameConfig, REGION_IDS } from '../types';
-import { COUNT_IN_SECONDS } from './config';
+import { COUNT_IN_SECONDS, SERVER_NAME_MAX } from './config';
+import { isNameBlocked } from './nameFilter';
 import { generateQuestions, shuffleArray } from './gameEngine';
 import { getFlagById, getFlagByName, getAllFlags } from '../data';
 import { countryNeighbors } from '../data/countryNeighbors';
@@ -373,4 +374,24 @@ export function roundRoster(present: LivePlayer[], seen: LivePlayer[], answers: 
   const gone = seen.filter((p) => !ids.has(p.id) && answered.has(p.id));
   const goneIds = new Set<string>();
   return [...present, ...gone.filter((p) => (goneIds.has(p.id) ? false : (goneIds.add(p.id), true)))];
+}
+
+/**
+ * A name typed (or saved earlier) for a live room: trimmed to what the server
+ * keeps, and whether the name filter blocks it. Null when there is no name.
+ */
+export function liveName(input: string): { name: string; blocked: boolean } | null {
+  const name = input.trim().slice(0, SERVER_NAME_MAX);
+  if (!name) return null;
+  return { name, blocked: isNameBlocked(name) };
+}
+
+/**
+ * Another player's name as shown in the room. Older builds and edited web
+ * clients can skip the name check, so a blocked name shows as `hidden`.
+ * No name stays empty: that player is still joining.
+ */
+export function shownName(name: unknown, hidden: string): string {
+  if (typeof name !== 'string') return '';
+  return name && isNameBlocked(name) ? hidden : name;
 }

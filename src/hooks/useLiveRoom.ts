@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer } from '../utils/live';
+import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, shownName } from '../utils/live';
+import { t } from '../utils/i18n';
 
 /** Seconds a guest waits for a host before the PIN is called out as empty. */
 const HOST_WAIT_MS = 6000;
@@ -95,7 +96,8 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       const list = Object.values(state)
         .map((metas) => metas[0])
         .filter((p): p is LivePlayer & { presence_ref: string } => !!p && typeof p.id === 'string')
-        .map(({ id, name, host }) => ({ id, name, host }));
+        // A name the filter blocks (from a build or client that skipped the check) shows as a plain label
+        .map(({ id, name, host }) => ({ id, name: shownName(name, t('live.hiddenName')), host }));
       playersRef.current = list;
       setPlayers(list);
       if (list.some((p) => p.host)) setNoHost(false);

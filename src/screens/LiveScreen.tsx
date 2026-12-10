@@ -16,7 +16,7 @@ import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
   generatePin, dealLiveRound, phaseAt, racePhaseAt, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
-  answeredByPresent, roundRoster,
+  answeredByPresent, roundRoster, liveName,
   LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
@@ -61,11 +61,19 @@ export default function LiveScreen({ navigation, route }: Props) {
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [nameDone, setNameDone] = useState(false);
+  // A name the filter blocks gets one red line under the box and Join waits
+  const [nameBlocked, setNameBlocked] = useState(false);
   useEffect(() => {
     // The device id plus one for this screen, so two tabs (or two phones sharing
     // storage) are two players in the room. Saved stats use the device id alone.
     getPlayerId().then((id) => setPlayerId(`${id}.${Math.random().toString(36).slice(2, 8)}`)).catch(() => {});
-    getChallengeName().then((n) => { if (n.trim()) { setName(n.trim()); setNameDone(true); } }).catch(() => {});
+    getChallengeName().then((n) => {
+      const saved = liveName(n);
+      if (!saved) return;
+      setName(saved.name);
+      // A saved name the filter blocks stays on the name step
+      if (saved.blocked) setNameBlocked(true); else setNameDone(true);
+    }).catch(() => {});
   }, []);
   // In the room from the start; the name follows once typed
   const me: LivePlayer | null = playerId ? { id: playerId, name: nameDone ? name : '', host: isHost } : null;
@@ -199,11 +207,13 @@ export default function LiveScreen({ navigation, route }: Props) {
   // The name box shows its focus with the app's own edge, not the browser ring
   const [nameFocused, setNameFocused] = useState(false);
 
+  const canJoin = !!name.trim() && !nameBlocked;
   const saveName = () => {
-    const n = name.trim().slice(0, SERVER_NAME_MAX);
-    if (!n) return;
-    setName(n);
-    saveChallengeName(n);
+    const typed = liveName(name);
+    if (!typed) return;
+    if (typed.blocked) { setNameBlocked(true); return; }
+    setName(typed.name);
+    saveChallengeName(typed.name);
     setNameDone(true);
   };
 
@@ -225,7 +235,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           onFocus={() => setNameFocused(true)}
           onBlur={() => setNameFocused(false)}
           value={name}
-          onChangeText={setName}
+          onChangeText={(text) => { setNameBlocked(false); setName(text); }}
           maxLength={SERVER_NAME_MAX}
           autoFocus
           returnKeyType="go"
@@ -234,8 +244,13 @@ export default function LiveScreen({ navigation, route }: Props) {
           placeholderTextColor={colors.textTertiary}
           accessibilityLabel={t('live.yourName')}
         />
-        <PressableScale style={[styles.primary, !name.trim() && styles.disabled]} disabled={!name.trim()} onPress={saveName} accessibilityRole="button" accessibilityLabel={t('live.join')}>
-          <Text style={[styles.primaryText, !name.trim() && styles.disabledText]}>{t('live.join')}</Text>
+        {nameBlocked && (
+          <Text style={styles.nameError} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {t('challenge.nameBlockedTitle')}
+          </Text>
+        )}
+        <PressableScale style={[styles.primary, !canJoin && styles.disabled]} disabled={!canJoin} onPress={saveName} accessibilityRole="button" accessibilityLabel={t('live.join')} accessibilityState={{ disabled: !canJoin }}>
+          <Text style={[styles.primaryText, !canJoin && styles.disabledText]}>{t('live.join')}</Text>
         </PressableScale>
         </View>
         </View>
@@ -562,6 +577,7 @@ const createStyles = (colors: ThemeColors) => {
     // The name step: title, then the box and Join, with room between them
     nameBlock: { gap: spacing.xl, width: '100%', maxWidth: 420, alignSelf: 'center', paddingTop: spacing.xxl },
     nameForm: { gap: spacing.md },
+    nameError: { ...typography.caption, color: colors.errorText, textAlign: 'center' },
     primary: { ...btn.primary },
     primaryText: { ...btn.primaryText },
     secondary: { ...btn.secondary },
