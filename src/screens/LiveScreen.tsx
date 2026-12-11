@@ -16,7 +16,7 @@ import { hapticCorrect, hapticWrong, hapticTap } from '../utils/feedback';
 import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
-  generatePin, dealLiveRound, phaseAt, racePhaseAt, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
+  generatePin, livePinFrom, dealLiveRound, phaseAt, racePhaseAt, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
   answeredByPresent, roundRoster, uniqueRoomName,
   LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
@@ -55,7 +55,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const isHost = !!route.params?.host;
-  const [pin] = useState(() => route.params?.pin ?? generatePin());
+  const [pin] = useState(() => (route.params?.pin ? livePinFrom(route.params.pin) : generatePin()));
   const config = route.params?.config ?? { mode: 'medium' as const, category: 'all' as const };
 
   // Who I am in the room: a made-up name (an animal and a number), never typed,

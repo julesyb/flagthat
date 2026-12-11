@@ -1,6 +1,7 @@
 import { APP_URL } from './config';
 import { getFlagById } from '../data';
 import { REGION_IDS } from '../types';
+import { livePinFrom } from './live';
 
 /**
  * Web URLs and app links for every screen. Params that are objects (a round,
@@ -43,7 +44,8 @@ export const linking = {
       // React Navigation already URL-decodes params. Decoding again throws on a stray "%".
       JoinChallenge: { path: 'c/:code' },
       // A live room: flagthat.app/l/PIN joins it
-      Live: { path: 'l/:pin', parse: { host: () => undefined, config: () => undefined }, stringify: { host: () => '', config: () => '' } },
+      // PINs aren't case-sensitive: flagthat.app/l/abcde is room ABCDE
+      Live: { path: 'l/:pin', parse: { pin: livePinFrom, host: () => undefined, config: () => undefined }, stringify: { host: () => '', config: () => '' } },
       ChallengeResponse: { path: 'r/:code' },
       DailyShareReceive: { path: 'd/:code' },
       Game: { path: 'Game', ...gameScreenConfig },

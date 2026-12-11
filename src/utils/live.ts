@@ -67,6 +67,15 @@ export function normalisePin(input: string): string | null {
   return pin;
 }
 
+/**
+ * The room a PIN from a link or route names. PINs aren't case-sensitive, so
+ * this is always upper case; a PIN that isn't valid is still upper-cased, so
+ * the screen lands on "No game with that PIN" rather than a different room.
+ */
+export function livePinFrom(input: string): string {
+  return normalisePin(input) ?? input.trim().toUpperCase();
+}
+
 export interface LiveQuestion {
   /** The flag asked about (flag and capital rounds). */
   flagId?: string;
