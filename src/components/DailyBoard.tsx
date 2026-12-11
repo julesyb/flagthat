@@ -18,6 +18,7 @@ interface Props {
   day: string;
   correct: number;
   timeMs: number;
+  onPostedName: (day: string, name: string | null) => void;
 }
 
 type Phase = 'loading' | 'ready' | 'posting' | 'queued' | 'posted';
@@ -28,7 +29,7 @@ type Phase = 'loading' | 'ready' | 'posting' | 'queued' | 'posted';
  * Offline, Post keeps the score and it goes up once back online (offlineSync);
  * the board as last fetched stays up, marked with when that was.
  */
-export default function DailyBoard({ day, correct, timeMs }: Props) {
+export default function DailyBoard({ day, correct, timeMs, onPostedName }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [phase, setPhase] = useState<Phase>('loading');
@@ -116,6 +117,11 @@ export default function DailyBoard({ day, correct, timeMs }: Props) {
       else await keep();
     }
   };
+
+  const postedName = phase === 'posted' ? board?.me?.name ?? null : null;
+  useEffect(() => {
+    onPostedName(day, postedName);
+  }, [day, postedName, onPostedName]);
 
   if (phase === 'loading' || !name) return null;
   const btn = buildButtons(colors);

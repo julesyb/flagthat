@@ -204,6 +204,12 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
   // Daily leaderboard state
   const [leaderboardEntries, setLeaderboardEntries] = useState<DailyLeaderboardEntry[]>([]);
+  const dailyDay = config.dailyDate ?? getTodayDateString();
+  const [postedDailyName, setPostedDailyName] = useState<{ day: string; name: string } | null>(null);
+  const onDailyPostedName = useCallback((day: string, name: string | null) => {
+    setPostedDailyName(name === null ? null : { day, name });
+  }, []);
+  const dailyDisplayName = postedDailyName?.day === dailyDay ? postedDailyName.name : null;
   const [dailyName, setDailyName] = useState('');
 
   // Challenge modal state
@@ -947,7 +953,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {isDaily && !isChallenge && (
           <Animated.View style={{ opacity: restFade }}>
             <DailyBoard
-              day={config.dailyDate ?? getTodayDateString()}
+              key={dailyDay}
+              day={dailyDay}
+              onPostedName={onDailyPostedName}
               correct={correct}
               timeMs={results.reduce((sum, r) => sum + r.timeTaken, 0)}
             />
@@ -957,7 +965,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
         {/* ── DAILY LEADERBOARD ── */}
         {isDaily && leaderboardEntries.length > 0 && (
           <Animated.View style={{ opacity: restFade }}>
-            <DailyLeaderboard entries={leaderboardEntries} />
+            <DailyLeaderboard entries={dailyDisplayName === null ? leaderboardEntries : leaderboardEntries.map((entry) => (
+              entry.isMe ? { ...entry, name: dailyDisplayName } : entry
+            ))} />
           </Animated.View>
         )}
 
