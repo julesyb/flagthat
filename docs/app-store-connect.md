@@ -70,8 +70,8 @@ Why:
 - Live games with friends send a made-up name (an animal and a number, never
   typed) and the player's answers, scores and times to the room (Supabase). Nothing is saved once the
   game ends.
-- Challenges save the round, the sender's typed name and result under a
-  six-letter code, and each friend's name and result when they play it.
+- Challenges save the round, the sender's made-up name and result under a
+  six-letter code, and each friend's made-up name and result when they play it.
   Anyone with the link sees everyone's names and scores. Deleted after a year.
 - Today's board saves a Daily Challenge score only when the player taps Post
   my score, under a name the app makes up (an animal and a number). Deleted after 30 days.
@@ -108,13 +108,10 @@ Answer **None** / **No** to every question:
 
 Result: **4+**
 
-Note on user-generated content: the only thing a player types is a display
-name for a challenge (20 characters at most), shown to people who open the
-challenge link a friend sent. Names in live rooms and on Today's board are
-made up by the app, not typed.
-There is no chat and nothing is listed publicly, so "No" fits. If App Review disagrees, the answer
-changes to Yes and they may ask for a way to report a name.
-
+Note on user-generated content: players never type anything another player
+sees. Live rooms, challenges and Today's board all use names the app makes up
+(an animal and a number). There is no chat and nothing is listed publicly, so
+"No" fits. The host of a live room can still remove a player or lock the room.
 ---
 
 ## 6. Version 1.0 - Prepare for Submission
@@ -211,21 +208,45 @@ with friends.
 | Phone | **YOU** |
 | Email | `beynon.julie@gmail.com` |
 
-**Notes for the reviewer:**
+**Notes for the reviewer.** This is also the reply sent to App Review's
+"Guideline 2.1 - Information Needed" request for 1.0. Paste it into both the
+reply and this Notes field, and attach a screen recording. Record it on an
+iPhone running the latest iOS, starting at launch. Show:
+- Quick Play
+- two other games
+- a challenge link
+- a live lobby
+- Atlas and a country page
+- Settings > Reset all data
 
 ```
-Flag That is a flag quiz game. No account or sign-in is needed, and solo progress is saved on the device.
+1. Screen recording: attached, recorded on [iPhone model], iOS [version], starting from launch.
 
-Live play with friends needs two players. To try it with one device:
-1. Games > Classic Quiz > Questions. Under Play, pick With friends, tap Create game, then type any name.
-2. Open the link shown with Invite (https://flagthat.app/l/ followed by the PIN) in Safari on any device or computer, and type a second name.
-3. Back in the app, tap Start. Everyone answers the same flags at once; the answer shows when the timer ends or when everyone has answered.
+2. Purpose and audience: Flag That is a geography quiz game for anyone, from kids to adults, who wants to learn the world's flags, capitals and countries. It turns studying into short rounds and tracks which flags you know, so you can practise the ones you miss. Modes include Classic Quiz, Timed Quiz, Daily Challenge, Flag Puzzle, Flag Impostor, Neighbours, Capitals, Name them all and GeoFacts, plus an atlas to study each country.
 
-Challenge links (https://flagthat.app/c/...) open a friend challenge: finish any solo round (Single player) and tap Challenge or Copy link on Results to get one. The link opens the same round for the friend, and both see everyone's scores.
+3. Setup: No account or login. Open the app and tap Quick Play, or Pick a game to choose a mode. Everything works offline except the optional features in item 4.
+
+Live play with friends needs two players. To try it on one device:
+- Games > Classic Quiz > Questions. Under Play, pick With friends and tap Create game.
+- Open the Invite link (https://flagthat.app/l/ plus the PIN) in Safari on any device or computer.
+- Back in the app, tap Start. Everyone answers the same flags at once.
+
+Challenges: finish any solo round and tap Challenge or Copy link on Results. The link opens the same round for a friend, and both see each other's scores.
+
+4. External services:
+- Supabase (database and realtime) for three optional features: live games with friends, challenge links and the Daily Challenge board. Nothing is sent during solo play.
+- flagcdn.com as a backup source for flag images. Flags are bundled in the app, so this is rarely used.
+There are no analytics, ads, AI services or payment processors. Notifications are local only.
+
+User content: none. Players never type a name or any text that others see. Live games, challenges and the Daily board all show a name the app makes up (an animal and a number, such as Otter 42). There is no chat, no messaging and no public profiles. In a live game the host can remove any player and lock the room. There are no accounts, and Settings > Reset all data deletes everything this device saved on the server. Contact: support@flagthat.app.
+
+5. Regional differences: None. The app works the same in all regions. It is available in English, French, Spanish, German, Portuguese (Brazil) and Chinese.
+
+6. Third-party material: National flags are public domain. Map outlines come from Natural Earth, also public domain. No other third-party material.
+
+7. In-App Purchases: None. The app is free with no in-app purchases and no ads.
 
 Notifications are optional. The app only asks for permission if the player turns on the daily reminder in Settings, or accepts the one-time reminder offer after a good round.
-
-The app has no in-app purchases and no ads.
 ```
 
 ### Build
