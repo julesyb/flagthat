@@ -2,7 +2,7 @@ import { countryNeighbors } from '../../data/countryNeighbors';
 import { countryCapitals } from '../../data/countryCapitals';
 import { getFlagByName, getFlagById } from '../../data';
 import {
-  generatePin, normalisePin, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
+  generatePin, normalisePin, livePinFrom, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
   isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
@@ -361,5 +361,15 @@ describe('locking a room', () => {
     expect(isLockedOut('newdev.cc', ['hostdev', 'kiddev'])).toBe(true);
     expect(isLockedOut('kiddev.zz', ['hostdev', 'kiddev'])).toBe(false);
     expect(isLockedOut('newdev.cc', null)).toBe(false);
+  });
+});
+
+describe('livePinFrom', () => {
+  it('upper-cases a PIN from a link', () => {
+    expect(livePinFrom('abcde')).toBe('ABCDE');
+    expect(livePinFrom(' ab cde ')).toBe('ABCDE');
+  });
+  it('upper-cases one that is not a PIN too, so it finds no game rather than another room', () => {
+    expect(livePinFrom('abc')).toBe('ABC');
   });
 });

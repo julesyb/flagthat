@@ -71,4 +71,10 @@ describe('linking', () => {
   it('reads Games with friends back as a boolean', () => {
     expect(routeOf('/games?withFriends=true').params?.withFriends).toBe(true);
   });
+
+  it('reads a live PIN in any case', () => {
+    expect(routeOf('l/abcde')).toMatchObject({ name: 'Live', params: { pin: 'ABCDE' } });
+    expect(routeOf('l/AbCdE')).toMatchObject({ name: 'Live', params: { pin: 'ABCDE' } });
+    expect(routeOf('l/ABCDE')).toMatchObject({ name: 'Live', params: { pin: 'ABCDE' } });
+  });
 });
