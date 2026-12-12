@@ -186,9 +186,8 @@ and Apple indexes the name, so repeating them wastes space.
 Upload from `screenshots/ios/`, seven per size, in file order (Home, a right
 answer, the Atlas, a live game, live Rules, GeoFacts, Results).
 
-**Recapture these before uploading.** They were taken before badges, player
-levels and the friends board were removed, and Home's button now says Play
-with friends.
+All dark mode, taken from the web build at each display's exact pixel size.
+Retake them after any change to Home, Games, a game screen, Live or Results.
 
 | Display | Folder | Pixels | Required |
 | --- | --- | --- | --- |
