@@ -11,7 +11,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
 import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview, addPendingChallengeUpload, removePendingChallengeUpload } from '../utils/storage';
-import { RegionId, GameMode, CategoryId, REGION_IDS } from '../types';
+import { RegionId, GameMode, CategoryId, REGION_IDS, isFlagSet } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
 import FlagImage, { FlagImageSmall } from '../components/FlagImage';
@@ -150,8 +150,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Pass and play: a friend's turn on this phone. It never counts toward this phone's stats
   const passId = challenge?.passPlay;
   const isPass = !!passId;
-  // A challenge link holds at most MAX_CHALLENGE_FLAGS flags
-  const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS;
+  // A challenge link holds at most MAX_CHALLENGE_FLAGS flags, and only countries
+  // (a set beyond them, territories or US states, isn't in older builds)
+  const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS && !isFlagSet(config.category);
   const correct = countCorrect(results);
   const isDaily = config.mode === 'daily';
   // Name them all: the list played leads the card. Pace per answer means little in a

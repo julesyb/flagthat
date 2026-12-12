@@ -1,5 +1,6 @@
 import { GameMode, FlagItem, GameQuestion, GameResult, GameConfig } from '../types';
 import { getFlagsForCategory, getAllFlags } from '../data';
+import { EXTRA_FLAGS } from '../data/extraFlags';
 import { countryAliases, twinPairs } from '../data/countryAliases';
 import { translateName } from '../data/countryNames';
 import { countryCapitals } from '../data/countryCapitals';
@@ -595,8 +596,9 @@ export function checkAnswer(userAnswer: string, correctName: string): boolean {
   const normalizedAnswer = normalize(userAnswer);
   const normalizedCorrect = normalize(correctName);
 
-  // Exact match (after normalization)
-  if (normalizedAnswer === normalizedCorrect) return true;
+  // Exact match (after normalization). A set's name can carry a note that keeps
+  // it apart from a country's, "Georgia (US)": "Georgia" is enough there
+  if (normalizedAnswer === normalizedCorrect || normalizedAnswer === withoutNote(normalizedCorrect)) return true;
 
   // Accent-insensitive match (e.g. "Cote d'Ivoire" matches "Côte d'Ivoire")
   if (stripAccents(normalizedAnswer) === stripAccents(normalizedCorrect)) return true;
@@ -609,7 +611,7 @@ export function checkAnswer(userAnswer: string, correctName: string): boolean {
   const translated = translateName(correctName);
   if (translated !== correctName) {
     const normalizedTranslated = normalize(translated);
-    if (normalizedAnswer === normalizedTranslated) return true;
+    if (normalizedAnswer === normalizedTranslated || normalizedAnswer === withoutNote(normalizedTranslated)) return true;
     if (stripAccents(normalizedAnswer) === stripAccents(normalizedTranslated)) return true;
   }
 
@@ -622,6 +624,16 @@ export function checkAnswer(userAnswer: string, correctName: string): boolean {
   if (!slip || slip.distance > allowedSlips(slip.name)) return false;
   // Nor when it is a closer slip of another country: "Nigera" is Nigeria, not Niger
   return !isCloserToOtherCountry(typed, correctName, slip);
+}
+
+/** "georgia (us)" without its note: "georgia". */
+function withoutNote(name: string): string {
+  return name.replace(/\s*\([^)]*\)$/, '');
+}
+
+/** Every name a typed answer can be: the countries, then the sets beyond them (territories, states). */
+function namedFlags(): FlagItem[] {
+  return [...getAllFlags(), ...EXTRA_FLAGS];
 }
 
 interface Slip { distance: number; name: string }
@@ -639,7 +651,7 @@ function closestSlip(typed: string, names: string[]): Slip | null {
 /** True when `typed` sits nearer another country's name (English or the current language) than the answer's. */
 function isCloserToOtherCountry(typed: string, correctName: string, slip: Slip): boolean {
   const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
-  return getAllFlags().some((f) => {
+  return namedFlags().some((f) => {
     if (f.name === correctName) return false;
     const other = closestSlip(typed, [plain(f.name), plain(translateName(f.name))]);
     return !!other && (other.distance < slip.distance || (other.distance === slip.distance && other.name.length > slip.name.length));
@@ -672,7 +684,7 @@ function allowedSlips(name: string): number {
 /** True when `typed` is the exact name of a country other than the answer, in English or the current language. */
 function isOtherCountryName(typed: string, correctName: string): boolean {
   const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-–]/g, ' ').trim();
-  return getAllFlags().some((f) => f.name !== correctName
+  return namedFlags().some((f) => f.name !== correctName
     && (plain(f.name) === typed || plain(translateName(f.name)) === typed));
 }
 

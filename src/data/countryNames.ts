@@ -1,5 +1,6 @@
 import { getLocale } from '../utils/i18n';
 import type { FlagItem } from '../types';
+import { EXTRA_FLAGS, extraFlagNamesByLocale } from './extraFlags';
 
 type LocaleNames = Record<string, string>;
 
@@ -1023,7 +1024,7 @@ export const countryNamesByLocale: Record<string, LocaleNames> = {
 export function getCountryName(id: string, englishName: string): string {
   const locale = getLocale();
   if (locale === 'en') return englishName;
-  return countryNamesByLocale[locale]?.[id] ?? englishName;
+  return countryNamesByLocale[locale]?.[id] ?? extraFlagNamesByLocale[locale]?.[id] ?? englishName;
 }
 
 // Translate a FlagItem's name for display
@@ -1037,7 +1038,7 @@ let reverseMap: Map<string, string> | null = null;
 function getReverseMap(): Map<string, string> {
   if (!reverseMap) {
     const { countries } = require('./countries');
-    reverseMap = new Map((countries as FlagItem[]).map((c) => [c.name, c.id]));
+    reverseMap = new Map([...EXTRA_FLAGS, ...(countries as FlagItem[])].map((c) => [c.name, c.id]));
   }
   return reverseMap;
 }
@@ -1048,5 +1049,5 @@ export function translateName(englishName: string): string {
   if (locale === 'en') return englishName;
   const id = getReverseMap().get(englishName);
   if (!id) return englishName;
-  return countryNamesByLocale[locale]?.[id] ?? englishName;
+  return getCountryName(id, englishName);
 }
