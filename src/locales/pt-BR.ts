@@ -67,6 +67,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     playNow: 'Jogar',
     atlas: 'Seu atlas de bandeiras',
     atlasEmpty: 'Responda para preencher seu atlas',
+    appStore: 'Baixar na App Store',
     atlasKnown: '{known} de {total} países conhecidos',
     difficulty: 'Dificuldade',
     hints: 'Dicas',

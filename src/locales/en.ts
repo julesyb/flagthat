@@ -69,6 +69,7 @@ const en = {
     playNow: 'Play now',
     atlas: 'Your flag atlas',
     atlasEmpty: 'Answer flags to fill in your atlas',
+    appStore: 'Download on the App Store',
     atlasKnown: '{known} of {total} countries known',
     difficulty: 'Difficulty',
     hints: 'Hints',

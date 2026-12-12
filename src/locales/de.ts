@@ -67,6 +67,7 @@ const de: DeepPartial<TranslationStrings> = {
     playNow: 'Spielen',
     atlas: 'Dein Flaggenatlas',
     atlasEmpty: 'Beantworte Flaggen, um deinen Atlas zu füllen',
+    appStore: 'Laden im App Store',
     atlasKnown: '{known} von {total} Ländern bekannt',
     difficulty: 'Schwierigkeit',
     hints: 'Hinweise',

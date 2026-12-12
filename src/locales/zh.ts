@@ -67,6 +67,7 @@ const zh: DeepPartial<TranslationStrings> = {
     playNow: '\u5f00\u59cb\u6e38\u620f',
     atlas: '你的国旗地图集',
     atlasEmpty: '回答问题来填满你的地图集',
+    appStore: '在 App Store 下载',
     atlasKnown: '已认识 {known}/{total} 个国家',
     difficulty: '\u96be\u5ea6',
     hints: '\u63d0\u793a',

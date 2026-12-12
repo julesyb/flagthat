@@ -67,6 +67,7 @@ const fr: DeepPartial<TranslationStrings> = {
     playNow: 'Jouer',
     atlas: 'Votre atlas des drapeaux',
     atlasEmpty: 'Répondez pour remplir votre atlas',
+    appStore: "Télécharger dans l'App Store",
     atlasKnown: '{known} sur {total} pays connus',
     difficulty: 'Difficult\u00e9',
     hints: 'Indices',
