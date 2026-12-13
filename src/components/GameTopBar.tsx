@@ -16,8 +16,6 @@ interface GameTopBarProps {
   onExit: () => void;
   center?: React.ReactNode;
   right?: React.ReactNode;
-  /** The bar sits on the amber ground, so its cross is drawn in the amber's ink. */
-  onAccent?: boolean;
 }
 
 /**
@@ -25,7 +23,7 @@ interface GameTopBarProps {
  * Provides a consistent close (X) button on the left, with optional center and right slots.
  * Web keys: Esc exits (even while typing), arrow keys move focus between answers.
  */
-export default function GameTopBar({ onExit, center, right, onAccent = false }: GameTopBarProps) {
+export default function GameTopBar({ onExit, center, right }: GameTopBarProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -48,7 +46,7 @@ export default function GameTopBar({ onExit, center, right, onAccent = false }: 
         accessibilityRole="button"
         accessibilityLabel={t('common.exit')}
       >
-        <CrossIcon size={20} color={onAccent ? colors.accentInk : colors.textTertiary} />
+        <CrossIcon size={20} color={colors.textTertiary} />
       </PressableScale>
       <View style={styles.centerSlot}>{center}</View>
       {right ?? <View style={styles.spacer} />}

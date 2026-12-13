@@ -9,19 +9,11 @@ const BRACKET_WIDTH = 3;
  * Amber corner brackets around whatever sits inside: the app icon on Home,
  * a GeoFacts question that has no flag. The frame takes its children's size.
  */
-export default function CornerFrame({ children, arm = 28, weight = BRACKET_WIDTH, edged = false, style }: {
-  children: ReactNode;
-  arm?: number;
-  /** Thickness of the marks. */
-  weight?: number;
-  /** A thin full edge joins the corners, so the frame reads as a closed card. */
-  edged?: boolean;
-  style?: StyleProp<ViewStyle>;
-}) {
+export default function CornerFrame({ children, arm = 28, style }: { children: ReactNode; arm?: number; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors, arm, weight, edged), [colors, arm, weight, edged]);
+  const styles = useMemo(() => createStyles(colors, arm), [colors, arm]);
   return (
-    <View style={[styles.frame, edged && styles.edged, style]}>
+    <View style={[styles.frame, style]}>
       <View pointerEvents="none" style={[styles.bracket, styles.tl]} />
       <View pointerEvents="none" style={[styles.bracket, styles.tr]} />
       <View pointerEvents="none" style={[styles.bracket, styles.bl]} />
@@ -31,16 +23,11 @@ export default function CornerFrame({ children, arm = 28, weight = BRACKET_WIDTH
   );
 }
 
-const createStyles = (colors: ThemeColors, arm: number, w: number, edged: boolean) => {
-  // With an edge, the marks sit over it rather than inside it
-  const o = edged ? -1 : 0;
-  return StyleSheet.create({
-    frame: { alignItems: 'center', justifyContent: 'center' },
-    edged: { borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.sm },
-    bracket: { position: 'absolute', width: arm, height: arm, borderColor: colors.accentMark },
-    tl: { top: o, left: o, borderTopWidth: w, borderLeftWidth: w, borderTopLeftRadius: borderRadius.sm },
-    tr: { top: o, right: o, borderTopWidth: w, borderRightWidth: w, borderTopRightRadius: borderRadius.sm },
-    bl: { bottom: o, left: o, borderBottomWidth: w, borderLeftWidth: w, borderBottomLeftRadius: borderRadius.sm },
-    br: { bottom: o, right: o, borderBottomWidth: w, borderRightWidth: w, borderBottomRightRadius: borderRadius.sm },
-  });
-};
+const createStyles = (colors: ThemeColors, arm: number) => StyleSheet.create({
+  frame: { alignItems: 'center', justifyContent: 'center' },
+  bracket: { position: 'absolute', width: arm, height: arm, borderColor: colors.accentMark },
+  tl: { top: 0, left: 0, borderTopWidth: BRACKET_WIDTH, borderLeftWidth: BRACKET_WIDTH, borderTopLeftRadius: borderRadius.sm },
+  tr: { top: 0, right: 0, borderTopWidth: BRACKET_WIDTH, borderRightWidth: BRACKET_WIDTH, borderTopRightRadius: borderRadius.sm },
+  bl: { bottom: 0, left: 0, borderBottomWidth: BRACKET_WIDTH, borderLeftWidth: BRACKET_WIDTH, borderBottomLeftRadius: borderRadius.sm },
+  br: { bottom: 0, right: 0, borderBottomWidth: BRACKET_WIDTH, borderRightWidth: BRACKET_WIDTH, borderBottomRightRadius: borderRadius.sm },
+});

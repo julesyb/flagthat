@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, StyleProp, ViewStyle } from 'react-native';
 import PressableScale from '../components/PressableScale';
-import CornerFrame from '../components/CornerFrame';
+import IconTile from '../components/IconTile';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePreventRemove } from '@react-navigation/native';
-import { spacing, borderRadius, typography, buildButtons, ThemeColors } from '../utils/theme';
+import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   GameMode,
@@ -32,9 +32,14 @@ import Dropdown from '../components/Dropdown';
 import ConfigRow, { ConfigCard } from '../components/ConfigRow';
 import {
   FlagIcon,
+  GlobeIcon,
+  PuzzleIcon,
   ChevronLeftIcon,
+  LinkIcon,
+  CrosshairIcon,
   InfinityIcon,
   MapIcon,
+  ListIcon,
   ChevronDownIcon,
   HashIcon,
   ClockIcon,
@@ -56,18 +61,15 @@ type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
-const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
-  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc' },
-  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc' },
-  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc' },
-  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc' },
-  { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc' },
-  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc' },
-  { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc' },
+const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (color: string, size: number, active: boolean) => React.ReactNode }[] = [
+  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc', icon: (c, s, a) => <FlagIcon size={s} color={c} filled={a} /> },
+  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc', icon: (c, s) => <GlobeIcon size={s} color={c} /> },
+  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (c, s) => <PuzzleIcon size={s} color={c} /> },
+  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <MapIcon size={s} color={c} /> },
+  { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
+  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
+  { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc', icon: (c, s) => <ListIcon size={s} color={c} /> },
 ];
-
-/** Arm of the corner marks on a game card. */
-const CARD_ARM = 12;
 
 /** Classic Quiz is played to a number of questions, or against the clock. */
 const QUIZ_WAYS: { key: string; timed: boolean; labelKey: string; icon: (color: string, size: number) => React.ReactNode }[] = [
@@ -369,8 +371,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 const wide = gi === 0;
                 // Classic Quiz: by a number of questions, or as many as you can against the clock
                 if (wide) return (
-                  <CornerFrame key={m.key} arm={CARD_ARM} weight={2} edged style={[styles.modeCard, styles.quizCard]}>
-                    <Text style={[styles.modeLabel, styles.modeLabelWide]}>{t(m.labelKey)}</Text>
+                  <View key={m.key} style={[styles.modeCard, styles.quizCard]}>
+                    <View style={styles.quizHead}>
+                      <IconTile size="lg">{(c, size) => m.icon(c, size, false)}</IconTile>
+                      <View style={styles.modeTextWide}>
+                        <Text style={[styles.modeLabel, styles.modeLabelWide]}>{t(m.labelKey)}</Text>
+                        <Text style={[styles.modeDesc, styles.modeDescWide]}>{t(m.descKey)}</Text>
+                      </View>
+                    </View>
                     <View style={styles.quizWays}>
                       {QUIZ_WAYS.map((way) => (
                         <PressableScale
@@ -386,22 +394,25 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                         </PressableScale>
                       ))}
                     </View>
-                  </CornerFrame>
+                  </View>
                 );
-                // Every other game: its name inside the corner marks. What it is shows once picked.
                 return (
                   <PressableScale
                     key={m.key}
-                    style={styles.modeCell}
+                    style={[styles.modeCard, wide && styles.modeCardWide, isActive && styles.modeCardActive]}
                     haptic={false}
                     onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                     accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
                   >
-                    <CornerFrame arm={CARD_ARM} weight={2} edged style={[styles.modeCard, isActive && styles.modeCardActive]}>
-                      <Text style={styles.modeLabel} numberOfLines={2}>{t(m.labelKey)}</Text>
-                    </CornerFrame>
+                    <View style={wide ? undefined : styles.modeIconBadge}>
+                      <IconTile size={wide ? 'lg' : 'md'}>{(c, size) => m.icon(c, size, isActive)}</IconTile>
+                    </View>
+                    <View style={wide ? styles.modeTextWide : styles.modeText}>
+                      <Text style={[styles.modeLabel, wide && styles.modeLabelWide]}>{t(m.labelKey)}</Text>
+                      <Text style={[styles.modeDesc, wide && styles.modeDescWide]}>{t(m.descKey)}</Text>
+                    </View>
                   </PressableScale>
                 );
               })}
@@ -418,6 +429,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           accessibilityLabel={`${modeLabel}, ${t('setup.changeGame')}`}
         >
           <ChevronLeftIcon size={20} color={colors.textSecondary} />
+          <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
           <View style={styles.pickedText}>
             <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
             <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
@@ -733,35 +745,51 @@ const createStyles = (colors: ThemeColors) => {
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  modeCell: {
+  modeCard: {
+    ...btn.card,
     width: '48%',
     flexGrow: 1,
-  },
-  modeCard: {
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.sm,
-    minHeight: spacing.xxl + spacing.lg,
     padding: spacing.md,
+    alignItems: 'center',
+  },
+  modeCardWide: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   modeCardActive: {
-    backgroundColor: colors.accentSoft,
+    ...btn.cardOn,
   },
-  quizCard: { alignItems: 'stretch', gap: spacing.md, padding: spacing.lg },
+  quizCard: { width: '100%', alignItems: 'stretch', gap: spacing.md },
+  quizHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   quizWays: { flexDirection: 'row', gap: spacing.sm },
   quizWay: { ...btn.secondary, flex: 1, flexDirection: 'row', gap: spacing.sm },
   quizWayText: { ...btn.secondaryText },
-  modeLabelWide: { ...typography.heading, textAlign: 'center' },
+  modeText: { alignItems: 'center' },
+  modeTextWide: { flex: 1 },
+  modeLabelWide: { ...typography.heading },
+  modeDescWide: { textAlign: 'left' },
   moreLabel: {
     ...typography.bodyBold,
     color: colors.text,
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },
+  modeIconBadge: {
+    marginBottom: spacing.sm,
+  },
   modeLabel: {
     ...typography.bodyBold,
     color: colors.text,
+  },
+  modeDesc: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: spacing.xxs,
     textAlign: 'center',
   },
+
 
   // Category chips - clean, no icon badges
   filterBox: {
