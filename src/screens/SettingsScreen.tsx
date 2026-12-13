@@ -169,7 +169,6 @@ export default function SettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.theme')}</Text>
-              <Text style={styles.settingDesc}>{t('settings.themeDesc')}</Text>
             </View>
           </View>
           <View style={styles.settingDivider} />
@@ -198,7 +197,6 @@ export default function SettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.soundEffects')}</Text>
-              <Text style={styles.settingDesc}>{t('settings.soundDesc')}</Text>
             </View>
             <Switch
               value={settings.soundEnabled}
@@ -216,7 +214,6 @@ export default function SettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.haptics')}</Text>
-              <Text style={styles.settingDesc}>{t('settings.hapticsDesc')}</Text>
             </View>
             <Switch
               value={settings.hapticsEnabled}
@@ -250,18 +247,16 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Notifications */}
+        {/* Notifications: phones only, the web can't send them */}
+        {Platform.OS !== 'web' && (
+          <>
         <Text style={styles.sectionTitle}>{t('settings.notifications')}</Text>
 
         <View style={styles.settingCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.dailyReminder')}</Text>
-              <Text style={styles.settingDesc}>
-                {Platform.OS === 'web'
-                  ? t('settings.reminderDescWeb')
-                  : t('settings.reminderDescMobile')}
-              </Text>
+              <Text style={styles.settingDesc}>{t('settings.reminderDescMobile')}</Text>
             </View>
             <Switch
               value={settings.dailyReminderEnabled}
@@ -270,37 +265,34 @@ export default function SettingsScreen() {
               ios_backgroundColor={colors.track}
               {...webSwitchColors}
               thumbColor={colors.white}
-              disabled={Platform.OS === 'web'}
               accessibilityRole="switch"
               accessibilityLabel={t('settings.dailyReminder')}
-              accessibilityState={{ checked: settings.dailyReminderEnabled, disabled: Platform.OS === 'web' }}
+              accessibilityState={{ checked: settings.dailyReminderEnabled }}
             />
           </View>
-          {Platform.OS !== 'web' && (
-            <>
-              <View style={styles.settingDivider} />
-              <PressableScale
-                style={styles.settingRow}
-                onPress={cycleReminderTime}
-                disabled={!settings.dailyReminderEnabled}
-                accessibilityRole="button"
-                accessibilityLabel={`${t('settings.reminderTime')}: ${formatTime(settings.reminderHour, settings.reminderMinute)}`}
-                accessibilityHint={t('settings.tapToChange')}
-                accessibilityState={{ disabled: !settings.dailyReminderEnabled }}
-              >
-                <View style={styles.settingInfo}>
-                  <Text style={[styles.settingLabel, !settings.dailyReminderEnabled && styles.settingDisabled]}>
-                    {t('settings.reminderTime')}
-                  </Text>
-                  <Text style={styles.settingDesc}>{t('settings.tapToChange')}</Text>
-                </View>
-                <Text style={[styles.settingTimeValue, !settings.dailyReminderEnabled && styles.settingDisabled]}>
-                  {formatTime(settings.reminderHour, settings.reminderMinute)}
-                </Text>
-              </PressableScale>
-            </>
-          )}
+          <View style={styles.settingDivider} />
+          <PressableScale
+            style={styles.settingRow}
+            onPress={cycleReminderTime}
+            disabled={!settings.dailyReminderEnabled}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('settings.reminderTime')}: ${formatTime(settings.reminderHour, settings.reminderMinute)}`}
+            accessibilityHint={t('settings.tapToChange')}
+            accessibilityState={{ disabled: !settings.dailyReminderEnabled }}
+          >
+            <View style={styles.settingInfo}>
+              <Text style={[styles.settingLabel, !settings.dailyReminderEnabled && styles.settingDisabled]}>
+                {t('settings.reminderTime')}
+              </Text>
+              <Text style={styles.settingDesc}>{t('settings.tapToChange')}</Text>
+            </View>
+            <Text style={[styles.settingTimeValue, !settings.dailyReminderEnabled && styles.settingDisabled]}>
+              {formatTime(settings.reminderHour, settings.reminderMinute)}
+            </Text>
+          </PressableScale>
         </View>
+          </>
+        )}
 
         {/* Language */}
         <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
@@ -316,7 +308,6 @@ export default function SettingsScreen() {
           >
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{currentLocaleName}</Text>
-              <Text style={styles.settingDesc}>{t('settings.languageDesc')}</Text>
             </View>
             <ChevronDownIcon
               size={18}
@@ -417,7 +408,6 @@ export default function SettingsScreen() {
             </>
           )}
         </View>
-        <Text style={styles.offlineNote}>{t('settings.offlineNote')}</Text>
 
         {/* Danger zone */}
         <Text style={styles.sectionTitle}>{t('settings.data')}</Text>
@@ -431,7 +421,6 @@ export default function SettingsScreen() {
         >
           <Text style={styles.resetButtonText}>{t('settings.resetAllData')}</Text>
         </PressableScale>
-        <Text style={styles.dataNote}>{t('settings.dataLocal')}</Text>
         </ScreenContainer>
       </ScrollView>
       <BottomNav activeTab="Settings" onNavigate={onNavigate} />
@@ -514,21 +503,9 @@ const createStyles = (colors: ThemeColors) => {
   },
   resetButton: {
     ...btn.secondary,
+    marginBottom: spacing.lg,
   },
   resetButtonText: {
     ...btn.secondaryText,
-  },
-  dataNote: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  offlineNote: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.sm,
   },
 }); };
