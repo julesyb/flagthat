@@ -649,11 +649,6 @@ const fr: DeepPartial<TranslationStrings> = {
     yak: 'Yack',
     zebra: 'Zèbre',
   },
-  passPlay: {
-    start: 'Jouer à tour de rôle',
-    next: 'Joueur suivant',
-    done: 'Terminé',
-  },
 };
 
 export default fr;

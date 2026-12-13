@@ -670,11 +670,6 @@ const en = {
     yak: 'Yak',
     zebra: 'Zebra',
   },
-  passPlay: {
-    start: 'Pass and play',
-    next: 'Next player',
-    done: 'Done',
-  },
 };
 
 export default en;

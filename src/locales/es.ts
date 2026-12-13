@@ -649,11 +649,6 @@ const es: DeepPartial<TranslationStrings> = {
     yak: 'Yak',
     zebra: 'Cebra',
   },
-  passPlay: {
-    start: 'Pasar el móvil',
-    next: 'Siguiente jugador',
-    done: 'Listo',
-  },
 };
 
 export default es;

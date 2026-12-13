@@ -20,8 +20,6 @@ import {
 import { getPostedDay, dayBefore, canStillPost } from '../dailyBoard';
 import { getTodayDateString } from '../gameEngine';
 import { saveChallengeBoards, getCachedChallengeBoards, saveDailyBoardCache, getCachedDailyBoard } from '../boardCache';
-import { startPassPlay, addPassPlayer, passStandings, passChallenge, nextPassName } from '../passPlay';
-import { boardAnimal, isBoardName } from '../boardNames';
 import type { ChallengePlay } from '../challengeServer';
 
 const play = { name: 'Ana', results: [{ correct: true, timeMs: 1000 }, { correct: false, timeMs: 2000 }] };
@@ -149,40 +147,5 @@ describe('board cache', () => {
     await saveDailyBoardCache('2026-12-10', board, 5);
     expect(await getCachedDailyBoard('2026-12-10')).toEqual({ value: board, savedAt: 5 });
     expect(await getCachedDailyBoard('2026-12-11')).toBeNull();
-  });
-});
-
-describe('pass and play', () => {
-  it('ranks everyone who played, ties sharing a place', () => {
-    const id = startPassPlay({ name: 'Ana', correct: 7, timeMs: 20000 });
-    addPassPlayer(id, { name: 'Bo', correct: 9, timeMs: 30000 });
-    addPassPlayer(id, { name: 'Cy', correct: 7, timeMs: 20000 });
-    expect(passStandings(id).map((p) => [p.name, p.rank, p.turn])).toEqual([['Bo', 1, 1], ['Ana', 2, 0], ['Cy', 2, 2]]);
-  });
-  it('forgets an old game once a new one starts', () => {
-    const old = startPassPlay({ name: 'Ana', correct: 1, timeMs: 1 });
-    const id = startPassPlay({ name: 'Bo', correct: 1, timeMs: 1 });
-    addPassPlayer(old, { name: 'Cy', correct: 1, timeMs: 1 });
-    expect(passStandings(old)).toEqual([]);
-    expect(passStandings(id)).toHaveLength(1);
-  });
-  it('never sends a pass-and-play round to the server', () => {
-    const round = passChallenge({ hostName: 'Ana', mode: 'medium', timeLimit: 15, flagIds: ['fr'], hostResults: [{ correct: true, timeMs: 1 }], serverCode: 'ABCDEF' }, 'pass-9');
-    expect(round.serverCode).toBeUndefined();
-    expect(round.passPlay).toBe('pass-9');
-  });
-});
-
-describe('pass and play names', () => {
-  it('gives each next player a made-up name with an animal nobody in the game has', () => {
-    const id = startPassPlay({ name: 'otter-4', correct: 5, timeMs: 1000 });
-    const animals = new Set(['otter']);
-    for (let i = 0; i < 10; i++) {
-      const name = nextPassName(id);
-      expect(isBoardName(name)).toBe(true);
-      expect(animals.has(boardAnimal(name))).toBe(false);
-      animals.add(boardAnimal(name));
-      addPassPlayer(id, { name, correct: 1, timeMs: 1 });
-    }
   });
 });

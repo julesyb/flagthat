@@ -27,10 +27,9 @@ import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
 import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
-import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, challengeGameConfig, getScreenForMode, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
+import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { getCachedChallengeBoards, formatSavedAt } from '../utils/boardCache';
 import { upgradedCodeFor } from '../utils/offlineSync';
-import { startPassPlay, addPassPlayer, passStandings, passChallenge, nextPassName, PassPlayer } from '../utils/passPlay';
 import { DailyLeaderboardEntry, getDailyLeaderboardForDate, addDailyLeaderboardEntry } from '../utils/storage';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
 import DailyBoard from '../components/DailyBoard';
@@ -147,9 +146,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const unreachedIds = config.mode === 'impostor' ? (notReached ?? []).filter((_, i) => i % 3 === 0) : (notReached ?? []);
   const unreached = unreachedIds.map((id) => getFlagById(id)).filter((f): f is NonNullable<typeof f> => !!f);
   const isChallenge = !!challenge;
-  // Pass and play: a friend's turn on this phone. It never counts toward this phone's stats
-  const passId = challenge?.passPlay;
-  const isPass = !!passId;
   // A challenge link holds at most MAX_CHALLENGE_FLAGS flags, and only countries
   // (a set beyond them, territories or US states, isn't in older builds)
   const canChallenge = CHALLENGE_MODES.includes(config.mode) && results.length <= MAX_CHALLENGE_FLAGS && !isFlagSet(config.category);
@@ -299,32 +295,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Sent with no connection: the link holds the whole round, and Results says so
   const [sentOffline, setSentOffline] = useState(false);
 
-  // Pass and play: the same round again on this phone, the next player given a made-up name
-  const [passBoard, setPassBoard] = useState<(PassPlayer & { rank: number; turn: number })[]>([]);
-  const passCounted = useRef(false);
-  useEffect(() => {
-    if (!passId || reviewOnly || !playerName || passCounted.current) return;
-    passCounted.current = true;
-    addPassPlayer(passId, { name: playerName, correct, timeMs: roundMs });
-    setPassBoard(passStandings(passId));
-  }, [passId]);
-  const openPass = async () => {
-    hapticTap();
-    // The first pass deals this round; every later one deals the same round again
-    let round = isPass && challenge ? challenge : null;
-    if (!round) {
-      const first = challengeName || await getChallengeName();
-      const data = buildChallengeData(first);
-      if (!encodeChallenge(data)) return;
-      round = passChallenge(data, startPassPlay({ name: first, correct, timeMs: roundMs }));
-    }
-    const next = nextPassName(round.passPlay!);
-    (navigation.replace as (screen: string, params: object) => void)(
-      getScreenForMode(round.mode),
-      { config: challengeGameConfig(round), challenge: round, playerName: next },
-    );
-  };
-
   // Challenge opens the share sheet; Copy link puts the same link on the clipboard
   const doShareChallenge = async (name: string, how: 'share' | 'copy' = 'share') => {
     const challengeData = buildChallengeData(name);
@@ -465,8 +435,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   useEffect(() => {
     // ── Data processing ──
     async function processResults() {
-      // A friend's pass-and-play turn is theirs: nothing saved to this phone's stats or review
-      if (!reviewOnly && !isPass) {
+      if (!reviewOnly) {
         await saveLatestResultsReview({
           results, config, ...(roundSize !== undefined && { questionTotal: roundSize }),
           ...(challenge && { challenge, ...(playerName && { playerName }) }),
@@ -476,7 +445,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       const { preSeen, wasNewBestStreak } =
         await snapshotPreGameState(streak);
 
-      if (!reviewOnly && !isPass) {
+      if (!reviewOnly) {
         await persistGameData(
           results, config, correct, streak,
           isDaily, isChallenge, challenge, playerName, notReached?.length ?? 0,
@@ -751,31 +720,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
         )}
 
         {/* ── SEND RESULTS BACK (for received challenges — shown first) ── */}
-        {/* ── PASS AND PLAY: everyone on this phone so far, then the next player ── */}
-        {isPass && challenge && !reviewOnly && (
-          <Animated.View style={{ opacity: scoreFade }}>
-            {passBoard.length > 2 && (
-              <View style={styles.challengeBoard}>
-                <DailyLeaderboard
-                  title={t('challenge.everyone')}
-                  total={challengeLength(challenge)}
-                  entries={passBoard.map((p) => ({ name: p.name, score: p.correct, totalTimeMs: p.timeMs, isMe: p.turn === passBoard.length - 1, rank: p.rank }))}
-                />
-              </View>
-            )}
-            <View style={styles.buttonRow}>
-              <PressableScale style={[styles.primaryButton, styles.buttonHalf]} onPress={openPass} accessibilityRole="button" accessibilityLabel={t('passPlay.next')}>
-                <Text style={styles.primaryButtonText}>{t('passPlay.next')}</Text>
-              </PressableScale>
-              <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={() => navigation.navigate('Home', undefined, { pop: true })} accessibilityRole="button" accessibilityLabel={t('passPlay.done')}>
-                <Text style={styles.secondaryButtonText}>{t('passPlay.done')}</Text>
-              </PressableScale>
-            </View>
-          </Animated.View>
-        )}
-
         {/* ── SEND RESULTS BACK (for received challenges — shown first) ── */}
-        {isChallenge && !isPass && challenge && playerName && !reviewOnly && (
+        {isChallenge && challenge && playerName && !reviewOnly && (
           <Animated.View style={{ opacity: scoreFade }}>
             {serverCode ? (
               // Saved on the server: the sender already sees this play, so show everyone's
@@ -932,14 +878,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
             </View>
           )}
           {sendsChallenge && sentOffline && <Text style={styles.note}>{t('challenge.sentOffline')}</Text>}
-          {sendsChallenge && (
-            // Same round, same phone: hand it to the next player
-            <View style={styles.buttonRow}>
-              <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={openPass} accessibilityRole="button" accessibilityLabel={t('passPlay.start')}>
-                <Text style={styles.secondaryButtonText}>{t('passPlay.start')}</Text>
-              </PressableScale>
-            </View>
-          )}
           {config.hostChallenge && (
             <View style={styles.buttonRow}>
               <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={playAgain} accessibilityRole="button" accessibilityLabel={t('results.playAgain')}>

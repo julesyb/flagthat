@@ -648,11 +648,6 @@ const zh: DeepPartial<TranslationStrings> = {
     yak: '牦牛',
     zebra: '斑马',
   },
-  passPlay: {
-    start: '轮流玩',
-    next: '下一位',
-    done: '完成',
-  },
 };
 
 export default zh;

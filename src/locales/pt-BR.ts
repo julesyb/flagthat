@@ -649,11 +649,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     yak: 'Iaque',
     zebra: 'Zebra',
   },
-  passPlay: {
-    start: 'Passar o celular',
-    next: 'Próximo jogador',
-    done: 'Pronto',
-  },
 };
 
 export default ptBR;
