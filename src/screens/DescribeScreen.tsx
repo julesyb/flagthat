@@ -19,7 +19,7 @@ import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, 
 import { useTheme } from '../contexts/ThemeContext';
 import { useLayout } from '../utils/useLayout';
 import { t } from '../utils/i18n';
-import { COUNT_IN_SECONDS, DESCRIBE_TIMES } from '../utils/config';
+import { COUNT_IN_SECONDS, DESCRIBE_TIMES, DESCRIBE_TEAMS, DESCRIBE_ROUNDS } from '../utils/config';
 import { shuffleArray } from '../utils/gameEngine';
 import { confirmAction } from '../utils/confirm';
 import { hapticCorrect, hapticTap, hapticWrong, playCelebrationSound, playCorrectSound, playWrongSound } from '../utils/feedback';
@@ -53,6 +53,13 @@ function dealDeck(category: CategoryId): FlagItem[] {
   return [...shuffleArray(fresh), ...shuffleArray(pool.filter((f) => seenFlags.has(f.id)))];
 }
 
+/** A whole number from the route, kept inside what the rules offer. */
+function inRange(value: number | undefined, options: readonly number[], fallback: number): number {
+  const n = Math.floor(Number(value));
+  const max = options[options.length - 1];
+  return Number.isFinite(n) && n >= options[0] && n <= max ? n : fallback;
+}
+
 /** Keep the screen on: a tilted round has no touches, so the phone would dim and lock. */
 function useScreenOn(on: boolean) {
   useEffect(() => {
@@ -67,7 +74,8 @@ function useScreenOn(on: boolean) {
  * screen out; the team sees a flag and describes the country without saying
  * its name; the holder guesses. Tip the phone down for got it, up to pass (or
  * tap, or 1 and 2 on a keyboard), as many as they can before the clock runs
- * out. Nothing is saved or sent: a pass says nothing about what the player
+ * out. With teams, each takes the phone in turn for a number of rounds and the
+ * scores add up; the most guessed wins. Nothing is saved or sent: a pass says nothing about what the player
  * knows, so the round stays out of stats, the atlas and weak flags, and the
  * end view here stands in for Results.
  */
@@ -80,10 +88,23 @@ export default function DescribeScreen({ navigation, route }: Props) {
   const timeLimit = asked && asked > 0 ? asked : DESCRIBE_TIMES[0];
   const showName = route.params?.showName !== false;
 
+  // One team is the game without teams: a single turn, no standings
+  const teamCount = inRange(route.params?.teams, DESCRIBE_TEAMS, 1);
+  const rounds = teamCount > 1 ? inRange(route.params?.rounds, DESCRIBE_ROUNDS, 1) : 1;
+  const hasTeams = teamCount > 1;
+
   const [phase, setPhase] = useState<Phase>('ready');
-  // Bumped by Play again: a new deck and a fresh clock
-  const [round, setRound] = useState(0);
-  const deck = useMemo(() => (round >= 0 ? dealDeck(category) : []), [category, round]);
+  // Bumped by Play again: a new deck
+  const [game, setGame] = useState(0);
+  // Turns played before this one, each a fresh clock: team 1, team 2, then round two
+  const [turn, setTurn] = useState(0);
+  const team = turn % teamCount;
+  const lastTurn = turn >= teamCount * rounds - 1;
+  // Scores from the turns already finished, and how far into the deck they went
+  const [banked, setBanked] = useState<number[]>(() => Array<number>(teamCount).fill(0));
+  const [offset, setOffset] = useState(0);
+  // One deck for the whole game, so no team gets a flag another has had
+  const deck = useMemo(() => (game >= 0 ? dealDeck(category) : []), [category, game]);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
   const [flash, setFlash] = useState<Outcome | null>(null);
   const [countIn, setCountIn] = useState(COUNT_IN_SECONDS);
@@ -91,7 +112,8 @@ export default function DescribeScreen({ navigation, route }: Props) {
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const playing = phase === 'play';
-  const current = deck[outcomes.length];
+  const current = deck.length > 0 ? deck[(offset + outcomes.length) % deck.length] : undefined;
+  const got = outcomes.filter((o) => o === 'got').length;
   useScreenOn(phase === 'count' || playing);
 
   // 3, 2, 1 (held while "End this round?" is up), time to get the phone to a forehead
@@ -122,14 +144,14 @@ export default function DescribeScreen({ navigation, route }: Props) {
     setOutcomes((list) => [...list, outcome]);
     flashTimer.current = setTimeout(() => {
       flashTimer.current = null;
-      // Every flag in the region described: the round is over early
+      // Every flag in the region described in one turn: it is over early
       if (answered >= deck.length) end();
       else setFlash(null);
     }, FLASH_MS);
   }, [playing, flash, asking, current, outcomes.length, deck.length, end]);
 
   // The clock runs only while a flag is up
-  const timeLeft = useCountdown(timeLimit, playing && !asking, round);
+  const timeLeft = useCountdown(timeLimit, playing && !asking, game * 1000 + turn);
   useEffect(() => {
     if (!playing || timeLeft > 0) return;
     hapticWrong();
@@ -163,14 +185,14 @@ export default function DescribeScreen({ navigation, route }: Props) {
     setAsking(true);
     const ok = await confirmAction({
       title: t('game.endTitle'),
-      message: t('describe.endBody', { count: outcomes.filter((o) => o === 'got').length }),
+      message: t('describe.endBody', { count: got }),
       confirmLabel: t('game.endRound'),
       cancelLabel: t('list.keepPlaying'),
     });
     askingRef.current = false;
     setAsking(false);
     if (ok) end();
-  }, [outcomes, end]);
+  }, [got, end]);
   usePreventRemove(inRound, () => { askToEnd(); });
 
   const leave = useCallback(() => {
@@ -186,12 +208,25 @@ export default function DescribeScreen({ navigation, route }: Props) {
     setCountIn(COUNT_IN_SECONDS);
     setPhase('count');
   };
-  const playAgain = () => {
+  // The phone goes to the next team: this turn's score is banked and its flags are spent
+  const nextTurn = () => {
+    setBanked((scores) => scores.map((score, i) => (i === team ? score + got : score)));
+    // The flag left up when the clock ran out was seen by the room, so it is spent too
+    setOffset((n) => n + outcomes.length + 1);
     setOutcomes([]);
-    setFlash(null);
-    setRound((n) => n + 1);
+    setTurn((n) => n + 1);
     start();
   };
+  const playAgain = () => {
+    setBanked(Array<number>(teamCount).fill(0));
+    setOffset(0);
+    setOutcomes([]);
+    setTurn(0);
+    setGame((n) => n + 1);
+    start();
+  };
+  const teamName = (index: number) => t('describe.team', { n: index + 1 });
+  const roundLine = t('describe.roundOf', { round: Math.floor(turn / teamCount) + 1, total: rounds });
 
   // A phone only turns to portrait, and a forehead wants it on its side: the
   // round is drawn turned a quarter, sized from the space it has
@@ -216,7 +251,13 @@ export default function DescribeScreen({ navigation, route }: Props) {
         <ScreenContainer flex game>
           <GameTopBar onExit={exit} />
           <View style={styles.ready}>
-            <Text style={styles.readyTitle} accessibilityRole="header">{t('describe.ready')}</Text>
+            {hasTeams && (
+              <View style={styles.turnHead}>
+                {rounds > 1 && <Text style={styles.help}>{roundLine}</Text>}
+                <Text style={styles.readyTitle} accessibilityRole="header">{teamName(team)}</Text>
+              </View>
+            )}
+            <Text style={hasTeams ? styles.readyLine : styles.readyTitle} accessibilityRole={hasTeams ? undefined : 'header'}>{t('describe.ready')}</Text>
             {TILT_SUPPORTED && <Text style={styles.help}>{t('describe.howTilt')}</Text>}
             <PressableScale style={styles.primary} onPress={start} accessibilityRole="button" accessibilityLabel={t('live.start')}>
               <Text style={styles.primaryText}>{t('live.start')}</Text>
@@ -228,20 +269,42 @@ export default function DescribeScreen({ navigation, route }: Props) {
   }
 
   if (phase === 'done') {
-    const got = outcomes.filter((o) => o === 'got').length;
     // The flag that was up when the clock ran out
-    const unanswered = outcomes.length < deck.length ? deck[outcomes.length] : null;
+    const shown = Array.from({ length: Math.min(outcomes.length + 1, deck.length) }, (_, i) => deck[(offset + i) % deck.length]);
+    // Running scores, this turn counted in; once the game is over, best first
+    const totals = banked.map((score, i) => ({ index: i, score: i === team ? score + got : score }));
+    const over = lastTurn;
+    const best = Math.max(...totals.map((row) => row.score));
+    const winners = totals.filter((row) => row.score === best);
+    const standings = over ? [...totals].sort((x, y) => y.score - x.score) : totals;
+    const nextTeam = (team + 1) % teamCount;
     return (
       <SafeAreaView style={styles.container}>
         <ScrollView contentContainerStyle={styles.doneContent} showsVerticalScrollIndicator={false}>
           <ScreenContainer>
             <BackBar close onPress={leave} />
-            <View style={styles.scoreCard} accessible accessibilityLabel={`${t('describe.guessed')}: ${got}`}>
-              <Text style={styles.scoreLabel}>{t('describe.guessed')}</Text>
+            {hasTeams && over && (
+              <Text style={styles.verdict} accessibilityRole="header">
+                {winners.length === 1 ? t('describe.wins', { team: teamName(winners[0].index) }) : t('describe.tie')}
+              </Text>
+            )}
+            <View style={styles.scoreCard} accessible accessibilityLabel={`${hasTeams ? `${teamName(team)}, ` : ''}${t('describe.guessed')}: ${got}`}>
+              <Text style={styles.scoreLabel}>{hasTeams ? `${teamName(team)} · ${t('describe.guessed')}` : t('describe.guessed')}</Text>
               <Text style={styles.score}>{got}</Text>
             </View>
+            {hasTeams && (
+              <View style={styles.standings}>
+                <Text style={styles.sectionTitle}>{t('live.standings')}</Text>
+                {standings.map((row) => (
+                  <View key={row.index} style={styles.standing} accessible accessibilityLabel={`${teamName(row.index)}: ${row.score}`}>
+                    <Text style={styles.rowName}>{teamName(row.index)}</Text>
+                    <Text style={styles.standingScore}>{row.score}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
             <View style={styles.rows}>
-              {deck.slice(0, outcomes.length + (unanswered ? 1 : 0)).map((flag, i) => {
+              {shown.map((flag, i) => {
                 const outcome: Outcome | undefined = outcomes[i];
                 const mark = outcome === 'got' ? t('describe.gotIt') : outcome === 'pass' ? t('describe.passed') : t('describe.outOfTime');
                 return (
@@ -262,9 +325,15 @@ export default function DescribeScreen({ navigation, route }: Props) {
                 );
               })}
             </View>
-            <PressableScale style={styles.primary} onPress={playAgain} accessibilityRole="button" accessibilityLabel={t('live.again')}>
-              <Text style={styles.primaryText}>{t('live.again')}</Text>
-            </PressableScale>
+            {over ? (
+              <PressableScale style={styles.primary} onPress={playAgain} accessibilityRole="button" accessibilityLabel={t('live.again')}>
+                <Text style={styles.primaryText}>{t('live.again')}</Text>
+              </PressableScale>
+            ) : (
+              <PressableScale style={styles.primary} onPress={nextTurn} accessibilityRole="button" accessibilityLabel={t('describe.next', { team: teamName(nextTeam) })}>
+                <Text style={styles.primaryText}>{t('describe.next', { team: teamName(nextTeam) })}</Text>
+              </PressableScale>
+            )}
           </ScreenContainer>
         </ScrollView>
       </SafeAreaView>
@@ -278,14 +347,14 @@ export default function DescribeScreen({ navigation, route }: Props) {
           {phase === 'count' ? (
             <>
               <GameTopBar onExit={exit} />
-              <CountIn seconds={countIn} />
+              <CountIn seconds={countIn} note={hasTeams ? teamName(team) : undefined} />
             </>
           ) : (
             <>
               <GameTopBar
                 onExit={exit}
                 center={<Text style={styles.clock} accessibilityLiveRegion="none" accessibilityLabel={t('a11y.timeLimitSeconds', { label: t('setup.timeLimit'), seconds: timeLeft })}>{timeLeft}</Text>}
-                right={<Text style={styles.tally} accessibilityLabel={`${t('describe.guessed')}: ${outcomes.filter((o) => o === 'got').length}`}>{outcomes.filter((o) => o === 'got').length}</Text>}
+                right={<Text style={styles.tally} accessibilityLabel={`${t('describe.guessed')}: ${got}`}>{got}</Text>}
               />
               {current && (
                 <View style={styles.card}>
@@ -325,6 +394,8 @@ const createStyles = (colors: ThemeColors) => {
     flex: { flex: 1 },
     ready: { flex: 1, justifyContent: 'center', padding: spacing.lg, gap: spacing.lg },
     readyTitle: { ...typography.title, color: colors.text, textAlign: 'center' },
+    readyLine: { ...typography.heading, color: colors.text, textAlign: 'center' },
+    turnHead: { alignItems: 'center', gap: spacing.xs },
     help: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },
     primary: { ...btn.primary },
     primaryText: { ...btn.primaryText },
@@ -348,6 +419,11 @@ const createStyles = (colors: ThemeColors) => {
     scoreCard: { alignItems: 'center', padding: spacing.lg, borderWidth: 1, borderColor: colors.accentMark, borderRadius: borderRadius.md, backgroundColor: colors.surface, marginTop: spacing.sm },
     scoreLabel: { ...typography.caption, color: colors.textSecondary },
     score: { fontFamily: fontFamily.display, fontSize: fontSize.hero, color: colors.text, fontVariant: ['tabular-nums'] },
+    verdict: { ...typography.title, color: colors.text, marginTop: spacing.sm },
+    standings: { marginTop: spacing.lg, gap: spacing.sm },
+    sectionTitle: { ...typography.bodyBold, color: colors.text },
+    standing: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.line },
+    standingScore: { fontFamily: fontFamily.display, fontSize: fontSize.lg, fontVariant: ['tabular-nums'], color: colors.text },
     rows: { gap: spacing.sm, marginVertical: spacing.lg },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.sm, borderWidth: 1, borderColor: colors.lineControl, borderRadius: borderRadius.md, backgroundColor: colors.surface },
     rowName: { ...typography.body, color: colors.text, flex: 1 },

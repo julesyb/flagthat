@@ -44,6 +44,8 @@ import {
   FLAGPUZZLE_TIMES,
   TIMEATTACK_TIMES,
   DESCRIBE_TIMES,
+  DESCRIBE_TEAMS,
+  DESCRIBE_ROUNDS,
   DEFAULT_GUESS_LIMIT,
   MAX_LIVES,
   UNLIMITED_QUESTIONS,
@@ -178,6 +180,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [autocomplete, setAutocomplete] = useState(true);
   // Describe it: the country's name under the flag, for a team that doesn't know the flag
   const [showName, setShowName] = useState(true);
+  // Describe it: teams pass the phone and take turns; one team is a single round with no score to keep
+  const [teams, setTeams] = useState(2);
+  const [teamRounds, setTeamRounds] = useState(3);
   // Rules start folded: the defaults are good, Start is right there
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -242,7 +247,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       return;
     }
     if (isDescribe) {
-      navigation.navigate('Describe', { category: selectedCategory, timeLimit, showName });
+      navigation.navigate('Describe', { category: selectedCategory, timeLimit, showName, teams, rounds: teamRounds });
       return;
     }
     if (isList) {
@@ -482,6 +487,16 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           if (!isLive && isQuiz && !isTimeAttack && difficulty === 'hard') rows.push({ key: 'hints', label: t('home.hints'), node: (<SegTrack>
             <SegBtn variant="compact" label={t('common.off')} active={!autocomplete} onPress={() => setAutocomplete(false)} accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`} />
             <SegBtn variant="compact" label={t('common.on')} active={autocomplete} onPress={() => setAutocomplete(true)} accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`} />
+          </SegTrack>) });
+          if (isDescribe) rows.push({ key: 'teams', label: t('setup.teams'), value: teams > 1 ? t('describe.nTeams', { n: teams }) : undefined, node: (<SegTrack>
+            {DESCRIBE_TEAMS.map((n) => (
+              <SegBtn variant="compact" key={n} label={String(n)} active={teams === n} onPress={() => setTeams(n)} accessibilityLabel={`${t('setup.teams')}: ${n}`} />
+            ))}
+          </SegTrack>) });
+          if (isDescribe && teams > 1) rows.push({ key: 'rounds', label: t('setup.rounds'), value: teamRounds > 1 ? t('describe.nRounds', { n: teamRounds }) : undefined, node: (<SegTrack>
+            {DESCRIBE_ROUNDS.map((n) => (
+              <SegBtn variant="compact" key={n} label={String(n)} active={teamRounds === n} onPress={() => setTeamRounds(n)} accessibilityLabel={`${t('setup.rounds')}: ${n}`} />
+            ))}
           </SegTrack>) });
           if (isDescribe) rows.push({ key: 'showName', label: t('setup.showName'), node: (<SegTrack>
             <SegBtn variant="compact" label={t('common.off')} active={!showName} onPress={() => setShowName(false)} accessibilityLabel={`${t('setup.showName')}: ${t('common.off')}`} />

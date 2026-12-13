@@ -101,6 +101,8 @@ const fr: DeepPartial<TranslationStrings> = {
     describe: 'Fais deviner',
     describeDesc: 'Décrivez le pays sans dire son nom',
     showName: 'Nom du pays',
+    teams: 'Équipes',
+    rounds: 'Manches',
     byQuestions: 'Questions',
     byTime: 'Chrono',
     capitalQuiz: 'Quiz capitales',
@@ -400,6 +402,13 @@ const fr: DeepPartial<TranslationStrings> = {
 
 
   describe: {
+    team: 'Équipe {n}',
+    nTeams: '{n} équipes',
+    nRounds: '{n} manches',
+    roundOf: 'Manche {round} sur {total}',
+    next: 'Ensuite : {team}',
+    wins: '{team} gagne',
+    tie: 'Égalité',
     ready: 'Tenez l\'écran face à votre équipe',
     howTilt: 'Penchez vers le bas si vous trouvez, vers le haut pour passer',
     gotIt: 'Trouvé',

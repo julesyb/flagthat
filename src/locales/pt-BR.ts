@@ -101,6 +101,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
     describe: 'Descreva',
     describeDesc: 'Descreva o país sem dizer o nome',
     showName: 'Nome do país',
+    teams: 'Equipes',
+    rounds: 'Rodadas',
     byQuestions: 'Perguntas',
     byTime: 'Cronometrado',
     capitalQuiz: 'Quiz de capitais',
@@ -400,6 +402,13 @@ const ptBR: DeepPartial<TranslationStrings> = {
 
 
   describe: {
+    team: 'Equipe {n}',
+    nTeams: '{n} equipes',
+    nRounds: '{n} rodadas',
+    roundOf: 'Rodada {round} de {total}',
+    next: 'A seguir: {team}',
+    wins: '{team} venceu',
+    tie: 'Empate',
     ready: 'Segure a tela virada para sua equipe',
     howTilt: 'Incline para baixo se acertar, para cima para passar',
     gotIt: 'Acertou',

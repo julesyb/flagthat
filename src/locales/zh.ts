@@ -101,6 +101,8 @@ const zh: DeepPartial<TranslationStrings> = {
     describe: '你说我猜',
     describeDesc: '描述国家，不能说出名字',
     showName: '国家名称',
+    teams: '队伍',
+    rounds: '轮数',
     byQuestions: '按题数',
     byTime: '限时',
     capitalQuiz: '\u9996\u90fd\u7b54\u9898',
@@ -399,6 +401,13 @@ const zh: DeepPartial<TranslationStrings> = {
 
 
   describe: {
+    team: '第 {n} 队',
+    nTeams: '{n} 支队伍',
+    nRounds: '{n} 轮',
+    roundOf: '第 {round} 轮，共 {total} 轮',
+    next: '下一队：{team}',
+    wins: '{team}获胜',
+    tie: '平局',
     ready: '把屏幕朝向队友',
     howTilt: '猜对向下倾斜，跳过向上倾斜',
     gotIt: '猜对了',

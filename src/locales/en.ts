@@ -104,6 +104,8 @@ const en = {
     describe: 'Describe it',
     describeDesc: 'Describe the country, never name it',
     showName: 'Country name',
+    teams: 'Teams',
+    rounds: 'Rounds',
     byQuestions: 'Questions',
     byTime: 'Timed',
     capitalQuiz: 'Capital Quiz',
@@ -506,6 +508,13 @@ const en = {
 
   // ─── Game Modes (for labels) ────────────────────────────
   describe: {
+    team: 'Team {n}',
+    nTeams: '{n} teams',
+    nRounds: '{n} rounds',
+    roundOf: 'Round {round} of {total}',
+    next: 'Next: {team}',
+    wins: '{team} wins',
+    tie: 'A tie',
     ready: 'Hold the screen facing your team',
     howTilt: 'Tilt down when you get it, up to pass',
     gotIt: 'Got it',
