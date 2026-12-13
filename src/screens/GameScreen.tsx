@@ -16,6 +16,7 @@ import { hapticCorrect, hapticWrong, hapticTap, playCorrectSound, playWrongSound
 import { t } from '../utils/i18n';
 import { translateName, flagName } from '../data/countryNames';
 import FlagImage from '../components/FlagImage';
+import HangingFlag from '../components/HangingFlag';
 import MapImage from '../components/MapImage';
 import { useGameAnimations } from '../hooks/useGameAnimations';
 import { useCountdown } from '../hooks/useCountdown';
@@ -37,6 +38,9 @@ import { focusFirstWithin, setWebInert } from '../utils/webInput';
 const QUESTION_ID = 'game-question';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Game'>;
+
+/** Width of the hanging frame while the keyboard is up. */
+const HANGING_SMALL = 150;
 
 export default function GameScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
@@ -411,19 +415,19 @@ export default function GameScreen({ route, navigation }: Props) {
           { opacity: fadeAnim },
         ]}
       >
-        <View style={[styles.flagContainer, typing && keyboardUp && styles.flagContainerSmall]}>
-          {isMapMode ? (
+        {isMapMode ? (
+          <View style={[styles.flagContainer, typing && keyboardUp && styles.flagContainerSmall]}>
             <MapImage countryCode={currentQuestion.flag.id} size="hero" />
-          ) : (
-            <FlagImage
-              countryCode={currentQuestion.flag.id}
-              size="hero"
-              transition={0}
-              hideLabel
-              framed
-            />
-          )}
-        </View>
+          </View>
+        ) : (
+          // The amber runs off both sides and up to the top bar; while typing, the frame shrinks to clear the keyboard
+          <HangingFlag
+            countryCode={currentQuestion.flag.id}
+            transition={0}
+            maxWidth={typing && keyboardUp ? HANGING_SMALL : undefined}
+            style={styles.flagBleed}
+          />
+        )}
 
         {typing && (
           <Text style={styles.questionText}>
@@ -661,6 +665,11 @@ const createStyles = (colors: ThemeColors) => {
   },
   // While typing, the flag shrinks so the box and suggestions stay above the keyboard
   flagContainerSmall: { width: '55%' },
+  flagBleed: {
+    marginHorizontal: -spacing.lg,
+    marginTop: -spacing.xl,
+    marginBottom: spacing.md,
+  },
   kbArea: { flex: 1 },
   questionText: {
     ...typography.caption,

@@ -57,7 +57,6 @@ const de: DeepPartial<TranslationStrings> = {
 
   home: {
     quickPlay: 'Schnelles Spiel',
-    nameThisFlag: 'Benenne diese Flagge',
     pickGame: 'Spiel wählen',
     dayStreak: 'Tage in Folge',
     moreFacts: 'Mehr Fakten testen',

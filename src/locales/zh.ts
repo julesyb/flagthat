@@ -57,7 +57,6 @@ const zh: DeepPartial<TranslationStrings> = {
 
   home: {
     quickPlay: '快速开始',
-    nameThisFlag: '说出这面旗帜',
     pickGame: '选择游戏',
     dayStreak: '天连续打卡',
     moreFacts: '再来几道题',
