@@ -68,6 +68,8 @@ export default function LiveScreen({ navigation, route }: Props) {
     getPlayerId().then((id) => setPlayerId(`${id}.${Math.random().toString(36).slice(2, 8)}`)).catch(() => {});
     getBoardName().then(setName).catch(() => setName(makeBoardName()));
   }, []);
+  // Shown in the top corner of every live screen, so I always know which one is me
+  const myLabel = name ? boardNameLabel(name) : undefined;
   const me: LivePlayer | null = playerId ? { id: playerId, name, host: isHost } : null;
 
   const { status, players: everyone, round, answers, noHost, startRound, answer, endQuestionEarly, removePlayer, locked, setRoomLocked } = useLiveRoom(pin, me);
@@ -221,7 +223,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   // ── Removed by the host ──
   if (removedMe || lockedOut) {
     return (
-      <Shell styles={styles} onLeave={leave} centered>
+      <Shell styles={styles} onLeave={leave} me={myLabel} centered>
         <Text style={styles.title} accessibilityLiveRegion="polite">{t(lockedOut ? 'live.lockedOut' : 'live.removed')}</Text>
         <PressableScale style={styles.secondary} onPress={leave} accessibilityRole="button" accessibilityLabel={t('game.leave')}>
           <Text style={styles.secondaryText}>{t('game.leave')}</Text>
@@ -235,6 +237,7 @@ export default function LiveScreen({ navigation, route }: Props) {
       {everyone.map((p) => (
         <View key={p.id} style={[styles.player, p.id === playerId && styles.playerMe]}>
           <Text style={[styles.playerName, !p.name && styles.playerJoining]} numberOfLines={1}>{p.name ? boardNameLabel(p.name) : t('live.joining')}</Text>
+          {p.id === playerId && <Text style={styles.youTag}>{t('live.you')}</Text>}
           {canRemove(p) && (
             <PressableScale onPress={() => askRemove(p)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: p.name ? boardNameLabel(p.name) : t('live.joining') })}>
               <CrossIcon size={14} color={colors.textSecondary} />
@@ -270,7 +273,7 @@ export default function LiveScreen({ navigation, route }: Props) {
       </View>
     ) : undefined;
     return (
-      <Shell styles={styles} onLeave={leave} footer={hostFooter} centered={!final}>
+      <Shell styles={styles} onLeave={leave} me={myLabel} footer={hostFooter} centered={!final}>
         {final ? (
           <>
             <Text style={styles.title}>{t('live.standings')}</Text>
@@ -296,7 +299,6 @@ export default function LiveScreen({ navigation, route }: Props) {
               <Text style={styles.count}>{everyone.length}</Text>
             </View>
             {roster}
-            {name && <Text style={styles.note}>{t('live.playingAs', { name: boardNameLabel(name) })}</Text>}
             {!isHost && <Text style={styles.note}>{t('live.waiting')}</Text>}
           </View>
         )}
@@ -308,7 +310,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   // ── 3, 2, 1 ──
   if (phase.kind === 'countdown') {
     return (
-      <Shell styles={styles} onLeave={leave} centered>
+      <Shell styles={styles} onLeave={leave} me={myLabel} centered>
         {/* Which flag is coming, then 3, 2, 1 */}
         <CountIn seconds={Math.ceil(phase.msLeft / 1000)} note={isRace ? undefined : t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })} />
       </Shell>
@@ -318,7 +320,7 @@ export default function LiveScreen({ navigation, route }: Props) {
   // ── A race with every flag already answered: wait for the clock ──
   if (phase.kind === 'race' && !round.questions[shownIndex]) {
     return (
-      <Shell styles={styles} onLeave={leave} centered>
+      <Shell styles={styles} onLeave={leave} me={myLabel} centered>
         <Text style={styles.waitTitle}>{t('live.youAnswered')}</Text>
       </Shell>
     );
@@ -350,7 +352,7 @@ export default function LiveScreen({ navigation, route }: Props) {
     fact ? fact.options[i] ?? '' : q.kind === 'capital' ? placeName(opt) : translateName(opt);
 
   return (
-    <Shell styles={styles} onLeave={leave}>
+    <Shell styles={styles} onLeave={leave} me={myLabel}>
       {/* Where the round is, then the shared clock: a bar that runs down and the seconds left */}
       <View style={styles.timerBlock}>
         {isRace
@@ -432,7 +434,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           {mine !== undefined && isCorrect(q, mine) && (
             <Text style={styles.gain}>+{pointsFor(true, answers.find((a) => a.playerId === playerId && a.index === index)?.ms ?? round.questionMs, round.questionMs)}</Text>
           )}
-          {checkIn && <StandingsList rows={rows.slice(0, REVEAL_ROWS)} meId={playerId} styles={styles} />}
+          {checkIn && <StandingsList rows={topWithMe(rows, playerId)} meId={playerId} styles={styles} />}
         </>
       ) : (
         <View style={styles.waitBlock}>
@@ -444,8 +446,17 @@ export default function LiveScreen({ navigation, route }: Props) {
   );
 }
 
-function Shell({ children, styles, onLeave, centered, footer }: {
+/** The top rows, plus mine under them when I'm further down. */
+function topWithMe(rows: ReturnType<typeof standings>, meId: string | null): ReturnType<typeof standings> {
+  const top = rows.slice(0, REVEAL_ROWS);
+  const mine = rows.find((r) => r.player.id === meId);
+  return mine && !top.includes(mine) ? [...top, mine] : top;
+}
+
+function Shell({ children, styles, onLeave, centered, footer, me }: {
   children: React.ReactNode; styles: ReturnType<typeof createStyles>; onLeave: () => void; centered?: boolean; footer?: React.ReactNode;
+  /** My name in the room, kept in the top corner the whole game */
+  me?: string;
 }) {
   const { colors } = useTheme();
   return (
@@ -454,6 +465,11 @@ function Shell({ children, styles, onLeave, centered, footer }: {
         <PressableScale onPress={onLeave} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('game.leave')}>
           <CrossIcon size={22} color={colors.textSecondary} />
         </PressableScale>
+        {me ? (
+          <View style={styles.mePill} accessibilityLabel={t('live.playingAs', { name: me })}>
+            <Text style={styles.mePillText} numberOfLines={1}>{me}</Text>
+          </View>
+        ) : null}
       </View>
       <ScrollView contentContainerStyle={[styles.content, centered && styles.centered]} keyboardShouldPersistTaps="handled">
         <ScreenContainer><View style={styles.stack}>{children}</View></ScreenContainer>
@@ -532,6 +548,7 @@ function StandingsList({ rows, meId, styles, onRemove, canRemove }: {
         <View key={r.player.id} style={[styles.standRow, r.player.id === meId && styles.standRowMe]}>
           <Text style={styles.standRank}>{r.rank}</Text>
           <Text style={styles.standName} numberOfLines={1}>{boardNameLabel(r.player.name)}</Text>
+          {r.player.id === meId && <Text style={styles.youTag}>{t('live.you')}</Text>}
           <Text style={styles.standPoints}>{r.points}</Text>
           {onRemove && canRemove?.(r.player) && (
             <PressableScale onPress={() => onRemove(r.player)} hitSlop={spacing.sm} accessibilityRole="button" accessibilityLabel={t('live.removePlayer', { name: boardNameLabel(r.player.name) })}>
@@ -548,7 +565,13 @@ const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, alignItems: 'flex-start' },
+    top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+    mePill: {
+      flexShrink: 1, paddingHorizontal: spacing.md, paddingVertical: spacing.xs,
+      backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentSoftEdge, borderRadius: borderRadius.full,
+    },
+    mePillText: { ...typography.captionBold, color: colors.onAccentSoft },
+    youTag: { ...typography.captionBold, color: colors.onAccentSoft },
     content: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.md },
     footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.lg, borderTopWidth: 1, borderTopColor: colors.line },
     pinBlock: { alignItems: 'center', gap: spacing.xs },
@@ -578,7 +601,8 @@ const createStyles = (colors: ThemeColors) => {
       paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.full,
     },
-    playerMe: { borderColor: colors.accentMark },
+    // Me: the soft amber fill and amber edge of a picked card, so I'm easy to find
+    playerMe: { ...btn.cardOn },
     playerName: { ...typography.bodyBold, color: colors.text, maxWidth: 160 },
     playerJoining: { ...typography.body, color: colors.textTertiary },
     // Each part of a live screen gets room of its own
@@ -616,7 +640,7 @@ const createStyles = (colors: ThemeColors) => {
       paddingHorizontal: spacing.md, minHeight: layout.touchTarget,
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.md,
     },
-    standRowMe: { borderColor: colors.accentMark },
+    standRowMe: { ...btn.cardOn },
     scoreCard: { ...btn.card, marginTop: spacing.md, paddingHorizontal: spacing.md },
     scoreHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
     chevronUp: { transform: [{ rotate: '180deg' }] },

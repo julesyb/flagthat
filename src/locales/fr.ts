@@ -67,6 +67,7 @@ const fr: DeepPartial<TranslationStrings> = {
     playNow: 'Jouer',
     atlas: 'Votre atlas des drapeaux',
     atlasEmpty: 'Répondez pour remplir votre atlas',
+    appStore: "Télécharger dans l'App Store",
     atlasKnown: '{known} sur {total} pays connus',
     difficulty: 'Difficult\u00e9',
     hints: 'Indices',
@@ -111,6 +112,7 @@ const fr: DeepPartial<TranslationStrings> = {
     filter: 'Catégorie',
     byRegion: 'R\u00e9gion',
     byTheme: 'Th\u00e8me',
+    moreFlags: 'Plus de drapeaux',
     timeLimit: 'Temps limite',
     timeSuffix: '{t}s',
     timePerQuestion: 'Temps par question',
@@ -230,6 +232,7 @@ const fr: DeepPartial<TranslationStrings> = {
     am: 'AM',
     pm: 'PM',
     support: 'Assistance',
+    writeReview: 'Rédiger un avis',
     missTips: 'Aide après une erreur',
     missTipsDesc: 'Comparer les drapeaux après une erreur',
     shortcuts: 'Raccourcis',
@@ -368,8 +371,7 @@ const fr: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Publié en tant que {name} dès le retour de la connexion',
-    boardOffline: 'Le classement du jour s\'affiche dès le retour de la connexion.',
-    boardTitle: 'Classement du jour',
+    boardOffline: 'Le classement s\'affiche dès le retour de la connexion.',
     boardPost: 'Publier mon score',
     boardAs: 'en tant que {name}',
     boardNewName: 'Nouveau nom',
@@ -501,6 +503,14 @@ const fr: DeepPartial<TranslationStrings> = {
     island_nations: '\u00celes',
     top_travel: 'Destinations populaires',
     short_names: 'Noms courts',
+    territories: 'Territoires',
+    us_states: 'États des États-Unis',
+    canada: 'Canada',
+    uk_nations: 'Royaume-Uni et dépendances de la Couronne',
+    australia: 'Australie',
+    germany: 'Allemagne',
+    switzerland: 'Suisse',
+    cities: 'Villes',
     byRegion: 'Par r\u00e9gion',
     byTheme: 'Par th\u00e8me',
   },
@@ -643,11 +653,6 @@ const fr: DeepPartial<TranslationStrings> = {
    
     yak: 'Yack',
     zebra: 'Zèbre',
-  },
-  passPlay: {
-    start: 'Jouer à tour de rôle',
-    next: 'Joueur suivant',
-    done: 'Terminé',
   },
 };
 

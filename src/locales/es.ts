@@ -67,6 +67,7 @@ const es: DeepPartial<TranslationStrings> = {
     playNow: 'Jugar',
     atlas: 'Tu atlas de banderas',
     atlasEmpty: 'Responde para completar tu atlas',
+    appStore: 'Descárgalo en el App Store',
     atlasKnown: '{known} de {total} países conocidos',
     difficulty: 'Dificultad',
     hints: 'Pistas',
@@ -111,6 +112,7 @@ const es: DeepPartial<TranslationStrings> = {
     filter: 'Categoría',
     byRegion: 'Regi\u00f3n',
     byTheme: 'Tema',
+    moreFlags: 'Más banderas',
     timeLimit: 'L\u00edmite de tiempo',
     timeSuffix: '{t}s',
     timePerQuestion: 'Tiempo por pregunta',
@@ -230,6 +232,7 @@ const es: DeepPartial<TranslationStrings> = {
     am: 'AM',
     pm: 'PM',
     support: 'Soporte',
+    writeReview: 'Escribir una reseña',
     missTips: 'Ayuda al fallar',
     missTipsDesc: 'Compara las banderas tras un error',
     shortcuts: 'Atajos',
@@ -368,8 +371,7 @@ const es: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Se publicará como {name} cuando vuelva la conexión',
-    boardOffline: 'La clasificación de hoy aparece cuando vuelva la conexión.',
-    boardTitle: 'Clasificación de hoy',
+    boardOffline: 'La clasificación aparece cuando vuelva la conexión.',
     boardPost: 'Publicar mi puntuación',
     boardAs: 'como {name}',
     boardNewName: 'Nuevo nombre',
@@ -501,6 +503,14 @@ const es: DeepPartial<TranslationStrings> = {
     island_nations: 'Islas',
     top_travel: 'Destinos populares',
     short_names: 'Nombres cortos',
+    territories: 'Territorios',
+    us_states: 'Estados de EE. UU.',
+    canada: 'Canadá',
+    uk_nations: 'Reino Unido y dependencias de la Corona',
+    australia: 'Australia',
+    germany: 'Alemania',
+    switzerland: 'Suiza',
+    cities: 'Ciudades',
     byRegion: 'Por regi\u00f3n',
     byTheme: 'Por tema',
   },
@@ -643,11 +653,6 @@ const es: DeepPartial<TranslationStrings> = {
    
     yak: 'Yak',
     zebra: 'Cebra',
-  },
-  passPlay: {
-    start: 'Pasar el móvil',
-    next: 'Siguiente jugador',
-    done: 'Listo',
   },
 };
 

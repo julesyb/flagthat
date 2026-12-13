@@ -57,7 +57,7 @@ export default function Dropdown<K extends string>({ label, value, options, onCh
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View style={styles.overlay}>
-          {/* The close target sits behind the menu, not around it: on web a button can't hold the option buttons. */}
+          {/* The backdrop closes the list. It sits beside the menu, not around it, so no button holds another */}
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel={t('common.closeDialog')} />
           <View style={styles.menu}>
             <Text style={styles.menuTitle}>{label}</Text>

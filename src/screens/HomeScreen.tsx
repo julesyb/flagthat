@@ -21,6 +21,7 @@ import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import FactOfDay from '../components/FactOfDay';
+import AppStoreBadge from '../components/AppStoreBadge';
 import StreakPill from '../components/StreakPill';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
@@ -264,6 +265,9 @@ export default function HomeScreen({ navigation }: Props) {
         <View style={styles.sectionWrap}>
           <FactOfDay key={factVisit} onMore={() => navigation.navigate('GeoFacts')} />
         </View>
+
+        {/* ── The iOS app, on the website only ── */}
+        <AppStoreBadge />
 
         <View style={{ height: spacing.md }} />
         </ScreenContainer>

@@ -54,8 +54,6 @@ export interface ChallengeData {
   displayMode?: DisplayMode;
   /** The six-letter code a server challenge is saved under. Never part of the encoded round. */
   serverCode?: string;
-  /** Pass and play: the game on this phone the round belongs to (passPlay.ts). Never part of the encoded round. */
-  passPlay?: string;
 }
 
 // GeoFacts topics by their place in a link (0 is all)

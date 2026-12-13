@@ -69,6 +69,7 @@ const en = {
     playNow: 'Play now',
     atlas: 'Your flag atlas',
     atlasEmpty: 'Answer flags to fill in your atlas',
+    appStore: 'Download on the App Store',
     atlasKnown: '{known} of {total} countries known',
     difficulty: 'Difficulty',
     hints: 'Hints',
@@ -114,6 +115,7 @@ const en = {
     filter: 'Category',
     byRegion: 'Region',
     byTheme: 'Theme',
+    moreFlags: 'More flags',
     timeLimit: 'Time limit',
     timeSuffix: '{t}s',
     timePerQuestion: 'Time per question',
@@ -232,6 +234,7 @@ const en = {
     am: 'AM',
     pm: 'PM',
     support: 'Support',
+    writeReview: 'Write a review',
     appearance: 'Appearance',
     theme: 'Theme',
     themeDesc: 'Switch between light and dark mode',
@@ -472,8 +475,7 @@ const en = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Posting as {name} once you\'re back online',
-    boardOffline: 'Today\'s board shows once you\'re back online.',
-    boardTitle: "Today's board",
+    boardOffline: 'The leaderboard shows once you\'re back online.',
     boardPost: 'Post my score',
     boardAs: 'as {name}',
     boardNewName: 'New name',
@@ -608,6 +610,14 @@ const en = {
     island_nations: 'Island nations',
     top_travel: 'Top destinations',
     short_names: 'Short names',
+    territories: 'Territories',
+    us_states: 'US states',
+    canada: 'Canada',
+    uk_nations: 'UK and Crown Dependencies',
+    australia: 'Australia',
+    germany: 'Germany',
+    switzerland: 'Switzerland',
+    cities: 'Cities',
     byRegion: 'By region',
     byTheme: 'By theme',
   },
@@ -664,11 +674,6 @@ const en = {
    
     yak: 'Yak',
     zebra: 'Zebra',
-  },
-  passPlay: {
-    start: 'Pass and play',
-    next: 'Next player',
-    done: 'Done',
   },
 };
 

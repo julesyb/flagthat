@@ -136,7 +136,7 @@ export default function DailyBoard({ day, correct, timeMs, onPostedName }: Props
         ) : null}
         {board ? (
           <DailyLeaderboard
-            title={t('daily.boardTitle')}
+            title={t('daily.leaderboard')}
             count={board.players}
             entries={board.rows.map((r) => ({
               rank: r.rank, name: r.name, score: r.correct, totalTimeMs: r.timeMs, isMe: r.isMe,
@@ -152,7 +152,7 @@ export default function DailyBoard({ day, correct, timeMs, onPostedName }: Props
   if (phase === 'queued') {
     return (
       <View style={styles.wrap}>
-        <Text style={styles.title} accessibilityRole="header">{t('daily.boardTitle')}</Text>
+        <Text style={styles.title} accessibilityRole="header">{t('daily.leaderboard')}</Text>
         <Text style={styles.as}>{t('daily.boardQueued', { name: boardNameLabel(name) })}</Text>
       </View>
     );
@@ -160,7 +160,7 @@ export default function DailyBoard({ day, correct, timeMs, onPostedName }: Props
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title} accessibilityRole="header">{t('daily.boardTitle')}</Text>
+      <Text style={styles.title} accessibilityRole="header">{t('daily.leaderboard')}</Text>
       <View style={styles.nameRow}>
         <Text style={styles.as} numberOfLines={1}>{t('daily.boardAs', { name: boardNameLabel(name) })}</Text>
         <PressableScale

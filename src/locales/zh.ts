@@ -67,6 +67,7 @@ const zh: DeepPartial<TranslationStrings> = {
     playNow: '\u5f00\u59cb\u6e38\u620f',
     atlas: '你的国旗地图集',
     atlasEmpty: '回答问题来填满你的地图集',
+    appStore: '在 App Store 下载',
     atlasKnown: '已认识 {known}/{total} 个国家',
     difficulty: '\u96be\u5ea6',
     hints: '\u63d0\u793a',
@@ -111,6 +112,7 @@ const zh: DeepPartial<TranslationStrings> = {
     filter: '类别',
     byRegion: '\u6309\u5730\u533a',
     byTheme: '\u6309\u4e3b\u9898',
+    moreFlags: '更多旗帜',
     timeLimit: '\u65f6\u95f4\u9650\u5236',
     timeSuffix: '{t}\u79d2',
     timePerQuestion: '每题时间',
@@ -230,6 +232,7 @@ const zh: DeepPartial<TranslationStrings> = {
     am: '上午',
     pm: '下午',
     support: '支持',
+    writeReview: '撰写评论',
     missTips: '答错提示',
     missTipsDesc: '答错后对比两面国旗',
     shortcuts: '快捷操作',
@@ -368,8 +371,7 @@ const zh: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: '联网后将以 {name} 发布',
-    boardOffline: '联网后即可查看今日排行。',
-    boardTitle: '今日排行',
+    boardOffline: '联网后即可查看排行榜。',
     boardPost: '提交我的成绩',
     boardAs: '昵称：{name}',
     boardNewName: '换个名字',
@@ -500,6 +502,14 @@ const zh: DeepPartial<TranslationStrings> = {
     island_nations: '\u5c9b\u56fd',
     top_travel: '\u70ed\u95e8\u76ee\u7684\u5730',
     short_names: '\u77ed\u540d\u56fd\u5bb6',
+    territories: '地区',
+    us_states: '美国各州',
+    canada: '加拿大',
+    uk_nations: '英国及皇家属地',
+    australia: '澳大利亚',
+    germany: '德国',
+    switzerland: '瑞士',
+    cities: '城市',
     byRegion: '\u6309\u5730\u533a',
     byTheme: '\u6309\u4e3b\u9898',
   },
@@ -642,11 +652,6 @@ const zh: DeepPartial<TranslationStrings> = {
    
     yak: '牦牛',
     zebra: '斑马',
-  },
-  passPlay: {
-    start: '轮流玩',
-    next: '下一位',
-    done: '完成',
   },
 };
 

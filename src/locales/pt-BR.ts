@@ -67,6 +67,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     playNow: 'Jogar',
     atlas: 'Seu atlas de bandeiras',
     atlasEmpty: 'Responda para preencher seu atlas',
+    appStore: 'Baixar na App Store',
     atlasKnown: '{known} de {total} países conhecidos',
     difficulty: 'Dificuldade',
     hints: 'Dicas',
@@ -111,6 +112,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     filter: 'Categoria',
     byRegion: 'Regi\u00e3o',
     byTheme: 'Tema',
+    moreFlags: 'Mais bandeiras',
     timeLimit: 'Limite de tempo',
     timeSuffix: '{t}s',
     timePerQuestion: 'Tempo por pergunta',
@@ -230,6 +232,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     am: 'AM',
     pm: 'PM',
     support: 'Suporte',
+    writeReview: 'Escrever uma avaliação',
     missTips: 'Dicas ao errar',
     missTipsDesc: 'Compare as bandeiras após um erro',
     shortcuts: 'Atalhos',
@@ -368,8 +371,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Será publicado como {name} quando a conexão voltar',
-    boardOffline: 'O ranking de hoje aparece quando a conexão voltar.',
-    boardTitle: 'Ranking de hoje',
+    boardOffline: 'A classificação aparece quando a conexão voltar.',
     boardPost: 'Publicar minha pontuação',
     boardAs: 'como {name}',
     boardNewName: 'Novo nome',
@@ -501,6 +503,14 @@ const ptBR: DeepPartial<TranslationStrings> = {
     island_nations: 'Na\u00e7\u00f5es insulares',
     top_travel: 'Destinos populares',
     short_names: 'Nomes curtos',
+    territories: 'Territórios',
+    us_states: 'Estados dos EUA',
+    canada: 'Canadá',
+    uk_nations: 'Reino Unido e Dependências da Coroa',
+    australia: 'Austrália',
+    germany: 'Alemanha',
+    switzerland: 'Suíça',
+    cities: 'Cidades',
     byRegion: 'Por regi\u00e3o',
     byTheme: 'Por tema',
   },
@@ -643,11 +653,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
    
     yak: 'Iaque',
     zebra: 'Zebra',
-  },
-  passPlay: {
-    start: 'Passar o celular',
-    next: 'Próximo jogador',
-    done: 'Pronto',
   },
 };
 

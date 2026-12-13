@@ -197,7 +197,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Impostor draws from every flag, so it has no region or theme filter
   const isImpostor = setupMode === 'impostor';
   const showDifficulty = isQuiz || isCapitalConnection;
-  const showMapToggle = isQuiz && !isTimeAttack;
+  // Sets beyond the 195 countries (territories, US states) have no map shapes
+  const showMapToggle = isQuiz && !isTimeAttack && filterType !== 'set';
+  // Those sets are flags only: solo Classic Quiz and Flag Puzzle (live phones
+  // and challenge links deal countries)
+  const offersSets = (isQuiz || isFlagPuzzle) && !(withFriends && live && LIVE_MODES.has(setupMode));
 
   // Set sensible defaults when mode changes
   useEffect(() => {
@@ -285,11 +289,12 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     { key: 'all' as CategoryId, label: t('common.all'), meta: t('browse.flagCountPlural', { count: poolCount('all') }) },
     ...CATEGORIES
       .filter((c) => !isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL)
+      .filter((c) => c.type !== 'set' || offersSets)
       .map((c) => ({
         key: c.id,
         label: t(`categories.${c.id}`),
         meta: t('browse.flagCountPlural', { count: poolCount(c.id) }),
-        group: c.type === 'region' ? t('setup.byRegion') : t('setup.byTheme'),
+        group: c.type === 'region' ? t('setup.byRegion') : c.type === 'theme' ? t('setup.byTheme') : t('setup.moreFlags'),
       })),
   ];
 
@@ -302,6 +307,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     label: topic === 'all' ? t('common.all') : t(GEO_TOPIC_LABELS[topic]),
     meta: String(getGeoQuizBankSize(geoDifficulty, topic)),
   }));
+  useEffect(() => {
+    // A set kept from Classic Quiz, in a game (or a live round) that only deals countries
+    if (filterType === 'set' && !offersSets) setSelectedCategory('all');
+  }, [filterType, offersSets]);
   useEffect(() => {
     // A region kept from another mode may have too few countries with neighbours
     if (isNeighbors && selectedCategory !== 'all' && getNeighborPool(selectedCategory).length < MIN_NEIGHBOR_POOL) {
