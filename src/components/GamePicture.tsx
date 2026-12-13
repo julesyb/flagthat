@@ -5,7 +5,7 @@ import { spacing, borderRadius, fontFamily, fontSize, ThemeColors } from '../uti
 import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
-import { generateImpostorFlag, mulberry32 } from '../utils/fakeFlags';
+import { generateFakeFlag, mulberry32 } from '../utils/fakeFlags';
 import FlagImage from './FlagImage';
 import FakeFlagSvg from './FakeFlagSvg';
 import CornerFrame from './CornerFrame';
@@ -21,8 +21,8 @@ const MARK_WIDTH = 2;
 const TILT = '-8deg';
 /** Which tiles of the puzzle flag are still covered (three across, two down). */
 const PUZZLE_COVERED = [true, false, true, true, true, false];
-/** Always the same fake, so the card doesn't change between visits. */
-const IMPOSTOR_FAKE = generateImpostorFlag(mulberry32(7));
+/** Always the same fake, a hard one: it has to look like it could be a real flag. */
+const IMPOSTOR_FAKE = generateFakeFlag(mulberry32(22), 'hard');
 
 const nameOf = (code: string) => {
   const flag = getFlagById(code);
@@ -138,7 +138,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   dot: { width: spacing.sm, height: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.accentMark },
   place: { fontFamily: fontFamily.body, fontSize: fontSize.xs, color: colors.textSecondary, flexShrink: 1 },
   lines: { width: WIDE_FLAG + spacing.md, gap: spacing.xs },
-  line: { height: spacing.lg, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.text },
+  line: { height: spacing.md + spacing.xs, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.text },
   lineEmpty: { borderBottomColor: colors.lineControl },
   lineText: { fontFamily: fontFamily.body, fontSize: fontSize.xs, color: colors.text },
 });
