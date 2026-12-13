@@ -604,7 +604,13 @@ const createStyles = (colors: ThemeColors) => {
     backgroundColor: colors.background,
   },
   board: { flex: 1 },
-  amber: { position: 'absolute', top: 0, backgroundColor: colors.accentBlock },
+  amber: {
+    position: 'absolute',
+    top: 0,
+    backgroundColor: colors.accentBlock,
+    borderBottomLeftRadius: borderRadius.xl,
+    borderBottomRightRadius: borderRadius.xl,
+  },
   // Text and marks on the amber
   ink: { color: colors.accentInk },
   timerBarInk: { backgroundColor: 'transparent' },
