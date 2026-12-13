@@ -67,7 +67,7 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
 ];
 
 /** Arm of the corner marks on a game card. */
-const CARD_ARM = 14;
+const CARD_ARM = 12;
 
 /** Classic Quiz is played to a number of questions, or against the clock. */
 const QUIZ_WAYS: { key: string; timed: boolean; labelKey: string; icon: (color: string, size: number) => React.ReactNode }[] = [
@@ -369,7 +369,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 const wide = gi === 0;
                 // Classic Quiz: by a number of questions, or as many as you can against the clock
                 if (wide) return (
-                  <CornerFrame key={m.key} arm={CARD_ARM} style={[styles.modeCard, styles.quizCard]}>
+                  <CornerFrame key={m.key} arm={CARD_ARM} weight={2} edged style={[styles.modeCard, styles.quizCard]}>
                     <Text style={[styles.modeLabel, styles.modeLabelWide]}>{t(m.labelKey)}</Text>
                     <View style={styles.quizWays}>
                       {QUIZ_WAYS.map((way) => (
@@ -399,7 +399,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                     accessibilityState={{ selected: isActive }}
                     accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
                   >
-                    <CornerFrame arm={CARD_ARM} style={[styles.modeCard, isActive && styles.modeCardActive]}>
+                    <CornerFrame arm={CARD_ARM} weight={2} edged style={[styles.modeCard, isActive && styles.modeCardActive]}>
                       <Text style={styles.modeLabel} numberOfLines={2}>{t(m.labelKey)}</Text>
                     </CornerFrame>
                   </PressableScale>
@@ -740,7 +740,7 @@ const createStyles = (colors: ThemeColors) => {
   modeCard: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.sm,
-    minHeight: spacing.xxl * 2,
+    minHeight: spacing.xxl + spacing.lg,
     padding: spacing.md,
   },
   modeCardActive: {
