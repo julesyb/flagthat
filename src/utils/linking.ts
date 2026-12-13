@@ -70,12 +70,14 @@ export const linking = {
       FlagImpostor: { path: 'FlagImpostor', ...gameScreenConfig },
       CapitalConnection: { path: 'CapitalConnection', ...gameScreenConfig },
       GeoFacts: { path: 'GeoFacts', ...geoFactsConfig },
+      Describe: { path: 'Describe', parse: { timeLimit: parseCount, teams: parseCount, rounds: parseCount, showName: (v: string) => v !== 'false' } },
       // Tabs and pages a reload should come back to, not Home
       GameSetup: {
         path: 'games',
         parse: { withFriends: (v: string) => v === 'true', initialMode: (v: string) => v || undefined },
       },
       Stats: { path: 'stats' },
+      Leaderboard: { path: 'leaderboard' },
       Settings: { path: 'settings' },
       Browse: { path: 'browse' },
       Atlas: { path: 'atlas', parse: { region: (r: string) => ((REGION_IDS as string[]).includes(r) ? r : undefined) } },

@@ -17,12 +17,14 @@ import ResultsScreen from './src/screens/ResultsScreen';
 import AtlasScreen from './src/screens/AtlasScreen';
 import CountryScreen from './src/screens/CountryScreen';
 import StatsScreen from './src/screens/StatsScreen';
+import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import BrowseScreen from './src/screens/BrowseScreen';
 import FlagPuzzleScreen from './src/screens/FlagPuzzleScreen';
 import NeighborsScreen from './src/screens/NeighborsScreen';
 import ListGameScreen from './src/screens/ListGameScreen';
 import WhereAmIScreen from './src/screens/WhereAmIScreen';
+import DescribeScreen from './src/screens/DescribeScreen';
 import FlagImpostorScreen from './src/screens/FlagImpostorScreen';
 import CapitalConnectionScreen from './src/screens/CapitalConnectionScreen';
 import GeoFactsScreen from './src/screens/GeoFactsScreen';
@@ -100,7 +102,7 @@ function useScreenOptions() {
 configureNotificationHandler();
 
 /** Game screens handle Esc themselves (it exits the round, like the X button). */
-const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'WhereAmI', 'GeoFacts', 'Live']);
+const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'WhereAmI', 'Describe', 'GeoFacts', 'Live']);
 
 /**
  * App-wide web keys: '?' opens the shortcuts sheet, Esc closes it or goes back.
@@ -260,6 +262,11 @@ function AppContent() {
           options={{ gestureEnabled: false }}
         />
         <Stack.Screen
+          name="Describe"
+          component={DescribeScreen}
+          options={{ gestureEnabled: false }}
+        />
+        <Stack.Screen
           name="GeoFacts"
           component={GeoFactsScreen}
           // The quiz is a game: no swipe back out of a round
@@ -290,6 +297,10 @@ function AppContent() {
         <Stack.Screen
           name="Stats"
           component={StatsScreen}
+        />
+        <Stack.Screen
+          name="Leaderboard"
+          component={LeaderboardScreen}
         />
         <Stack.Screen
           name="Settings"

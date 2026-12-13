@@ -73,8 +73,9 @@ Why:
 - Challenges save the round, the sender's made-up name and result under a
   six-letter code, and each friend's made-up name and result when they play it.
   Anyone with the link sees everyone's names and scores. Deleted after a year.
-- The Daily leaderboard saves a Daily Challenge score only when the player taps Post
-  my score, under a name the app makes up (an animal and a number). Deleted after 30 days.
+- The Daily leaderboard saves a Daily Challenge score when the player finishes the
+  round, under a name the app makes up (an animal and a number). Post Daily scores in
+  Settings turns that off; then a score is saved only on Post my score. Deleted after 30 days.
 - There are no accounts, so none of it is tied to who the player is, and
   Reset all data in Settings deletes all of it from the server.
 - This matches the privacy manifest in `app.json` and `public/privacy.html`.
@@ -233,7 +234,7 @@ Live play with friends needs two players. To try it on one device:
 Challenges: finish any solo round and tap Challenge or Copy link on Results. The link opens the same round for a friend, and both see each other's scores.
 
 4. External services:
-- Supabase (database and realtime) for three optional features: live games with friends, challenge links and the Daily Challenge board. Nothing is sent during solo play.
+- Supabase (database and realtime) for three optional features: live games with friends, challenge links and the Daily Challenge board. Solo play sends nothing, except a finished Daily Challenge score (which Settings can turn off).
 - flagcdn.com as a backup source for flag images. Flags are bundled in the app, so this is rarely used.
 There are no analytics, ads, AI services or payment processors. Notifications are local only.
 

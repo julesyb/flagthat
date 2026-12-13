@@ -111,6 +111,8 @@ export interface AppSettings {
   themeMode: ThemeMode;
   missTips: boolean; // show the side-by-side Learn card after a wrong answer
   reminderAsked: boolean; // we've offered the daily reminder once after a good round
+  postDaily: boolean; // a finished Daily Challenge goes on the leaderboard by itself
+  postDailyTold: boolean; // the player has seen, once, that their Daily scores are posted
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -123,6 +125,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   themeMode: 'system',
   missTips: true,
   reminderAsked: false,
+  postDaily: true,
+  postDailyTold: false,
 };
 
 export async function getSettings(): Promise<AppSettings> {

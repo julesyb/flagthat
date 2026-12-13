@@ -239,7 +239,6 @@ export default function BrowseScreen({ navigation }: Props) {
       <ScreenContainer flex>
         <PageHeader
           title={t('browse.title')}
-          subtitle={`${allFlags.length} ${t('browse.countriesLabel')}`}
           style={styles.pageHeader}
         />
 

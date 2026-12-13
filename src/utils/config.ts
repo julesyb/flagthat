@@ -33,6 +33,8 @@ export const MAX_CHALLENGE_NAME_LENGTH = 15;
 export const SERVER_NAME_MAX = 20;
 /** Give up on a server call after this long (challenges fall back to the long link) */
 export const SERVER_TIMEOUT_MS = 6000;
+/** How often the Leaderboard screen asks for the board again while it is in front. */
+export const LEADERBOARD_REFRESH_MS = 60000;
 export const MAX_HOSTNAME_LENGTH = 50;
 export const SHORT_CODE_LENGTH = 6;
 
@@ -41,6 +43,11 @@ export const SHORT_CODE_LENGTH = 6;
 export const ROUND_QUESTION_COUNT = 10;
 export const FLAGPUZZLE_TIMES = [15, 30, 60] as const;
 export const TIMEATTACK_TIMES = [30, 60, 90, 120] as const;
+/** Describe it: how long one player has the phone on their forehead. */
+export const DESCRIBE_TIMES = [60, 90, 120] as const;
+/** Describe it: how many teams share the phone (one is no teams), and how many turns each gets. */
+export const DESCRIBE_TEAMS = [1, 2, 3, 4] as const;
+export const DESCRIBE_ROUNDS = [1, 2, 3, 5] as const;
 export const DEFAULT_GUESS_LIMIT = 3;
 /** Most lives a player can type in the rules. */
 export const MAX_LIVES = 99;

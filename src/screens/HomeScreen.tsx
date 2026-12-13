@@ -9,13 +9,14 @@ import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors } from '../utils/theme';
 import { initAudio, hapticTap, setSoundsEnabled, setHapticsEnabled } from '../utils/feedback';
 import { getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo } from '../utils/storage';
-import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
+import { getDailyVariant, getTodayDateString } from '../utils/gameEngine';
+import { startDaily } from '../utils/dailyNav';
 import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
 import AtlasMap from '../components/AtlasMap';
 import BrandHero from '../components/BrandHero';
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, CategoryId } from '../types';
-import { LinkIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PlayIcon, CrosshairIcon } from '../components/Icons';
+import { LinkIcon, CalendarIcon, TrophyIcon, ChevronRightIcon, PlayIcon, CrosshairIcon } from '../components/Icons';
 import Wordmark from '../components/Wordmark';
 import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
@@ -128,24 +129,16 @@ export default function HomeScreen({ navigation }: Props) {
   const modes: ModeItem[] = [
     {
       key: 'daily',
-      title: t('home.daily'),
+      // Once today's round is played, the button is the way to its leaderboard
+      title: dailyDone ? t('daily.leaderboard') : t('home.daily'),
       tag: dailyDone ? t('home.comeBackTomorrow') : dailyTagText,
-      icon: (c, s) => <CalendarIcon size={s} color={c} />,
-      titleColor: dailyDone ? colors.textTertiary : undefined,
-      disabled: dailyDone,
-      done: dailyDone,
+      icon: (c, s) => (dailyDone ? <TrophyIcon size={s} color={c} /> : <CalendarIcon size={s} color={c} />),
       onPress: () => {
         hapticTap();
-        const config = getDailyConfig(today);
-        if (dailyVariant.gameType === 'flagpuzzle') {
-          navigation.navigate('FlagPuzzle', { config });
-        } else if (dailyVariant.gameType === 'capitalconnection') {
-          navigation.navigate('CapitalConnection', { config });
-        } else {
-          navigation.navigate('Game', { config });
-        }
+        if (dailyDone) navigation.navigate('Leaderboard');
+        else startDaily(navigation, today);
       },
-      a11yLabel: dailyDone ? t('home.comeBackTomorrow') : t('home.daily'),
+      a11yLabel: dailyDone ? t('daily.leaderboard') : t('home.daily'),
       a11yHint: dailyDone ? undefined : t('a11y.opensMode'),
     },
     {
@@ -203,22 +196,18 @@ export default function HomeScreen({ navigation }: Props) {
           {/* Two quiet buttons side by side, amber icon and name: Play stays the one amber button */}
           <View style={styles.actionRow}>
             {[dailyItem, joinItem].filter((m): m is ModeItem => !!m).map((m) => {
-              const ink = m.done ? colors.textSecondary : colors.text;
-              const glyph = m.done ? colors.textSecondary : colors.accentText;
               return (
                 <PressableScale
                   key={m.key}
-                  style={[styles.actionBtn, m.done && styles.actionBtnDone]}
-                  disabled={m.disabled}
+                  style={styles.actionBtn}
                   onPress={m.onPress}
                   accessibilityRole="button"
                   accessibilityLabel={m.a11yLabel}
                   accessibilityHint={m.a11yHint}
-                  accessibilityState={{ disabled: !!m.disabled }}
                 >
-                  {m.done ? <CheckIcon size={22} color={glyph} /> : m.icon(glyph, 22)}
+                  {m.icon(colors.accentText, 22)}
                   {/* A long single word (German Herausforderung) shrinks to fit rather than being cut */}
-                  <Text style={[styles.actionText, { color: ink }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>{m.title}</Text>
+                  <Text style={styles.actionText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>{m.title}</Text>
                 </PressableScale>
               );
             })}
@@ -376,9 +365,6 @@ const createStyles = (colors: ThemeColors) => {
     gap: spacing.xs,
     paddingHorizontal: spacing.sm,
     borderRadius: borderRadius.lg,
-  },
-  actionBtnDone: {
-    ...btn.disabled,
   },
   actionText: {
     ...btn.secondaryText,

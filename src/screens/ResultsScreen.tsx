@@ -217,6 +217,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const onDailyPostedName = useCallback((day: string, name: string | null) => {
     setPostedDailyName(name === null ? null : { day, name });
   }, []);
+  // What Post my score sends: this round's score and time
+  const dailyScore = useMemo(
+    () => ({ correct, timeMs: results.reduce((sum, r) => sum + r.timeTaken, 0) }),
+    [correct, results],
+  );
   const dailyDisplayName = postedDailyName?.day === dailyDay ? postedDailyName.name : null;
   const [dailyName, setDailyName] = useState('');
 
@@ -907,8 +912,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
               key={dailyDay}
               day={dailyDay}
               onPostedName={onDailyPostedName}
-              correct={correct}
-              timeMs={results.reduce((sum, r) => sum + r.timeTaken, 0)}
+              score={dailyScore}
             />
           </Animated.View>
         )}

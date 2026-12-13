@@ -43,6 +43,9 @@ import {
 import {
   FLAGPUZZLE_TIMES,
   TIMEATTACK_TIMES,
+  DESCRIBE_TIMES,
+  DESCRIBE_TEAMS,
+  DESCRIBE_ROUNDS,
   DEFAULT_GUESS_LIMIT,
   MAX_LIVES,
   UNLIMITED_QUESTIONS,
@@ -55,7 +58,7 @@ import { LIST_KINDS, LIST_MAX, ListKind, allListSpecs, lettersAvailable } from '
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
-type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list' | 'whereami';
+type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list' | 'whereami' | 'describe';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
 const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
@@ -67,6 +70,7 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
   { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc' },
   { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc' },
   { key: 'whereami', labelKey: 'setup.whereAmI', descKey: 'setup.whereAmIDesc' },
+  { key: 'describe', labelKey: 'setup.describe', descKey: 'setup.describeDesc' },
 ];
 
 /** Classic Quiz is played to a number of questions, or against the clock. */
@@ -178,6 +182,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
   const lastMode = useRef<SetupMode | null>(null);
+  // Describe it: the country's name under the flag, for a team that doesn't know the flag
+  const [showName, setShowName] = useState(true);
+  // Describe it: teams pass the phone and take turns; one team is a single round with no score to keep
+  const [teams, setTeams] = useState(2);
+  const [teamRounds, setTeamRounds] = useState(3);
   // Rules start folded: the defaults are good, Start is right there
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -186,7 +195,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const isQuiz = setupMode === 'quiz';
   // The clock is for solo and challenge rounds; live has its own time per question
   const isTimeAttack = isQuiz && timed && !(withFriends && live);
-  const hasTimeLimit = isFlagPuzzle || isTimeAttack;
+  // Describe it: one phone passed around a room, a flag to describe without naming the country
+  const isDescribe = setupMode === 'describe';
+  const hasTimeLimit = isFlagPuzzle || isTimeAttack || isDescribe;
 
   // Resolve the actual GameMode from setup selections
   const resolvedMode: GameMode = isTimeAttack ? 'timeattack' : isQuiz ? difficulty : (setupMode as GameMode);
@@ -194,7 +205,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const isList = setupMode === 'list';
   // Where am I? is scored in points: no lives, and Easy, Medium and Hard ask different things
   const isWhereAmI = setupMode === 'whereami';
-  const showGuessLimit = !isTimeAttack && setupMode !== 'flagpuzzle' && !isFacts && !isList && !isWhereAmI;
+  const showGuessLimit = !isTimeAttack && setupMode !== 'flagpuzzle' && !isFacts && !isList && !isWhereAmI && !isDescribe;
   const isCapitalConnection = setupMode === 'capitalconnection';
   // Impostor draws from every flag, so it has no region or theme filter
   const isImpostor = setupMode === 'impostor';
@@ -210,7 +221,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     if (setupMode === 'flagpuzzle') {
       setTimeLimit(15);
       setDisplayMode('flag');
-    } else if (setupMode === 'quiz') {
+    } else if (setupMode === 'quiz' || setupMode === 'describe') {
       setTimeLimit(60);
     } else if (setupMode === 'neighbors' || setupMode === 'capitalconnection') {
       setDisplayMode('flag');
@@ -228,7 +239,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const startGame = () => {
     if (isLive) {
-      const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : setupMode;
+      const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : (setupMode as GameMode);
       // Live rounds use the region (where the game has one) and a short question count
       const category = isImpostor || isFacts ? 'all' : selectedCategory;
       if (isRace) {
@@ -243,6 +254,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       // offers Send), as long as a challenge link can carry it
       const factCount = soloQuestions ?? 10;
       navigation.navigate('GeoFacts', { difficulty: geoDifficulty, topic: geoTopic, questionCount: factCount, ...(factCount <= MAX_CHALLENGE_FLAGS && { hostChallenge: true }) });
+      return;
+    }
+    if (isDescribe) {
+      navigation.navigate('Describe', { category: selectedCategory, timeLimit, showName, teams, rounds: teamRounds });
       return;
     }
     if (isList) {
@@ -286,6 +301,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const getTimeLimitOptions = () => {
     if (isFlagPuzzle) return FLAGPUZZLE_TIMES;
+    if (isDescribe) return DESCRIBE_TIMES;
     return TIMEATTACK_TIMES;
   };
 
@@ -358,7 +374,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const isRace = isLive && isQuiz && timed;
   // A challenge is always the whole round, so the friend plays every question you did
   const usesLives = showGuessLimit && !friends;
-  const showQuestionCount = !isList && (isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme'));
+  const showQuestionCount = !isList && !isDescribe && (isFacts || (!isTimeAttack && !isFlagPuzzle && filterType !== 'theme'));
 
   const modeLabel = t(SETUP_MODES.find((m) => m.key === setupMode)?.labelKey ?? 'setup.quiz');
   // A live game needs a time per question in range
@@ -492,6 +508,20 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           if (!isLive && isQuiz && !isTimeAttack && difficulty === 'hard') rows.push({ key: 'hints', label: t('home.hints'), node: (<SegTrack>
             <SegBtn variant="compact" label={t('common.off')} active={!autocomplete} onPress={() => setAutocomplete(false)} accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`} />
             <SegBtn variant="compact" label={t('common.on')} active={autocomplete} onPress={() => setAutocomplete(true)} accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`} />
+          </SegTrack>) });
+          if (isDescribe) rows.push({ key: 'teams', label: t('setup.teams'), value: teams > 1 ? t('describe.nTeams', { n: teams }) : undefined, node: (<SegTrack>
+            {DESCRIBE_TEAMS.map((n) => (
+              <SegBtn variant="compact" key={n} label={String(n)} active={teams === n} onPress={() => setTeams(n)} accessibilityLabel={`${t('setup.teams')}: ${n}`} />
+            ))}
+          </SegTrack>) });
+          if (isDescribe && teams > 1) rows.push({ key: 'rounds', label: t('setup.rounds'), value: teamRounds > 1 ? t('describe.nRounds', { n: teamRounds }) : undefined, node: (<SegTrack>
+            {DESCRIBE_ROUNDS.map((n) => (
+              <SegBtn variant="compact" key={n} label={String(n)} active={teamRounds === n} onPress={() => setTeamRounds(n)} accessibilityLabel={`${t('setup.rounds')}: ${n}`} />
+            ))}
+          </SegTrack>) });
+          if (isDescribe) rows.push({ key: 'showName', label: t('setup.showName'), node: (<SegTrack>
+            <SegBtn variant="compact" label={t('common.off')} active={!showName} onPress={() => setShowName(false)} accessibilityLabel={`${t('setup.showName')}: ${t('common.off')}`} />
+            <SegBtn variant="compact" label={t('common.on')} active={showName} onPress={() => setShowName(true)} accessibilityLabel={`${t('setup.showName')}: ${t('common.on')}`} />
           </SegTrack>) });
           if (!isLive && showMapToggle) rows.push({ key: 'display', label: t('setup.display'), value: displayMode === 'map' ? t('setup.displayMap') : undefined, node: (<SegTrack>
             <SegBtn variant="compact" label={t('setup.displayFlag')} icon={(c, sz) => <FlagIcon size={sz} color={c} />} active={displayMode === 'flag'} onPress={() => setDisplayMode('flag')} accessibilityLabel={`${t('setup.display')}: ${t('setup.displayFlag')}`} />

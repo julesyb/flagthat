@@ -62,24 +62,42 @@ export async function getCachedChallengeBoards(codes: string[]): Promise<Cached<
   return boards.size ? { value: boards, savedAt } : null;
 }
 
-/** Today's board as last fetched. One day is kept: an older one means nothing offline. */
+/** How many days of the Daily board are kept: today and yesterday. */
+const MAX_CACHED_DAYS = 2;
+
+type DailyStore = Record<string, Cached<Board>>;
+
+async function readDailyStore(): Promise<DailyStore> {
+  try {
+    const json = await AsyncStorage.getItem(DAILY_BOARD_KEY);
+    const data: unknown = json ? JSON.parse(json) : {};
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+    // Older builds kept one day, as { day, value, savedAt }
+    const old = data as { day?: unknown; value?: Board; savedAt?: unknown };
+    if (typeof old.day === 'string') {
+      return old.value && typeof old.savedAt === 'number' ? { [old.day]: { value: old.value, savedAt: old.savedAt } } : {};
+    }
+    return data as DailyStore;
+  } catch {
+    return {};
+  }
+}
+
+/** A day's board as last fetched. The newest days are kept: an older one means nothing offline. */
 export async function saveDailyBoardCache(day: string, board: Board, now = Date.now()): Promise<void> {
   try {
-    await AsyncStorage.setItem(DAILY_BOARD_KEY, JSON.stringify({ day, value: board, savedAt: now }));
+    const store = await readDailyStore();
+    store[day] = { value: board, savedAt: now };
+    const kept = Object.keys(store).sort().reverse().slice(0, MAX_CACHED_DAYS).map((d) => [d, store[d]]);
+    await AsyncStorage.setItem(DAILY_BOARD_KEY, JSON.stringify(Object.fromEntries(kept)));
   } catch {
     // Silently fail
   }
 }
 
 export async function getCachedDailyBoard(day: string): Promise<Cached<Board> | null> {
-  try {
-    const json = await AsyncStorage.getItem(DAILY_BOARD_KEY);
-    const data = json ? (JSON.parse(json) as { day?: string; value?: Board; savedAt?: number }) : null;
-    if (!data || data.day !== day || !data.value || typeof data.savedAt !== 'number') return null;
-    return { value: data.value, savedAt: data.savedAt };
-  } catch {
-    return null;
-  }
+  const hit = (await readDailyStore())[day];
+  return hit && hit.value && typeof hit.savedAt === 'number' ? hit : null;
 }
 
 export async function clearBoardCache(): Promise<void> {

@@ -10,6 +10,7 @@ import { APP_STORE_REVIEW_URL } from '../utils/config';
 import { confirmAction, showNotice } from '../utils/confirm';
 import { forgetServerData } from '../utils/forgetServer';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId } from '../utils/storage';
+import { getBoardName, saveBoardName, makeBoardName, boardNameLabel } from '../utils/dailyBoard';
 import { clearBoardCache } from '../utils/boardCache';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
@@ -40,10 +41,12 @@ export default function SettingsScreen() {
   const webSwitchColors: Record<string, string> = Platform.OS === 'web' ? { activeThumbColor: colors.white } : {};
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [langOpen, setLangOpen] = useState(false);
+  const [boardName, setBoardName] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       getSettings().then(setSettings).catch(() => {});
+      getBoardName().then(setBoardName).catch(() => {});
     }, []),
   );
 
@@ -169,7 +172,6 @@ export default function SettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.theme')}</Text>
-              <Text style={styles.settingDesc}>{t('settings.themeDesc')}</Text>
             </View>
           </View>
           <View style={styles.settingDivider} />
@@ -198,7 +200,6 @@ export default function SettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.soundEffects')}</Text>
-              <Text style={styles.settingDesc}>{t('settings.soundDesc')}</Text>
             </View>
             <Switch
               value={settings.soundEnabled}
@@ -216,7 +217,6 @@ export default function SettingsScreen() {
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.haptics')}</Text>
-              <Text style={styles.settingDesc}>{t('settings.hapticsDesc')}</Text>
             </View>
             <Switch
               value={settings.hapticsEnabled}
@@ -250,18 +250,61 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Notifications */}
+        {/* Leaderboard: whether Daily scores go up, and the name they go up under */}
+        <Text style={styles.sectionTitle}>{t('daily.leaderboard')}</Text>
+
+        <View style={styles.settingCard}>
+          <View style={styles.settingRow}>
+            <View style={styles.settingInfo}>
+              <Text style={styles.settingLabel}>{t('settings.postDaily')}</Text>
+              <Text style={styles.settingDesc}>{t('settings.postDailyDesc')}</Text>
+            </View>
+            <Switch
+              value={settings.postDaily}
+              onValueChange={(v) => updateSetting('postDaily', v)}
+              trackColor={{ false: colors.track, true: colors.accentMark }}
+              ios_backgroundColor={colors.track}
+              {...webSwitchColors}
+              thumbColor={colors.white}
+              accessibilityRole="switch"
+              accessibilityLabel={t('settings.postDaily')}
+              accessibilityState={{ checked: settings.postDaily }}
+            />
+          </View>
+          {boardName && (
+            <>
+              <View style={styles.settingDivider} />
+              <PressableScale
+                style={styles.settingRow}
+                onPress={() => {
+                  const next = makeBoardName(Math.random, boardName);
+                  setBoardName(next);
+                  saveBoardName(next);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('settings.boardName')}: ${boardNameLabel(boardName)}`}
+                accessibilityHint={t('daily.boardNewName')}
+              >
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingLabel}>{t('settings.boardName')}</Text>
+                  <Text style={styles.settingDesc}>{boardNameLabel(boardName)}</Text>
+                </View>
+                <Text style={styles.settingLink}>{t('daily.boardNewName')}</Text>
+              </PressableScale>
+            </>
+          )}
+        </View>
+
+        {/* Notifications: phones only, the web can't send them */}
+        {Platform.OS !== 'web' && (
+          <>
         <Text style={styles.sectionTitle}>{t('settings.notifications')}</Text>
 
         <View style={styles.settingCard}>
           <View style={styles.settingRow}>
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{t('settings.dailyReminder')}</Text>
-              <Text style={styles.settingDesc}>
-                {Platform.OS === 'web'
-                  ? t('settings.reminderDescWeb')
-                  : t('settings.reminderDescMobile')}
-              </Text>
+              <Text style={styles.settingDesc}>{t('settings.reminderDescMobile')}</Text>
             </View>
             <Switch
               value={settings.dailyReminderEnabled}
@@ -270,37 +313,34 @@ export default function SettingsScreen() {
               ios_backgroundColor={colors.track}
               {...webSwitchColors}
               thumbColor={colors.white}
-              disabled={Platform.OS === 'web'}
               accessibilityRole="switch"
               accessibilityLabel={t('settings.dailyReminder')}
-              accessibilityState={{ checked: settings.dailyReminderEnabled, disabled: Platform.OS === 'web' }}
+              accessibilityState={{ checked: settings.dailyReminderEnabled }}
             />
           </View>
-          {Platform.OS !== 'web' && (
-            <>
-              <View style={styles.settingDivider} />
-              <PressableScale
-                style={styles.settingRow}
-                onPress={cycleReminderTime}
-                disabled={!settings.dailyReminderEnabled}
-                accessibilityRole="button"
-                accessibilityLabel={`${t('settings.reminderTime')}: ${formatTime(settings.reminderHour, settings.reminderMinute)}`}
-                accessibilityHint={t('settings.tapToChange')}
-                accessibilityState={{ disabled: !settings.dailyReminderEnabled }}
-              >
-                <View style={styles.settingInfo}>
-                  <Text style={[styles.settingLabel, !settings.dailyReminderEnabled && styles.settingDisabled]}>
-                    {t('settings.reminderTime')}
-                  </Text>
-                  <Text style={styles.settingDesc}>{t('settings.tapToChange')}</Text>
-                </View>
-                <Text style={[styles.settingTimeValue, !settings.dailyReminderEnabled && styles.settingDisabled]}>
-                  {formatTime(settings.reminderHour, settings.reminderMinute)}
-                </Text>
-              </PressableScale>
-            </>
-          )}
+          <View style={styles.settingDivider} />
+          <PressableScale
+            style={styles.settingRow}
+            onPress={cycleReminderTime}
+            disabled={!settings.dailyReminderEnabled}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('settings.reminderTime')}: ${formatTime(settings.reminderHour, settings.reminderMinute)}`}
+            accessibilityHint={t('settings.tapToChange')}
+            accessibilityState={{ disabled: !settings.dailyReminderEnabled }}
+          >
+            <View style={styles.settingInfo}>
+              <Text style={[styles.settingLabel, !settings.dailyReminderEnabled && styles.settingDisabled]}>
+                {t('settings.reminderTime')}
+              </Text>
+              <Text style={styles.settingDesc}>{t('settings.tapToChange')}</Text>
+            </View>
+            <Text style={[styles.settingTimeValue, !settings.dailyReminderEnabled && styles.settingDisabled]}>
+              {formatTime(settings.reminderHour, settings.reminderMinute)}
+            </Text>
+          </PressableScale>
         </View>
+          </>
+        )}
 
         {/* Language */}
         <Text style={styles.sectionTitle}>{t('settings.language')}</Text>
@@ -316,7 +356,6 @@ export default function SettingsScreen() {
           >
             <View style={styles.settingInfo}>
               <Text style={styles.settingLabel}>{currentLocaleName}</Text>
-              <Text style={styles.settingDesc}>{t('settings.languageDesc')}</Text>
             </View>
             <ChevronDownIcon
               size={18}
@@ -417,7 +456,6 @@ export default function SettingsScreen() {
             </>
           )}
         </View>
-        <Text style={styles.offlineNote}>{t('settings.offlineNote')}</Text>
 
         {/* Danger zone */}
         <Text style={styles.sectionTitle}>{t('settings.data')}</Text>
@@ -431,7 +469,6 @@ export default function SettingsScreen() {
         >
           <Text style={styles.resetButtonText}>{t('settings.resetAllData')}</Text>
         </PressableScale>
-        <Text style={styles.dataNote}>{t('settings.dataLocal')}</Text>
         </ScreenContainer>
       </ScrollView>
       <BottomNav activeTab="Settings" onNavigate={onNavigate} />
@@ -483,6 +520,7 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.bodyBold,
     color: colors.text,
   },
+  settingLink: { ...typography.captionBold, color: colors.text, textDecorationLine: 'underline' },
   settingDesc: {
     ...typography.caption,
     color: colors.textTertiary,
@@ -514,21 +552,9 @@ const createStyles = (colors: ThemeColors) => {
   },
   resetButton: {
     ...btn.secondary,
+    marginBottom: spacing.lg,
   },
   resetButtonText: {
     ...btn.secondaryText,
-  },
-  dataNote: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  offlineNote: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.sm,
   },
 }); };
