@@ -122,16 +122,20 @@ export default function GamePicture({ kind, playful }: { kind: GamePictureKind; 
       );
       break;
     case 'describe':
-      // A phone held up on its side with a flag on it, and someone describing it
+      // A phone tipped on its side with a flag on it, and the friends who describe it
       picture = (
         <>
-          <View style={[styles.phone, playful && styles.askew]}>
+          <View style={[styles.phone, styles.tilted]}>
             {flag('jp', MID_FLAG)}
             <View style={styles.phoneButton} />
           </View>
-          <View style={[styles.bubble, playful && styles.askewRight]}>
-            <View style={styles.bubbleTail} />
-            {[0, 1, 2].map((i) => <View key={i} style={styles.bubbleDot} />)}
+          <View style={styles.friends}>
+            {[false, true, false].map((front, i) => (
+              <View key={i} style={[styles.friend, front && styles.friendFront]}>
+                <View style={[styles.friendHead, front && styles.friendHeadFront]} />
+                <View style={[styles.friendBody, front && styles.friendBodyFront]} />
+              </View>
+            ))}
           </View>
         </>
       );
@@ -162,9 +166,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   place: { fontFamily: fontFamily.body, fontSize: fontSize.xs, color: colors.textSecondary, flexShrink: 1 },
   phone: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.xs, borderWidth: MARK_WIDTH, borderColor: colors.text, borderRadius: borderRadius.md, backgroundColor: colors.surface },
   phoneButton: { width: spacing.xs, height: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.lineControl },
-  bubble: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, height: spacing.lg, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.accentSoftEdge, borderRadius: borderRadius.md, backgroundColor: colors.accentSoft },
-  bubbleTail: { position: 'absolute', left: spacing.sm, bottom: -spacing.xs, width: spacing.sm, height: spacing.sm, backgroundColor: colors.accentSoft, borderRightWidth: 1, borderBottomWidth: 1, borderColor: colors.accentSoftEdge, transform: [{ rotate: '45deg' }] },
-  bubbleDot: { width: spacing.xs, height: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.onAccentSoft },
+  friends: { flexDirection: 'row', alignItems: 'flex-end' },
+  friend: { alignItems: 'center', marginHorizontal: -spacing.xxs },
+  // The one in front is a little bigger and soft amber
+  friendFront: { zIndex: 1, marginHorizontal: -spacing.xs },
+  friendHead: { width: spacing.md - spacing.xxs, height: spacing.md - spacing.xxs, borderRadius: borderRadius.full, borderWidth: MARK_WIDTH, borderColor: colors.text, backgroundColor: colors.surface, marginBottom: -spacing.xxs, zIndex: 1 },
+  friendHeadFront: { width: spacing.md + spacing.xxs, height: spacing.md + spacing.xxs, backgroundColor: colors.accentSoft },
+  friendBody: { width: spacing.lg, height: spacing.md - spacing.xxs, borderTopLeftRadius: spacing.md, borderTopRightRadius: spacing.md, borderWidth: MARK_WIDTH, borderBottomWidth: 0, borderColor: colors.text, backgroundColor: colors.surface },
+  friendBodyFront: { width: spacing.lg + spacing.sm, height: spacing.md + spacing.xs, backgroundColor: colors.accentSoft },
   lines: { width: WIDE_FLAG + spacing.md, gap: spacing.xs },
   line: { height: spacing.md + spacing.xs, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.text },
   lineEmpty: { borderBottomColor: colors.lineControl },
