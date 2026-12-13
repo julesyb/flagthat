@@ -187,7 +187,9 @@ Upload from `screenshots/ios/`, seven per size, in file order (Home, a right
 answer, the Atlas, a live game, live Rules, GeoFacts, Results).
 
 All dark mode, taken from the web build at each display's exact pixel size.
-Retake them after any change to Home, Games, a game screen, Live or Results.
+Retake them after any change to Home, Games, a game screen, Live or Results:
+`npm run build:web`, then `npm run screenshots` (needs Playwright with
+Chromium installed, and a connection for the live room).
 
 | Display | Folder | Pixels | Required |
 | --- | --- | --- | --- |

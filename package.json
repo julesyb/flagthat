@@ -11,7 +11,8 @@
     "test": "jest",
     "build:ios": "EAS_BUILD_NO_EXPO_GO_WARNING=true npx eas-cli build -p ios --profile production",
     "brand": "node scripts/generate-brand-assets.js",
-    "map": "node scripts/build-world-map.mjs"
+    "map": "node scripts/build-world-map.mjs",
+    "screenshots": "node scripts/capture-screenshots.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",

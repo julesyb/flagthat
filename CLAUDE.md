@@ -159,6 +159,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 - `src/utils/atlas.ts` - per-region mastery and the weakest region (unit tested)
 - `src/utils/color.ts` - contrast maths used to derive the palette from `brand.json`
 - `brand.json` + `scripts/generate-brand-assets.js` (`npm run brand`) - brand colour and generated icons
+- `scripts/capture-screenshots.mjs` (`npm run screenshots`, after `npm run build:web`) - retakes the App Store screenshots in `screenshots/ios/`: dark mode, seven screens at every size, from the web build with a seeded player. Needs Playwright with Chromium, which is not a dependency of the app
 - `src/components/LearnCard.tsx` - after a miss: picked flag next to the answer, waits for "Got it"; the miss that loses the last life always shows it, and Results follows "Got it". A round that ended out of lives still sends the whole round as a challenge (flags never reached count as missed)
 - Flag Impostor results: each `GameResult` carries the round's fake (`question.fake`), so the Results review shows the fake flag as the answer ("Fake flag") and the real flag picked as "You said"
 - `src/components/ReminderPrompt.tsx` - one-time daily reminder offer after a good round
