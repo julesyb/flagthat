@@ -17,6 +17,7 @@ import { t } from '../utils/i18n';
 import { translateName, flagName } from '../data/countryNames';
 import FlagImage from '../components/FlagImage';
 import HangingFlag from '../components/HangingFlag';
+import { useLayout } from '../utils/useLayout';
 import MapImage from '../components/MapImage';
 import { useGameAnimations } from '../hooks/useGameAnimations';
 import { useCountdown } from '../hooks/useCountdown';
@@ -207,6 +208,7 @@ export default function GameScreen({ route, navigation }: Props) {
   // A flag question hangs on amber that fills the top of the screen; a map question keeps the plain ground
   const onAmber = !isMapMode;
   const [amberBottom, setAmberBottom] = useState(0);
+  const { screenWidth, gameWidth } = useLayout();
   const isAutocomplete = isHard && config.autocomplete === true;
   const typing = isHard;
   const keyboardUp = useKeyboardVisible();
@@ -360,10 +362,12 @@ export default function GameScreen({ route, navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container} {...gameSwipe}>
-      {/* The amber behind the hanging flag: from the very top of the screen, edge to edge, down to the flag's block */}
+      {/* The amber behind the hanging flag: from the very top of the screen down to the flag's block, as wide as the game column (the whole screen on a phone) */}
       {onAmber && <StatusBar barStyle="dark-content" />}
-      {onAmber && <View pointerEvents="none" style={[styles.amber, { height: amberBottom }]} />}
+      {onAmber && <View pointerEvents="none" style={[styles.amber, { height: amberBottom, width: gameWidth, left: (screenWidth - gameWidth) / 2 }]} />}
       <View ref={boardRef} style={styles.board} aria-hidden={learnOpen}>
+      {/* Progress keeps to the game column too, so its ink marks stay on the amber */}
+      <ScreenContainer game>
       {isTimeAttack ? (
         <View style={[styles.timerBar, onAmber && styles.timerBarInk]}>
           <Text style={[styles.timerText, timeLeft <= 10 && styles.timerTextUrgent, onAmber && styles.ink]}>
@@ -374,6 +378,7 @@ export default function GameScreen({ route, navigation }: Props) {
       ) : (
         <ProgressSegments total={questions.length} current={currentIndex} answered={results.map((r) => r.correct)} onAccent={onAmber} />
       )}
+      </ScreenContainer>
 
       <ScreenContainer flex game>
       <GameTopBar
@@ -599,7 +604,7 @@ const createStyles = (colors: ThemeColors) => {
     backgroundColor: colors.background,
   },
   board: { flex: 1 },
-  amber: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.accentBlock },
+  amber: { position: 'absolute', top: 0, backgroundColor: colors.accentBlock },
   // Text and marks on the amber
   ink: { color: colors.accentInk },
   timerBarInk: { backgroundColor: 'transparent' },
