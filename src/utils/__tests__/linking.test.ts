@@ -77,4 +77,27 @@ describe('linking', () => {
     expect(routeOf('l/AbCdE')).toMatchObject({ name: 'Live', params: { pin: 'ABCDE' } });
     expect(routeOf('l/ABCDE')).toMatchObject({ name: 'Live', params: { pin: 'ABCDE' } });
   });
+
+  it('never writes a missing live PIN as text', () => {
+    const config = { mode: 'medium', category: 'all', questionCount: 10 };
+    // A host opens the room before it has a PIN
+    const opening = pathOf('Live', { host: true, config });
+    expect(opening).toBe('/l');
+    expect(pathOf('Live')).toBe('/l');
+    // Once the PIN is made the URL is the link friends get, with nothing after it
+    expect(pathOf('Live', { pin: 'ABCDE', host: true, config })).toBe('/l/ABCDE');
+    expect(pathOf('Live', { pin: 'ABCDE' })).toBe('/l/ABCDE');
+  });
+
+  it('reads no PIN, host or settings from a live URL that has none', () => {
+    for (const path of ['l', 'l/undefined', 'l/Undefined?host=&config=', 'l/%20']) {
+      const route = routeOf(path);
+      expect(route.name).toBe('Live');
+      expect(route.params?.pin).toBeUndefined();
+      expect(route.params?.host).toBeUndefined();
+      expect(route.params?.config).toBeUndefined();
+    }
+    // A reloaded host page is a guest of the same room
+    expect(routeOf('l/abcde?host=true').params).toEqual({ pin: 'ABCDE' });
+  });
 });
