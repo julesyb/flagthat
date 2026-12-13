@@ -44,6 +44,12 @@ const manifest = {
 };
 fs.writeFileSync(path.join(DIST, 'manifest.webmanifest'), JSON.stringify(manifest, null, 2));
 
+// Safari's own "Get the app" banner on iPhone and iPad. The id comes from
+// APP_STORE_URL in config.ts, so the store link lives in one place.
+const configTs = fs.readFileSync(path.join(ROOT, 'src/utils/config.ts'), 'utf8');
+const appStoreId = (configTs.match(/APP_STORE_URL = '[^']*\/id(\d+)'/) || [])[1];
+if (!appStoreId) throw new Error('build-pwa: no App Store id in APP_STORE_URL');
+
 const indexPath = path.join(DIST, 'index.html');
 let html = fs.readFileSync(indexPath, 'utf8');
 if (!html.includes('rel="manifest"')) {
@@ -54,6 +60,7 @@ if (!html.includes('rel="manifest"')) {
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>',
     '<meta name="apple-mobile-web-app-capable" content="yes"/>',
     `<meta name="apple-mobile-web-app-title" content="${manifest.short_name}"/>`,
+    `<meta name="apple-itunes-app" content="app-id=${appStoreId}"/>`,
   ].join('\n');
   html = html.replace('</head>', `${head}\n</head>`);
   fs.writeFileSync(indexPath, html);
