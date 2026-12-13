@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, StyleProp, ViewStyle } from 'react-native';
 import PressableScale from '../components/PressableScale';
-import IconTile from '../components/IconTile';
 import GamePicture from '../components/GamePicture';
+import GameHero from '../components/GameHero';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePreventRemove } from '@react-navigation/native';
-import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontSize, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   GameMode,
@@ -33,14 +33,9 @@ import Dropdown from '../components/Dropdown';
 import ConfigRow, { ConfigCard } from '../components/ConfigRow';
 import {
   FlagIcon,
-  GlobeIcon,
-  PuzzleIcon,
   ChevronLeftIcon,
-  LinkIcon,
-  CrosshairIcon,
   InfinityIcon,
   MapIcon,
-  ListIcon,
   ChevronDownIcon,
   HashIcon,
   ClockIcon,
@@ -62,14 +57,14 @@ type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
-const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (color: string, size: number, active: boolean) => React.ReactNode }[] = [
-  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc', icon: (c, s, a) => <FlagIcon size={s} color={c} filled={a} /> },
-  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc', icon: (c, s) => <GlobeIcon size={s} color={c} /> },
-  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (c, s) => <PuzzleIcon size={s} color={c} /> },
-  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <MapIcon size={s} color={c} /> },
-  { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
-  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
-  { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc', icon: (c, s) => <ListIcon size={s} color={c} /> },
+const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
+  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc' },
+  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc' },
+  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc' },
+  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc' },
+  { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc' },
+  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc' },
+  { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc' },
 ];
 
 /** Classic Quiz is played to a number of questions, or against the clock. */
@@ -430,43 +425,14 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           accessibilityRole="button"
           accessibilityLabel={`${modeLabel}, ${t('setup.changeGame')}`}
         >
-          <ChevronLeftIcon size={20} color={colors.textSecondary} />
-          <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
-          <View style={styles.pickedText}>
+          <View style={styles.pickedHead}>
+            <ChevronLeftIcon size={20} color={colors.textSecondary} />
             <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
-            <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
           </View>
+          {/* The same picture as its card on the list, big in the logo's corners, with what the game asks under it */}
+          <GameHero kind={setupMode} />
+          <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
         </PressableScale>
-
-        {/* 2. Play: on your own, or live with friends. Results sends any solo round on as a challenge. */}
-        {canPlayLive && (
-          <>
-            <View style={styles.stepRow}>
-              <Text style={[styles.stepLabel, styles.stepLabelInRow]}>{t('setup.play')}</Text>
-              <PressableScale
-                onPress={() => navigation.navigate('JoinChallenge')}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel={t('challenge.haveCode')}
-              >
-                <Text style={styles.friendsLink}>{t('challenge.haveCode')}</Text>
-              </PressableScale>
-            </View>
-            <View style={styles.whoRow}>
-              <SegBtn
-                label={t('setup.solo')}
-                active={!isLive}
-                onPress={() => setWithFriends(false)}
-              />
-              <SegBtn
-                label={t('setup.live')}
-                sublabel={online ? undefined : t('setup.liveOffline')}
-                active={isLive}
-                onPress={() => { setWithFriends(true); setLive(true); }}
-              />
-            </View>
-          </>
-        )}
 
         {/* Name them all: which kind of list is the game itself, not a rule, so it sits above Start */}
         {isList && (
@@ -478,19 +444,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             ]} />
           </View>
         )}
-
-        {/* Start straight away with the defaults; Rules below for anyone who wants to change them */}
-        <PressableScale
-          style={[styles.startButton, !canStart && styles.startButtonOff]}
-          onPress={startGame}
-          disabled={!canStart}
-          accessibilityRole="button"
-          accessibilityLabel={startButtonLabel}
-          accessibilityState={{ disabled: !canStart }}
-        >
-          <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
-        </PressableScale>
-        {isLive && !online && <Text style={styles.offlineNote}>{t('live.needsConnection')}</Text>}
 
         {/* 4. Rules */}
 
@@ -589,35 +542,45 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>
           ) });
+          // Play: on your own, or live with friends. Results sends any solo round on as a challenge.
+          const playRow = canPlayLive ? (
+            <ConfigRow label={t('setup.play')} showDivider={false}>
+              <SegTrack>
+                <SegBtn variant="compact" label={t('setup.solo')} active={!isLive} onPress={() => setWithFriends(false)} />
+                <SegBtn variant="compact" label={t('setup.live')} active={isLive} onPress={() => { setWithFriends(true); setLive(true); }} />
+              </SegTrack>
+            </ConfigRow>
+          ) : null;
           // Nothing to set (e.g. a live round): no Rules at all
-          if (rows.length === 0) return null;
+          if (rows.length === 0) return playRow ? <View style={styles.settings}><ConfigCard>{playRow}</ConfigCard></View> : null;
           // Folded: the settings in a line ("Medium · 10 questions · 3 lives"). Open while anything needs fixing.
           const summary = rows.map((row) => row.value).filter(Boolean).join(' · ');
           const showRules = rulesOpen || !canStart;
           return (
             <>
-              <PressableScale
-                style={styles.rulesToggle}
-                onPress={() => setRulesOpen((o) => !o)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showRules }}
-                accessibilityLabel={`${t('setup.stepRules')}: ${summary}`}
-              >
-                <View style={styles.rulesToggleText}>
-                  <Text style={styles.rulesTitle}>{t('setup.stepRules')}</Text>
-                  {!showRules && <Text style={styles.rulesSummary} numberOfLines={2}>{summary}</Text>}
-                </View>
-                <View style={showRules ? styles.chevronUp : undefined}>
-                  <ChevronDownIcon size={18} color={colors.textSecondary} />
-                </View>
-              </PressableScale>
-              {showRules && (
+              {/* One card: who plays, then the rules folded to a line */}
+              <View style={styles.settings}>
                 <ConfigCard>
-                  {rows.map((r, i) => (
-                    <ConfigRow key={r.key} label={r.label} showDivider={i > 0}>{r.node}</ConfigRow>
+                  {playRow}
+                  {playRow && <View style={styles.settingsRule} />}
+                  <PressableScale
+                    style={styles.rulesToggle}
+                    onPress={() => setRulesOpen((o) => !o)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: showRules }}
+                    accessibilityLabel={`${t('setup.stepRules')}: ${summary}`}
+                  >
+                    <Text style={styles.rulesTitle}>{t('setup.stepRules')}</Text>
+                    <Text style={styles.rulesSummary} numberOfLines={1}>{showRules ? '' : summary}</Text>
+                    <View style={showRules ? styles.chevronUp : undefined}>
+                      <ChevronDownIcon size={18} color={colors.textSecondary} />
+                    </View>
+                  </PressableScale>
+                  {showRules && rows.map((r) => (
+                    <ConfigRow key={r.key} label={r.label}>{r.node}</ConfigRow>
                   ))}
                 </ConfigCard>
-              )}
+              </View>
               {isLive && liveQuestionMs === null && (
                 <Text style={styles.ruleError} accessibilityLiveRegion="polite">
                   {t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
@@ -641,6 +604,31 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             </>
           );
         })()}
+
+        {/* Start straight away with the defaults; Rules below for anyone who wants to change them */}
+        <PressableScale
+          style={[styles.startButton, !canStart && styles.startButtonOff]}
+          onPress={startGame}
+          disabled={!canStart}
+          accessibilityRole="button"
+          accessibilityLabel={startButtonLabel}
+          accessibilityState={{ disabled: !canStart }}
+        >
+          <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
+        </PressableScale>
+        {isLive && !online && <Text style={styles.offlineNote}>{t('live.needsConnection')}</Text>}
+
+        {canPlayLive && (
+          <PressableScale
+            style={styles.codeLink}
+            onPress={() => navigation.navigate('JoinChallenge')}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t('challenge.haveCode')}
+          >
+            <Text style={styles.friendsLink}>{t('challenge.haveCode')}</Text>
+          </PressableScale>
+        )}
 
         </>)}
 
@@ -696,40 +684,14 @@ const createStyles = (colors: ThemeColors) => {
   },
 
   // Screen title - prominent heading for the page
-  picked: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  pickedText: { flex: 1 },
-  pickedName: { ...typography.title, color: colors.text },
-  pickedDesc: { ...typography.caption, color: colors.textSecondary },
+  picked: { gap: spacing.md },
+  pickedHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  pickedName: { ...typography.title, color: colors.text, flex: 1 },
+  pickedDesc: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },
   screenTitle: {
     ...typography.title,
     color: colors.text,
     marginBottom: spacing.md,
-  },
-  whoRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  stepLabel: {
-    ...typography.heading,
-    color: colors.text,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  stepLabelInRow: {
-    marginTop: 0,
-    marginBottom: 0,
   },
   friendsLink: {
     ...typography.captionBold,
@@ -786,18 +748,21 @@ const createStyles = (colors: ThemeColors) => {
     ...btn.primary,
     marginTop: spacing.lg,
   },
+  settings: { marginTop: spacing.md },
+  settingsRule: { height: 1, backgroundColor: colors.rule },
   rulesToggle: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    marginTop: spacing.xl,
-    marginBottom: spacing.sm,
+    gap: spacing.sm,
+    minHeight: spacing.xxl,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
-  rulesToggleText: { flex: 1, gap: spacing.xxs },
-  rulesTitle: { ...typography.heading, color: colors.text },
+  rulesTitle: { ...typography.label, fontSize: fontSize.sm, color: colors.text },
   listCategory: { gap: spacing.sm, marginTop: spacing.md },
   listCategoryLabel: { ...typography.bodyBold, color: colors.text },
-  rulesSummary: { ...typography.caption, color: colors.textSecondary },
+  rulesSummary: { ...typography.caption, color: colors.textSecondary, flex: 1, textAlign: 'right' },
+  codeLink: { alignSelf: 'center', marginTop: spacing.md },
   chevronUp: { transform: [{ rotate: '180deg' }] },
   startButtonText: {
     ...btn.primaryText,

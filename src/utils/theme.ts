@@ -27,7 +27,6 @@ export { APP_DOMAIN, APP_URL } from './config';
 // it and checked against WCAG, so a new colour stays accessible.
 
 const ACCENT = brandConfig.accent;
-
 const brand = {
   accent: ACCENT,                 // accent blocks and the app icon tile
   accentInk: inkOn(ACCENT),       // text and marks on accent blocks
@@ -146,8 +145,6 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
 
     // Hairline round every flag, so a black or white stripe still has an edge on a ground of the same colour
     flagEdge: isDark ? '#3C3C42' : '#D9D9D6',
-    // The mat round a framed flag: paper white in both themes, like a print on a wall
-    flagMat: isDark ? p.text1 : brand.white,
 
 
     // Accent alpha (rare highlights)

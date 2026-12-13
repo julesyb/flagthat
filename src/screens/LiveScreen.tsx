@@ -271,11 +271,13 @@ export default function LiveScreen({ navigation, route }: Props) {
             <Text style={styles.secondaryText}>{copied ? t('common.linkCopied') : t('common.copyLink')}</Text>
           </PressableScale>
         </View>
-        {/* Lock: nobody new can come in with the PIN */}
-        <PressableScale style={styles.secondary} onPress={() => setRoomLocked(!locked)} accessibilityRole="button" accessibilityLabel={locked ? t('live.unlock') : t('live.lock')} accessibilityState={{ selected: locked }}>
-          <Text style={styles.secondaryText}>{locked ? t('live.unlock') : t('live.lock')}</Text>
-        </PressableScale>
-        {locked && <Text style={styles.note}>{t('live.lockedNote')}</Text>}
+        {/* Lock, in the lobby only: nobody new can come in with the PIN. Once a round is over there is nobody to keep out */}
+        {!final && (
+          <PressableScale style={styles.secondary} onPress={() => setRoomLocked(!locked)} accessibilityRole="button" accessibilityLabel={locked ? t('live.unlock') : t('live.lock')} accessibilityState={{ selected: locked }}>
+            <Text style={styles.secondaryText}>{locked ? t('live.unlock') : t('live.lock')}</Text>
+          </PressableScale>
+        )}
+        {!final && locked && <Text style={styles.note}>{t('live.lockedNote')}</Text>}
       </View>
     ) : undefined;
     return (

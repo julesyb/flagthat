@@ -37,6 +37,7 @@ import { playerLabel } from '../utils/playerNames';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
+import * as Clipboard from 'expo-clipboard';
 import { shareMessage } from '../utils/share';
 import CountUpText from '../components/CountUpText';
 
@@ -294,8 +295,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Sent with no connection: the link holds the whole round, and Results says so
   const [sentOffline, setSentOffline] = useState(false);
 
-  // Challenge opens the share sheet (shareMessage copies the link where there is none)
-  const doShareChallenge = async (name: string) => {
+  // Challenge opens the share sheet; Copy link puts the same link on the clipboard
+  const doShareChallenge = async (name: string, how: 'share' | 'copy' = 'share') => {
     const challengeData = buildChallengeData(name);
     const hostResults = challengeData.hostResults;
     const code = encodeChallenge(challengeData);
@@ -356,13 +357,28 @@ export default function ResultsScreen({ route, navigation }: Props) {
       else if (offlineBefore) await removePendingChallengeUpload(offlineBefore);
     }).catch(() => {});
     setSentOffline(!serverCode);
+    if (how === 'copy') {
+      try {
+        await Clipboard.setStringAsync(link);
+        setCopied(true);
+      } catch { /* nothing copied, the button stays as it was */ }
+      return;
+    }
     await shareMessage(message);
   };
 
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(id);
+  }, [copied]);
+  const copyLabel = copied ? t('common.linkCopied') : t('common.copyLink');
+
   // Shares under this phone's made-up name: nobody types one
-  const handleChallengeTap = async () => {
+  const handleChallengeTap = async (how: 'share' | 'copy' = 'share') => {
     hapticTap();
-    await doShareChallenge(challengeName || await getChallengeName());
+    await doShareChallenge(challengeName || await getChallengeName(), how);
   };
 
   const doShareResponse = async () => {
@@ -851,11 +867,14 @@ export default function ResultsScreen({ route, navigation }: Props) {
             </View>
           )}
           {sendsChallenge && (
-            // One Challenge button: the share sheet with the challenge message, or the link copied where there is no sheet.
+            // Challenge opens the share sheet with the challenge message, Copy link copies the link (as in the live room).
             // Started from Challenge a friend, sending it is the point, so Challenge is the amber one
             <View style={styles.buttonRow}>
-              <PressableScale style={[config.hostChallenge ? styles.primaryButton : styles.secondaryButton, styles.buttonHalf]} onPress={handleChallengeTap} accessibilityRole="button" accessibilityLabel={t('challenge.dare')}>
+              <PressableScale style={[config.hostChallenge ? styles.primaryButton : styles.secondaryButton, styles.buttonHalf]} onPress={() => handleChallengeTap('share')} accessibilityRole="button" accessibilityLabel={t('challenge.dare')}>
                 <Text style={config.hostChallenge ? styles.primaryButtonText : styles.secondaryButtonText}>{t('challenge.dare')}</Text>
+              </PressableScale>
+              <PressableScale style={[styles.secondaryButton, styles.buttonHalf]} onPress={() => handleChallengeTap('copy')} accessibilityRole="button" accessibilityLabel={copyLabel}>
+                <Text style={styles.secondaryButtonText}>{copyLabel}</Text>
               </PressableScale>
             </View>
           )}
