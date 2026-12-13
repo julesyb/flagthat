@@ -57,6 +57,12 @@ export default function LiveScreen({ navigation, route }: Props) {
   const isHost = !!route.params?.host;
   const [pin] = useState(() => (route.params?.pin ? livePinFrom(route.params.pin) : generatePin()));
   const config = route.params?.config ?? { mode: 'medium' as const, category: 'all' as const };
+  // A host's room gets its PIN here, after the screen opened: put it in the route so the
+  // web address reads /l/PIN like the link friends get
+  const routePin = route.params?.pin;
+  useEffect(() => {
+    if (isHost && !routePin) navigation.setParams({ pin });
+  }, [isHost, routePin, pin, navigation]);
 
   // Who I am in the room: a made-up name (an animal and a number), never typed,
   // so no real names, no classmate's name and nothing rude
