@@ -122,20 +122,26 @@ export default function GamePicture({ kind, playful }: { kind: GamePictureKind; 
       );
       break;
     case 'describe':
-      // A phone tipped on its side with a flag on it, and the friends who describe it
+      // A phone tipped on its side with a flag on it, and the friends describing it
       picture = (
         <>
           <View style={[styles.phone, styles.tilted]}>
             {flag('jp', MID_FLAG)}
             <View style={styles.phoneButton} />
           </View>
-          <View style={styles.friends}>
-            {[false, true, false].map((front, i) => (
-              <View key={i} style={[styles.friend, front && styles.friendFront]}>
-                <View style={[styles.friendHead, front && styles.friendHeadFront]} />
-                <View style={[styles.friendBody, front && styles.friendBodyFront]} />
-              </View>
-            ))}
+          <View style={styles.talking}>
+            <View style={[styles.bubble, playful && styles.askewRight]}>
+              <View style={styles.bubbleTail} />
+              {[0, 1, 2].map((i) => <View key={i} style={styles.bubbleDot} />)}
+            </View>
+            <View style={styles.friends}>
+              {[false, true, false].map((front, i) => (
+                <View key={i} style={[styles.friend, front && styles.friendFront]}>
+                  <View style={[styles.friendHead, front && styles.friendHeadFront]} />
+                  <View style={[styles.friendBody, front && styles.friendBodyFront]} />
+                </View>
+              ))}
+            </View>
           </View>
         </>
       );
@@ -166,6 +172,10 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   place: { fontFamily: fontFamily.body, fontSize: fontSize.xs, color: colors.textSecondary, flexShrink: 1 },
   phone: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.xs, borderWidth: MARK_WIDTH, borderColor: colors.text, borderRadius: borderRadius.md, backgroundColor: colors.surface },
   phoneButton: { width: spacing.xs, height: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.lineControl },
+  talking: { alignItems: 'center' },
+  bubble: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, height: spacing.md + spacing.xs, marginBottom: spacing.xs, borderWidth: 1, borderColor: colors.accentSoftEdge, borderRadius: borderRadius.md, backgroundColor: colors.accentSoft },
+  bubbleTail: { position: 'absolute', left: spacing.sm, bottom: -spacing.xs, width: spacing.sm, height: spacing.sm, backgroundColor: colors.accentSoft, borderRightWidth: 1, borderBottomWidth: 1, borderColor: colors.accentSoftEdge, transform: [{ rotate: '45deg' }] },
+  bubbleDot: { width: spacing.xs, height: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.onAccentSoft },
   friends: { flexDirection: 'row', alignItems: 'flex-end' },
   friend: { alignItems: 'center', marginHorizontal: -spacing.xxs },
   // The one in front is a little bigger and soft amber
