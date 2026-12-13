@@ -16,6 +16,8 @@ export type RootStackParamList = {
   Neighbors: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   FlagImpostor: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   CapitalConnection: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
+  /** Where am I?: solo only, so no challenge. */
+  WhereAmI: { config: GameConfig };
   ListGame: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   GeoFacts: { challenge?: ChallengeData; playerName?: string; hostChallenge?: boolean; difficulty?: GeoDifficulty; questionCount?: number; topic?: GeoTopic } | undefined;
   /** questionTotal: how many questions the round really had (a small region can't fill the count asked for). */

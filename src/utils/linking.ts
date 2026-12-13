@@ -66,6 +66,7 @@ export const linking = {
       FlagPuzzle: { path: 'FlagPuzzle', ...gameScreenConfig },
       Neighbors: { path: 'Neighbors', ...gameScreenConfig },
       ListGame: { path: 'ListGame', ...gameScreenConfig },
+      WhereAmI: { path: 'WhereAmI', ...gameScreenConfig },
       FlagImpostor: { path: 'FlagImpostor', ...gameScreenConfig },
       CapitalConnection: { path: 'CapitalConnection', ...gameScreenConfig },
       GeoFacts: { path: 'GeoFacts', ...geoFactsConfig },

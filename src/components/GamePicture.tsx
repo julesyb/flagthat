@@ -9,8 +9,10 @@ import { generateFakeFlag, mulberry32 } from '../utils/fakeFlags';
 import FlagImage from './FlagImage';
 import FakeFlagSvg from './FakeFlagSvg';
 import CornerFrame from './CornerFrame';
+import CountryOutline from './CountryOutline';
+import Svg, { Path } from 'react-native-svg';
 
-export type GamePictureKind = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'impostor' | 'capitalconnection' | 'list';
+export type GamePictureKind = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'impostor' | 'capitalconnection' | 'list' | 'whereami';
 
 const PICTURE_HEIGHT = 72;
 const SMALL_FLAG = 40;
@@ -19,6 +21,11 @@ const WIDE_FLAG = 84;
 const QUIZ_FLAG = 96;
 const MARK_WIDTH = 2;
 const TILT = '-8deg';
+/** Where am I?: a country everyone knows by its shape, and the pin that asks where it is. */
+const WHERE_COUNTRY = 'it';
+const PIN_WIDTH = 30;
+const PIN_HEIGHT = 42;
+const PIN_PATH = 'M0 0 C -3 -8 -9 -12 -9 -19 A 9 9 0 1 1 9 -19 C 9 -12 3 -8 0 0 Z';
 /** Which tiles of the puzzle flag are still covered (three across, two down). */
 const PUZZLE_COVERED = [true, false, true, true, true, false];
 /** Always the same fake, a hard one: it has to look like it could be a real flag. */
@@ -121,6 +128,21 @@ export default function GamePicture({ kind, playful }: { kind: GamePictureKind; 
         </View>
       );
       break;
+    case 'whereami':
+      picture = (
+        <>
+          <View style={playful && styles.askew}>
+            <CountryOutline id={WHERE_COUNTRY} size={PICTURE_HEIGHT} color={colors.track} />
+          </View>
+          <View style={[styles.pin, playful && styles.askewRight]}>
+            <Svg width={PIN_WIDTH} height={PIN_HEIGHT} viewBox="-11 -30 22 31">
+              <Path d={PIN_PATH} fill={colors.button} stroke={colors.buttonEdge} strokeWidth={1} />
+            </Svg>
+            <Text style={styles.pinMark}>?</Text>
+          </View>
+        </>
+      );
+      break;
   }
 
   return (
@@ -145,6 +167,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   link: { width: spacing.md, height: 1, backgroundColor: colors.textTertiary },
   dot: { width: spacing.sm, height: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.accentMark },
   place: { fontFamily: fontFamily.body, fontSize: fontSize.xs, color: colors.textSecondary, flexShrink: 1 },
+  pin: { width: PIN_WIDTH, height: PIN_HEIGHT },
+  // The mark sits in the pin's round head, the top two thirds of it
+  pinMark: { position: 'absolute', top: 0, left: 0, right: 0, height: (PIN_HEIGHT * 2) / 3, textAlign: 'center', textAlignVertical: 'center', lineHeight: (PIN_HEIGHT * 2) / 3, fontFamily: fontFamily.display, fontSize: fontSize.sm, color: colors.onButton },
   lines: { width: WIDE_FLAG + spacing.md, gap: spacing.xs },
   line: { height: spacing.md + spacing.xs, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.text },
   lineEmpty: { borderBottomColor: colors.lineControl },

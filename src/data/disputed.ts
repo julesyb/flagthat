@@ -18,6 +18,13 @@ export const DISPUTED_COUNTRIES: ReadonlySet<string> = new Set(['tw', 'xk', 'ps'
 /** Countries whose capital is disputed: Israel and Palestine both claim Jerusalem, which the UN does not recognise as either's. */
 export const DISPUTED_CAPITALS: ReadonlySet<string> = new Set(['il', 'ps']);
 
+/**
+ * Countries whose outline on a map depends on whose claim is drawn (Kashmir,
+ * Crimea, Western Sahara, Kosovo, the north of Cyprus, Somaliland, the
+ * occupied territories). Their shape is never a question (Where am I?).
+ */
+export const DISPUTED_OUTLINES: ReadonlySet<string> = new Set(['il', 'ps', 'rs', 'ma', 'cy', 'so', 'ua', 'ru', 'in', 'pk']);
+
 /** Disputed places by name. A curated fact that mentions one is left out (English text; every language translates the same facts). */
 export const DISPUTED_PLACE_NAMES: readonly string[] = [
   'Taiwan', 'Formosa', 'Kosovo', 'Palestine', 'Palestinian', 'Gaza', 'West Bank', 'Jerusalem', 'Golan',
@@ -41,6 +48,11 @@ export function hasDisputedCapital(id: string): boolean {
 /** A border question about this country would name a disputed place: it is one, or it borders one. */
 export function hasDisputedBorder(id: string): boolean {
   return isDisputed(id) || (countryNeighbors[id] ?? []).some(isDisputed);
+}
+
+/** The country's outline is itself in dispute, so its shape is never asked. */
+export function hasDisputedOutline(id: string): boolean {
+  return isDisputed(id) || DISPUTED_OUTLINES.has(id);
 }
 
 /** Whether some text names a disputed place. */

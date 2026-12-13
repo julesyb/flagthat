@@ -22,6 +22,7 @@ import BrowseScreen from './src/screens/BrowseScreen';
 import FlagPuzzleScreen from './src/screens/FlagPuzzleScreen';
 import NeighborsScreen from './src/screens/NeighborsScreen';
 import ListGameScreen from './src/screens/ListGameScreen';
+import WhereAmIScreen from './src/screens/WhereAmIScreen';
 import FlagImpostorScreen from './src/screens/FlagImpostorScreen';
 import CapitalConnectionScreen from './src/screens/CapitalConnectionScreen';
 import GeoFactsScreen from './src/screens/GeoFactsScreen';
@@ -99,7 +100,7 @@ function useScreenOptions() {
 configureNotificationHandler();
 
 /** Game screens handle Esc themselves (it exits the round, like the X button). */
-const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'GeoFacts', 'Live']);
+const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'WhereAmI', 'GeoFacts', 'Live']);
 
 /**
  * App-wide web keys: '?' opens the shortcuts sheet, Esc closes it or goes back.
@@ -136,6 +137,7 @@ const GuardedGame = withConfigGuard(GameScreen);
 const GuardedFlagPuzzle = withConfigGuard(FlagPuzzleScreen);
 const GuardedNeighbors = withConfigGuard(NeighborsScreen);
 const GuardedListGame = withConfigGuard(ListGameScreen);
+const GuardedWhereAmI = withConfigGuard(WhereAmIScreen);
 const GuardedFlagImpostor = withConfigGuard(FlagImpostorScreen);
 const GuardedCapitalConnection = withConfigGuard(CapitalConnectionScreen);
 function ResultsGuard(props: NativeStackScreenProps<RootStackParamList, 'Results'>) {
@@ -240,6 +242,11 @@ function AppContent() {
         <Stack.Screen
           name="ListGame"
           component={GuardedListGame}
+          options={{ gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="WhereAmI"
+          component={GuardedWhereAmI}
           options={{ gestureEnabled: false }}
         />
         <Stack.Screen

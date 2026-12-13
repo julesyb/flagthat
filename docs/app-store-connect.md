@@ -241,7 +241,7 @@ User content: none. Players never type a name or any text that others see. Live 
 
 5. Regional differences: None. The app works the same in all regions. It is available in English, French, Spanish, German, Portuguese (Brazil) and Chinese.
 
-6. Third-party material: National flags are public domain. Map outlines come from Natural Earth, also public domain. No other third-party material.
+6. Third-party material: National flags are public domain. Map outlines come from Natural Earth, also public domain. City locations (Where am I?) come from GeoNames under CC BY 4.0, credited in the Terms. No other third-party material.
 
 7. In-App Purchases: None. The app is free with no in-app purchases and no ads.
 

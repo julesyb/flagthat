@@ -1,4 +1,4 @@
-export type GameMode = 'easy' | 'medium' | 'hard' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'impostor' | 'capitalconnection' | 'daily' | 'practice' | 'geofacts' | 'list';
+export type GameMode = 'easy' | 'medium' | 'hard' | 'flagpuzzle' | 'timeattack' | 'neighbors' | 'impostor' | 'capitalconnection' | 'daily' | 'practice' | 'geofacts' | 'list' | 'whereami';
 
 export type RegionId = 'africa' | 'asia' | 'europe' | 'americas' | 'oceania';
 
@@ -52,7 +52,7 @@ export interface GameConfig {
   displayMode?: DisplayMode; // flag (default) or map
   autocomplete?: boolean; // enable autocomplete suggestions in hard mode
   guessLimit?: number; // max wrong guesses before game over (omitted or 0 = unlimited)
-  difficulty?: 'easy' | 'medium' | 'hard'; // difficulty for modes that support it (timeattack, capitalconnection)
+  difficulty?: 'easy' | 'medium' | 'hard'; // difficulty for modes that support it (timeattack, capitalconnection, whereami)
   dailyFlagIds?: string[]; // pre-selected flag IDs for daily flagpuzzle/capitalconnection variants
   dailyDate?: string; // the day this Daily belongs to (YYYY-MM-DD), kept if the round runs past midnight
   hostChallenge?: boolean; // started from Challenge a friend: Results leads with Send challenge
@@ -72,6 +72,12 @@ export interface GameResult {
   userAnswer: string;
   correct: boolean;
   timeTaken: number;
+  /** Where am I?: what the answer scored, out of 100. */
+  points?: number;
+  /** Where am I? on Hard: the city asked for (English name), in the country `question.flag`. */
+  place?: string;
+  /** Where am I? on Hard: how far the pin landed from it. */
+  km?: number;
 }
 
 export interface UserStats {
