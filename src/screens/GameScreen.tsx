@@ -1,5 +1,5 @@
 import { ComponentRef, useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ActivityIndicator, KeyboardAvoidingView, Platform, AccessibilityInfo } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, TextInput, Animated, Keyboard, ActivityIndicator, KeyboardAvoidingView, Platform, AccessibilityInfo } from 'react-native';
 import AnswerSuggestions from '../components/AnswerSuggestions';
 import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import PressableScale from '../components/PressableScale';
@@ -204,6 +204,9 @@ export default function GameScreen({ route, navigation }: Props) {
   const currentQuestion = questions[currentIndex];
   const isHard = config.mode === 'hard' || config.difficulty === 'hard';
   const isMapMode = config.displayMode === 'map';
+  // A flag question hangs on amber that fills the top of the screen; a map question keeps the plain ground
+  const onAmber = !isMapMode;
+  const [amberBottom, setAmberBottom] = useState(0);
   const isAutocomplete = isHard && config.autocomplete === true;
   const typing = isHard;
   const keyboardUp = useKeyboardVisible();
@@ -357,41 +360,45 @@ export default function GameScreen({ route, navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container} {...gameSwipe}>
+      {/* The amber behind the hanging flag: from the very top of the screen, edge to edge, down to the flag's block */}
+      {onAmber && <StatusBar barStyle="dark-content" />}
+      {onAmber && <View pointerEvents="none" style={[styles.amber, { height: amberBottom }]} />}
       <View ref={boardRef} style={styles.board} aria-hidden={learnOpen}>
       {isTimeAttack ? (
-        <View style={styles.timerBar}>
-          <Text style={[styles.timerText, timeLeft <= 10 && styles.timerTextUrgent]}>
+        <View style={[styles.timerBar, onAmber && styles.timerBarInk]}>
+          <Text style={[styles.timerText, timeLeft <= 10 && styles.timerTextUrgent, onAmber && styles.ink]}>
             {t('game.timeLeft', { seconds: timeLeft })}
           </Text>
-          <View style={[styles.timerFill, { width: `${(timeLeft / (config.timeLimit || 60)) * 100}%` }]} />
+          <View style={[styles.timerFill, onAmber && styles.timerFillInk, { width: `${(timeLeft / (config.timeLimit || 60)) * 100}%` }]} />
         </View>
       ) : (
-        <ProgressSegments total={questions.length} current={currentIndex} answered={results.map((r) => r.correct)} />
+        <ProgressSegments total={questions.length} current={currentIndex} answered={results.map((r) => r.correct)} onAccent={onAmber} />
       )}
 
       <ScreenContainer flex game>
       <GameTopBar
         onExit={exit}
+        onAccent={onAmber}
         center={
           <View style={styles.centerInfo}>
             {isTimeAttack ? (
-              <Text style={styles.counter}>
+              <Text style={[styles.counter, onAmber && styles.ink]}>
                 {t('game.correctCount', { count: countCorrect(results) })}
               </Text>
             ) : (
-              <Text ref={counterRef} style={styles.counter}>
+              <Text ref={counterRef} style={[styles.counter, onAmber && styles.ink]}>
                 {t('game.questionOf', { current: currentIndex + 1, total: questions.length })}
               </Text>
             )}
             {currentStreak >= 2 ? (
               <Animated.Text
-                style={[styles.streakText, { transform: [{ scale: streakScale }] }]}
+                style={[styles.streakText, onAmber && styles.ink, { transform: [{ scale: streakScale }] }]}
               >
                 {t('game.streak', { count: currentStreak })}
               </Animated.Text>
             ) : (
               !isTimeAttack && (
-                <Text style={styles.score}>
+                <Text style={[styles.score, onAmber && styles.ink]}>
                   {t('game.correctCount', { count: countCorrect(results) })}
                 </Text>
               )
@@ -400,7 +407,7 @@ export default function GameScreen({ route, navigation }: Props) {
         }
         right={
           livesRemaining !== null ? (
-            <Text style={[styles.livesText, livesRemaining === 1 && styles.livesTextUrgent]}>
+            <Text style={[styles.livesText, livesRemaining === 1 && styles.livesTextUrgent, onAmber && styles.ink]}>
               {livesRemaining === 1 ? t('game.life', { count: livesRemaining }) : t('game.lives', { count: livesRemaining })}
             </Text>
           ) : undefined
@@ -420,11 +427,12 @@ export default function GameScreen({ route, navigation }: Props) {
             <MapImage countryCode={currentQuestion.flag.id} size="hero" />
           </View>
         ) : (
-          // The amber runs off both sides and up to the top bar; while typing, the frame shrinks to clear the keyboard
+          // While typing, the frame shrinks to clear the keyboard
           <HangingFlag
             countryCode={currentQuestion.flag.id}
             transition={0}
             maxWidth={typing && keyboardUp ? HANGING_SMALL : undefined}
+            onBottom={setAmberBottom}
             style={styles.flagBleed}
           />
         )}
@@ -591,6 +599,11 @@ const createStyles = (colors: ThemeColors) => {
     backgroundColor: colors.background,
   },
   board: { flex: 1 },
+  amber: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.accentBlock },
+  // Text and marks on the amber
+  ink: { color: colors.accentInk },
+  timerBarInk: { backgroundColor: 'transparent' },
+  timerFillInk: { backgroundColor: colors.accentInk, opacity: 0.15 },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -666,7 +679,6 @@ const createStyles = (colors: ThemeColors) => {
   // While typing, the flag shrinks so the box and suggestions stay above the keyboard
   flagContainerSmall: { width: '55%' },
   flagBleed: {
-    marginHorizontal: -spacing.lg,
     marginTop: -spacing.xl,
     marginBottom: spacing.md,
   },

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { ComponentRef, useMemo, useRef, useState } from 'react';
 import { View, StyleSheet, LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
 import Svg, { Line, Circle } from 'react-native-svg';
 import { useTheme } from '../contexts/ThemeContext';
@@ -20,6 +20,8 @@ interface Props {
   countryCode: string;
   /** The widest the frame gets (smaller while the keyboard is up). */
   maxWidth?: number;
+  /** Called with where the block ends, in window coordinates, so the screen can paint the amber down to there. */
+  onBottom?: (y: number) => void;
   /** Fade-in of the picture, as on `FlagImage`. */
   transition?: number;
   style?: StyleProp<ViewStyle>;
@@ -27,15 +29,20 @@ interface Props {
 
 /**
  * The flag a question is about: framed like a print and hung from a pin on
- * amber. The amber has no corners or edge of its own: the screen lets it run
- * off the sides and up to the top bar. The mat hugs the flag at its true
- * shape and the strings run to the mat's top corners.
+ * amber. The amber is not drawn here: the screen paints it from its very top,
+ * edge to edge, down to where this block ends (`onBottom`), so it has no
+ * sides or top of its own and doesn't fade with the question. The mat hugs
+ * the flag at its true shape and the strings run to the mat's top corners.
  */
-export default function HangingFlag({ countryCode, maxWidth = MAX_BOX_W, transition, style }: Props) {
+export default function HangingFlag({ countryCode, maxWidth = MAX_BOX_W, onBottom, transition, style }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [width, setWidth] = useState(0);
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  const block = useRef<ComponentRef<typeof View>>(null);
+  const onLayout = (e: LayoutChangeEvent) => {
+    setWidth(e.nativeEvent.layout.width);
+    if (onBottom) block.current?.measureInWindow((_x: number, y: number, _w: number, h: number) => onBottom(y + h));
+  };
 
   const boxW = Math.max(0, Math.min(maxWidth, width - 2 * spacing.lg));
   const boxH = boxW * BOX_RATIO;
@@ -55,7 +62,7 @@ export default function HangingFlag({ countryCode, maxWidth = MAX_BOX_W, transit
   const right = corner(matW / 2);
 
   return (
-    <View style={[styles.block, style]} onLayout={onLayout}>
+    <View ref={block} style={[styles.block, style]} onLayout={onLayout}>
       {boxW > 0 && (
         <View style={{ width: boxW, height: STRING_H + boxH }}>
           <Svg width={boxW + 2 * OVERHANG} height={STRING_H + boxH} style={styles.strings}>
@@ -79,7 +86,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: 'center',
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
-    backgroundColor: colors.accentBlock,
   },
   strings: { position: 'absolute', top: 0, left: -OVERHANG },
   frame: {
