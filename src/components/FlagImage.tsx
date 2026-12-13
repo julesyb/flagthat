@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { StyleSheet, View, Text, ActivityIndicator, Pressable, useWindowDimensions, StyleProp, ViewStyle, TextStyle, ImageStyle } from 'react-native';
+import { StyleSheet, View, Text, ActivityIndicator, Pressable, useWindowDimensions, StyleProp, ViewStyle, TextStyle, ImageStyle, LayoutChangeEvent } from 'react-native';
 import { Image, ImageProps } from 'expo-image';
 import { fontFamily, fontSize, borderRadius, spacing, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -30,7 +30,15 @@ interface FlagImageProps {
    * retry prompt instead.
    */
   hideLabel?: boolean;
+  /**
+   * Show the flag like a framed print: a white mat round it with a hairline
+   * edge. For the one flag a screen is about (the question flag), not lists.
+   */
+  framed?: boolean;
 }
+
+/** Width of the mat round a framed flag. */
+const MAT = spacing.sm;
 
 const SIZE_MAP = {
   small: { width: 64, height: 43 },
@@ -133,6 +141,7 @@ interface FlagPictureProps {
   accessibilityLabel: string;
   /** Width / height of the frame the flag sits in, so the flag can be fitted inside it. */
   frameAspect: number;
+  framed?: boolean;
 }
 
 /** Shared flag renderer: placeholder + image with loading/retry handling. */
@@ -148,6 +157,7 @@ function FlagPicture({
   labelStyle,
   accessibilityLabel,
   frameAspect,
+  framed,
 }: FlagPictureProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -169,9 +179,33 @@ function FlagPicture({
     ? { width: '100%', aspectRatio: aspect }
     : { height: '100%', aspectRatio: aspect };
 
+  // A framed flag keeps its true shape inside the mat, so the mat is sized in
+  // pixels from the space it was given (percentages can't fit both ways at once)
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  const onBox = useCallback((e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setBox((b) => (b && b.w === width && b.h === height ? b : { w: width, h: height }));
+  }, []);
+  const flagW = box ? Math.max(0, Math.min(box.w - 2 * MAT, (box.h - 2 * MAT) * aspect)) : 0;
+  const matSize: ViewStyle = { width: flagW + 2 * MAT, height: flagW / aspect + 2 * MAT };
+
+  const picture = (
+    <Image
+      source={getFlagSource(countryCode, requestWidth, attempt)}
+      style={[imageStyle, styles.fill]}
+      contentFit="cover"
+      transition={transition}
+      priority={priority}
+      cachePolicy="memory-disk"
+      onLoad={handleLoad}
+      onError={handleError}
+    />
+  );
+
   return (
     <View
       style={[containerStyle, styles.centre]}
+      onLayout={framed ? onBox : undefined}
       accessible
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
@@ -193,23 +227,20 @@ function FlagPicture({
           </View>
         )
       )}
-      <View style={[fitted, loaded && edged && styles.edge]}>
-        <Image
-          source={getFlagSource(countryCode, requestWidth, attempt)}
-          style={[imageStyle, styles.fill]}
-          contentFit="cover"
-          transition={transition}
-          priority={priority}
-          cachePolicy="memory-disk"
-          onLoad={handleLoad}
-          onError={handleError}
-        />
-      </View>
+      {framed ? (
+        flagW > 0 ? (
+          <View style={[styles.mat, matSize]}>
+            <View style={[styles.fill, loaded && edged && styles.edge]}>{picture}</View>
+          </View>
+        ) : null
+      ) : (
+        <View style={[fitted, loaded && edged && styles.edge]}>{picture}</View>
+      )}
     </View>
   );
 }
 
-export default function FlagImage({ countryCode, size = 'large', fill, style, accessibilityLabel, transition: transitionProp, hideLabel }: FlagImageProps) {
+export default function FlagImage({ countryCode, size = 'large', fill, style, accessibilityLabel, transition: transitionProp, hideLabel, framed }: FlagImageProps) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { width: screenWidth } = useWindowDimensions();
@@ -236,6 +267,7 @@ export default function FlagImage({ countryCode, size = 'large', fill, style, ac
       hideLabel={hideLabel}
       accessibilityLabel={a11yLabel}
       frameAspect={size === 'hero' || fill ? 3 / 2 : SIZE_MAP[size].width / SIZE_MAP[size].height}
+      framed={framed}
     />
   );
 }
@@ -278,6 +310,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   edge: {
     borderWidth: 1,
     borderColor: colors.flagEdge,
+  },
+  // The mat of a framed flag: its hairline counts towards the mat's width
+  mat: {
+    padding: MAT - 1,
+    borderWidth: 1,
+    borderColor: colors.flagEdge,
+    backgroundColor: colors.flagMat,
   },
   placeholder: {
     position: 'absolute',
