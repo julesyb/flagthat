@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, StyleProp, ViewStyle } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import GamePicture from '../components/GamePicture';
+import GameHero from '../components/GameHero';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePreventRemove } from '@react-navigation/native';
@@ -428,11 +429,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <ChevronLeftIcon size={20} color={colors.textSecondary} />
             <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
           </View>
-          {/* The same picture as its card on the list, with what the game asks under it */}
-          <View style={styles.pickedCard}>
-            <GamePicture kind={setupMode} />
-            <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
-          </View>
+          {/* The same picture as its card on the list, big in the logo's corners, with what the game asks under it */}
+          <GameHero kind={setupMode} />
+          <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
         </PressableScale>
 
         {/* Name them all: which kind of list is the game itself, not a rule, so it sits above Start */}
@@ -688,7 +687,6 @@ const createStyles = (colors: ThemeColors) => {
   picked: { gap: spacing.md },
   pickedHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pickedName: { ...typography.title, color: colors.text, flex: 1 },
-  pickedCard: { ...btn.card, alignItems: 'center', gap: spacing.sm, padding: spacing.md },
   pickedDesc: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },
   screenTitle: {
     ...typography.title,
