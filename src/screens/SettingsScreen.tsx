@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import { spacing, typography, fontFamily, borderRadius, APP_URL, APP_DOMAIN, ThemeColors, buildButtons } from '../utils/theme';
+import { APP_STORE_REVIEW_URL } from '../utils/config';
 import { confirmAction, showNotice } from '../utils/confirm';
 import { forgetServerData } from '../utils/forgetServer';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId } from '../utils/storage';
@@ -400,6 +401,21 @@ export default function SettingsScreen() {
             <Text style={styles.settingLabel}>{t('settings.support')}</Text>
             <ChevronRightIcon size={18} color={colors.textTertiary} />
           </PressableScale>
+          {/* The App Store's own review form, so only where the App Store is */}
+          {Platform.OS === 'ios' && (
+            <>
+              <View style={styles.settingDivider} />
+              <PressableScale
+                style={styles.settingRow}
+                onPress={() => Linking.openURL(APP_STORE_REVIEW_URL).catch(() => {})}
+                accessibilityRole="link"
+                accessibilityLabel={t('settings.writeReview')}
+              >
+                <Text style={styles.settingLabel}>{t('settings.writeReview')}</Text>
+                <ChevronRightIcon size={18} color={colors.textTertiary} />
+              </PressableScale>
+            </>
+          )}
         </View>
         <Text style={styles.offlineNote}>{t('settings.offlineNote')}</Text>
 

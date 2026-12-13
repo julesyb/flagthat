@@ -231,6 +231,7 @@ const zh: DeepPartial<TranslationStrings> = {
     am: '上午',
     pm: '下午',
     support: '支持',
+    writeReview: '撰写评论',
     missTips: '答错提示',
     missTipsDesc: '答错后对比两面国旗',
     shortcuts: '快捷操作',

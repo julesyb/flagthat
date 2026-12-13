@@ -231,6 +231,7 @@ const de: DeepPartial<TranslationStrings> = {
     am: 'AM',
     pm: 'PM',
     support: 'Support',
+    writeReview: 'Rezension schreiben',
     missTips: 'Tipps bei Fehlern',
     missTipsDesc: 'Flaggen nach falscher Antwort vergleichen',
     shortcuts: 'Kurzbefehle',

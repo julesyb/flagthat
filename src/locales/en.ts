@@ -233,6 +233,7 @@ const en = {
     am: 'AM',
     pm: 'PM',
     support: 'Support',
+    writeReview: 'Write a review',
     appearance: 'Appearance',
     theme: 'Theme',
     themeDesc: 'Switch between light and dark mode',

@@ -231,6 +231,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     am: 'AM',
     pm: 'PM',
     support: 'Suporte',
+    writeReview: 'Escrever uma avaliação',
     missTips: 'Dicas ao errar',
     missTipsDesc: 'Compare as bandeiras após um erro',
     shortcuts: 'Atalhos',
