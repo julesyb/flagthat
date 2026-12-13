@@ -5,7 +5,7 @@ import GamePicture from '../components/GamePicture';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePreventRemove } from '@react-navigation/native';
-import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontSize, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   GameMode,
@@ -435,36 +435,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           </View>
         </PressableScale>
 
-        {/* 2. Play: on your own, or live with friends. Results sends any solo round on as a challenge. */}
-        {canPlayLive && (
-          <>
-            <View style={styles.stepRow}>
-              <Text style={[styles.stepLabel, styles.stepLabelInRow]}>{t('setup.play')}</Text>
-              <PressableScale
-                onPress={() => navigation.navigate('JoinChallenge')}
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel={t('challenge.haveCode')}
-              >
-                <Text style={styles.friendsLink}>{t('challenge.haveCode')}</Text>
-              </PressableScale>
-            </View>
-            <View style={styles.whoRow}>
-              <SegBtn
-                label={t('setup.solo')}
-                active={!isLive}
-                onPress={() => setWithFriends(false)}
-              />
-              <SegBtn
-                label={t('setup.live')}
-                sublabel={online ? undefined : t('setup.liveOffline')}
-                active={isLive}
-                onPress={() => { setWithFriends(true); setLive(true); }}
-              />
-            </View>
-          </>
-        )}
-
         {/* Name them all: which kind of list is the game itself, not a rule, so it sits above Start */}
         {isList && (
           <View style={styles.listCategory}>
@@ -475,19 +445,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             ]} />
           </View>
         )}
-
-        {/* Start straight away with the defaults; Rules below for anyone who wants to change them */}
-        <PressableScale
-          style={[styles.startButton, !canStart && styles.startButtonOff]}
-          onPress={startGame}
-          disabled={!canStart}
-          accessibilityRole="button"
-          accessibilityLabel={startButtonLabel}
-          accessibilityState={{ disabled: !canStart }}
-        >
-          <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
-        </PressableScale>
-        {isLive && !online && <Text style={styles.offlineNote}>{t('live.needsConnection')}</Text>}
 
         {/* 4. Rules */}
 
@@ -586,35 +543,45 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>
           ) });
+          // Play: on your own, or live with friends. Results sends any solo round on as a challenge.
+          const playRow = canPlayLive ? (
+            <ConfigRow label={t('setup.play')} showDivider={false}>
+              <SegTrack>
+                <SegBtn variant="compact" label={t('setup.solo')} active={!isLive} onPress={() => setWithFriends(false)} />
+                <SegBtn variant="compact" label={t('setup.live')} active={isLive} onPress={() => { setWithFriends(true); setLive(true); }} />
+              </SegTrack>
+            </ConfigRow>
+          ) : null;
           // Nothing to set (e.g. a live round): no Rules at all
-          if (rows.length === 0) return null;
+          if (rows.length === 0) return playRow ? <View style={styles.settings}><ConfigCard>{playRow}</ConfigCard></View> : null;
           // Folded: the settings in a line ("Medium · 10 questions · 3 lives"). Open while anything needs fixing.
           const summary = rows.map((row) => row.value).filter(Boolean).join(' · ');
           const showRules = rulesOpen || !canStart;
           return (
             <>
-              <PressableScale
-                style={styles.rulesToggle}
-                onPress={() => setRulesOpen((o) => !o)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showRules }}
-                accessibilityLabel={`${t('setup.stepRules')}: ${summary}`}
-              >
-                <View style={styles.rulesToggleText}>
-                  <Text style={styles.rulesTitle}>{t('setup.stepRules')}</Text>
-                  {!showRules && <Text style={styles.rulesSummary} numberOfLines={2}>{summary}</Text>}
-                </View>
-                <View style={showRules ? styles.chevronUp : undefined}>
-                  <ChevronDownIcon size={18} color={colors.textSecondary} />
-                </View>
-              </PressableScale>
-              {showRules && (
+              {/* One card: who plays, then the rules folded to a line */}
+              <View style={styles.settings}>
                 <ConfigCard>
-                  {rows.map((r, i) => (
-                    <ConfigRow key={r.key} label={r.label} showDivider={i > 0}>{r.node}</ConfigRow>
+                  {playRow}
+                  {playRow && <View style={styles.settingsRule} />}
+                  <PressableScale
+                    style={styles.rulesToggle}
+                    onPress={() => setRulesOpen((o) => !o)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded: showRules }}
+                    accessibilityLabel={`${t('setup.stepRules')}: ${summary}`}
+                  >
+                    <Text style={styles.rulesTitle}>{t('setup.stepRules')}</Text>
+                    <Text style={styles.rulesSummary} numberOfLines={1}>{showRules ? '' : summary}</Text>
+                    <View style={showRules ? styles.chevronUp : undefined}>
+                      <ChevronDownIcon size={18} color={colors.textSecondary} />
+                    </View>
+                  </PressableScale>
+                  {showRules && rows.map((r) => (
+                    <ConfigRow key={r.key} label={r.label}>{r.node}</ConfigRow>
                   ))}
                 </ConfigCard>
-              )}
+              </View>
               {isLive && liveQuestionMs === null && (
                 <Text style={styles.ruleError} accessibilityLiveRegion="polite">
                   {t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
@@ -638,6 +605,31 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             </>
           );
         })()}
+
+        {/* Start straight away with the defaults; Rules below for anyone who wants to change them */}
+        <PressableScale
+          style={[styles.startButton, !canStart && styles.startButtonOff]}
+          onPress={startGame}
+          disabled={!canStart}
+          accessibilityRole="button"
+          accessibilityLabel={startButtonLabel}
+          accessibilityState={{ disabled: !canStart }}
+        >
+          <Text style={[styles.startButtonText, !canStart && styles.startButtonTextOff]}>{startButtonLabel}</Text>
+        </PressableScale>
+        {isLive && !online && <Text style={styles.offlineNote}>{t('live.needsConnection')}</Text>}
+
+        {canPlayLive && (
+          <PressableScale
+            style={styles.codeLink}
+            onPress={() => navigation.navigate('JoinChallenge')}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={t('challenge.haveCode')}
+          >
+            <Text style={styles.friendsLink}>{t('challenge.haveCode')}</Text>
+          </PressableScale>
+        )}
 
         </>)}
 
@@ -703,27 +695,6 @@ const createStyles = (colors: ThemeColors) => {
     color: colors.text,
     marginBottom: spacing.md,
   },
-  whoRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  stepLabel: {
-    ...typography.heading,
-    color: colors.text,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  stepLabelInRow: {
-    marginTop: 0,
-    marginBottom: 0,
-  },
   friendsLink: {
     ...typography.captionBold,
     color: colors.text,
@@ -779,20 +750,21 @@ const createStyles = (colors: ThemeColors) => {
     ...btn.primary,
     marginTop: spacing.lg,
   },
+  settings: { marginTop: spacing.md },
+  settingsRule: { height: 1, backgroundColor: colors.rule },
   rulesToggle: {
-    ...btn.card,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
+    gap: spacing.sm,
+    minHeight: spacing.xxl,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
-  rulesToggleText: { flex: 1, gap: spacing.xxs },
-  rulesTitle: { ...typography.heading, color: colors.text },
+  rulesTitle: { ...typography.label, fontSize: fontSize.sm, color: colors.text },
   listCategory: { gap: spacing.sm, marginTop: spacing.md },
   listCategoryLabel: { ...typography.bodyBold, color: colors.text },
-  rulesSummary: { ...typography.caption, color: colors.textSecondary },
+  rulesSummary: { ...typography.caption, color: colors.textSecondary, flex: 1, textAlign: 'right' },
+  codeLink: { alignSelf: 'center', marginTop: spacing.md },
   chevronUp: { transform: [{ rotate: '180deg' }] },
   startButtonText: {
     ...btn.primaryText,
