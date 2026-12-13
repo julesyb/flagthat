@@ -303,7 +303,7 @@ export default function StatsScreen() {
           { opacity: heroFade, transform: [{ translateY: heroSlide }] },
         ]}>
           <View style={styles.headerRow}>
-            <PageHeader title={t('stats.yourStats')} subtitle={t('stats.allTime')} />
+            <PageHeader title={t('stats.yourStats')} />
             <StreakPill days={dayStreakInfo.current} />
           </View>
           {stats.totalGamesPlayed === 0 && (
