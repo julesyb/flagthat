@@ -147,5 +147,11 @@ describe('board cache', () => {
     await saveDailyBoardCache('2026-12-10', board, 5);
     expect(await getCachedDailyBoard('2026-12-10')).toEqual({ value: board, savedAt: 5 });
     expect(await getCachedDailyBoard('2026-12-11')).toBeNull();
+    // Today and yesterday are kept; a third day pushes the oldest out
+    await saveDailyBoardCache('2026-12-11', board, 6);
+    expect(await getCachedDailyBoard('2026-12-10')).toEqual({ value: board, savedAt: 5 });
+    await saveDailyBoardCache('2026-12-12', board, 7);
+    expect(await getCachedDailyBoard('2026-12-10')).toBeNull();
+    expect(await getCachedDailyBoard('2026-12-11')).toEqual({ value: board, savedAt: 6 });
   });
 });

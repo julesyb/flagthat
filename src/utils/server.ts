@@ -18,6 +18,7 @@ export const SERVER_FUNCTIONS = [
   'flagthat_challenge_boards',
   'flagthat_daily_post',
   'flagthat_daily_board',
+  'flagthat_daily_top',
   'flagthat_forget',
 ] as const;
 

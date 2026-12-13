@@ -10,6 +10,7 @@ import { APP_STORE_REVIEW_URL } from '../utils/config';
 import { confirmAction, showNotice } from '../utils/confirm';
 import { forgetServerData } from '../utils/forgetServer';
 import { getSettings, saveSettings, AppSettings, DEFAULT_SETTINGS, resetStats, getPlayerId } from '../utils/storage';
+import { getBoardName, saveBoardName, makeBoardName, boardNameLabel } from '../utils/dailyBoard';
 import { clearBoardCache } from '../utils/boardCache';
 import { setSoundsEnabled, setHapticsEnabled, hapticTap, hapticSelect } from '../utils/feedback';
 import { toggleDailyReminder, syncNotificationSchedule } from '../utils/notifications';
@@ -40,10 +41,12 @@ export default function SettingsScreen() {
   const webSwitchColors: Record<string, string> = Platform.OS === 'web' ? { activeThumbColor: colors.white } : {};
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [langOpen, setLangOpen] = useState(false);
+  const [boardName, setBoardName] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       getSettings().then(setSettings).catch(() => {});
+      getBoardName().then(setBoardName).catch(() => {});
     }, []),
   );
 
@@ -245,6 +248,51 @@ export default function SettingsScreen() {
               accessibilityState={{ checked: settings.missTips }}
             />
           </View>
+        </View>
+
+        {/* Leaderboard: whether Daily scores go up, and the name they go up under */}
+        <Text style={styles.sectionTitle}>{t('daily.leaderboard')}</Text>
+
+        <View style={styles.settingCard}>
+          <View style={styles.settingRow}>
+            <View style={styles.settingInfo}>
+              <Text style={styles.settingLabel}>{t('settings.postDaily')}</Text>
+              <Text style={styles.settingDesc}>{t('settings.postDailyDesc')}</Text>
+            </View>
+            <Switch
+              value={settings.postDaily}
+              onValueChange={(v) => updateSetting('postDaily', v)}
+              trackColor={{ false: colors.track, true: colors.accentMark }}
+              ios_backgroundColor={colors.track}
+              {...webSwitchColors}
+              thumbColor={colors.white}
+              accessibilityRole="switch"
+              accessibilityLabel={t('settings.postDaily')}
+              accessibilityState={{ checked: settings.postDaily }}
+            />
+          </View>
+          {boardName && (
+            <>
+              <View style={styles.settingDivider} />
+              <PressableScale
+                style={styles.settingRow}
+                onPress={() => {
+                  const next = makeBoardName(Math.random, boardName);
+                  setBoardName(next);
+                  saveBoardName(next);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('settings.boardName')}: ${boardNameLabel(boardName)}`}
+                accessibilityHint={t('daily.boardNewName')}
+              >
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingLabel}>{t('settings.boardName')}</Text>
+                  <Text style={styles.settingDesc}>{boardNameLabel(boardName)}</Text>
+                </View>
+                <Text style={styles.settingLink}>{t('daily.boardNewName')}</Text>
+              </PressableScale>
+            </>
+          )}
         </View>
 
         {/* Notifications: phones only, the web can't send them */}
@@ -472,6 +520,7 @@ const createStyles = (colors: ThemeColors) => {
     ...typography.bodyBold,
     color: colors.text,
   },
+  settingLink: { ...typography.captionBold, color: colors.text, textDecorationLine: 'underline' },
   settingDesc: {
     ...typography.caption,
     color: colors.textTertiary,

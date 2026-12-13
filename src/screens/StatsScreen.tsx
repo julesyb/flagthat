@@ -20,7 +20,7 @@ import { FlagImageSmall } from '../components/FlagImage';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
-import { ChevronRightIcon, UsersIcon } from '../components/Icons';
+import { ChevronRightIcon, TrophyIcon, UsersIcon } from '../components/Icons';
 import StreakPill from '../components/StreakPill';
 import { hapticTap } from '../utils/feedback';
 import PageHeader from '../components/PageHeader';
@@ -29,7 +29,8 @@ import { fetchChallengeBoards, ChallengePlay } from '../utils/challengeServer';
 import { getCachedChallengeBoards } from '../utils/boardCache';
 import { syncPending, onSynced } from '../utils/offlineSync';
 import DailyLeaderboard, { formatTime } from '../components/DailyLeaderboard';
-import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
+import { getDailyConfig, getTodayDateString } from '../utils/gameEngine';
+import { startDaily } from '../utils/dailyNav';
 import { NATIVE_DRIVER } from '../utils/motion';
 import CountUpText from '../components/CountUpText';
 
@@ -226,11 +227,7 @@ export default function StatsScreen() {
   const today = getTodayDateString();
   const playDaily = () => {
     hapticTap();
-    const config = getDailyConfig(today);
-    const variant = getDailyVariant(today);
-    if (variant.gameType === 'flagpuzzle') navigation.navigate('FlagPuzzle', { config });
-    else if (variant.gameType === 'capitalconnection') navigation.navigate('CapitalConnection', { config });
-    else navigation.navigate('Game', { config });
+    startDaily(navigation, today);
   };
   const reviewDaily = () => {
     if (!data?.dailyChallengeData) return;
@@ -487,7 +484,7 @@ export default function StatsScreen() {
         )}
 
         {/* ── Daily Challenge Leaderboard ── */}
-        {data && dailyLeaderboardDates.length > 0 && (
+        {data && (
           <Animated.View style={{ opacity: restFade }}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('stats.dailyLeaderboards')}</Text>
@@ -503,6 +500,17 @@ export default function StatsScreen() {
                 <Text style={styles.dailyPlayBtnText}>{t('stats.playDailyChallenge')}</Text>
               </PressableScale>
             )}
+            {/* Everyone's scores: today's board and yesterday's */}
+            <PressableScale
+              style={styles.dailyRow}
+              onPress={() => { hapticTap(); navigation.navigate('Leaderboard'); }}
+              accessibilityRole="button"
+              accessibilityLabel={t('daily.leaderboard')}
+            >
+              <TrophyIcon size={18} color={colors.accentText} />
+              <Text style={styles.dailyDay}>{t('daily.leaderboard')}</Text>
+              <ChevronRightIcon size={16} color={colors.textTertiary} />
+            </PressableScale>
             {/* One row per day played. A day a friend also played opens out into its leaderboard */}
             {dailyLeaderboardDates.map((date) => {
               const entries = data.dailyLeaderboard[date];

@@ -17,6 +17,7 @@ import ResultsScreen from './src/screens/ResultsScreen';
 import AtlasScreen from './src/screens/AtlasScreen';
 import CountryScreen from './src/screens/CountryScreen';
 import StatsScreen from './src/screens/StatsScreen';
+import LeaderboardScreen from './src/screens/LeaderboardScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import BrowseScreen from './src/screens/BrowseScreen';
 import FlagPuzzleScreen from './src/screens/FlagPuzzleScreen';
@@ -289,6 +290,10 @@ function AppContent() {
         <Stack.Screen
           name="Stats"
           component={StatsScreen}
+        />
+        <Stack.Screen
+          name="Leaderboard"
+          component={LeaderboardScreen}
         />
         <Stack.Screen
           name="Settings"

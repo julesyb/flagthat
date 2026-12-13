@@ -76,6 +76,7 @@ export const linking = {
         parse: { withFriends: (v: string) => v === 'true', initialMode: (v: string) => v || undefined },
       },
       Stats: { path: 'stats' },
+      Leaderboard: { path: 'leaderboard' },
       Settings: { path: 'settings' },
       Browse: { path: 'browse' },
       Atlas: { path: 'atlas', parse: { region: (r: string) => ((REGION_IDS as string[]).includes(r) ? r : undefined) } },
