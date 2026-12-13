@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, StyleProp, ViewStyle } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import IconTile from '../components/IconTile';
+import GamePicture from '../components/GamePicture';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePreventRemove } from '@react-navigation/native';
@@ -382,11 +383,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 if (wide) return (
                   <View key={m.key} style={[styles.modeCard, styles.quizCard]}>
                     <View style={styles.quizHead}>
-                      <IconTile size="lg">{(c, size) => m.icon(c, size, false)}</IconTile>
-                      <View style={styles.modeTextWide}>
-                        <Text style={[styles.modeLabel, styles.modeLabelWide]}>{t(m.labelKey)}</Text>
-                        <Text style={[styles.modeDesc, styles.modeDescWide]}>{t(m.descKey)}</Text>
-                      </View>
+                      <GamePicture kind={m.key} />
+                      <Text style={[styles.modeLabel, styles.modeLabelWide]}>{t(m.labelKey)}</Text>
                     </View>
                     <View style={styles.quizWays}>
                       {QUIZ_WAYS.map((way) => (
@@ -408,20 +406,15 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                 return (
                   <PressableScale
                     key={m.key}
-                    style={[styles.modeCard, wide && styles.modeCardWide, isActive && styles.modeCardActive]}
+                    style={[styles.modeCard, isActive && styles.modeCardActive]}
                     haptic={false}
                     onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                     accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
                   >
-                    <View style={wide ? undefined : styles.modeIconBadge}>
-                      <IconTile size={wide ? 'lg' : 'md'}>{(c, size) => m.icon(c, size, isActive)}</IconTile>
-                    </View>
-                    <View style={wide ? styles.modeTextWide : styles.modeText}>
-                      <Text style={[styles.modeLabel, wide && styles.modeLabelWide]}>{t(m.labelKey)}</Text>
-                      <Text style={[styles.modeDesc, wide && styles.modeDescWide]}>{t(m.descKey)}</Text>
-                    </View>
+                    <GamePicture kind={m.key} />
+                    <Text style={styles.modeLabel}>{t(m.labelKey)}</Text>
                   </PressableScale>
                 );
               })}
@@ -462,13 +455,12 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <View style={styles.whoRow}>
               <SegBtn
                 label={t('setup.solo')}
-                sublabel={t('setup.soloDesc')}
                 active={!isLive}
                 onPress={() => setWithFriends(false)}
               />
               <SegBtn
                 label={t('setup.live')}
-                sublabel={online ? t('setup.liveDesc') : t('setup.liveOffline')}
+                sublabel={online ? undefined : t('setup.liveOffline')}
                 active={isLive}
                 onPress={() => { setWithFriends(true); setLive(true); }}
               />
@@ -761,12 +753,7 @@ const createStyles = (colors: ThemeColors) => {
     flexGrow: 1,
     padding: spacing.md,
     alignItems: 'center',
-  },
-  modeCardWide: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   modeCardActive: {
     ...btn.cardOn,
@@ -776,27 +763,16 @@ const createStyles = (colors: ThemeColors) => {
   quizWays: { flexDirection: 'row', gap: spacing.sm },
   quizWay: { ...btn.secondary, flex: 1, flexDirection: 'row', gap: spacing.sm },
   quizWayText: { ...btn.secondaryText },
-  modeText: { alignItems: 'center' },
-  modeTextWide: { flex: 1 },
-  modeLabelWide: { ...typography.heading },
-  modeDescWide: { textAlign: 'left' },
+  modeLabelWide: { ...typography.heading, flex: 1, textAlign: 'left' },
   moreLabel: {
     ...typography.bodyBold,
     color: colors.text,
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },
-  modeIconBadge: {
-    marginBottom: spacing.sm,
-  },
   modeLabel: {
     ...typography.bodyBold,
     color: colors.text,
-  },
-  modeDesc: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.xxs,
     textAlign: 'center',
   },
 

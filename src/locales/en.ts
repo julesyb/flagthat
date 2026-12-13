@@ -103,8 +103,6 @@ const en = {
     listGameDesc: 'Type every country on a list',
     byQuestions: 'Questions',
     byTime: 'Timed',
-    soloDesc: 'Just you',
-    liveDesc: 'All at once',
     capitalQuiz: 'Capital Quiz',
     capitalQuizDesc: 'Match flags to capitals',
     display: 'Display',

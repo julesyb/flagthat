@@ -100,8 +100,6 @@ const fr: DeepPartial<TranslationStrings> = {
     listGameDesc: 'Tapez chaque pays d’une liste',
     byQuestions: 'Questions',
     byTime: 'Chrono',
-    soloDesc: 'Juste vous',
-    liveDesc: 'Ensemble',
     capitalQuiz: 'Quiz capitales',
     capitalQuizDesc: 'Associez drapeaux et capitales',
     display: 'Affichage',

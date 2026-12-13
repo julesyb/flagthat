@@ -252,6 +252,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
               countryCode={round.country.id}
               size="large"
               transition={0}
+              framed
             />
             <Text style={styles.countryName}>{flagName(round.country)}</Text>
           </View>

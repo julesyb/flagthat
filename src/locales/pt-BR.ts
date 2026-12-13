@@ -100,8 +100,6 @@ const ptBR: DeepPartial<TranslationStrings> = {
     listGameDesc: 'Digite cada país de uma lista',
     byQuestions: 'Perguntas',
     byTime: 'Cronometrado',
-    soloDesc: 'Só você',
-    liveDesc: 'Todos juntos',
     capitalQuiz: 'Quiz de capitais',
     capitalQuizDesc: 'Associe bandeiras a capitais',
     display: 'Exibir',

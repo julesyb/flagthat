@@ -259,6 +259,7 @@ export default function CapitalConnectionScreen({ navigation, route }: Props) {
             countryCode={question.flag.id}
             size="hero"
             transition={0}
+            framed
           />
         </View>
 
