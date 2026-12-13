@@ -372,6 +372,7 @@ const fr: DeepPartial<TranslationStrings> = {
     boardOffline: 'Le classement s\'affiche dès le retour de la connexion.',
     boardPost: 'Publier mon score',
     boardEmpty: "Aucun score pour l'instant. Ouvrez le bal.",
+    boardShare: "Je suis n° {rank} sur {count} au classement du Défi quotidien Flag That. Pouvez-vous me battre ?\n\n{link}",
     yesterday: "Hier",
     boardAs: 'en tant que {name}',
     boardNewName: 'Nouveau nom',

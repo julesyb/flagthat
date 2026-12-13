@@ -372,6 +372,7 @@ const zh: DeepPartial<TranslationStrings> = {
     boardOffline: '联网后即可查看排行榜。',
     boardPost: '提交我的成绩',
     boardEmpty: "还没有成绩，来当第一个吧。",
+    boardShare: "我在 Flag That 每日挑战排行榜上排第 {rank} 名，共 {count} 人。你能超过我吗？\n\n{link}",
     yesterday: "昨天",
     boardAs: '昵称：{name}',
     boardNewName: '换个名字',

@@ -105,6 +105,7 @@ export default function LeaderboardScreen({ navigation }: Props) {
               refreshKey={refreshKey}
               onRefreshed={() => setPulling(false)}
               primaryPost
+              share
             />
           ) : null}
         </ScreenContainer>

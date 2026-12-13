@@ -476,6 +476,7 @@ const en = {
     boardOffline: 'The leaderboard shows once you\'re back online.',
     boardPost: 'Post my score',
     boardEmpty: "No scores yet. Be the first.",
+    boardShare: "I'm #{rank} of {count} on the Flag That Daily Challenge leaderboard. Can you beat me?\n\n{link}",
     yesterday: "Yesterday",
     boardAs: 'as {name}',
     boardNewName: 'New name',

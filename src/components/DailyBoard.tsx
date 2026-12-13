@@ -15,6 +15,8 @@ import { getCachedDailyBoard, formatSavedAt } from '../utils/boardCache';
 import { getTodayDateString } from '../utils/gameEngine';
 import { isOnline, useOnline } from '../utils/connectivity';
 import { onSynced } from '../utils/offlineSync';
+import { shareMessage } from '../utils/share';
+import { APP_URL } from '../utils/config';
 
 interface Props {
   day: string;
@@ -27,6 +29,8 @@ interface Props {
   /** A fetch asked for with `refreshKey` has ended, either way */
   onRefreshed?: () => void;
   onPostedName?: (day: string, name: string | null) => void;
+  /** Offer Share under the player's rank, once they are on the board */
+  share?: boolean;
   /** Post my score as the amber button, where nothing else on the screen is */
   primaryPost?: boolean;
 }
@@ -37,7 +41,7 @@ interface Props {
  * Offline, Post keeps the score and it goes up once back online (offlineSync);
  * the board as last fetched stays up, marked with when that was.
  */
-export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRefreshed, onPostedName, primaryPost }: Props) {
+export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRefreshed, onPostedName, primaryPost, share }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const [name, setName] = useState<string | null>(null);
@@ -139,6 +143,12 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
     onPostedName?.(day, postedName);
   }, [day, postedName, onPostedName]);
 
+  // The rank as a message, with the way to the board: whoever opens it sees the top ten and can play
+  const shareRank = () => {
+    if (!board?.me) return;
+    shareMessage(t('daily.boardShare', { rank: board.me.rank, count: board.players, link: `${APP_URL}/leaderboard` }));
+  };
+
   if (!name) return null;
   const btn = buildButtons(colors);
   const canPost = !!score && !posted && !queued && canStillPost(day, getTodayDateString());
@@ -152,6 +162,16 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
         <Text style={styles.rank} accessibilityRole="header">
           {t('daily.boardRank', { rank: board.me.rank, count: board.players })}
         </Text>
+      ) : null}
+      {share && board?.me ? (
+        <PressableScale
+          style={btn.secondary}
+          onPress={shareRank}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.share')}
+        >
+          <Text style={btn.secondaryText}>{t('common.share')}</Text>
+        </PressableScale>
       ) : null}
       {canPost ? (
         <View style={styles.post}>

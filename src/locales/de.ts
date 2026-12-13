@@ -372,6 +372,7 @@ const de: DeepPartial<TranslationStrings> = {
     boardOffline: 'Die Bestenliste erscheint, sobald du wieder online bist.',
     boardPost: 'Punktzahl eintragen',
     boardEmpty: "Noch keine Ergebnisse. Mach den Anfang.",
+    boardShare: "Platz {rank} von {count} in der Bestenliste der Täglichen Herausforderung von Flag That. Kannst du mich schlagen?\n\n{link}",
     yesterday: "Gestern",
     boardAs: 'als {name}',
     boardNewName: 'Neuer Name',
