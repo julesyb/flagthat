@@ -56,8 +56,10 @@ export default function Dropdown<K extends string>({ label, value, options, onCh
       </PressableScale>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.overlay} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel={t('common.closeDialog')}>
-          <Pressable style={styles.menu} onPress={() => {}}>
+        <View style={styles.overlay}>
+          {/* The close target sits behind the menu, not around it: on web a button can't hold the option buttons. */}
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel={t('common.closeDialog')} />
+          <View style={styles.menu}>
             <Text style={styles.menuTitle}>{label}</Text>
             <ScrollView style={styles.list} bounces={false}>
               {options.map((o, i) => {
@@ -81,8 +83,8 @@ export default function Dropdown<K extends string>({ label, value, options, onCh
                 );
               })}
             </ScrollView>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
     </>
   );
