@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, StyleProp, ViewStyle } from 'react-native';
 import PressableScale from '../components/PressableScale';
-import IconTile from '../components/IconTile';
 import GamePicture from '../components/GamePicture';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -33,14 +32,9 @@ import Dropdown from '../components/Dropdown';
 import ConfigRow, { ConfigCard } from '../components/ConfigRow';
 import {
   FlagIcon,
-  GlobeIcon,
-  PuzzleIcon,
   ChevronLeftIcon,
-  LinkIcon,
-  CrosshairIcon,
   InfinityIcon,
   MapIcon,
-  ListIcon,
   ChevronDownIcon,
   HashIcon,
   ClockIcon,
@@ -62,14 +56,14 @@ type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
-const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string; icon: (color: string, size: number, active: boolean) => React.ReactNode }[] = [
-  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc', icon: (c, s, a) => <FlagIcon size={s} color={c} filled={a} /> },
-  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc', icon: (c, s) => <GlobeIcon size={s} color={c} /> },
-  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc', icon: (c, s) => <PuzzleIcon size={s} color={c} /> },
-  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc', icon: (c, s) => <MapIcon size={s} color={c} /> },
-  { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc', icon: (c, s) => <CrosshairIcon size={s} color={c} /> },
-  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc', icon: (c, s, a) => <LinkIcon size={s} color={c} strokeWidth={a ? 2 : 1.5} /> },
-  { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc', icon: (c, s) => <ListIcon size={s} color={c} /> },
+const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
+  { key: 'quiz', labelKey: 'setup.quiz', descKey: 'setup.quizDesc' },
+  { key: 'facts', labelKey: 'setup.geoFacts', descKey: 'setup.geoFactsDesc' },
+  { key: 'flagpuzzle', labelKey: 'setup.flagPuzzle', descKey: 'setup.flagPuzzleDesc' },
+  { key: 'neighbors', labelKey: 'setup.neighbors', descKey: 'setup.neighborsDesc' },
+  { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc' },
+  { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc' },
+  { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc' },
 ];
 
 /** Classic Quiz is played to a number of questions, or against the clock. */
@@ -430,10 +424,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
           accessibilityRole="button"
           accessibilityLabel={`${modeLabel}, ${t('setup.changeGame')}`}
         >
-          <ChevronLeftIcon size={20} color={colors.textSecondary} />
-          <IconTile>{(c, size) => (SETUP_MODES.find((m) => m.key === setupMode) ?? SETUP_MODES[0]).icon(c, size, true)}</IconTile>
-          <View style={styles.pickedText}>
+          <View style={styles.pickedHead}>
+            <ChevronLeftIcon size={20} color={colors.textSecondary} />
             <Text style={styles.pickedName} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>{modeLabel}</Text>
+          </View>
+          {/* The same picture as its card on the list, with what the game asks under it */}
+          <View style={styles.pickedCard}>
+            <GamePicture kind={setupMode} />
             <Text style={styles.pickedDesc} numberOfLines={2}>{isQuiz ? t(timed ? 'setup.byTime' : 'setup.byQuestions') : t(SETUP_MODES.find((m) => m.key === setupMode)?.descKey ?? 'setup.quizDesc')}</Text>
           </View>
         </PressableScale>
@@ -696,15 +693,11 @@ const createStyles = (colors: ThemeColors) => {
   },
 
   // Screen title - prominent heading for the page
-  picked: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  pickedText: { flex: 1 },
-  pickedName: { ...typography.title, color: colors.text },
-  pickedDesc: { ...typography.caption, color: colors.textSecondary },
+  picked: { gap: spacing.md },
+  pickedHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  pickedName: { ...typography.title, color: colors.text, flex: 1 },
+  pickedCard: { ...btn.card, alignItems: 'center', gap: spacing.sm, padding: spacing.md },
+  pickedDesc: { ...typography.caption, color: colors.textSecondary, textAlign: 'center' },
   screenTitle: {
     ...typography.title,
     color: colors.text,
@@ -787,10 +780,12 @@ const createStyles = (colors: ThemeColors) => {
     marginTop: spacing.lg,
   },
   rulesToggle: {
+    ...btn.card,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    marginTop: spacing.xl,
+    padding: spacing.md,
+    marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },
   rulesToggleText: { flex: 1, gap: spacing.xxs },
