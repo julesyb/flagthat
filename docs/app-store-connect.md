@@ -183,12 +183,11 @@ and Apple indexes the name, so repeating them wastes space.
 
 ### Screenshots
 
-Upload from `screenshots/ios/`, seven per size, in file order (Home, a right
-answer, the Atlas, a live game, live Rules, GeoFacts, Results).
-
-**Recapture these before uploading.** They were taken before badges, player
-levels and the friends board were removed, and Home's button now says Play
-with friends.
+Upload from `screenshots/ios/`, eight per size, in file order (Home, a right
+answer, More flags with the US states, a live game, the live lobby, the Atlas,
+GeoFacts, Results). Taken from the web build in December 2026, in dark mode,
+with a seeded atlas and a 12 day streak. The website's App Store badge is
+hidden on the Home shot.
 
 | Display | Folder | Pixels | Required |
 | --- | --- | --- | --- |
@@ -300,27 +299,9 @@ pressing **Add for Review**.
 
 ## 9. Later: Android
 
-Android is parked for 1.0 (Android players use the web app). When it comes back:
-
-- Google Play Developer account ($25 one-time), app created with package
-  `com.flagsareus.app`.
-- `eas.json` -> `submit.production.android.serviceAccountKeyPath`: a Google Play
-  service account JSON key, kept outside the repo.
-- `public/.well-known/assetlinks.json` does not exist yet. The `autoVerify`
-  intent filters in `app.json` need it, or https links open the browser
-  instead of the app. Make it after the first build, with the app-signing
-  SHA-256 from Play Console -> App integrity (or `eas credentials`):
-
-  ```json
-  [{
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "com.flagsareus.app",
-      "sha256_cert_fingerprints": ["<SHA256_FROM_PLAY_APP_SIGNING>"]
-    }
-  }]
-  ```
+Android is parked for 1.0 (Android players use the web app). The full steps
+(account, the 12-tester closed test, store listing, Data safety, app links)
+are in `docs/google-play.md`.
 
 ## Account note
 
