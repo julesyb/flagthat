@@ -369,8 +369,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Será publicado como {name} quando a conexão voltar',
-    boardOffline: 'O ranking de hoje aparece quando a conexão voltar.',
-    boardTitle: 'Ranking de hoje',
+    boardOffline: 'A classificação aparece quando a conexão voltar.',
     boardPost: 'Publicar minha pontuação',
     boardAs: 'como {name}',
     boardNewName: 'Novo nome',

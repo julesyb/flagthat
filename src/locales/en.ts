@@ -473,8 +473,7 @@ const en = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Posting as {name} once you\'re back online',
-    boardOffline: 'Today\'s board shows once you\'re back online.',
-    boardTitle: "Today's board",
+    boardOffline: 'The leaderboard shows once you\'re back online.',
     boardPost: 'Post my score',
     boardAs: 'as {name}',
     boardNewName: 'New name',

@@ -369,8 +369,7 @@ const fr: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Publié en tant que {name} dès le retour de la connexion',
-    boardOffline: 'Le classement du jour s\'affiche dès le retour de la connexion.',
-    boardTitle: 'Classement du jour',
+    boardOffline: 'Le classement s\'affiche dès le retour de la connexion.',
     boardPost: 'Publier mon score',
     boardAs: 'en tant que {name}',
     boardNewName: 'Nouveau nom',

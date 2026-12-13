@@ -369,8 +369,7 @@ const zh: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: '联网后将以 {name} 发布',
-    boardOffline: '联网后即可查看今日排行。',
-    boardTitle: '今日排行',
+    boardOffline: '联网后即可查看排行榜。',
     boardPost: '提交我的成绩',
     boardAs: '昵称：{name}',
     boardNewName: '换个名字',

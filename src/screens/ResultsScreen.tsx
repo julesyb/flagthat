@@ -888,7 +888,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         </Animated.View>
         )}
 
-        {/* ── TODAY'S BOARD: everyone who posted today's Daily ── */}
+        {/* ── LEADERBOARD: everyone who posted today's Daily ── */}
         {isDaily && !isChallenge && (
           <Animated.View style={{ opacity: restFade }}>
             <DailyBoard
@@ -901,8 +901,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Animated.View>
         )}
 
-        {/* ── DAILY LEADERBOARD ── */}
-        {isDaily && leaderboardEntries.length > 0 && (
+        {/* ── DAILY LEADERBOARD: a friend's Daily link only; your own Daily has the shared one above ── */}
+        {isDaily && isChallenge && leaderboardEntries.length > 0 && (
           <Animated.View style={{ opacity: restFade }}>
             <DailyLeaderboard entries={dailyDisplayName === null ? leaderboardEntries : leaderboardEntries.map((entry) => (
               entry.isMe ? { ...entry, name: dailyDisplayName } : entry
