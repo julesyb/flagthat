@@ -29,6 +29,7 @@ import { ChallengeData, challengeLength, generateChallengeShareCard } from '../u
 import { getChallengeName, updateStats } from '../utils/storage';
 import { playerLabel } from '../utils/playerNames';
 import { shareMessage } from '../utils/share';
+import * as Clipboard from 'expo-clipboard';
 import { makeChallengeLink, recordSentChallenge, recordReceivedChallenge, postPlayAndFetchBoard, boardEntries, padToRound } from '../utils/challengeSend';
 import type { ChallengePlay } from '../utils/challengeServer';
 import DailyLeaderboard from '../components/DailyLeaderboard';
@@ -326,8 +327,14 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     }
   };
 
-  // Challenge opens the share sheet (shareMessage copies the link where there is none)
-  const sendChallenge = async () => {
+  // Challenge opens the share sheet; Copy link puts the same link on the clipboard
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(id);
+  }, [copied]);
+  const sendChallenge = async (how: 'share' | 'copy') => {
     const host = name.trim();
     if (!host || round.seed === null || sendingRef.current) return;
     hapticTap();
@@ -343,6 +350,13 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     if (!sent) return;
     sentCodeRef.current = sent.serverCode;
     recordSentChallenge(sent, data).catch(() => {});
+    if (how === 'copy') {
+      try {
+        await Clipboard.setStringAsync(sent.link);
+        setCopied(true);
+      } catch { /* nothing copied, the button stays as it was */ }
+      return;
+    }
     await shareMessage(generateChallengeShareCard(hostResults, host, sent.link));
   };
 
@@ -404,22 +418,36 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
             entries={boardEntries(board, playerName)}
           />
         )}
-        {/* Nobody types a name: the challenge goes under this phone's made-up one */}
-        {sending && !!name && <Text style={styles.scoreOf}>{t('live.playingAs', { name: playerLabel(name) })}</Text>}
-        {!challenge && (
-          <PressableScale style={styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
-            <Text style={styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
-          </PressableScale>
-        )}
         {sending && (
-          <PressableScale
-            style={[styles.secondaryBtn, !name.trim() && styles.primaryBtnOff]}
-            disabled={!name.trim()}
-            onPress={sendChallenge}
-            accessibilityRole="button"
-            accessibilityLabel={t('challenge.dare')}
-          >
-            <Text style={[styles.secondaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.dare')}</Text>
+          <>
+            {/* Nobody types a name: the challenge goes under this phone's made-up one */}
+            {!!name && <Text style={styles.scoreOf}>{t('live.playingAs', { name: playerLabel(name) })}</Text>}
+            {/* Challenge shares the message, Copy link copies the link */}
+            <View style={styles.btnRow}>
+              <PressableScale
+                style={[styles.primaryBtn, styles.btnHalf, !name.trim() && styles.primaryBtnOff]}
+                disabled={!name.trim()}
+                onPress={() => sendChallenge('share')}
+                accessibilityRole="button"
+                accessibilityLabel={t('challenge.dare')}
+              >
+                <Text style={[styles.primaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{t('challenge.dare')}</Text>
+              </PressableScale>
+              <PressableScale
+                style={[styles.secondaryBtn, styles.btnHalf, !name.trim() && styles.primaryBtnOff]}
+                disabled={!name.trim()}
+                onPress={() => sendChallenge('copy')}
+                accessibilityRole="button"
+                accessibilityLabel={copied ? t('common.linkCopied') : t('common.copyLink')}
+              >
+                <Text style={[styles.secondaryBtnText, !name.trim() && styles.primaryBtnTextOff]}>{copied ? t('common.linkCopied') : t('common.copyLink')}</Text>
+              </PressableScale>
+            </View>
+          </>
+        )}
+        {!challenge && (
+          <PressableScale style={sending ? styles.secondaryBtn : styles.primaryBtn} onPress={start} accessibilityRole="button" accessibilityLabel={t('geofacts.playAgain')}>
+            <Text style={sending ? styles.secondaryBtnText : styles.primaryBtnText}>{t('geofacts.playAgain')}</Text>
           </PressableScale>
         )}
         {/* A friend's challenge has no new round, so going home is the main button */}
@@ -881,6 +909,8 @@ const createStyles = (colors: ThemeColors) => {
       ...btn.primaryText,
       textAlign: 'center',
     },
+    btnRow: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch', marginTop: spacing.md },
+    btnHalf: { flex: 1, marginTop: 0 },
     secondaryBtn: {
       ...btn.secondary,
       alignSelf: 'stretch',
