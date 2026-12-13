@@ -32,13 +32,14 @@ const nameOf = (code: string) => {
 /**
  * A small picture of what a game asks: the cards on Choose your game show
  * these instead of an icon. Decoration only, so screen readers skip it and
- * read the card's own label.
+ * read the card's own label. `playful` (the big one on the picked game) sets
+ * the flags a little askew, like prints dropped on a table.
  */
-export default function GamePicture({ kind }: { kind: GamePictureKind }) {
+export default function GamePicture({ kind, playful }: { kind: GamePictureKind; playful?: boolean }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const flag = (code: string, width: number) => (
-    <View style={{ width, height: (width * 2) / 3 }}>
+  const flag = (code: string, width: number, tilt?: string) => (
+    <View style={[{ width, height: (width * 2) / 3 }, playful && tilt ? { transform: [{ rotate: tilt }] } : undefined]}>
       <FlagImage countryCode={code} size={width > 64 ? 'medium' : 'small'} fill transition={0} />
     </View>
   );
@@ -46,10 +47,20 @@ export default function GamePicture({ kind }: { kind: GamePictureKind }) {
   let picture: ReactNode;
   switch (kind) {
     case 'quiz':
-      picture = flag('se', QUIZ_FLAG);
+      // Playful: the flag to name on top of a small pile of others
+      picture = playful ? (
+        <View>
+          <View style={styles.under}>{flag('br', QUIZ_FLAG, '-9deg')}</View>
+          <View style={styles.under}>{flag('jp', QUIZ_FLAG, '7deg')}</View>
+          {flag('se', QUIZ_FLAG, '-2deg')}
+        </View>
+      ) : flag('se', QUIZ_FLAG);
       break;
     case 'facts':
-      picture = (
+      // Playful: it already sits in the big corners, so only the mark, a little askew
+      picture = playful ? (
+        <Text style={[styles.questionMark, styles.askewRight]}>?</Text>
+      ) : (
         <CornerFrame arm={spacing.md} style={styles.question}>
           <Text style={styles.questionMark}>?</Text>
         </CornerFrame>
@@ -57,7 +68,7 @@ export default function GamePicture({ kind }: { kind: GamePictureKind }) {
       break;
     case 'flagpuzzle':
       picture = (
-        <View>
+        <View style={playful && styles.askew}>
           {flag('br', WIDE_FLAG)}
           <View style={styles.tiles}>
             {PUZZLE_COVERED.map((covered, i) => (
@@ -71,9 +82,9 @@ export default function GamePicture({ kind }: { kind: GamePictureKind }) {
       // A country between two it borders
       picture = (
         <>
-          {flag('ca', SMALL_FLAG)}
+          {flag('ca', SMALL_FLAG, '-7deg')}
           <View style={styles.marked}>{flag('us', MID_FLAG)}</View>
-          {flag('mx', SMALL_FLAG)}
+          {flag('mx', SMALL_FLAG, '6deg')}
         </>
       );
       break;
@@ -81,8 +92,8 @@ export default function GamePicture({ kind }: { kind: GamePictureKind }) {
       // Two real flags and a made-up one
       picture = (
         <>
-          {flag('jp', SMALL_FLAG)}
-          {flag('kr', SMALL_FLAG)}
+          {flag('jp', SMALL_FLAG, '-4deg')}
+          {flag('kr', SMALL_FLAG, '3deg')}
           <View style={[styles.marked, styles.tilted]}>
             <FakeFlagSvg flag={IMPOSTOR_FAKE} width={SMALL_FLAG} height={(SMALL_FLAG * 2) / 3} edgeColor={colors.flagEdge} />
           </View>
@@ -92,7 +103,7 @@ export default function GamePicture({ kind }: { kind: GamePictureKind }) {
     case 'capitalconnection':
       picture = (
         <>
-          {flag('ke', MID_FLAG)}
+          {flag('ke', MID_FLAG, '-4deg')}
           <View style={styles.link} />
           <View style={styles.dot} />
           <Text style={styles.place} numberOfLines={1}>{placeName('Nairobi')}</Text>
@@ -127,6 +138,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   tile: { width: '33.333%', height: '50%', borderWidth: 1, borderColor: colors.surface },
   tileCovered: { backgroundColor: colors.track },
   marked: { padding: spacing.xxs, borderWidth: MARK_WIDTH, borderColor: colors.accentMark },
+  askew: { transform: [{ rotate: '-4deg' }] },
+  askewRight: { transform: [{ rotate: '8deg' }] },
+  under: { position: 'absolute', top: 0, left: 0 },
   tilted: { transform: [{ rotate: TILT }] },
   link: { width: spacing.md, height: 1, backgroundColor: colors.textTertiary },
   dot: { width: spacing.sm, height: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.accentMark },
