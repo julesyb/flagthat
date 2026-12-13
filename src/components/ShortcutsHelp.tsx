@@ -6,6 +6,7 @@ import { ThemeColors, spacing, borderRadius, typography, buildButtons } from '..
 import { t } from '../utils/i18n';
 import { hapticTap } from '../utils/feedback';
 import { hasKeyboardWeb, swipesEnabled } from '../utils/webInput';
+import { TILT_SUPPORTED } from '../utils/tiltSensor';
 import { isShortcutsHelpOpen, setShortcutsHelpOpen, subscribeShortcutsHelp } from '../utils/shortcutsHelp';
 
 /** A key cap: a translation key for named keys, or the literal text for symbols. */
@@ -30,6 +31,8 @@ const TOUCH_ROWS: Row[] = [
   { keys: [{ labelKey: 'shortcuts.swipeLeft' }], labelKey: 'shortcuts.nextQuestion' },
   { keys: [{ labelKey: 'shortcuts.swipeDown' }], labelKey: 'shortcuts.closeTip' },
   { keys: [{ labelKey: 'shortcuts.swipeEdge' }], labelKey: 'shortcuts.goBack' },
+  // Phones and tablets only: the website is tapped
+  ...(TILT_SUPPORTED ? [{ keys: [{ labelKey: 'shortcuts.tilt' }], labelKey: 'shortcuts.tiltAnswer' }] : []),
 ];
 
 /** Whether this device has anything for the sheet to list. */
