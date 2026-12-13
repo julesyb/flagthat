@@ -175,13 +175,12 @@ const en = {
   // ─── Stats Screen ────────────────────────────────────────
   stats: {
     seeMap: 'See on map',
-    emptyBody: 'Play a round and your stats will start filling in here.',
+    emptyBody: 'Play a round to see your stats.',
     accuracy: 'Accuracy',
     // Level requirement descriptions
     weakFlags: 'Weak flags',
     practiceThese: 'Practice these',
     yourStats: 'Your stats',
-    allTime: 'All time',
     gamesPlayedLabel: 'Games',
     bestIn60s: 'Best in 60s',
     tryNow: 'Try Timed Quiz',
@@ -269,7 +268,6 @@ const en = {
     secNeighbours: 'Neighbors',
     noNeighbours: 'No land borders',
     title: 'Browse',
-    countriesLabel: 'countries',
     searchPlaceholder: 'Search flags...',
     all: 'All',
     africa: 'Africa',

@@ -169,7 +169,7 @@ const es: DeepPartial<TranslationStrings> = {
 
   stats: {
     seeMap: 'Ver en el mapa',
-    emptyBody: 'Juega una ronda y aqu\u00ed empezar\u00e1n a aparecer tus estad\u00edsticas.',
+    emptyBody: 'Juega una ronda para ver tus estadísticas.',
     weakFlags: 'Banderas dif\u00edciles',
     practiceThese: 'Practica estas',
     accuracy: 'Precisión',
@@ -177,7 +177,6 @@ const es: DeepPartial<TranslationStrings> = {
     bestIn60s: 'Mejor en 60s',
     tryNow: 'Probar contrarreloj',
     yourStats: 'Tus estadísticas',
-    allTime: 'Desde el inicio',
     takeTest: 'Hacer el test',
     firstScore: 'Primero',
     bestScore: 'Mejor',
@@ -260,7 +259,6 @@ const es: DeepPartial<TranslationStrings> = {
     secNeighbours: 'Vecinos',
     noNeighbours: 'Sin fronteras terrestres',
     title: 'Explorar',
-    countriesLabel: 'pa\u00edses',
     searchPlaceholder: 'Buscar banderas...',
     all: 'Todas',
     africa: '\u00c1frica',
