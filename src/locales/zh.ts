@@ -98,6 +98,9 @@ const zh: DeepPartial<TranslationStrings> = {
     neighborsDesc: '\u627e\u51fa\u76f8\u90bb\u56fd\u5bb6',
     listGame: '全部说出',
     listGameDesc: '输入列表中的每个国家',
+    describe: '你说我猜',
+    describeDesc: '描述国家，不能说出名字',
+    showName: '国家名称',
     byQuestions: '按题数',
     byTime: '限时',
     capitalQuiz: '\u9996\u90fd\u7b54\u9898',
@@ -247,6 +250,8 @@ const zh: DeepPartial<TranslationStrings> = {
     switchTabs: '切换标签页',
     moveAnswers: '在答案间移动',
     showHelp: '显示快捷操作',
+    tilt: '向下或向上倾斜',
+    tiltAnswer: '在你说我猜中猜对或跳过',
     nextQuestion: '下一题',
     closeTip: '关闭提示',
     goBack: '返回',
@@ -393,6 +398,16 @@ const zh: DeepPartial<TranslationStrings> = {
 
 
 
+  describe: {
+    ready: '把屏幕朝向队友',
+    howTilt: '猜对向下倾斜，跳过向上倾斜',
+    gotIt: '猜对了',
+    pass: '跳过',
+    guessed: '猜对',
+    passed: '已跳过',
+    outOfTime: '时间到',
+    endBody: '目前猜对 {count} 个。本轮到此结束。',
+  },
   list: {
     startsWith: '以 {letter} 开头的国家',
     borders: '与{country}接壤的所有国家',

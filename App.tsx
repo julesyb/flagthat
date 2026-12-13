@@ -22,6 +22,7 @@ import BrowseScreen from './src/screens/BrowseScreen';
 import FlagPuzzleScreen from './src/screens/FlagPuzzleScreen';
 import NeighborsScreen from './src/screens/NeighborsScreen';
 import ListGameScreen from './src/screens/ListGameScreen';
+import DescribeScreen from './src/screens/DescribeScreen';
 import FlagImpostorScreen from './src/screens/FlagImpostorScreen';
 import CapitalConnectionScreen from './src/screens/CapitalConnectionScreen';
 import GeoFactsScreen from './src/screens/GeoFactsScreen';
@@ -99,7 +100,7 @@ function useScreenOptions() {
 configureNotificationHandler();
 
 /** Game screens handle Esc themselves (it exits the round, like the X button). */
-const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'GeoFacts', 'Live']);
+const GAME_ROUTES: ReadonlySet<string> = new Set(['Game', 'FlagPuzzle', 'Neighbors', 'FlagImpostor', 'CapitalConnection', 'ListGame', 'Describe', 'GeoFacts', 'Live']);
 
 /**
  * App-wide web keys: '?' opens the shortcuts sheet, Esc closes it or goes back.
@@ -250,6 +251,11 @@ function AppContent() {
         <Stack.Screen
           name="CapitalConnection"
           component={GuardedCapitalConnection}
+          options={{ gestureEnabled: false }}
+        />
+        <Stack.Screen
+          name="Describe"
+          component={DescribeScreen}
           options={{ gestureEnabled: false }}
         />
         <Stack.Screen

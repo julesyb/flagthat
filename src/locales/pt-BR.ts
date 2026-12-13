@@ -98,6 +98,9 @@ const ptBR: DeepPartial<TranslationStrings> = {
     neighborsDesc: 'Encontre os pa\u00edses vizinhos',
     listGame: 'Diga todos',
     listGameDesc: 'Digite cada país de uma lista',
+    describe: 'Descreva',
+    describeDesc: 'Descreva o país sem dizer o nome',
+    showName: 'Nome do país',
     byQuestions: 'Perguntas',
     byTime: 'Cronometrado',
     capitalQuiz: 'Quiz de capitais',
@@ -247,6 +250,8 @@ const ptBR: DeepPartial<TranslationStrings> = {
     switchTabs: 'Trocar de aba',
     moveAnswers: 'Navegar entre respostas',
     showHelp: 'Mostrar atalhos',
+    tilt: 'Inclinar para baixo ou para cima',
+    tiltAnswer: 'Acertou ou passar em Descreva',
     nextQuestion: 'Próxima pergunta',
     closeTip: 'Fechar uma dica',
     goBack: 'Voltar',
@@ -394,6 +399,16 @@ const ptBR: DeepPartial<TranslationStrings> = {
 
 
 
+  describe: {
+    ready: 'Segure a tela virada para sua equipe',
+    howTilt: 'Incline para baixo se acertar, para cima para passar',
+    gotIt: 'Acertou',
+    pass: 'Passar',
+    guessed: 'Acertos',
+    passed: 'Passou',
+    outOfTime: 'Tempo esgotado',
+    endBody: '{count} acertos até agora. A rodada termina aqui.',
+  },
   list: {
     startsWith: 'Países que começam com {letter}',
     borders: 'Todos os países que fazem fronteira com {country}',

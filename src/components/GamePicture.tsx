@@ -10,7 +10,7 @@ import FlagImage from './FlagImage';
 import FakeFlagSvg from './FakeFlagSvg';
 import CornerFrame from './CornerFrame';
 
-export type GamePictureKind = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'impostor' | 'capitalconnection' | 'list';
+export type GamePictureKind = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'impostor' | 'capitalconnection' | 'list' | 'describe';
 
 const PICTURE_HEIGHT = 72;
 const SMALL_FLAG = 40;
@@ -121,6 +121,15 @@ export default function GamePicture({ kind, playful }: { kind: GamePictureKind; 
         </View>
       );
       break;
+    case 'describe':
+      // The flag everyone sees, and the one word nobody may say
+      picture = (
+        <View style={styles.unsaid}>
+          {flag('jp', MID_FLAG, '-3deg')}
+          <Text style={styles.unsaidName} numberOfLines={1}>{nameOf('jp')}</Text>
+        </View>
+      );
+      break;
   }
 
   return (
@@ -145,6 +154,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   link: { width: spacing.md, height: 1, backgroundColor: colors.textTertiary },
   dot: { width: spacing.sm, height: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.accentMark },
   place: { fontFamily: fontFamily.body, fontSize: fontSize.xs, color: colors.textSecondary, flexShrink: 1 },
+  unsaid: { alignItems: 'center', gap: spacing.xs },
+  unsaidName: { fontFamily: fontFamily.uiLabel, fontSize: fontSize.xs, color: colors.textSecondary, textDecorationLine: 'line-through' },
   lines: { width: WIDE_FLAG + spacing.md, gap: spacing.xs },
   line: { height: spacing.md + spacing.xs, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.text },
   lineEmpty: { borderBottomColor: colors.lineControl },

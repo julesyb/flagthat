@@ -101,6 +101,9 @@ const en = {
     neighborsDesc: 'Find bordering countries',
     listGame: 'Name them all',
     listGameDesc: 'Type every country on a list',
+    describe: 'Describe it',
+    describeDesc: 'Describe the country, never name it',
+    showName: 'Country name',
     byQuestions: 'Questions',
     byTime: 'Timed',
     capitalQuiz: 'Capital Quiz',
@@ -255,6 +258,8 @@ const en = {
     switchTabs: 'Switch tabs',
     moveAnswers: 'Move between answers',
     showHelp: 'Show shortcuts',
+    tilt: 'Tilt down or up',
+    tiltAnswer: 'Got it or pass in Describe it',
     nextQuestion: 'Next question',
     closeTip: 'Close a tip',
     goBack: 'Go back',
@@ -500,6 +505,16 @@ const en = {
   // ─── Onboarding ───────────────────────────────────────────
 
   // ─── Game Modes (for labels) ────────────────────────────
+  describe: {
+    ready: 'Hold the screen facing your team',
+    howTilt: 'Tilt down when you get it, up to pass',
+    gotIt: 'Got it',
+    pass: 'Pass',
+    guessed: 'Guessed',
+    passed: 'Passed',
+    outOfTime: 'Out of time',
+    endBody: '{count} guessed so far. The round stops here.',
+  },
   list: {
     startsWith: 'Countries starting with {letter}',
     borders: 'Every country that borders {country}',

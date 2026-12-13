@@ -41,6 +41,8 @@ export const SHORT_CODE_LENGTH = 6;
 export const ROUND_QUESTION_COUNT = 10;
 export const FLAGPUZZLE_TIMES = [15, 30, 60] as const;
 export const TIMEATTACK_TIMES = [30, 60, 90, 120] as const;
+/** Describe it: how long one player has the phone on their forehead. */
+export const DESCRIBE_TIMES = [60, 90, 120] as const;
 export const DEFAULT_GUESS_LIMIT = 3;
 /** Most lives a player can type in the rules. */
 export const MAX_LIVES = 99;

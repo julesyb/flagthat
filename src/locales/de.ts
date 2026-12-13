@@ -98,6 +98,9 @@ const de: DeepPartial<TranslationStrings> = {
     neighborsDesc: 'Finde die Nachbarl\u00e4nder',
     listGame: 'Nenn sie alle',
     listGameDesc: 'Tippe jedes Land einer Liste',
+    describe: 'Beschreib es',
+    describeDesc: 'Beschreibe das Land, ohne es zu nennen',
+    showName: 'Ländername',
     byQuestions: 'Fragen',
     byTime: 'Auf Zeit',
     capitalQuiz: 'Hauptstadt-Quiz',
@@ -247,6 +250,8 @@ const de: DeepPartial<TranslationStrings> = {
     switchTabs: 'Tab wechseln',
     moveAnswers: 'Zwischen Antworten wechseln',
     showHelp: 'Kurzbefehle anzeigen',
+    tilt: 'Nach unten oder oben kippen',
+    tiltAnswer: 'Erraten oder passen in Beschreib es',
     nextQuestion: 'Nächste Frage',
     closeTip: 'Tipp schließen',
     goBack: 'Zurück',
@@ -394,6 +399,16 @@ const de: DeepPartial<TranslationStrings> = {
 
 
 
+  describe: {
+    ready: 'Halte den Bildschirm zu deinem Team',
+    howTilt: 'Nach unten kippen, wenn du es hast, nach oben zum Passen',
+    gotIt: 'Erraten',
+    pass: 'Passen',
+    guessed: 'Erraten',
+    passed: 'Gepasst',
+    outOfTime: 'Zeit um',
+    endBody: 'Bisher {count} erraten. Die Runde endet hier.',
+  },
   list: {
     startsWith: 'Länder, die mit {letter} beginnen',
     borders: 'Alle Nachbarländer von {country}',

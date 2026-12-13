@@ -98,6 +98,9 @@ const fr: DeepPartial<TranslationStrings> = {
     neighborsDesc: 'Trouvez les pays frontaliers',
     listGame: 'Citez-les tous',
     listGameDesc: 'Tapez chaque pays d’une liste',
+    describe: 'Fais deviner',
+    describeDesc: 'Décrivez le pays sans dire son nom',
+    showName: 'Nom du pays',
     byQuestions: 'Questions',
     byTime: 'Chrono',
     capitalQuiz: 'Quiz capitales',
@@ -247,6 +250,8 @@ const fr: DeepPartial<TranslationStrings> = {
     switchTabs: "Changer d'onglet",
     moveAnswers: "Passer d'une réponse à l'autre",
     showHelp: 'Afficher les raccourcis',
+    tilt: 'Pencher vers le bas ou le haut',
+    tiltAnswer: 'Trouvé ou passer dans Fais deviner',
     nextQuestion: 'Question suivante',
     closeTip: 'Fermer une astuce',
     goBack: 'Revenir',
@@ -394,6 +399,16 @@ const fr: DeepPartial<TranslationStrings> = {
 
 
 
+  describe: {
+    ready: 'Tenez l\'écran face à votre équipe',
+    howTilt: 'Penchez vers le bas si vous trouvez, vers le haut pour passer',
+    gotIt: 'Trouvé',
+    pass: 'Passer',
+    guessed: 'Trouvés',
+    passed: 'Passé',
+    outOfTime: 'Temps écoulé',
+    endBody: '{count} trouvés pour l\'instant. La manche s\'arrête ici.',
+  },
   list: {
     startsWith: 'Pays commençant par {letter}',
     borders: 'Tous les pays voisins de {country}',

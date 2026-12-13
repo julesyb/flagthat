@@ -69,6 +69,7 @@ export const linking = {
       FlagImpostor: { path: 'FlagImpostor', ...gameScreenConfig },
       CapitalConnection: { path: 'CapitalConnection', ...gameScreenConfig },
       GeoFacts: { path: 'GeoFacts', ...geoFactsConfig },
+      Describe: { path: 'Describe', parse: { timeLimit: parseCount, showName: (v: string) => v !== 'false' } },
       // Tabs and pages a reload should come back to, not Home
       GameSetup: {
         path: 'games',
