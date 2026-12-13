@@ -101,8 +101,6 @@ const de: DeepPartial<TranslationStrings> = {
     listGameDesc: 'Tippe jedes Land einer Liste',
     byQuestions: 'Fragen',
     byTime: 'Auf Zeit',
-    soloDesc: 'Nur du',
-    liveDesc: 'Alle zugleich',
     capitalQuiz: 'Hauptstadt-Quiz',
     capitalQuizDesc: 'Ordne Flaggen den Hauptst\u00e4dten zu',
     display: 'Anzeige',
