@@ -475,6 +475,8 @@ const en = {
     boardQueued: 'Posting as {name} once you\'re back online',
     boardOffline: 'The leaderboard shows once you\'re back online.',
     boardPost: 'Post my score',
+    boardEmpty: "No scores yet. Be the first.",
+    yesterday: "Yesterday",
     boardAs: 'as {name}',
     boardNewName: 'New name',
     boardRank: "You're #{rank} of {count}",

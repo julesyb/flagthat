@@ -371,6 +371,8 @@ const zh: DeepPartial<TranslationStrings> = {
     boardQueued: '联网后将以 {name} 发布',
     boardOffline: '联网后即可查看排行榜。',
     boardPost: '提交我的成绩',
+    boardEmpty: "还没有成绩，来当第一个吧。",
+    yesterday: "昨天",
     boardAs: '昵称：{name}',
     boardNewName: '换个名字',
     boardRank: '你排第 {rank} 名，共 {count} 人',

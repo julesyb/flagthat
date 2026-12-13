@@ -371,6 +371,8 @@ const es: DeepPartial<TranslationStrings> = {
     boardQueued: 'Se publicará como {name} cuando vuelva la conexión',
     boardOffline: 'La clasificación aparece cuando vuelva la conexión.',
     boardPost: 'Publicar mi puntuación',
+    boardEmpty: "Aún no hay puntuaciones. Sé el primero.",
+    yesterday: "Ayer",
     boardAs: 'como {name}',
     boardNewName: 'Nuevo nombre',
     boardRank: 'Eres el n.º {rank} de {count}',
