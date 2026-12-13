@@ -73,5 +73,13 @@ describe('flags beyond the 195 countries', () => {
     expect(checkAnswer('Jersey', 'New Jersey')).toBe(false);
     expect(checkAnswer('Kansas', 'Arkansas')).toBe(false);
     expect(checkAnswer('Califronia', 'California')).toBe(true);
+    // Step 2 names that sit close to others
+    expect(checkAnswer('Saxony', 'Lower Saxony')).toBe(false);
+    expect(checkAnswer('Saxony', 'Saxony-Anhalt')).toBe(false);
+    expect(checkAnswer('Mexico', 'Mexico City')).toBe(false);
+    expect(checkAnswer('Washington', 'Washington, D.C.')).toBe(false);
+    expect(checkAnswer('Australia', 'South Australia')).toBe(false);
+    expect(checkAnswer('Bavaria', 'Bavaria')).toBe(true);
+    expect(checkAnswer('Zurich', 'Zürich')).toBe(true);
   });
 });

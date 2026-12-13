@@ -25,7 +25,11 @@ export type CategoryId =
   | 'territories'
   | 'us_states'
   | 'canada'
-  | 'uk_nations';
+  | 'uk_nations'
+  | 'australia'
+  | 'germany'
+  | 'switzerland'
+  | 'cities';
 
 /** Names come from the categories.* translations; counts are worked out from the flags. */
 export interface CategoryInfo {
@@ -99,6 +103,10 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'us_states', type: 'set' },
   { id: 'canada', type: 'set' },
   { id: 'uk_nations', type: 'set' },
+  { id: 'australia', type: 'set' },
+  { id: 'germany', type: 'set' },
+  { id: 'switzerland', type: 'set' },
+  { id: 'cities', type: 'set' },
 ];
 
 /** True for a set of flags beyond the 195 countries. */
