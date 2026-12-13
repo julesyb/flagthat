@@ -122,12 +122,18 @@ export default function GamePicture({ kind, playful }: { kind: GamePictureKind; 
       );
       break;
     case 'describe':
-      // The flag everyone sees, and the one word nobody may say
+      // A phone held up on its side with a flag on it, and someone describing it
       picture = (
-        <View style={styles.unsaid}>
-          {flag('jp', MID_FLAG, '-3deg')}
-          <Text style={styles.unsaidName} numberOfLines={1}>{nameOf('jp')}</Text>
-        </View>
+        <>
+          <View style={[styles.phone, playful && styles.askew]}>
+            {flag('jp', MID_FLAG)}
+            <View style={styles.phoneButton} />
+          </View>
+          <View style={[styles.bubble, playful && styles.askewRight]}>
+            <View style={styles.bubbleTail} />
+            {[0, 1, 2].map((i) => <View key={i} style={styles.bubbleDot} />)}
+          </View>
+        </>
       );
       break;
   }
@@ -154,8 +160,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   link: { width: spacing.md, height: 1, backgroundColor: colors.textTertiary },
   dot: { width: spacing.sm, height: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.accentMark },
   place: { fontFamily: fontFamily.body, fontSize: fontSize.xs, color: colors.textSecondary, flexShrink: 1 },
-  unsaid: { alignItems: 'center', gap: spacing.xs },
-  unsaidName: { fontFamily: fontFamily.uiLabel, fontSize: fontSize.xs, color: colors.textSecondary, textDecorationLine: 'line-through' },
+  phone: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.xs, borderWidth: MARK_WIDTH, borderColor: colors.text, borderRadius: borderRadius.md, backgroundColor: colors.surface },
+  phoneButton: { width: spacing.xs, height: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.lineControl },
+  bubble: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, height: spacing.lg, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.accentSoftEdge, borderRadius: borderRadius.md, backgroundColor: colors.accentSoft },
+  bubbleTail: { position: 'absolute', left: spacing.sm, bottom: -spacing.xs, width: spacing.sm, height: spacing.sm, backgroundColor: colors.accentSoft, borderRightWidth: 1, borderBottomWidth: 1, borderColor: colors.accentSoftEdge, transform: [{ rotate: '45deg' }] },
+  bubbleDot: { width: spacing.xs, height: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.onAccentSoft },
   lines: { width: WIDE_FLAG + spacing.md, gap: spacing.xs },
   line: { height: spacing.md + spacing.xs, justifyContent: 'center', borderBottomWidth: 1, borderBottomColor: colors.text },
   lineEmpty: { borderBottomColor: colors.lineControl },
