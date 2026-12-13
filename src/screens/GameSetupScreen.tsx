@@ -363,8 +363,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
         {[SETUP_MODES.slice(0, 1), SETUP_MODES.slice(1)].map((group, gi) => (
           <View key={gi}>
             {gi === 1 && <Text style={styles.moreLabel}>{t('setup.moreGames')}</Text>}
-            <View style={styles.modeGrid}>
-              {group.map((m) => {
+            <View style={gi === 1 ? styles.modeTiles : styles.modeGrid}>
+              {group.map((m, mi) => {
                 const isActive = setupMode === m.key;
                 const wide = gi === 0;
                 // Classic Quiz: by a number of questions, or as many as you can against the clock
@@ -388,20 +388,19 @@ export default function GameSetupScreen({ route, navigation }: Props) {
                     </View>
                   </CornerFrame>
                 );
-                // Every other game: its name inside the corner marks. What it is shows once picked.
+                // Every other game: only its name, on flush tiles in two tones. What it is shows once picked.
+                const soft = (Math.floor(mi / 2) + mi) % 2 === 0;
                 return (
                   <PressableScale
                     key={m.key}
-                    style={styles.modeCell}
+                    style={[styles.modeTile, soft && styles.modeTileSoft]}
                     haptic={false}
                     onPress={() => { hapticSelect(); setSetupMode(m.key); setStep('setup'); }}
                     accessibilityRole="button"
                     accessibilityState={{ selected: isActive }}
                     accessibilityLabel={`${t(m.labelKey)}: ${t(m.descKey)}`}
                   >
-                    <CornerFrame arm={CARD_ARM} weight={2} edged style={[styles.modeCard, isActive && styles.modeCardActive]}>
-                      <Text style={styles.modeLabel} numberOfLines={2}>{t(m.labelKey)}</Text>
-                    </CornerFrame>
+                    <Text style={[styles.modeLabel, soft && styles.modeLabelSoft]} numberOfLines={2}>{t(m.labelKey)}</Text>
                   </PressableScale>
                 );
               })}
@@ -733,18 +732,30 @@ const createStyles = (colors: ThemeColors) => {
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  modeCell: {
-    width: '48%',
-    flexGrow: 1,
+  modeTiles: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    borderWidth: 1,
+    borderColor: colors.lineControl,
+    borderRadius: borderRadius.sm,
+    overflow: 'hidden',
   },
+  modeTile: {
+    width: '50%',
+    flexGrow: 1,
+    minHeight: spacing.xxl + spacing.lg,
+    padding: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+  },
+  modeTileSoft: { backgroundColor: colors.accentSoft },
+  modeLabelSoft: { color: colors.onAccentSoft },
   modeCard: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.sm,
     minHeight: spacing.xxl + spacing.lg,
     padding: spacing.md,
-  },
-  modeCardActive: {
-    backgroundColor: colors.accentSoft,
   },
   quizCard: { alignItems: 'stretch', gap: spacing.md, padding: spacing.lg },
   quizWays: { flexDirection: 'row', gap: spacing.sm },
