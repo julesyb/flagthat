@@ -2,6 +2,10 @@
 export const BRAND_NAME = 'Flag That';
 export const APP_DOMAIN = 'flagthat.app';
 export const APP_URL = `https://${APP_DOMAIN}`;
+/** The iOS app's App Store page. No country in the path, so each visitor lands in their own store */
+export const APP_STORE_URL = 'https://apps.apple.com/app/flag-that-flag-quiz/id6825856540';
+/** Opens the App Store straight on the form for writing a review */
+export const APP_STORE_REVIEW_URL = `${APP_STORE_URL}?action=write-review`;
 
 // Live play runs on Supabase Realtime (project knowthat.app, schema flagthat).
 // The publishable key is meant to ship in apps; access is limited by the project's rules.
