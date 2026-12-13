@@ -217,7 +217,7 @@ const en = {
     data: 'Data',
     resetAllData: 'Reset all data',
     resetConfirmTitle: 'Reset all data',
-    resetConfirmMsg: "This erases all progress, here and online. You can't undo it.",
+    resetConfirmMsg: "This erases all progress, on this device and online. You can't undo it.",
     resetOfflineTitle: 'Online scores not deleted',
     resetOfflineMsg: "This device is cleared. Reset again when you're online to delete your live games, challenges and posted scores.",
     reset: 'Reset',
