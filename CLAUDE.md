@@ -24,7 +24,6 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 ### Visual Rules
 - No gradients, no drop shadows.
 - Every flag sits in a 1px `flagEdge` hairline at its true shape (`FlagImage`), so black or white stripes keep an edge on a ground of the same colour.
-- The question flag in a game is `framed`: the same flag inside a paper-white mat (`flagMat`) with a hairline round it, like a print on a wall. Only the one flag a screen is about; never flags in lists, grids or answer rows (the Classic Quiz card on Games shows one, as its picture).
 - Borders are 1px. `line` for decoration, `lineControl` for anything tappable. In dark mode `lineControl` is kept quiet on purpose; every tappable also carries its own label.
 - No large amber slabs. The Results score sits on the normal card with a 1px amber outline (`accentMark`), number in `text` at hero size (64). Small accent marks (`accentMark`, `accentText`) for the streak and the active tab.
 - Icons for modes, sections and actions sit in an `IconTile`: soft amber tile (pale amber with near-black glyph in light mode, deep amber tint with amber glyph in dark mode). `muted` for done or unavailable items.

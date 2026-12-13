@@ -46,12 +46,7 @@ export default function GamePicture({ kind }: { kind: GamePictureKind }) {
   let picture: ReactNode;
   switch (kind) {
     case 'quiz':
-      // The one flag you name, framed as it is in the round
-      picture = (
-        <View style={styles.quizFlag}>
-          <FlagImage countryCode="se" size="medium" fill framed transition={0} />
-        </View>
-      );
+      picture = flag('se', QUIZ_FLAG);
       break;
     case 'facts':
       picture = (
@@ -126,7 +121,6 @@ export default function GamePicture({ kind }: { kind: GamePictureKind }) {
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({
   picture: { height: PICTURE_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
-  quizFlag: { width: QUIZ_FLAG, height: PICTURE_HEIGHT },
   question: { width: WIDE_FLAG, height: (WIDE_FLAG * 2) / 3 },
   questionMark: { fontFamily: fontFamily.display, fontSize: fontSize.title, color: colors.text },
   tiles: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, flexDirection: 'row', flexWrap: 'wrap' },

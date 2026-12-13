@@ -420,7 +420,6 @@ export default function GameScreen({ route, navigation }: Props) {
               size="hero"
               transition={0}
               hideLabel
-              framed
             />
           )}
         </View>

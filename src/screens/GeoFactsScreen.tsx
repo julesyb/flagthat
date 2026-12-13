@@ -493,7 +493,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
         {!flagGrid && q.flagId && (
           <View style={styles.visual}>
             <View style={styles.heroFlag}>
-              <FlagImage countryCode={q.flagId} size="hero" transition={0} framed />
+              <FlagImage countryCode={q.flagId} size="hero" transition={0} />
             </View>
           </View>
         )}
