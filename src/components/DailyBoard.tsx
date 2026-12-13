@@ -6,7 +6,7 @@ import { spacing, typography, buildButtons, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticSelect } from '../utils/feedback';
-import { getPlayerId, getPendingDailyPost, setPendingDailyPost } from '../utils/storage';
+import { getPlayerId, getPendingDailyPost, setPendingDailyPost, getSettings, saveSettings } from '../utils/storage';
 import {
   Board, boardNameLabel, canStillPost, fetchDailyBoard, getBoardName, getPostedDay, loadDailyBoard, makeBoardName,
   postDailyScore, saveBoardName,
@@ -37,7 +37,8 @@ interface Props {
 
 /**
  * A day's Daily board. Everyone sees the top ten straight away; looking sends
- * nothing about the phone, and a score goes up only when the player taps Post.
+ * nothing about the phone. Today's score goes up by itself unless the player
+ * turned that off in Settings; then (and for yesterday's) it waits for Post.
  * Offline, Post keeps the score and it goes up once back online (offlineSync);
  * the board as last fetched stays up, marked with when that was.
  */
@@ -52,6 +53,11 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
   // When the board shown was fetched, while it is a saved copy
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  // Post Daily scores (Settings), once read: null until then
+  const [auto, setAuto] = useState<boolean | null>(null);
+  // The one-time line saying scores are now posted, shown on the post it describes
+  const [told, setTold] = useState(false);
+  const autoTried = useRef(false);
   const online = useOnline();
   const live = useRef(true);
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
@@ -68,8 +74,9 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
 
   useEffect(() => {
     (async () => {
-      const [saved, posted, pending] = await Promise.all([getBoardName(), getPostedDay(), getPendingDailyPost()]);
+      const [saved, posted, pending, settings] = await Promise.all([getBoardName(), getPostedDay(), getPendingDailyPost(), getSettings()]);
       if (!live.current) return;
+      setAuto(settings.postDaily);
       const waiting = posted !== day && pending?.day === day;
       setName(waiting ? pending.name : saved);
       setQueued(waiting);
@@ -138,6 +145,24 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
 
   // On the board already: this phone's row came back, or it posted this day
   const posted = postedDay === day || !!board?.me;
+  const canPost = !!score && !posted && !queued && canStillPost(day, getTodayDateString());
+  // Today's score goes up by itself; an older day's waits for a tap
+  const autoPosts = auto === true && day === getTodayDateString();
+
+  useEffect(() => {
+    if (!name || !canPost || !autoPosts || autoTried.current) return;
+    autoTried.current = true;
+    (async () => {
+      await post();
+      // Say once that scores are posted now, and where to turn it off
+      const settings = await getSettings();
+      if (settings.postDailyTold) return;
+      await saveSettings({ ...settings, postDailyTold: true });
+      if (live.current) setTold(true);
+    })().catch(() => {});
+    // Once per board: post reads the name and score as they stand
+  }, [name, canPost, autoPosts]);
+
   const postedName = posted ? board?.me?.name ?? null : null;
   useEffect(() => {
     onPostedName?.(day, postedName);
@@ -151,7 +176,6 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
 
   if (!name) return null;
   const btn = buildButtons(colors);
-  const canPost = !!score && !posted && !queued && canStillPost(day, getTodayDateString());
   const postStyle = posting ? btn.disabled : primaryPost ? btn.primary : btn.secondary;
   const postText = posting ? btn.disabledText : primaryPost ? btn.primaryText : btn.secondaryText;
   const hasRows = !!board && board.rows.length > 0;
@@ -173,7 +197,7 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
           <Text style={btn.secondaryText}>{t('common.share')}</Text>
         </PressableScale>
       ) : null}
-      {canPost ? (
+      {canPost && auto !== null && !autoPosts ? (
         <View style={styles.post}>
           <View style={styles.nameRow}>
             <Text style={styles.as} numberOfLines={1}>{t('daily.boardAs', { name: boardNameLabel(name) })}</Text>
@@ -199,6 +223,7 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
           </PressableScale>
         </View>
       ) : null}
+      {told ? <Text style={styles.note}>{t('daily.boardAuto', { name: boardNameLabel(name) })}</Text> : null}
       {queued ? <Text style={styles.as}>{t('daily.boardQueued', { name: boardNameLabel(name) })}</Text> : null}
       {hasRows ? (
         <DailyLeaderboard

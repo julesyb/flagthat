@@ -233,6 +233,9 @@ const zh: DeepPartial<TranslationStrings> = {
     writeReview: '撰写评论',
     missTips: '答错提示',
     missTipsDesc: '答错后对比两面国旗',
+    postDaily: "发布每日挑战成绩",
+    postDailyDesc: "完成后成绩自动进入排行榜",
+    boardName: "你的名字",
     shortcuts: '快捷操作',
   },
 
@@ -372,6 +375,7 @@ const zh: DeepPartial<TranslationStrings> = {
     boardOffline: '联网后即可查看排行榜。',
     boardPost: '提交我的成绩',
     boardEmpty: "还没有成绩，来当第一个吧。",
+    boardAuto: "你的每日挑战成绩现在会以 {name} 的名字进入排行榜。可以在设置中关闭。",
     boardShare: "我在 Flag That 每日挑战排行榜上排第 {rank} 名，共 {count} 人。你能超过我吗？\n\n{link}",
     yesterday: "昨天",
     boardAs: '昵称：{name}',

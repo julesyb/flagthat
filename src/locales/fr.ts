@@ -233,6 +233,9 @@ const fr: DeepPartial<TranslationStrings> = {
     writeReview: 'Rédiger un avis',
     missTips: 'Aide après une erreur',
     missTipsDesc: 'Comparer les drapeaux après une erreur',
+    postDaily: "Publier les scores du Défi quotidien",
+    postDailyDesc: "Votre score rejoint le classement à la fin de la partie",
+    boardName: "Votre nom",
     shortcuts: 'Raccourcis',
   },
 
@@ -372,6 +375,7 @@ const fr: DeepPartial<TranslationStrings> = {
     boardOffline: 'Le classement s\'affiche dès le retour de la connexion.',
     boardPost: 'Publier mon score',
     boardEmpty: "Aucun score pour l'instant. Ouvrez le bal.",
+    boardAuto: "Vos scores du Défi quotidien rejoignent désormais le classement sous le nom {name}. Vous pouvez désactiver cela dans les Paramètres.",
     boardShare: "Je suis n° {rank} sur {count} au classement du Défi quotidien Flag That. Pouvez-vous me battre ?\n\n{link}",
     yesterday: "Hier",
     boardAs: 'en tant que {name}',

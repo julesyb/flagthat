@@ -241,6 +241,9 @@ const en = {
     themeSystem: 'System',
     missTips: 'Tips on misses',
     missTipsDesc: 'Compare flags after a wrong answer',
+    postDaily: "Post Daily scores",
+    postDailyDesc: "Your score goes on the leaderboard when you finish",
+    boardName: "Your name",
     shortcuts: 'Shortcuts',
   },
 
@@ -476,6 +479,7 @@ const en = {
     boardOffline: 'The leaderboard shows once you\'re back online.',
     boardPost: 'Post my score',
     boardEmpty: "No scores yet. Be the first.",
+    boardAuto: "Your Daily scores now go on the leaderboard as {name}. You can turn this off in Settings.",
     boardShare: "I'm #{rank} of {count} on the Flag That Daily Challenge leaderboard. Can you beat me?\n\n{link}",
     yesterday: "Yesterday",
     boardAs: 'as {name}',

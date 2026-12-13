@@ -233,6 +233,9 @@ const de: DeepPartial<TranslationStrings> = {
     writeReview: 'Rezension schreiben',
     missTips: 'Tipps bei Fehlern',
     missTipsDesc: 'Flaggen nach falscher Antwort vergleichen',
+    postDaily: "Ergebnisse der Täglichen Herausforderung posten",
+    postDailyDesc: "Dein Ergebnis kommt am Ende in die Bestenliste",
+    boardName: "Dein Name",
     shortcuts: 'Kurzbefehle',
   },
 
@@ -372,6 +375,7 @@ const de: DeepPartial<TranslationStrings> = {
     boardOffline: 'Die Bestenliste erscheint, sobald du wieder online bist.',
     boardPost: 'Punktzahl eintragen',
     boardEmpty: "Noch keine Ergebnisse. Mach den Anfang.",
+    boardAuto: "Deine Ergebnisse der Täglichen Herausforderung kommen jetzt als {name} in die Bestenliste. Das lässt sich in den Einstellungen ausschalten.",
     boardShare: "Platz {rank} von {count} in der Bestenliste der Täglichen Herausforderung von Flag That. Kannst du mich schlagen?\n\n{link}",
     yesterday: "Gestern",
     boardAs: 'als {name}',

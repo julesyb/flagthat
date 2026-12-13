@@ -233,6 +233,9 @@ const es: DeepPartial<TranslationStrings> = {
     writeReview: 'Escribir una reseña',
     missTips: 'Ayuda al fallar',
     missTipsDesc: 'Compara las banderas tras un error',
+    postDaily: "Publicar puntuaciones del Desafío diario",
+    postDailyDesc: "Tu puntuación entra en la clasificación al terminar",
+    boardName: "Tu nombre",
     shortcuts: 'Atajos',
   },
 
@@ -372,6 +375,7 @@ const es: DeepPartial<TranslationStrings> = {
     boardOffline: 'La clasificación aparece cuando vuelva la conexión.',
     boardPost: 'Publicar mi puntuación',
     boardEmpty: "Aún no hay puntuaciones. Sé el primero.",
+    boardAuto: "Tus puntuaciones del Desafío diario ahora entran en la clasificación como {name}. Puedes desactivarlo en Ajustes.",
     boardShare: "Soy el n.º {rank} de {count} en la clasificación del Desafío diario de Flag That. ¿Puedes superarme?\n\n{link}",
     yesterday: "Ayer",
     boardAs: 'como {name}',
