@@ -65,8 +65,7 @@ export function boardAnimal(key: string): string {
 export const BOARD_NAME_KEY = '@flagsareus_board_name';
 const NAME_KEY = BOARD_NAME_KEY;
 
-/** This phone's made-up name, made on first ask. The one name for live rooms, challenges and the board. */
-export async function getBoardName(): Promise<string> {
+async function loadBoardName(): Promise<string> {
   try {
     const saved = await AsyncStorage.getItem(NAME_KEY);
     if (saved && isBoardName(saved)) return saved;
@@ -74,6 +73,17 @@ export async function getBoardName(): Promise<string> {
   const fresh = makeBoardName();
   await saveBoardName(fresh);
   return fresh;
+}
+
+// Screens that ask at the same moment share one answer. Before, on a phone with
+// no name yet, each made up its own: the live room kept one (Eagle 50) while
+// another was saved and showed everywhere else (Eagle 15).
+let asking: Promise<string> | null = null;
+
+/** This phone's made-up name, made on first ask. The one name for live rooms, challenges and the board. */
+export function getBoardName(): Promise<string> {
+  if (!asking) asking = loadBoardName().finally(() => { asking = null; });
+  return asking;
 }
 
 export async function saveBoardName(key: string): Promise<void> {

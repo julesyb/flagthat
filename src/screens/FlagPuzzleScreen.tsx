@@ -7,12 +7,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { spacing, typography, fontFamily, buildButtons, borderRadius, ThemeColors, fontSize } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
-import { GameQuestion, GameResult } from '../types';
+import { GameQuestion, GameResult, isFlagSet } from '../types';
 import { generateQuestions, checkAnswer, suggestCountries } from '../utils/gameEngine';
 import { hapticCorrect, hapticWrong, hapticTap, playWrongSound } from '../utils/feedback';
 import FlagImage from '../components/FlagImage';
 import { useGameAnimations } from '../hooks/useGameAnimations';
-import { getAllFlags } from '../data';
+import { getAllFlags, getFlagsForCategory } from '../data';
 import { RootStackParamList } from '../types/navigation';
 import { ChevronRightIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
@@ -73,11 +73,13 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
   const revealIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [showSuggestions, setShowSuggestions] = useState(false);
+  // Type-ahead offers every country, so it never gives the region away; a set
+  // beyond the countries (territories, US states) offers that set
   const nameChoices = useMemo(
-    () => getAllFlags()
+    () => (isFlagSet(config.category) ? getFlagsForCategory(config.category) : getAllFlags())
       .map((f) => ({ english: f.name, display: flagName(f) }))
       .sort((a, b) => a.display.localeCompare(b.display)),
-    [],
+    [config.category],
   );
   const handleAnswerRef = useRef<(answer: string) => void>(() => {});
 

@@ -73,7 +73,7 @@ Why:
 - Challenges save the round, the sender's made-up name and result under a
   six-letter code, and each friend's made-up name and result when they play it.
   Anyone with the link sees everyone's names and scores. Deleted after a year.
-- Today's board saves a Daily Challenge score only when the player taps Post
+- The Daily leaderboard saves a Daily Challenge score only when the player taps Post
   my score, under a name the app makes up (an animal and a number). Deleted after 30 days.
 - There are no accounts, so none of it is tied to who the player is, and
   Reset all data in Settings deletes all of it from the server.
@@ -109,7 +109,7 @@ Answer **None** / **No** to every question:
 Result: **4+**
 
 Note on user-generated content: players never type anything another player
-sees. Live rooms, challenges and Today's board all use names the app makes up
+sees. Live rooms, challenges and the Daily leaderboard all use names the app makes up
 (an animal and a number). There is no chat and nothing is listed publicly, so
 "No" fits. The host of a live room can still remove a player or lock the room.
 ---
@@ -287,7 +287,7 @@ pressing **Add for Review**.
 
 ## 8. Before you press Submit
 
-- [ ] https://flagthat.app/privacy loads and describes live games, challenges and Today's board
+- [ ] https://flagthat.app/privacy loads and describes live games, challenges and the Daily leaderboard
 - [ ] https://flagthat.app/support loads, and `support@flagthat.app` actually receives mail **YOU**
 - [ ] https://flagthat.app/.well-known/apple-app-site-association returns JSON with Team ID `3F3D6DY5HC`
 - [ ] TestFlight build: one live game between two real phones (one on mobile data), and one solo round in each game

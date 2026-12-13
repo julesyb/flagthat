@@ -12,9 +12,9 @@ import {
   borderRadius,
 } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
-import { FlagItem } from '../types';
+import { FlagItem, CategoryId, CATEGORIES, isFlagSet } from '../types';
 import { RootStackParamList } from '../types/navigation';
-import { getAllFlags } from '../data';
+import { getAllFlags, getFlagById, getFlagsForCategory } from '../data';
 import FlagImage from '../components/FlagImage';
 import { getMissedFlagIds, getFlagStats, FlagStats } from '../utils/storage';
 import { t, getLocale } from '../utils/i18n';
@@ -44,6 +44,8 @@ const REGION_KEYS: Record<string, string> = {
   Oceania: 'browse.oceania',
 };
 const PRACTICE_MORE = 'Practice More';
+// Flags beyond the 195 countries (territories, US states...), after the regions
+const FLAG_SETS: string[] = CATEGORIES.filter((c) => c.type === 'set').map((c) => c.id);
 
 type Section = 'flags' | 'facts' | 'capitals' | 'neighbours';
 const SECTIONS: { key: Section; labelKey: string }[] = [
@@ -89,7 +91,10 @@ export default function BrowseScreen({ navigation }: Props) {
         return bWrong - aWrong;
       });
     } else {
-      if (selectedFilter !== 'All') {
+      if (isFlagSet(selectedFilter)) {
+        // A set beyond the 195 countries: territories, US states...
+        flags = [...getFlagsForCategory(selectedFilter as CategoryId)];
+      } else if (selectedFilter !== 'All') {
         flags = flags.filter((f) => f.region === selectedFilter);
       }
       // In the order of the names shown, the way the player's language sorts them
@@ -107,12 +112,14 @@ export default function BrowseScreen({ navigation }: Props) {
     return flags;
   }, [allFlags, selectedFilter, searchQuery, missedFlagIds, flagStats]);
 
-  const filterOptions = useMemo(() => {
+  const filterOptions = useMemo((): string[] => {
+    // Flags beyond the countries only on Flags: they have no capitals or neighbours here
+    const sets = section === 'flags' ? FLAG_SETS : [];
     if (missedFlagIds.length > 0) {
-      return [...REGIONS, PRACTICE_MORE];
+      return [...REGIONS, PRACTICE_MORE, ...sets];
     }
-    return [...REGIONS];
-  }, [missedFlagIds]);
+    return [...REGIONS, ...sets];
+  }, [missedFlagIds, section]);
 
   // Practising cleared every miss: the filter chip goes, so don't stay on it
   useEffect(() => {
@@ -135,21 +142,16 @@ export default function BrowseScreen({ navigation }: Props) {
   const renderItem = ({ item, index }: { item: FlagItem; index: number }) => {
     const isLastRow =
       index >= filteredFlags.length - (filteredFlags.length % NUM_COLUMNS || NUM_COLUMNS);
-    return (
-      <PressableScale
-        onPress={() => openCountry(item.id)}
-        accessibilityRole="button"
-        accessibilityLabel={flagName(item)}
-        accessibilityHint={t('country.openHint')}
-        style={[
-          styles.card,
-          {
-            width: cardWidth,
-            marginRight: (index + 1) % NUM_COLUMNS === 0 ? 0 : cardGap,
-            marginBottom: isLastRow ? spacing.xxl : cardGap,
-          },
-        ]}
-      >
+    const cardStyle = [
+      styles.card,
+      {
+        width: cardWidth,
+        marginRight: (index + 1) % NUM_COLUMNS === 0 ? 0 : cardGap,
+        marginBottom: isLastRow ? spacing.xxl : cardGap,
+      },
+    ];
+    const content = (
+      <>
         <View style={[styles.flagWrap, { height: flagHeight }]}>
           <FlagImage
             countryCode={item.id}
@@ -161,6 +163,21 @@ export default function BrowseScreen({ navigation }: Props) {
         <Text style={styles.countryName} numberOfLines={3}>
           {flagName(item)}
         </Text>
+      </>
+    );
+    // Territories and states have no Country page: just the flag and its name
+    if (!getFlagById(item.id)) {
+      return <View style={cardStyle} accessible accessibilityLabel={flagName(item)}>{content}</View>;
+    }
+    return (
+      <PressableScale
+        onPress={() => openCountry(item.id)}
+        accessibilityRole="button"
+        accessibilityLabel={flagName(item)}
+        accessibilityHint={t('country.openHint')}
+        style={cardStyle}
+      >
+        {content}
       </PressableScale>
     );
   };
@@ -259,12 +276,19 @@ export default function BrowseScreen({ navigation }: Props) {
               label={t('setup.byRegion')}
               value={selectedFilter}
               onChange={setSelectedFilter}
-              options={filterOptions.map((filter) => ({
-                key: filter,
-                label: filter === PRACTICE_MORE
-                  ? t('browse.practiceMore')
-                  : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter,
-              }))}
+              options={filterOptions.map((filter) => isFlagSet(filter)
+                ? {
+                  key: filter,
+                  label: t(`categories.${filter}`),
+                  meta: String(getFlagsForCategory(filter as CategoryId).length),
+                  group: t('setup.moreFlags'),
+                }
+                : {
+                  key: filter,
+                  label: filter === PRACTICE_MORE
+                    ? t('browse.practiceMore')
+                    : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter,
+                })}
             />
           </View>
         </View>

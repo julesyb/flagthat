@@ -7,7 +7,8 @@ export const REGION_IDS: RegionId[] = ['africa', 'asia', 'europe', 'americas', '
 
 export type DisplayMode = 'flag' | 'map';
 
-export type CategoryType = 'region' | 'theme';
+/** Regions and themes are country lists; a set is flags beyond the 195 countries (territories, states). */
+export type CategoryType = 'region' | 'theme' | 'set';
 
 export type CategoryId =
   | 'all'
@@ -20,7 +21,15 @@ export type CategoryId =
   | 'tricky_twins'
   | 'island_nations'
   | 'top_travel'
-  | 'short_names';
+  | 'short_names'
+  | 'territories'
+  | 'us_states'
+  | 'canada'
+  | 'uk_nations'
+  | 'australia'
+  | 'germany'
+  | 'switzerland'
+  | 'cities';
 
 /** Names come from the categories.* translations; counts are worked out from the flags. */
 export interface CategoryInfo {
@@ -87,7 +96,23 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'island_nations', type: 'theme' },
   { id: 'top_travel', type: 'theme' },
   { id: 'short_names', type: 'theme' },
+
+  // Flags beyond the 195 countries (src/data/extraFlags.ts). Solo Classic Quiz and
+  // Flag Puzzle only: no maps, capitals or neighbours, and no challenge links yet
+  { id: 'territories', type: 'set' },
+  { id: 'us_states', type: 'set' },
+  { id: 'canada', type: 'set' },
+  { id: 'uk_nations', type: 'set' },
+  { id: 'australia', type: 'set' },
+  { id: 'germany', type: 'set' },
+  { id: 'switzerland', type: 'set' },
+  { id: 'cities', type: 'set' },
 ];
+
+/** True for a set of flags beyond the 195 countries. */
+export function isFlagSet(id: string): boolean {
+  return CATEGORIES.some((c) => c.id === id && c.type === 'set');
+}
 
 
 /**

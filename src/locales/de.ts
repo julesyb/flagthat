@@ -112,6 +112,7 @@ const de: DeepPartial<TranslationStrings> = {
     filter: 'Kategorie',
     byRegion: 'Region',
     byTheme: 'Thema',
+    moreFlags: 'Weitere Flaggen',
     timeLimit: 'Zeitlimit',
     timeSuffix: '{t}s',
     timePerQuestion: 'Zeit pro Frage',
@@ -370,8 +371,7 @@ const de: DeepPartial<TranslationStrings> = {
   // ─── Daily Challenge ───────────────────────────────────
   daily: {
     boardQueued: 'Wird als {name} gepostet, sobald du wieder online bist',
-    boardOffline: 'Die Bestenliste von heute erscheint, sobald du wieder online bist.',
-    boardTitle: 'Bestenliste von heute',
+    boardOffline: 'Die Bestenliste erscheint, sobald du wieder online bist.',
     boardPost: 'Punktzahl eintragen',
     boardAs: 'als {name}',
     boardNewName: 'Neuer Name',
@@ -503,6 +503,14 @@ const de: DeepPartial<TranslationStrings> = {
     island_nations: 'Inselstaaten',
     top_travel: 'Top-Reiseziele',
     short_names: 'Kurze Namen',
+    territories: 'Gebiete',
+    us_states: 'US-Bundesstaaten',
+    canada: 'Kanada',
+    uk_nations: 'Vereinigtes Königreich und Kronbesitzungen',
+    australia: 'Australien',
+    germany: 'Deutschland',
+    switzerland: 'Schweiz',
+    cities: 'Städte',
     byRegion: 'Nach Region',
     byTheme: 'Nach Thema',
   },
@@ -645,11 +653,6 @@ const de: DeepPartial<TranslationStrings> = {
    
     yak: 'Yak',
     zebra: 'Zebra',
-  },
-  passPlay: {
-    start: 'Reihum spielen',
-    next: 'Nächster Spieler',
-    done: 'Fertig',
   },
 };
 
