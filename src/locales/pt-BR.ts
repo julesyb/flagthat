@@ -57,6 +57,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
 
   home: {
     quickPlay: 'Jogo rápido',
+    nameThisFlag: 'Nomeie esta bandeira',
     pickGame: 'Escolha um jogo',
     dayStreak: 'dias seguidos',
     moreFacts: 'Mais perguntas',

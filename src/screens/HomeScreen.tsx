@@ -12,16 +12,14 @@ import { getSettings, isDailyCompleteToday, getFlagStats, getDayStreakInfo } fro
 import { getDailyConfig, getDailyVariant, getTodayDateString } from '../utils/gameEngine';
 import { computeAtlas, weakestRegion, standings as countryStandingsOf, Atlas } from '../utils/atlas';
 import AtlasMap from '../components/AtlasMap';
-import BrandHero from '../components/BrandHero';
+import HomeHero from '../components/HomeHero';
 import { RootStackParamList } from '../types/navigation';
 import { GameMode, CategoryId } from '../types';
 import { LinkIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PlayIcon, CrosshairIcon } from '../components/Icons';
-import Wordmark from '../components/Wordmark';
 import { ModeItem } from '../components/ModeRow';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
 import FactOfDay from '../components/FactOfDay';
-import StreakPill from '../components/StreakPill';
 import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { t } from '../utils/i18n';
@@ -45,8 +43,6 @@ export default function HomeScreen({ navigation }: Props) {
   const [countryStandings, setCountryStandings] = useState<ReturnType<typeof countryStandingsOf>>({});
   // The round Play starts: the player's weakest region
   const [roundCategory, setRoundCategory] = useState<CategoryId>('all');
-  // Bumped each time Home shows, so the icon's flags wave again
-  const [waveKey, setWaveKey] = useState(0);
   const [dailyDone, setDailyDone] = useState(false);
   // Today's date drives the Daily; it moves on at midnight and when the app comes back
   const [today, setToday] = useState(getTodayDateString);
@@ -101,7 +97,6 @@ export default function HomeScreen({ navigation }: Props) {
           setCountryStandings(countryStandingsOf(fs));
           const category: CategoryId = weakestRegion(a) ?? 'all';
           setRoundCategory(category);
-          setWaveKey((k) => k + 1);
           setDayStreak(dsi.current);
         },
       ).catch(() => {});
@@ -170,21 +165,12 @@ export default function HomeScreen({ navigation }: Props) {
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <ScreenContainer>
-        {/* ── HEADER ── */}
-        {/* The streak sits top right; the name goes under the big icon */}
-        <View style={[styles.header, styles.headerEnd]}>
-          <StreakPill
-            days={dayStreak}
-            onPress={() => navigation.navigate('Stats')}
-            accessibilityHint={t('a11y.opensStats')}
-          />
-        </View>
-
-        {/* ── PLAY: the icon, big and waving, then straight into a round ── */}
-        <BrandHero waveKey={waveKey} />
-        <View style={styles.brandName}>
-          <Wordmark size={34} mark={false} />
-        </View>
+        {/* ── The amber block: wordmark, streak and a flag to name ── */}
+        <HomeHero
+          days={dayStreak}
+          onStreakPress={() => navigation.navigate('Stats')}
+          streakHint={t('a11y.opensStats')}
+        />
         <View style={styles.sectionWrap}>
           <PressableScale
             style={styles.playBtn}
@@ -291,16 +277,6 @@ const createStyles = (colors: ThemeColors) => {
   },
 
   // ── Header
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  headerEnd: { justifyContent: 'flex-end', paddingBottom: 0 },
-  brandName: { alignItems: 'center', marginTop: spacing.xs },
   // ── Play
   playBtn: {
     ...btn.primary,

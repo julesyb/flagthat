@@ -38,7 +38,8 @@ interface FlagImageProps {
 }
 
 /** Width of the mat round a framed flag. */
-const MAT = spacing.sm;
+export const FLAG_MAT = spacing.sm;
+const MAT = FLAG_MAT;
 
 const SIZE_MAP = {
   small: { width: 64, height: 43 },

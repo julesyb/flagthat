@@ -17,7 +17,7 @@
 // =====================
 
 import brandConfig from '../../brand.json';
-import { ensureContrast, inkOn, alpha, shift } from './color';
+import { ensureContrast, inkOn, alpha, shift, contrast } from './color';
 
 // Re-export config constants for backward compat
 export { APP_DOMAIN, APP_URL } from './config';
@@ -27,9 +27,20 @@ export { APP_DOMAIN, APP_URL } from './config';
 // it and checked against WCAG, so a new colour stays accessible.
 
 const ACCENT = brandConfig.accent;
+
+/** The accent moved toward its ink until it reads as text on the accent itself (4.5:1). */
+function quietOn(fill: string): string {
+  const toward = inkOn(fill) === '#FFFFFF' ? 1 : -1;
+  for (let i = 40; i <= 100; i += 2) {
+    const c = shift(fill, toward * i / 100);
+    if (contrast(c, fill) >= 4.5) return c;
+  }
+  return inkOn(fill);
+}
 const brand = {
   accent: ACCENT,                 // accent blocks and the app icon tile
   accentInk: inkOn(ACCENT),       // text and marks on accent blocks
+  accentInkQuiet: quietOn(ACCENT), // the quieter second voice on an accent block (the wordmark's "that")
   white: '#FFFFFF',
 };
 
@@ -111,6 +122,7 @@ function buildColors(p: typeof darkPalette, isDark: boolean) {
     accentSoftEdge: p.accentSoftEdge,
     accentBlock: brand.accent,
     accentInk: brand.accentInk,
+    accentInkQuiet: brand.accentInkQuiet,
     accentText: p.accentText,
     accentMark: p.accentMark,
     success: p.ok,
@@ -222,6 +234,8 @@ export const fontFamily = {
   body: 'Inter_400Regular',
   bodyMedium: 'Inter_500Medium',
   bodyBold: 'Inter_600SemiBold',
+  // The one serif line: the prompt over Home's hanging flag
+  serifItalic: 'InstrumentSerif_400Regular_Italic',
 };
 
 // ---- Type scale - single source of truth for every font size ----
@@ -427,6 +441,29 @@ export function buildButtons(c: ThemeColors) {
     cardOn: {
       backgroundColor: c.accentSoft,
       borderColor: c.accentMark,
+    },
+    // Answers on an accent block (Home's flag): an ink outline, filled with ink once it is the answer
+    onAccent: {
+      minHeight: layout.touchTarget,
+      paddingHorizontal: spacing.md,
+      flexDirection: 'row' as const,
+      gap: spacing.xs,
+      alignItems: 'center' as const,
+      justifyContent: 'center' as const,
+      borderWidth: 1,
+      borderColor: c.accentInk,
+      borderRadius: borderRadius.full,
+    },
+    onAccentText: {
+      fontFamily: fontFamily.bodyMedium,
+      fontSize: fontSize.body,
+      color: c.accentInk,
+    },
+    onAccentOn: {
+      backgroundColor: c.accentInk,
+    },
+    onAccentOnText: {
+      color: c.accentBlock,
     },
   };
 }

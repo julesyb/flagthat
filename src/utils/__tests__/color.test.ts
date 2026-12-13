@@ -58,6 +58,8 @@ describe('derived theme stays accessible', () => {
       onButton: [c.onButton, ['button']],
       onAccentSoft: [c.onAccentSoft, ['accentSoft']],
       accentInk: [c.accentInk, ['accentBlock']],
+      accentInkQuiet: [c.accentInkQuiet, ['accentBlock']],
+      accentBlock: [c.accentBlock, ['accentInk']], // the picked answer on Home's flag: accent on ink
     };
     const ground = (g: string) => {
       const value = (c as Record<string, string>)[g];
