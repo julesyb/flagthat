@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, KeyboardAvoidingView, Keyboard, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, KeyboardAvoidingView, Keyboard, Platform, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import PressableScale from '../components/PressableScale';
@@ -62,6 +62,10 @@ export default function ListGameScreen({ navigation, route }: Props) {
   const finishedRef = useRef(false);
   // Gave up: the missing countries show here before Results
   const [revealed, setRevealed] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    if (revealed) scrollRef.current?.scrollToEnd({ animated: true });
+  }, [revealed]);
 
   useEffect(() => {
     if (!list || challenge) return;
@@ -187,7 +191,7 @@ export default function ListGameScreen({ navigation, route }: Props) {
             center={<Text style={styles.counter} accessibilityLiveRegion="polite">{counter}</Text>}
             right={<ElapsedTime startedAt={startedAt.current} stoppedAt={stoppedAt} />}
           />
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             <Text style={styles.prompt} accessibilityRole="header">{list.prompt}</Text>
 
             <TextInput
@@ -213,8 +217,17 @@ export default function ListGameScreen({ navigation, route }: Props) {
             </Text>
 
             {/* Named so far, newest first, then a blank slot for each one left. After giving up the
-                missing ones come first, so they are in view without scrolling */}
+                missing ones follow the named ones, and the page scrolls down to them */}
             <View style={styles.grid}>
+              {[...found].reverse().map((id) => {
+                const flag = byId.get(id)!;
+                return (
+                  <View key={id} style={[styles.slot, styles.slotFound]} accessibilityLabel={flagName(flag)}>
+                    <FlagImage countryCode={id} size="small" />
+                    <Text style={styles.slotName} numberOfLines={2}>{flagName(flag)}</Text>
+                  </View>
+                );
+              })}
               {revealed && missing.map((id) => {
                 const flag = byId.get(id)!;
                 return (
@@ -225,15 +238,6 @@ export default function ListGameScreen({ navigation, route }: Props) {
                       <CrossIcon size={13} color={colors.errorText} />
                       <Text style={styles.missedText}>{t('list.missed')}</Text>
                     </View>
-                  </View>
-                );
-              })}
-              {[...found].reverse().map((id) => {
-                const flag = byId.get(id)!;
-                return (
-                  <View key={id} style={[styles.slot, styles.slotFound]} accessibilityLabel={flagName(flag)}>
-                    <FlagImage countryCode={id} size="small" />
-                    <Text style={styles.slotName} numberOfLines={2}>{flagName(flag)}</Text>
                   </View>
                 );
               })}
