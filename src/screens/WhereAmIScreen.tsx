@@ -33,8 +33,11 @@ type Props = NativeStackScreenProps<RootStackParamList, 'WhereAmI'>;
 
 /** How near a tap must land to a dot country (Easy), in pixels. */
 const DOT_REACH_PX = 12;
-/** How far outside a country a pin still counts (Medium and Hard), in pixels: close enough to look on it. */
-const PIN_REACH_PX = 5;
+/**
+ * How far outside a country a pin still counts, in pixels: none. The answer view zooms in on the
+ * country, so even a few pixels off at the zoom it was played at shows as a pin well outside it.
+ */
+const PIN_REACH_PX = 0;
 const SHAPE_SIZE = 92;
 const FRAME_WIDTH = 188;
 const FRAME_HEIGHT = 116;
