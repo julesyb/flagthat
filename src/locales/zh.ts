@@ -383,6 +383,8 @@ const zh: DeepPartial<TranslationStrings> = {
     boardRank: '你排第 {rank} 名，共 {count} 人',
     boardFailed: '暂时无法连接排行榜，请重试。',
     leaderboard: '\u6392\u884c\u699c',
+    leaderboardTitle: '每日挑战排行榜',
+    leaderboardShort: '每日排行榜',
     leaderboardCount: '{count} \u4f4d\u73a9\u5bb6',
     enterName: '\u4f60\u7684\u6392\u884c\u699c\u6635\u79f0',
     shareInvite: '\u4f60\u80fd\u8d85\u8d8a{name}\u5417\uff1f',

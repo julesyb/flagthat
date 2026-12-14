@@ -251,7 +251,7 @@ export default function SettingsScreen() {
         </View>
 
         {/* Leaderboard: whether Daily scores go up, and the name they go up under */}
-        <Text style={styles.sectionTitle}>{t('daily.leaderboard')}</Text>
+        <Text style={styles.sectionTitle}>{t('daily.leaderboardTitle')}</Text>
 
         <View style={styles.settingCard}>
           <View style={styles.settingRow}>

@@ -13,7 +13,7 @@ import CountIn from '../components/CountIn';
 import { CheckIcon } from '../components/Icons';
 import { RootStackParamList } from '../types/navigation';
 import { CATEGORIES, CategoryId, FlagItem } from '../types';
-import { getFlagsForCategory } from '../data';
+import { getFlagById, getFlagsForCategory } from '../data';
 import { flagName } from '../data/countryNames';
 import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, layout, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
@@ -42,9 +42,9 @@ const OUTCOME_KEYS: Outcome[] = ['got', 'pass'];
 /** Flags dealt this session, so the next round opens on ones nobody has seen yet. */
 const seenFlags = new Set<string>();
 
-/** A region or theme of countries; anything else (a set, a stray URL) plays every country. */
+/** A region, theme or set of flags; anything else (a stray URL) plays every country. */
 function countryCategory(id: CategoryId | undefined): CategoryId {
-  return CATEGORIES.some((c) => c.id === id && c.type !== 'set') ? id! : 'all';
+  return CATEGORIES.some((c) => c.id === id) ? id! : 'all';
 }
 
 /** The round's flags: ones not seen this session first, then the rest. */
@@ -322,7 +322,8 @@ export default function DescribeScreen({ navigation, route }: Props) {
                   <PressableScale
                     key={flag.id}
                     style={styles.row}
-                    onPress={() => navigation.navigate('Country', { id: flag.id })}
+                    // Only the 195 have a Country page; a state or a city has none
+                    onPress={() => { if (getFlagById(flag.id)) navigation.navigate('Country', { id: flag.id }); }}
                     accessibilityRole="button"
                     accessibilityLabel={`${flagName(flag)}, ${mark}`}
                   >

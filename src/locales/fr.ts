@@ -383,6 +383,8 @@ const fr: DeepPartial<TranslationStrings> = {
     boardRank: 'Vous êtes n° {rank} sur {count}',
     boardFailed: 'Classement injoignable. Réessayez.',
     leaderboard: 'Classement',
+    leaderboardTitle: 'Classement du défi quotidien',
+    leaderboardShort: 'Classement du jour',
     leaderboardCount: '{count} joueurs',
     enterName: 'Votre nom pour le classement',
     shareInvite: 'Pouvez-vous battre {name} ?',

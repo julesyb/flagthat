@@ -186,7 +186,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [showName, setShowName] = useState(true);
   // Describe it: teams pass the phone and take turns; one team is a single round with no score to keep
   const [teams, setTeams] = useState(2);
-  const [teamRounds, setTeamRounds] = useState(3);
+  const [teamRounds, setTeamRounds] = useState(2);
   // Rules start folded: the defaults are good, Start is right there
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -214,7 +214,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const showMapToggle = isQuiz && !isTimeAttack && filterType !== 'set';
   // Those sets are flags only: solo Classic Quiz and Flag Puzzle (live phones
   // and challenge links deal countries)
-  const offersSets = (isQuiz || isFlagPuzzle) && !(withFriends && live && LIVE_MODES.has(setupMode));
+  const offersSets = (isQuiz || isFlagPuzzle || isDescribe) && !(withFriends && live && LIVE_MODES.has(setupMode));
 
   // Set sensible defaults when mode changes
   useEffect(() => {
@@ -315,8 +315,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const countLabel = (id: CategoryId) => (isWhereAmI ? String(poolCount(id)) : t('browse.flagCountPlural', { count: poolCount(id) }));
   // Regions or themes to offer once a filter is open (after poolCount, which it uses)
   const filterOptions = [
-    // Beside sets of states and cities, "All" would read as every flag: it is the 195 countries
-    { key: 'all' as CategoryId, label: offersSets ? t('categories.countries') : t('common.all'), meta: countLabel('all') },
+    // With no category picked the round is the 195 countries: say so, never "All"
+    { key: 'all' as CategoryId, label: t('categories.countries'), meta: countLabel('all') },
     ...CATEGORIES
       .filter((c) => !isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL)
       .filter((c) => c.type !== 'set' || offersSets)
@@ -591,7 +591,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               <Dropdown compact label={t('setup.filter')} value={geoTopic} options={topicOptions} onChange={setGeoTopic} />
             </View>
           ) });
-          if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), value: selectedCategory === 'all' ? undefined : filterOptions.find((o) => o.key === selectedCategory)?.label, node: (
+          if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), value: filterOptions.find((o) => o.key === selectedCategory)?.label, node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>

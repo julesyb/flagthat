@@ -505,10 +505,10 @@ export default function StatsScreen() {
               style={styles.dailyRow}
               onPress={() => { hapticTap(); navigation.navigate('Leaderboard'); }}
               accessibilityRole="button"
-              accessibilityLabel={t('daily.leaderboard')}
+              accessibilityLabel={t('daily.leaderboardShort')}
             >
               <TrophyIcon size={18} color={colors.accentText} />
-              <Text style={styles.dailyDay}>{t('daily.leaderboard')}</Text>
+              <Text style={styles.dailyDay}>{t('daily.leaderboardShort')}</Text>
               <ChevronRightIcon size={16} color={colors.textTertiary} />
             </PressableScale>
             {/* One row per day played. A day a friend also played opens out into its leaderboard */}

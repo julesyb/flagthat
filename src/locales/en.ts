@@ -487,6 +487,8 @@ const en = {
     boardRank: "You're #{rank} of {count}",
     boardFailed: "Couldn't reach the board. Try again.",
     leaderboard: 'Leaderboard',
+    leaderboardTitle: 'Daily Challenge leaderboard',
+    leaderboardShort: 'Daily leaderboard',
     leaderboardCount: '{count} players',
     enterName: 'Your name for the leaderboard',
     shareInvite: 'Can you beat {name}?',
