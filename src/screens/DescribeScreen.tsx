@@ -13,13 +13,13 @@ import CountIn from '../components/CountIn';
 import { CheckIcon } from '../components/Icons';
 import { RootStackParamList } from '../types/navigation';
 import { CATEGORIES, CategoryId, FlagItem } from '../types';
-import { getFlagsForCategory } from '../data';
+import { getFlagById, getFlagsForCategory } from '../data';
 import { flagName } from '../data/countryNames';
-import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, ThemeColors } from '../utils/theme';
+import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, layout, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLayout } from '../utils/useLayout';
 import { t } from '../utils/i18n';
-import { COUNT_IN_SECONDS, DESCRIBE_TIMES, DESCRIBE_TEAMS, DESCRIBE_ROUNDS } from '../utils/config';
+import { COUNT_IN_SECONDS, DESCRIBE_DEFAULT_SECONDS, DESCRIBE_SECONDS_MIN, DESCRIBE_SECONDS_MAX, DESCRIBE_TEAMS, DESCRIBE_ROUNDS } from '../utils/config';
 import { shuffleArray } from '../utils/gameEngine';
 import { confirmAction } from '../utils/confirm';
 import { hapticCorrect, hapticTap, hapticWrong, playCelebrationSound, playCorrectSound, playWrongSound } from '../utils/feedback';
@@ -34,15 +34,17 @@ type Phase = 'ready' | 'count' | 'play' | 'done';
 
 /** How long "Got it" or "Pass" fills the screen before the next flag. */
 const FLASH_MS = 700;
+/** The shape of the frame a flag is fitted in, as `FlagImage` fills it. */
+const FLAG_FRAME = 3 / 2;
 const KEEP_AWAKE_TAG = 'describe';
 /** The two keys that answer on the website: 1 got it, 2 pass. */
 const OUTCOME_KEYS: Outcome[] = ['got', 'pass'];
 /** Flags dealt this session, so the next round opens on ones nobody has seen yet. */
 const seenFlags = new Set<string>();
 
-/** A region or theme of countries; anything else (a set, a stray URL) plays every country. */
+/** A region, theme or set of flags; anything else (a stray URL) plays every country. */
 function countryCategory(id: CategoryId | undefined): CategoryId {
-  return CATEGORIES.some((c) => c.id === id && c.type !== 'set') ? id! : 'all';
+  return CATEGORIES.some((c) => c.id === id) ? id! : 'all';
 }
 
 /** The round's flags: ones not seen this session first, then the rest. */
@@ -84,8 +86,7 @@ export default function DescribeScreen({ navigation, route }: Props) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { isTablet } = useLayout();
   const category = countryCategory(route.params?.category);
-  const asked = route.params?.timeLimit;
-  const timeLimit = asked && asked > 0 ? asked : DESCRIBE_TIMES[0];
+  const timeLimit = inRange(route.params?.timeLimit, [DESCRIBE_SECONDS_MIN, DESCRIBE_SECONDS_MAX], DESCRIBE_DEFAULT_SECONDS);
   const showName = route.params?.showName !== false;
 
   // One team is the game without teams: a single turn, no standings
@@ -245,6 +246,15 @@ export default function DescribeScreen({ navigation, route }: Props) {
     transform: [{ rotate: '90deg' }],
   } : styles.flex;
 
+  // The flag's frame: the biggest 3:2 box the space left for it holds
+  const [flagArea, setFlagArea] = useState({ width: 0, height: 0 });
+  const onFlagArea = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width !== flagArea.width || height !== flagArea.height) setFlagArea({ width, height });
+  };
+  const flagWidth = Math.floor(Math.min(flagArea.width, flagArea.height * FLAG_FRAME));
+  const flagBox = { width: flagWidth, height: Math.floor(flagWidth / FLAG_FRAME) };
+
   if (phase === 'ready') {
     return (
       <SafeAreaView style={styles.container} {...controls}>
@@ -311,7 +321,8 @@ export default function DescribeScreen({ navigation, route }: Props) {
                   <PressableScale
                     key={flag.id}
                     style={styles.row}
-                    onPress={() => navigation.navigate('Country', { id: flag.id })}
+                    // Only the 195 have a Country page; a state or a city has none
+                    onPress={() => { if (getFlagById(flag.id)) navigation.navigate('Country', { id: flag.id }); }}
                     accessibilityRole="button"
                     accessibilityLabel={`${flagName(flag)}, ${mark}`}
                   >
@@ -358,8 +369,12 @@ export default function DescribeScreen({ navigation, route }: Props) {
               />
               {current && (
                 <View style={styles.card}>
-                  <View style={styles.flagBox}>
-                    <FlagImage countryCode={current.id} size="large" fill transition={0} />
+                  <View style={styles.flagArea} onLayout={onFlagArea}>
+                    {flagBox.width > 0 && (
+                      <View style={flagBox}>
+                        <FlagImage countryCode={current.id} size="large" fill transition={0} />
+                      </View>
+                    )}
                   </View>
                   {showName && <Text style={styles.name} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{flagName(current)}</Text>}
                 </View>
@@ -401,15 +416,16 @@ const createStyles = (colors: ThemeColors) => {
     primaryText: { ...btn.primaryText },
     clock: { fontFamily: fontFamily.display, fontSize: fontSize.title, fontVariant: ['tabular-nums'], color: colors.text },
     tally: { fontFamily: fontFamily.display, fontSize: fontSize.lg, fontVariant: ['tabular-nums'], color: colors.text, minWidth: spacing.xl, textAlign: 'right', marginRight: spacing.sm },
-    card: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, gap: spacing.md },
-    // As big as the space allows, at a flag's usual shape
-    flagBox: { flexShrink: 1, width: '100%', maxWidth: 520, aspectRatio: 3 / 2, maxHeight: '80%' },
+    card: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, gap: spacing.sm },
+    // The flag is the round: it takes all the room the clock, the name and the buttons leave
+    flagArea: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
     name: { ...typography.title, color: colors.text, textAlign: 'center' },
-    actions: { flexDirection: 'row', gap: spacing.sm, padding: spacing.lg, paddingTop: spacing.sm },
-    action: { ...btn.secondary, flex: 1 },
-    actionText: { ...btn.secondaryText },
-    actionGot: { ...btn.primary },
-    actionGotText: { ...btn.primaryText },
+    // Small: most rounds are answered by tipping the phone, and the room is for the flag
+    actions: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+    action: { ...btn.secondary, minHeight: btn.choice.minHeight, paddingVertical: btn.choice.paddingVertical, minWidth: layout.touchTarget * 3 },
+    actionText: { ...btn.secondaryText, fontSize: fontSize.sm },
+    actionGot: { backgroundColor: btn.primary.backgroundColor, borderColor: btn.primary.borderColor },
+    actionGotText: { ...btn.primaryText, fontSize: fontSize.sm },
     flash: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: spacing.md, backgroundColor: colors.surfaceSecondary },
     flashGot: { backgroundColor: colors.successBg },
     flashText: { fontFamily: fontFamily.display, fontSize: fontSize.hero, color: colors.text, textAlign: 'center' },

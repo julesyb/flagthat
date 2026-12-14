@@ -1,11 +1,11 @@
 import { memo, useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform, type ViewStyle } from 'react-native';
 import Svg, { Path, Circle, G, Line } from 'react-native-svg';
 import ZoomControls from './ZoomControls';
 import { useTheme } from '../contexts/ThemeContext';
 import { ThemeColors, borderRadius } from '../utils/theme';
 import { COUNTRY_SHAPES, COUNTRY_DOTS } from '../data/worldShapes';
-import { Box, fitAspect, viewBoxString } from '../utils/worldMap';
+import { Box, WORLD_BOX, fitAspect, viewBoxString } from '../utils/worldMap';
 import { useMapView } from '../hooks/useMapView';
 
 export type MapPoint = { x: number; y: number };
@@ -31,6 +31,8 @@ interface Props {
   onTap?: (point: MapPoint, unitsPerPx: number) => void;
   /** What a screen reader says for the map. */
   label: string;
+  /** The frame's width over its height. A phone's tall page takes a squarer map than the default. */
+  aspect?: number;
 }
 
 /** The map frame's shape on screen. */
@@ -51,13 +53,16 @@ const ids = Object.keys(COUNTRY_SHAPES);
  * to zoom (`useMapView`, as on the Atlas). The drawing is one picture with one
  * touch layer over it.
  */
-export default function GuessMap({ base, borders = true, picked = null, missed, answer = null, pin, target, lineTo, onTap, label }: Props) {
+export default function GuessMap({ base, borders = true, picked = null, missed, answer = null, pin, target, lineTo, onTap, label, aspect = GUESS_MAP_ASPECT }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const fitted = useMemo(() => fitAspect(base, GUESS_MAP_ASPECT), [base]);
+  const frameStyle = useMemo(() => [styles.frame, { aspectRatio: aspect }], [styles, aspect]);
+  const fitted = useMemo(() => fitAspect(base, aspect), [base, aspect]);
   const { view, unitsPerPx, frameRef, onLayout, panHandlers, canZoomIn, canZoomOut, zoomIn, zoomOut } = useMapView({
     base: fitted,
+    bounds: WORLD_BOX,
     interactive: !!onTap,
+    holdTouch: true,
     onTap,
   });
   const stroke = unitsPerPx * 0.9;
@@ -71,9 +76,9 @@ export default function GuessMap({ base, borders = true, picked = null, missed, 
   const dotOf = (id: string): MapPoint | null => (COUNTRY_DOTS[id] ? { x: COUNTRY_DOTS[id][0], y: COUNTRY_DOTS[id][1] } : null);
 
   return (
-    <View ref={frameRef} style={styles.frame} onLayout={onLayout} pointerEvents="box-none">
+    <View ref={frameRef} style={frameStyle} onLayout={onLayout} pointerEvents="box-none">
       {/* The touch layer: the map under it is a picture */}
-      <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label} {...panHandlers}>
+      <View style={[StyleSheet.absoluteFill, onTap ? styles.touchLayer : null]} accessible accessibilityRole="image" accessibilityLabel={label} {...panHandlers}>
         <Svg width="100%" height="100%" viewBox={viewBoxString(view)} preserveAspectRatio="xMidYMid meet" pointerEvents="none">
           {/* The hairline is set once on the group, so zooming changes one prop, not every country */}
           <G strokeWidth={stroke}>
@@ -111,6 +116,8 @@ export default function GuessMap({ base, borders = true, picked = null, missed, 
 
 const createStyles = (colors: ThemeColors) =>
   StyleSheet.create({
+    // On the web a finger on the map is the map's, never the page's scroll
+    touchLayer: Platform.OS === 'web' ? ({ touchAction: 'none' } as ViewStyle) : {},
     frame: {
       width: '100%',
       aspectRatio: GUESS_MAP_ASPECT,

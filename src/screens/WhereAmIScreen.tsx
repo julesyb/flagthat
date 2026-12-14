@@ -20,6 +20,7 @@ import { getFlagById } from '../data';
 import { RootStackParamList } from '../types/navigation';
 import { FlagItem, GameResult, REGION_IDS, RegionId } from '../types';
 import { useGameControls } from '../hooks/useGameControls';
+import { useLayout } from '../utils/useLayout';
 import { useGameExit } from '../hooks/useGameExit';
 import { useReduceMotion } from '../hooks/useReduceMotion';
 import { NATIVE_DRIVER } from '../utils/motion';
@@ -30,11 +31,16 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WhereAmI'>;
 
-/** How near a tap must land to a dot country, and how far outside a country a pin still counts, in pixels. */
-const REACH_PX = 12;
-const SHAPE_SIZE = 124;
-const FRAME_WIDTH = 230;
-const FRAME_HEIGHT = 148;
+/** How near a tap must land to a dot country (Easy), in pixels. */
+const DOT_REACH_PX = 12;
+/** How far outside a country a pin still counts (Medium and Hard), in pixels: close enough to look on it. */
+const PIN_REACH_PX = 5;
+const SHAPE_SIZE = 92;
+const FRAME_WIDTH = 188;
+const FRAME_HEIGHT = 116;
+/** The map's shape: squarer on a phone, where the page is tall and a wide map would leave it empty. */
+const PHONE_MAP_ASPECT = 1;
+const WIDE_MAP_ASPECT = 3 / 2;
 /** The answer view: room round the country and the pin, and never closer than this many map units across. */
 const REVEAL_PAD = 12;
 const REVEAL_MIN_WIDTH = 60;
@@ -77,6 +83,7 @@ export default function WhereAmIScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const reduceMotion = useReduceMotion();
+  const { isTablet } = useLayout();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { config } = route.params;
   const level: WhereLevel = config.difficulty ?? 'medium';
@@ -144,7 +151,7 @@ export default function WhereAmIScreen({ navigation, route }: Props) {
 
   const onTap = (point: MapPoint, unitsPerPx: number) => {
     if (reveal) return;
-    const reach = REACH_PX * unitsPerPx;
+    const reach = (isEasy ? DOT_REACH_PX : PIN_REACH_PX) * unitsPerPx;
     if (!isEasy) { hapticSelect(); setPick({ point, reach }); return; }
     // Easy picks a whole country; the sea, a place not in the game or a country already tried picks nothing
     const id = countryAt(point.x, point.y, reach);
@@ -259,6 +266,7 @@ export default function WhereAmIScreen({ navigation, route }: Props) {
               lineTo={reveal && city ? city : null}
               onTap={reveal ? undefined : onTap}
               label={t('whereami.mapLabel')}
+              aspect={isTablet ? WIDE_MAP_ASPECT : PHONE_MAP_ASPECT}
             />
 
             {reveal ? (

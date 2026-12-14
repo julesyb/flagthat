@@ -43,8 +43,10 @@ export const SHORT_CODE_LENGTH = 6;
 export const ROUND_QUESTION_COUNT = 10;
 export const FLAGPUZZLE_TIMES = [15, 30, 60] as const;
 export const TIMEATTACK_TIMES = [30, 60, 90, 120] as const;
-/** Describe it: how long one player has the phone on their forehead. */
-export const DESCRIBE_TIMES = [60, 90, 120] as const;
+/** Describe it: how long one player has the phone on their forehead, typed in seconds. */
+export const DESCRIBE_DEFAULT_SECONDS = 20;
+export const DESCRIBE_SECONDS_MIN = 5;
+export const DESCRIBE_SECONDS_MAX = 300;
 /** Describe it: how many teams share the phone (one is no teams), and how many turns each gets. */
 export const DESCRIBE_TEAMS = [1, 2, 3, 4] as const;
 export const DESCRIBE_ROUNDS = [1, 2, 3, 5] as const;

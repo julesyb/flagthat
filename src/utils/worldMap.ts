@@ -119,18 +119,24 @@ export function viewAround(cx: number, cy: number, width: number, aspect: number
 export const viewBoxString = (b: Box) => `${b.x} ${b.y} ${b.w} ${b.h}`;
 
 /** How far in the atlas map can zoom past its starting view. */
-export const MAX_ZOOM = 12;
+export const MAX_ZOOM = 24;
 
 /**
  * The view after zooming: `zoom` times closer than `base`, centred on (cx, cy),
- * with the centre kept inside `base` so the map can't be dragged off screen.
+ * with the view kept inside `base` (or, when given, inside `bounds` and `base`
+ * together: a map that opens on a continent can still be moved on to the rest
+ * of the world) so the map can't be dragged off screen.
  */
-export function zoomedView(base: Box, zoom: number, cx: number, cy: number): Box {
+export function zoomedView(base: Box, zoom: number, cx: number, cy: number, bounds: Box = base): Box {
   const z = Math.min(MAX_ZOOM, Math.max(1, zoom));
   const w = base.w / z;
   const h = base.h / z;
-  const x = Math.min(base.x + base.w - w, Math.max(base.x, cx - w / 2));
-  const y = Math.min(base.y + base.h - h, Math.max(base.y, cy - h / 2));
+  const left = Math.min(base.x, bounds.x);
+  const top = Math.min(base.y, bounds.y);
+  const right = Math.max(base.x + base.w, bounds.x + bounds.w);
+  const bottom = Math.max(base.y + base.h, bounds.y + bounds.h);
+  const x = Math.min(right - w, Math.max(left, cx - w / 2));
+  const y = Math.min(bottom - h, Math.max(top, cy - h / 2));
   return { x, y, w, h };
 }
 

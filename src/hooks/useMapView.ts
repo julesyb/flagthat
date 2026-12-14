@@ -2,7 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, PanResponder, Platform, GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { Box, zoomedView, MAX_ZOOM, framePointToMap } from '../utils/worldMap';
 
-type Touch = { pageX: number; pageY: number };
+type Touch = { pageX: number; pageY: number; locationX?: number; locationY?: number };
+/** Where two fingers meet, in the frame (null where the platform doesn't say). */
+const midpoint = (t: Touch[]) => (
+  t[0].locationX === undefined || t[1].locationX === undefined || t[0].locationY === undefined || t[1].locationY === undefined
+    ? null
+    : { x: (t[0].locationX + t[1].locationX) / 2, y: (t[0].locationY + t[1].locationY) / 2 }
+);
 const spread = (t: Touch[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
 /** How far a finger can wander and still count as a tap, in pixels. */
 const TAP_SLOP = 8;
@@ -14,8 +20,12 @@ interface Options {
   base: Box;
   /** A still picture: no zoom, no drag, no taps (the Home preview). */
   fixed?: boolean;
+  /** Where the map can be moved to, beyond the base view (the whole world, for a map that opens on a region). */
+  bounds?: Box;
   /** Whether touches do anything. */
   interactive?: boolean;
+  /** Keep a finger that came down on the map: a page scrolling behind it can't take over mid-drag. */
+  holdTouch?: boolean;
   /** A tap, as a point on the map, with how many map units one screen pixel covers. */
   onTap?: (point: { x: number; y: number }, unitsPerPx: number) => void;
 }
@@ -29,12 +39,12 @@ interface Options {
  * Spread `panHandlers` on the touch layer, and put `frameRef` and `onLayout`
  * on the frame around it.
  */
-export function useMapView({ base, fixed = false, interactive = true, onTap }: Options) {
+export function useMapView({ base, bounds, fixed = false, interactive = true, holdTouch = false, onTap }: Options) {
   // Zoom (1 = the base view) and the point the view is centred on
   const [zoom, setZoom] = useState(1);
   const [center, setCenter] = useState({ x: base.x + base.w / 2, y: base.y + base.h / 2 });
   useEffect(() => { setZoom(1); setCenter({ x: base.x + base.w / 2, y: base.y + base.h / 2 }); }, [base]);
-  const view = fixed ? base : zoomedView(base, zoom, center.x, center.y);
+  const view = fixed ? base : zoomedView(base, zoom, center.x, center.y, bounds);
 
   // Map units per screen pixel, so outlines stay a crisp hairline at any zoom
   const [frameSize, setFrameSize] = useState({ w: 0, h: 0 });
@@ -43,8 +53,8 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
     : view.w / FALLBACK_WIDTH;
 
   // Latest values for the gesture handlers, which are made once
-  const live = useRef({ zoom, center, base, unitsPerPx, view, frameSize });
-  live.current = { zoom, center, base, unitsPerPx, view, frameSize };
+  const live = useRef({ zoom, center, base, bounds, unitsPerPx, view, frameSize });
+  live.current = { zoom, center, base, bounds, unitsPerPx, view, frameSize };
   // Finger moves come faster than frames: keep the latest and draw once a frame
   const pending = useRef<{ z: number; cx: number; cy: number } | null>(null);
   const frame = useRef<number | null>(null);
@@ -54,7 +64,7 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
     pending.current = null;
     if (!next) return;
     const nz = Math.min(MAX_ZOOM, Math.max(1, next.z));
-    const v = zoomedView(live.current.base, nz, next.cx, next.cy);
+    const v = zoomedView(live.current.base, nz, next.cx, next.cy, live.current.bounds);
     const c = { x: v.x + v.w / 2, y: v.y + v.h / 2 };
     // The handlers read this before the next render lands
     live.current = { ...live.current, zoom: nz, center: c };
@@ -71,7 +81,13 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
   const onTapRef = useRef(onTap);
   onTapRef.current = onTap;
   // Where the finger came down (in the frame), and whether it has since become a drag or pinch
-  const start = useRef({ zoom: 1, center: { x: 0, y: 0 }, dist: 0, x: 0, y: 0, moved: false });
+  const start = useRef<{ zoom: number; center: { x: number; y: number }; dist: number; x: number; y: number; moved: boolean; focal: { x: number; y: number; fx: number; fy: number } | null }>({ zoom: 1, center: { x: 0, y: 0 }, dist: 0, x: 0, y: 0, moved: false, focal: null });
+  // The map point under a pinch, kept under the fingers as the zoom changes
+  const focalOf = (touches: Touch[]) => {
+    const mid = midpoint(touches);
+    const { view: v, frameSize: f } = live.current;
+    return mid && f.w && f.h ? { ...framePointToMap(mid.x, mid.y, f.w, f.h, v), fx: mid.x - f.w / 2, fy: mid.y - f.h / 2 } : null;
+  };
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
@@ -84,6 +100,7 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
         x: e.nativeEvent.locationX,
         y: e.nativeEvent.locationY,
         moved: touches.length >= 2,
+        focal: touches.length >= 2 ? focalOf(touches) : null,
       };
     },
     onPanResponderMove: (e: GestureResponderEvent, g) => {
@@ -92,15 +109,26 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
       start.current.moved = true;
       if (touches.length >= 2) {
         const d = spread(touches);
-        if (!start.current.dist) start.current = { ...start.current, dist: d, zoom: live.current.zoom };
-        moveTo(start.current.zoom * (d / start.current.dist), live.current.center.x, live.current.center.y);
+        if (!start.current.dist) start.current = { ...start.current, dist: d, zoom: live.current.zoom, focal: focalOf(touches) };
+        const z = Math.min(MAX_ZOOM, Math.max(1, start.current.zoom * (d / start.current.dist)));
+        const fo = start.current.focal;
+        const { base: b, frameSize: f } = live.current;
+        if (fo && f.w && f.h) {
+          // Zoom about the fingers: the point they started on stays under them
+          const upp = Math.max(b.w / f.w, b.h / f.h) / z;
+          moveTo(z, fo.x - fo.fx * upp, fo.y - fo.fy * upp);
+        } else {
+          moveTo(z, live.current.center.x, live.current.center.y);
+        }
       } else {
         const upp = live.current.unitsPerPx;
         moveTo(live.current.zoom, start.current.center.x - g.dx * upp, start.current.center.y - g.dy * upp);
       }
     },
-    // Hold on to a drag, but let anything else have a touch that hasn't moved
-    onPanResponderTerminationRequest: () => !start.current.moved,
+    // Hold on to a drag, but let anything else have a touch that hasn't moved. A map in a
+    // scrolling page holds every touch: a drag with a little up or down in it
+    // scrolled the page away from under the finger instead of moving the map
+    onPanResponderTerminationRequest: () => !holdTouch && !start.current.moved,
     onPanResponderRelease: () => {
       if (start.current.moved) return;
       const { view: v, frameSize: f, unitsPerPx: upp } = live.current;
@@ -120,8 +148,8 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const r = el.getBoundingClientRect();
-      const { zoom: z, center: c, base: b } = live.current;
-      const v = zoomedView(b, z, c.x, c.y);
+      const { zoom: z, center: c, base: b, bounds: bd } = live.current;
+      const v = zoomedView(b, z, c.x, c.y, bd);
       const fx = (e.clientX - r.left) / r.width;
       const fy = (e.clientY - r.top) / r.height;
       const ux = v.x + fx * v.w;

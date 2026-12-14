@@ -33,7 +33,7 @@ export default function DailyLeaderboard({ entries, title, count, total: questio
   return (
     <View style={styles.container} accessibilityRole="list">
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">{title ?? t('daily.leaderboard')}</Text>
+        <Text style={styles.title} accessibilityRole="header">{title ?? t('daily.leaderboardTitle')}</Text>
         <Text style={styles.meta}>
           {total === 1
             ? t('daily.leaderboardCountSingle', { count: 1 })

@@ -43,7 +43,9 @@ import {
 import {
   FLAGPUZZLE_TIMES,
   TIMEATTACK_TIMES,
-  DESCRIBE_TIMES,
+  DESCRIBE_DEFAULT_SECONDS,
+  DESCRIBE_SECONDS_MIN,
+  DESCRIBE_SECONDS_MAX,
   DESCRIBE_TEAMS,
   DESCRIBE_ROUNDS,
   DEFAULT_GUESS_LIMIT,
@@ -166,6 +168,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Live: seconds per question, typed; 15 to start
   const [liveSecondsText, setLiveSecondsText] = useState(String(LIVE_QUESTION_MS / 1000));
   const [timeLimit, setTimeLimit] = useState(60);
+  // Describe it: seconds with the phone, typed; 20 to start
+  const [describeSecondsText, setDescribeSecondsText] = useState(String(DESCRIBE_DEFAULT_SECONDS));
   // Classic Quiz against the clock: as many as you can before time runs out
   const [timed, setTimed] = useState(initialMode === 'timeattack');
   // Region or theme, read from the one chosen
@@ -186,7 +190,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [showName, setShowName] = useState(true);
   // Describe it: teams pass the phone and take turns; one team is a single round with no score to keep
   const [teams, setTeams] = useState(2);
-  const [teamRounds, setTeamRounds] = useState(3);
+  const [teamRounds, setTeamRounds] = useState(2);
   // Rules start folded: the defaults are good, Start is right there
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -197,7 +201,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const isTimeAttack = isQuiz && timed && !(withFriends && live);
   // Describe it: one phone passed around a room, a flag to describe without naming the country
   const isDescribe = setupMode === 'describe';
-  const hasTimeLimit = isFlagPuzzle || isTimeAttack || isDescribe;
+  const hasTimeLimit = isFlagPuzzle || isTimeAttack;
+  const describeSeconds = parseWholeNumber(describeSecondsText, DESCRIBE_SECONDS_MIN, DESCRIBE_SECONDS_MAX);
 
   // Resolve the actual GameMode from setup selections
   const resolvedMode: GameMode = isTimeAttack ? 'timeattack' : isQuiz ? difficulty : (setupMode as GameMode);
@@ -214,14 +219,16 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const showMapToggle = isQuiz && !isTimeAttack && filterType !== 'set';
   // Those sets are flags only: solo Classic Quiz and Flag Puzzle (live phones
   // and challenge links deal countries)
-  const offersSets = (isQuiz || isFlagPuzzle) && !(withFriends && live && LIVE_MODES.has(setupMode));
+  const offersSets = (isQuiz || isFlagPuzzle || isDescribe) && !(withFriends && live && LIVE_MODES.has(setupMode));
 
   // Set sensible defaults when mode changes
   useEffect(() => {
     if (setupMode === 'flagpuzzle') {
       setTimeLimit(15);
       setDisplayMode('flag');
-    } else if (setupMode === 'quiz' || setupMode === 'describe') {
+    } else if (setupMode === 'describe') {
+      setDescribeSecondsText(String(DESCRIBE_DEFAULT_SECONDS));
+    } else if (setupMode === 'quiz') {
       setTimeLimit(60);
     } else if (setupMode === 'neighbors' || setupMode === 'capitalconnection') {
       setDisplayMode('flag');
@@ -257,7 +264,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       return;
     }
     if (isDescribe) {
-      navigation.navigate('Describe', { category: selectedCategory, timeLimit, showName, teams, rounds: teamRounds });
+      navigation.navigate('Describe', { category: selectedCategory, timeLimit: describeSeconds ?? DESCRIBE_DEFAULT_SECONDS, showName, teams, rounds: teamRounds });
       return;
     }
     if (isList) {
@@ -301,7 +308,6 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   const getTimeLimitOptions = () => {
     if (isFlagPuzzle) return FLAGPUZZLE_TIMES;
-    if (isDescribe) return DESCRIBE_TIMES;
     return TIMEATTACK_TIMES;
   };
 
@@ -313,8 +319,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const countLabel = (id: CategoryId) => (isWhereAmI ? String(poolCount(id)) : t('browse.flagCountPlural', { count: poolCount(id) }));
   // Regions or themes to offer once a filter is open (after poolCount, which it uses)
   const filterOptions = [
-    // Beside sets of states and cities, "All" would read as every flag: it is the 195 countries
-    { key: 'all' as CategoryId, label: offersSets ? t('categories.countries') : t('common.all'), meta: countLabel('all') },
+    // With no category picked the round is the 195 countries: say so, never "All"
+    { key: 'all' as CategoryId, label: t('categories.countries'), meta: countLabel('all') },
     ...CATEGORIES
       .filter((c) => !isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL)
       .filter((c) => c.type !== 'set' || offersSets)
@@ -384,7 +390,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     ? online
     : isLive
     ? online && liveQuestionMs !== null && liveQuestions !== null
-    : (!showsSoloQuestions || soloQuestions !== null) && (!usesLives || livesUnlimited || soloLives !== null);
+    : (!isDescribe || describeSeconds !== null) && (!showsSoloQuestions || soloQuestions !== null) && (!usesLives || livesUnlimited || soloLives !== null);
   const startButtonLabel = isLive
     ? t('live.create')
     : friends
@@ -510,6 +516,17 @@ export default function GameSetupScreen({ route, navigation }: Props) {
             <SegBtn variant="compact" label={t('common.off')} active={!autocomplete} onPress={() => setAutocomplete(false)} accessibilityLabel={`${t('home.hints')}: ${t('common.off')}`} />
             <SegBtn variant="compact" label={t('common.on')} active={autocomplete} onPress={() => setAutocomplete(true)} accessibilityLabel={`${t('home.hints')}: ${t('common.on')}`} />
           </SegTrack>) });
+          // Describe it: how long each turn lasts, typed
+          if (isDescribe) rows.push({ key: 'time', label: t('setup.timeLimit'), value: t('setup.timeSuffix', { t: describeSecondsText }), node: (
+            <NumberBox
+              value={describeSecondsText}
+              onChange={setDescribeSecondsText}
+              invalid={describeSeconds === null}
+              unit={t('setup.secondsUnit')}
+              accessibilityLabel={t('setup.timeLimit')}
+              accessibilityHint={t('setup.secondsRange', { min: DESCRIBE_SECONDS_MIN, max: DESCRIBE_SECONDS_MAX })}
+            />
+          ) });
           if (isDescribe) rows.push({ key: 'teams', label: t('setup.teams'), value: teams > 1 ? t('describe.nTeams', { n: teams }) : undefined, node: (<SegTrack>
             {DESCRIBE_TEAMS.map((n) => (
               <SegBtn variant="compact" key={n} label={String(n)} active={teams === n} onPress={() => setTeams(n)} accessibilityLabel={`${t('setup.teams')}: ${n}`} />
@@ -589,7 +606,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               <Dropdown compact label={t('setup.filter')} value={geoTopic} options={topicOptions} onChange={setGeoTopic} />
             </View>
           ) });
-          if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), value: selectedCategory === 'all' ? undefined : filterOptions.find((o) => o.key === selectedCategory)?.label, node: (
+          if (!isFacts && !isList && !(isImpostor && isLive)) rows.push({ key: 'filter', label: t('setup.filter'), value: filterOptions.find((o) => o.key === selectedCategory)?.label, node: (
             <View style={styles.filterBox}>
               <Dropdown compact label={t('setup.filter')} value={selectedCategory} options={filterOptions} onChange={handleCategorySelect} />
             </View>
@@ -636,6 +653,11 @@ export default function GameSetupScreen({ route, navigation }: Props) {
               {isLive && liveQuestionMs === null && (
                 <Text style={styles.ruleError} accessibilityLiveRegion="polite">
                   {t('setup.secondsRange', { min: LIVE_SECONDS_MIN, max: LIVE_SECONDS_MAX })}
+                </Text>
+              )}
+              {isDescribe && describeSeconds === null && (
+                <Text style={styles.ruleError} accessibilityLiveRegion="polite">
+                  {t('setup.secondsRange', { min: DESCRIBE_SECONDS_MIN, max: DESCRIBE_SECONDS_MAX })}
                 </Text>
               )}
               {!isLive && showsSoloQuestions && soloQuestions === null && (

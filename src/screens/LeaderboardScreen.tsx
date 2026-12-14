@@ -80,7 +80,7 @@ export default function LeaderboardScreen({ navigation }: Props) {
       >
         <ScreenContainer>
           <BackBar />
-          <PageHeader title={t('daily.leaderboard')} />
+          <PageHeader title={t('daily.leaderboardTitle')} />
           <View style={styles.days} accessibilityRole="tablist">
             <SegBtn label={t('stats.dailyToday')} active={which === 'today'} onPress={() => setWhich('today')} />
             <SegBtn label={t('daily.yesterday')} active={which === 'yesterday'} onPress={() => setWhich('yesterday')} />

@@ -227,7 +227,7 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
       {queued ? <Text style={styles.as}>{t('daily.boardQueued', { name: boardNameLabel(name) })}</Text> : null}
       {hasRows ? (
         <DailyLeaderboard
-          title={listTitle ?? t('daily.leaderboard')}
+          title={listTitle ?? t('daily.leaderboardTitle')}
           count={board.players}
           entries={board.rows.map((r) => ({
             rank: r.rank, name: r.name, score: r.correct, totalTimeMs: r.timeMs, isMe: r.isMe,
@@ -235,7 +235,7 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
         />
       ) : (
         <>
-          {listTitle === undefined ? <Text style={styles.title} accessibilityRole="header">{t('daily.leaderboard')}</Text> : null}
+          {listTitle === undefined ? <Text style={styles.title} accessibilityRole="header">{t('daily.leaderboardTitle')}</Text> : null}
           {board ? <Text style={styles.note}>{t('daily.boardEmpty')}</Text> : null}
         </>
       )}

@@ -130,7 +130,7 @@ export default function HomeScreen({ navigation }: Props) {
     {
       key: 'daily',
       // Once today's round is played, the button is the way to its leaderboard
-      title: dailyDone ? t('daily.leaderboard') : t('home.daily'),
+      title: dailyDone ? t('daily.leaderboardShort') : t('home.daily'),
       tag: dailyDone ? t('home.comeBackTomorrow') : dailyTagText,
       icon: (c, s) => (dailyDone ? <TrophyIcon size={s} color={c} /> : <CalendarIcon size={s} color={c} />),
       onPress: () => {
@@ -138,7 +138,7 @@ export default function HomeScreen({ navigation }: Props) {
         if (dailyDone) navigation.navigate('Leaderboard');
         else startDaily(navigation, today);
       },
-      a11yLabel: dailyDone ? t('daily.leaderboard') : t('home.daily'),
+      a11yLabel: dailyDone ? t('daily.leaderboardShort') : t('home.daily'),
       a11yHint: dailyDone ? undefined : t('a11y.opensMode'),
     },
     {
