@@ -229,7 +229,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     am: 'AM',
     pm: 'PM',
     support: 'Suporte',
-    writeReview: 'Escrever uma avaliação',
+    writeReview: 'Avaliar este app',
     missTips: 'Dicas ao errar',
     missTipsDesc: 'Compare as bandeiras após um erro',
     postDaily: "Publicar pontuações do Desafio diário",

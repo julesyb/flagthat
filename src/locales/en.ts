@@ -232,7 +232,7 @@ const en = {
     am: 'AM',
     pm: 'PM',
     support: 'Support',
-    writeReview: 'Write a review',
+    writeReview: 'Review this app',
     appearance: 'Appearance',
     theme: 'Theme',
     themeLight: 'Light',
