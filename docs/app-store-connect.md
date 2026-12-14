@@ -196,6 +196,11 @@ To retake them: `npm run build:web`, then `node scripts/store-screenshots.mjs`
 opens a real room). Pass folder names, then shot names, to retake only some:
 `node scripts/store-screenshots.mjs iphone,ipad home,games`.
 
+`screenshots/ios-promo/` holds the same ten as promotional pictures: each
+capture in a device frame under one short line, same sizes and file names.
+Upload one set or the other. `node scripts/store-promo.mjs` rebuilds them from
+the plain captures; the lines are in `LINES` at the top of that script.
+
 | Display | Folder | Pixels | Required |
 | --- | --- | --- | --- |
 | iPhone 6.9" | `iphone` | 1290 x 2796 | Yes |
