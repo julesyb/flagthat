@@ -552,6 +552,7 @@ const ptBR: DeepPartial<TranslationStrings> = {
     island_nations: 'Na\u00e7\u00f5es insulares',
     top_travel: 'Destinos populares',
     short_names: 'Nomes curtos',
+    countries: 'Países',
     territories: 'Territórios',
     us_states: 'Estados dos EUA',
     canada: 'Províncias do Canadá',

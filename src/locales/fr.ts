@@ -552,6 +552,7 @@ const fr: DeepPartial<TranslationStrings> = {
     island_nations: '\u00celes',
     top_travel: 'Destinations populaires',
     short_names: 'Noms courts',
+    countries: 'Pays',
     territories: 'Territoires',
     us_states: 'États des États-Unis',
     canada: 'Provinces canadiennes',

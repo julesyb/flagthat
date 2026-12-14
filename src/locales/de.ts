@@ -552,6 +552,7 @@ const de: DeepPartial<TranslationStrings> = {
     island_nations: 'Inselstaaten',
     top_travel: 'Top-Reiseziele',
     short_names: 'Kurze Namen',
+    countries: 'Länder',
     territories: 'Gebiete',
     us_states: 'US-Bundesstaaten',
     canada: 'Kanadische Provinzen',

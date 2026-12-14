@@ -659,6 +659,7 @@ const en = {
     island_nations: 'Island nations',
     top_travel: 'Top destinations',
     short_names: 'Short names',
+    countries: 'Countries',
     territories: 'Territories',
     us_states: 'US states',
     canada: 'Canadian provinces',

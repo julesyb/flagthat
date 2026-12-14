@@ -551,6 +551,7 @@ const zh: DeepPartial<TranslationStrings> = {
     island_nations: '\u5c9b\u56fd',
     top_travel: '\u70ed\u95e8\u76ee\u7684\u5730',
     short_names: '\u77ed\u540d\u56fd\u5bb6',
+    countries: '国家',
     territories: '地区',
     us_states: '美国各州',
     canada: '加拿大各省',
