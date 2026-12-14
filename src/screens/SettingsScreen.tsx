@@ -440,8 +440,8 @@ export default function SettingsScreen() {
             <Text style={styles.settingLabel}>{t('settings.support')}</Text>
             <ChevronRightIcon size={18} color={colors.textTertiary} />
           </PressableScale>
-          {/* The App Store's own review form, so only where the App Store is */}
-          {Platform.OS === 'ios' && (
+          {/* The App Store's own review form: the iOS app and the website, never Android */}
+          {Platform.OS !== 'android' && (
             <>
               <View style={styles.settingDivider} />
               <PressableScale
