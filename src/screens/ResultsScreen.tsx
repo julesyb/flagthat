@@ -26,6 +26,8 @@ import { countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
+import { placeName } from '../data/placeNames';
+import { WHERE_MAX_POINTS } from '../utils/whereAmI';
 import { createServerChallenge, postChallengePlay, fetchChallengeBoards, ChallengePlay, placesOf } from '../utils/challengeServer';
 import { encodeChallenge, ChallengeData, CHALLENGE_MODES, challengeLength, generateShortCode, generateChallengeShareCard, encodeResponse, encodeDailyShare } from '../utils/challengeCode';
 import { getCachedChallengeBoards, formatSavedAt } from '../utils/boardCache';
@@ -77,12 +79,13 @@ async function persistGameData(
   await updateStats(correct, results.length, streak, config.mode);
   // Impostor and Neighbours show the flag with its name (Name them all shows no flag), so they don't count
   // toward knowing a flag: per-flag stats only come from naming it.
-  if (config.mode !== 'impostor' && config.mode !== 'neighbors' && config.mode !== 'list') {
+  // Where am I? asks where a place is, not what its flag looks like
+  if (config.mode !== 'impostor' && config.mode !== 'neighbors' && config.mode !== 'list' && config.mode !== 'whereami') {
     await updateFlagResults(results);
   }
   // Every flag shown moves to the back of the rotation, so the next rounds
   // bring the ones not seen for longest (Impostor records its own set).
-  if (config.mode !== 'impostor' && config.mode !== 'list') {
+  if (config.mode !== 'impostor' && config.mode !== 'list' && config.mode !== 'whereami') {
     await recordFlagsShown(results.map((r) => r.question.flag.id));
   }
 
@@ -166,7 +169,15 @@ export default function ResultsScreen({ route, navigation }: Props) {
     : roundSize ?? (isDaily
       ? Math.max(config.questionCount || DAILY_QUESTION_COUNT, results.length)
       : Math.min(config.questionCount, Math.max(results.length, 1)));
-  const accuracy = questionTotal > 0 ? Math.round((correct / questionTotal) * 100) : 0;
+  // Where am I? is scored in points, up to 100 a question: the points lead the card
+  const isWhere = config.mode === 'whereami';
+  const pointsTotal = results.reduce((sum, r) => sum + (r.points ?? 0), 0);
+  const pointsMax = questionTotal * WHERE_MAX_POINTS;
+  const accuracy = isWhere
+    ? (pointsMax > 0 ? Math.round((pointsTotal / pointsMax) * 100) : 0)
+    : questionTotal > 0 ? Math.round((correct / questionTotal) * 100) : 0;
+  /** The number the card counts up to. */
+  const heroValue = isWhere ? pointsTotal : accuracy;
   const streak = getStreakFromResults(results);
   const avgTime = results.length > 0
     ? Math.round(results.reduce((sum, r) => sum + r.timeTaken, 0) / results.length / 1000 * 10) / 10
@@ -477,10 +488,10 @@ export default function ResultsScreen({ route, navigation }: Props) {
     // ── Animation sequence ──
     // Phase 1: Count-up (0 → accuracy)
     if (prefersReducedMotion()) {
-      countAnim.setValue(accuracy);
+      countAnim.setValue(heroValue);
     } else {
       Animated.timing(countAnim, {
-        toValue: accuracy,
+        toValue: heroValue,
         duration: 1200,
         delay: 300,
         easing: Easing.out(Easing.cubic),
@@ -600,7 +611,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
     }
     const map: Partial<Record<GameMode, keyof RootStackParamList>> = {
       flagpuzzle: 'FlagPuzzle', neighbors: 'Neighbors',
-      impostor: 'FlagImpostor', capitalconnection: 'CapitalConnection', list: 'ListGame',
+      impostor: 'FlagImpostor', capitalconnection: 'CapitalConnection', list: 'ListGame', whereami: 'WhereAmI',
     };
     // A new round is new: Name them all deals a new list (the code only names
     // the one just played), Flag Impostor new fakes in new places
@@ -648,11 +659,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Text>
 
           {/* Count-up number */}
-          <CountUpText value={countAnim} style={styles.heroAccuracy} suffix="%" />
+          <CountUpText value={countAnim} style={styles.heroAccuracy} suffix={isWhere ? '' : '%'} />
 
           {/* Score line */}
           <Animated.Text style={[styles.heroScoreText, { opacity: scoreFade }]}>
-            {correct}/{questionTotal} {t('results.correct').toLowerCase()}
+            {isWhere ? t('whereami.pointsOf', { max: pointsMax }) : `${correct}/${questionTotal} ${t('results.correct').toLowerCase()}`}
           </Animated.Text>
         </Animated.View>
         )}
@@ -966,7 +977,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 <FlagImageSmall countryCode={result.question.flag.id} />
               )}
               <View style={styles.reviewContent}>
-                <Text style={styles.reviewName}>{result.question.fake ? t('impostor.fakeFlag') : flagName(result.question.flag)}</Text>
+                <Text style={styles.reviewName}>{result.question.fake ? t('impostor.fakeFlag') : result.place ? `${placeName(result.place)}, ${flagName(result.question.flag)}` : flagName(result.question.flag)}</Text>
+                {/* Where am I? on Hard: how far the pin landed */}
+                {result.km !== undefined && <Text style={styles.reviewAnswer}>{t('whereami.kmAway', { km: result.km })}</Text>}
                 {!result.correct && result.userAnswer !== 'SKIPPED' && result.userAnswer !== '' && (() => {
                   const wrongFlag = getFlagByName(result.userAnswer);
                   return (
@@ -998,7 +1011,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 </>
               ) : (
                 <View style={styles.reviewRight}>
-                  {(!isList || result.correct) && <Text style={[styles.reviewTime, isFastest && styles.reviewTimeFastest]}>{itemTime}{t('common.secondsAbbr')}</Text>}
+                  {isWhere
+                    ? <Text style={styles.reviewTime}>{t('whereami.plus', { points: result.points ?? 0 })}</Text>
+                    : (!isList || result.correct) && <Text style={[styles.reviewTime, isFastest && styles.reviewTimeFastest]}>{itemTime}{t('common.secondsAbbr')}</Text>}
                   {result.correct ? <CheckIcon size={18} color={colors.success} /> : <CrossIcon size={18} color={colors.error} />}
                 </View>
               )}

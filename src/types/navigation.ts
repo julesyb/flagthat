@@ -16,6 +16,8 @@ export type RootStackParamList = {
   Neighbors: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   FlagImpostor: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   CapitalConnection: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
+  /** Where am I?: solo only, so no challenge. */
+  WhereAmI: { config: GameConfig };
   ListGame: { config: GameConfig; challenge?: ChallengeData; playerName?: string };
   /** Describe it: one phone, passed around. Plain values, so a refreshed web page keeps them. */
   Describe: { category?: import('./index').CategoryId; timeLimit?: number; showName?: boolean; teams?: number; rounds?: number } | undefined;

@@ -289,6 +289,15 @@ export function InfinityIcon({ size = 16, color, strokeWidth = 1.75 }: IconProps
   );
 }
 
+// An arrow pointing up: turn it to show which way to go (Where am I?)
+export function ArrowUpIcon({ size = 16, color, strokeWidth = 2 }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M12 20V4M5 11l7-7 7 7" />
+    </Svg>
+  );
+}
+
 // A list: Name them all
 export function ListIcon({ size = 16, color, strokeWidth = 1.5 }: IconProps) {
   return (

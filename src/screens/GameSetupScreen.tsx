@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, StyleProp, ViewStyle } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import GamePicture from '../components/GamePicture';
@@ -53,11 +53,12 @@ import {
 } from '../utils/config';
 import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds, parseWholeNumber } from '../utils/live';
 import NumberBox from '../components/NumberBox';
+import { getWherePool, WHERE_DEFAULT_QUESTIONS } from '../utils/whereAmI';
 import { LIST_KINDS, LIST_MAX, ListKind, allListSpecs, lettersAvailable } from '../utils/listGame';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
 
-type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list' | 'describe';
+type SetupMode = 'quiz' | 'facts' | 'flagpuzzle' | 'neighbors' | 'capitalconnection' | 'impostor' | 'list' | 'whereami' | 'describe';
 type QuizDifficulty = 'easy' | 'medium' | 'hard';
 
 const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
@@ -68,6 +69,7 @@ const SETUP_MODES: { key: SetupMode; labelKey: string; descKey: string }[] = [
   { key: 'impostor', labelKey: 'setup.flagImpostor', descKey: 'setup.flagImpostorDesc' },
   { key: 'capitalconnection', labelKey: 'setup.capitalQuiz', descKey: 'setup.capitalQuizDesc' },
   { key: 'list', labelKey: 'setup.listGame', descKey: 'setup.listGameDesc' },
+  { key: 'whereami', labelKey: 'setup.whereAmI', descKey: 'setup.whereAmIDesc' },
   { key: 'describe', labelKey: 'setup.describe', descKey: 'setup.describeDesc' },
 ];
 
@@ -77,7 +79,7 @@ const QUIZ_WAYS: { key: string; timed: boolean; labelKey: string; icon: (color: 
   { key: 'time', timed: true, labelKey: 'setup.byTime', icon: (c, s) => <ClockIcon size={s} color={c} /> },
 ];
 
-/** Games that can be played live, everyone at once (Name them all is not, yet). */
+/** Games that can be played live, everyone at once (Name them all and Where am I? are not, yet). */
 const LIVE_MODES = new Set<SetupMode>(['quiz', 'facts', 'flagpuzzle', 'neighbors', 'capitalconnection', 'impostor']);
 
 const GEO_TOPIC_LABELS: Record<FactCategory, string> = {
@@ -142,6 +144,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       case 'capitalconnection': return 'capitalconnection';
       case 'impostor': return 'impostor';
       case 'list': return 'list';
+      case 'whereami': return 'whereami';
       default: return 'quiz';
     }
   });
@@ -178,6 +181,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const [listKind, setListKind] = useState<ListKind | 'all'>('all');
   // Type-ahead hints are on unless the player turns them off
   const [autocomplete, setAutocomplete] = useState(true);
+  const lastMode = useRef<SetupMode | null>(null);
   // Describe it: the country's name under the flag, for a team that doesn't know the flag
   const [showName, setShowName] = useState(true);
   // Describe it: teams pass the phone and take turns; one team is a single round with no score to keep
@@ -199,11 +203,13 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const resolvedMode: GameMode = isTimeAttack ? 'timeattack' : isQuiz ? difficulty : (setupMode as GameMode);
 
   const isList = setupMode === 'list';
-  const showGuessLimit = !isTimeAttack && setupMode !== 'flagpuzzle' && !isFacts && !isList && !isDescribe;
+  // Where am I? is scored in points: no lives, and Easy, Medium and Hard ask different things
+  const isWhereAmI = setupMode === 'whereami';
+  const showGuessLimit = !isTimeAttack && setupMode !== 'flagpuzzle' && !isFacts && !isList && !isWhereAmI && !isDescribe;
   const isCapitalConnection = setupMode === 'capitalconnection';
   // Impostor draws from every flag, so it has no region or theme filter
   const isImpostor = setupMode === 'impostor';
-  const showDifficulty = isQuiz || isCapitalConnection;
+  const showDifficulty = isQuiz || isCapitalConnection || isWhereAmI;
   // Sets beyond the 195 countries (territories, US states) have no map shapes
   const showMapToggle = isQuiz && !isTimeAttack && filterType !== 'set';
   // Those sets are flags only: solo Classic Quiz and Flag Puzzle (live phones
@@ -220,6 +226,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     } else if (setupMode === 'neighbors' || setupMode === 'capitalconnection') {
       setDisplayMode('flag');
     }
+    // Where am I? is a short round: each question takes a while on the map
+    if (setupMode === 'whereami') { setQuestionText(String(WHERE_DEFAULT_QUESTIONS)); setQuestionsAll(false); }
+    else if (lastMode.current === 'whereami') setQuestionText('10');
+    lastMode.current = setupMode;
   }, [setupMode]);
 
   // A theme is played in full; its size is read at Start, for the game picked then
@@ -268,7 +278,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       ...(hasTimeLimit && { timeLimit }),
       ...(difficulty === 'hard' && isQuiz && !isTimeAttack && { autocomplete }),
       ...(usesLives && !livesUnlimited && soloLives && { guessLimit: soloLives }),
-      ...((isTimeAttack || isCapitalConnection) && { difficulty }),
+      ...((isTimeAttack || isCapitalConnection || isWhereAmI) && { difficulty }),
       // Results then leads with Send challenge
       ...(friends && { hostChallenge: true }),
     };
@@ -281,6 +291,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
       navigation.navigate('CapitalConnection', { config });
     } else if (isImpostor) {
       navigation.navigate('FlagImpostor', { config });
+    } else if (isWhereAmI) {
+      navigation.navigate('WhereAmI', { config });
     } else {
       navigation.navigate('Game', { config });
     }
@@ -295,17 +307,22 @@ export default function GameSetupScreen({ route, navigation }: Props) {
 
   // Neighbours can only use countries with neighbours, so it counts and offers those
   const isNeighbors = setupMode === 'neighbors';
-  const poolCount = (id: CategoryId) => (isNeighbors ? getNeighborPool(id).length : getCategoryCount(id));
+  // Where am I? counts the shapes it can ask, or on Hard the cities
+  const poolCount = (id: CategoryId) => (isNeighbors ? getNeighborPool(id).length : isWhereAmI ? getWherePool(id, difficulty).length : getCategoryCount(id));
+  // Its questions are places, not flags, so the count stands alone
+  const countLabel = (id: CategoryId) => (isWhereAmI ? String(poolCount(id)) : t('browse.flagCountPlural', { count: poolCount(id) }));
   // Regions or themes to offer once a filter is open (after poolCount, which it uses)
   const filterOptions = [
-    { key: 'all' as CategoryId, label: t('common.all'), meta: t('browse.flagCountPlural', { count: poolCount('all') }) },
+    { key: 'all' as CategoryId, label: t('common.all'), meta: countLabel('all') },
     ...CATEGORIES
       .filter((c) => !isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL)
       .filter((c) => c.type !== 'set' || offersSets)
+      // Where am I? opens the map on a region, so it filters by region only
+      .filter((c) => !isWhereAmI || c.type === 'region')
       .map((c) => ({
         key: c.id,
         label: t(`categories.${c.id}`),
-        meta: t('browse.flagCountPlural', { count: poolCount(c.id) }),
+        meta: countLabel(c.id),
         group: c.type === 'region' ? t('setup.byRegion') : c.type === 'theme' ? t('setup.byTheme') : t('setup.moreFlags'),
       })),
   ];
@@ -323,6 +340,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     // A set kept from Classic Quiz, in a game (or a live round) that only deals countries
     if (filterType === 'set' && !offersSets) setSelectedCategory('all');
   }, [filterType, offersSets]);
+  useEffect(() => {
+    // A theme kept from another game: Where am I? filters by region only
+    if (isWhereAmI && filterType === 'theme') setSelectedCategory('all');
+  }, [isWhereAmI, filterType]);
   useEffect(() => {
     // A region kept from another mode may have too few countries with neighbours
     if (isNeighbors && selectedCategory !== 'all' && getNeighborPool(selectedCategory).length < MIN_NEIGHBOR_POOL) {
