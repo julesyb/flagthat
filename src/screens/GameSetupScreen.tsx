@@ -168,7 +168,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   // Live: seconds per question, typed; 15 to start
   const [liveSecondsText, setLiveSecondsText] = useState(String(LIVE_QUESTION_MS / 1000));
   const [timeLimit, setTimeLimit] = useState(60);
-  // Describe it: seconds with the phone, typed; 20 to start
+  // Describe it: seconds with the phone, typed; 30 to start
   const [describeSecondsText, setDescribeSecondsText] = useState(String(DESCRIBE_DEFAULT_SECONDS));
   // Classic Quiz against the clock: as many as you can before time runs out
   const [timed, setTimed] = useState(initialMode === 'timeattack');
