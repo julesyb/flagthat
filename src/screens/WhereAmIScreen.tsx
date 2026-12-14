@@ -31,8 +31,10 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WhereAmI'>;
 
-/** How near a tap must land to a dot country, and how far outside a country a pin still counts, in pixels. */
-const REACH_PX = 12;
+/** How near a tap must land to a dot country (Easy), in pixels. */
+const DOT_REACH_PX = 12;
+/** How far outside a country a pin still counts (Medium and Hard), in pixels: close enough to look on it. */
+const PIN_REACH_PX = 5;
 const SHAPE_SIZE = 92;
 const FRAME_WIDTH = 188;
 const FRAME_HEIGHT = 116;
@@ -149,7 +151,7 @@ export default function WhereAmIScreen({ navigation, route }: Props) {
 
   const onTap = (point: MapPoint, unitsPerPx: number) => {
     if (reveal) return;
-    const reach = REACH_PX * unitsPerPx;
+    const reach = (isEasy ? DOT_REACH_PX : PIN_REACH_PX) * unitsPerPx;
     if (!isEasy) { hapticSelect(); setPick({ point, reach }); return; }
     // Easy picks a whole country; the sea, a place not in the game or a country already tried picks nothing
     const id = countryAt(point.x, point.y, reach);

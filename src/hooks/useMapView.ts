@@ -2,7 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, PanResponder, Platform, GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { Box, zoomedView, MAX_ZOOM, framePointToMap } from '../utils/worldMap';
 
-type Touch = { pageX: number; pageY: number };
+type Touch = { pageX: number; pageY: number; locationX?: number; locationY?: number };
+/** Where two fingers meet, in the frame (null where the platform doesn't say). */
+const midpoint = (t: Touch[]) => (
+  t[0].locationX === undefined || t[1].locationX === undefined || t[0].locationY === undefined || t[1].locationY === undefined
+    ? null
+    : { x: (t[0].locationX + t[1].locationX) / 2, y: (t[0].locationY + t[1].locationY) / 2 }
+);
 const spread = (t: Touch[]) => Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
 /** How far a finger can wander and still count as a tap, in pixels. */
 const TAP_SLOP = 8;
@@ -75,7 +81,13 @@ export function useMapView({ base, bounds, fixed = false, interactive = true, ho
   const onTapRef = useRef(onTap);
   onTapRef.current = onTap;
   // Where the finger came down (in the frame), and whether it has since become a drag or pinch
-  const start = useRef({ zoom: 1, center: { x: 0, y: 0 }, dist: 0, x: 0, y: 0, moved: false });
+  const start = useRef<{ zoom: number; center: { x: number; y: number }; dist: number; x: number; y: number; moved: boolean; focal: { x: number; y: number; fx: number; fy: number } | null }>({ zoom: 1, center: { x: 0, y: 0 }, dist: 0, x: 0, y: 0, moved: false, focal: null });
+  // The map point under a pinch, kept under the fingers as the zoom changes
+  const focalOf = (touches: Touch[]) => {
+    const mid = midpoint(touches);
+    const { view: v, frameSize: f } = live.current;
+    return mid && f.w && f.h ? { ...framePointToMap(mid.x, mid.y, f.w, f.h, v), fx: mid.x - f.w / 2, fy: mid.y - f.h / 2 } : null;
+  };
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: () => true,
@@ -88,6 +100,7 @@ export function useMapView({ base, bounds, fixed = false, interactive = true, ho
         x: e.nativeEvent.locationX,
         y: e.nativeEvent.locationY,
         moved: touches.length >= 2,
+        focal: touches.length >= 2 ? focalOf(touches) : null,
       };
     },
     onPanResponderMove: (e: GestureResponderEvent, g) => {
@@ -96,8 +109,17 @@ export function useMapView({ base, bounds, fixed = false, interactive = true, ho
       start.current.moved = true;
       if (touches.length >= 2) {
         const d = spread(touches);
-        if (!start.current.dist) start.current = { ...start.current, dist: d, zoom: live.current.zoom };
-        moveTo(start.current.zoom * (d / start.current.dist), live.current.center.x, live.current.center.y);
+        if (!start.current.dist) start.current = { ...start.current, dist: d, zoom: live.current.zoom, focal: focalOf(touches) };
+        const z = Math.min(MAX_ZOOM, Math.max(1, start.current.zoom * (d / start.current.dist)));
+        const fo = start.current.focal;
+        const { base: b, frameSize: f } = live.current;
+        if (fo && f.w && f.h) {
+          // Zoom about the fingers: the point they started on stays under them
+          const upp = Math.max(b.w / f.w, b.h / f.h) / z;
+          moveTo(z, fo.x - fo.fx * upp, fo.y - fo.fy * upp);
+        } else {
+          moveTo(z, live.current.center.x, live.current.center.y);
+        }
       } else {
         const upp = live.current.unitsPerPx;
         moveTo(live.current.zoom, start.current.center.x - g.dx * upp, start.current.center.y - g.dy * upp);
