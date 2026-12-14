@@ -286,6 +286,8 @@ export default function BrowseScreen({ navigation }: Props) {
                   key: filter,
                   label: filter === PRACTICE_MORE
                     ? t('browse.practiceMore')
+                    // On Flags the list also holds sets of states and cities, so All is named Countries
+                    : filter === 'All' && section === 'flags' ? t('categories.countries')
                     : REGION_KEYS[filter] ? t(REGION_KEYS[filter]) : filter,
                 })}
             />

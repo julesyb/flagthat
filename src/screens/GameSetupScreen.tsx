@@ -313,7 +313,8 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const countLabel = (id: CategoryId) => (isWhereAmI ? String(poolCount(id)) : t('browse.flagCountPlural', { count: poolCount(id) }));
   // Regions or themes to offer once a filter is open (after poolCount, which it uses)
   const filterOptions = [
-    { key: 'all' as CategoryId, label: t('common.all'), meta: countLabel('all') },
+    // Beside sets of states and cities, "All" would read as every flag: it is the 195 countries
+    { key: 'all' as CategoryId, label: offersSets ? t('categories.countries') : t('common.all'), meta: countLabel('all') },
     ...CATEGORIES
       .filter((c) => !isNeighbors || poolCount(c.id) >= MIN_NEIGHBOR_POOL)
       .filter((c) => c.type !== 'set' || offersSets)
