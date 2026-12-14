@@ -19,7 +19,7 @@ import { spacing, typography, fontFamily, fontSize, buildButtons, borderRadius, 
 import { useTheme } from '../contexts/ThemeContext';
 import { useLayout } from '../utils/useLayout';
 import { t } from '../utils/i18n';
-import { COUNT_IN_SECONDS, DESCRIBE_TIMES, DESCRIBE_TEAMS, DESCRIBE_ROUNDS } from '../utils/config';
+import { COUNT_IN_SECONDS, DESCRIBE_DEFAULT_SECONDS, DESCRIBE_SECONDS_MIN, DESCRIBE_SECONDS_MAX, DESCRIBE_TEAMS, DESCRIBE_ROUNDS } from '../utils/config';
 import { shuffleArray } from '../utils/gameEngine';
 import { confirmAction } from '../utils/confirm';
 import { hapticCorrect, hapticTap, hapticWrong, playCelebrationSound, playCorrectSound, playWrongSound } from '../utils/feedback';
@@ -86,8 +86,7 @@ export default function DescribeScreen({ navigation, route }: Props) {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { isTablet } = useLayout();
   const category = countryCategory(route.params?.category);
-  const asked = route.params?.timeLimit;
-  const timeLimit = asked && asked > 0 ? asked : DESCRIBE_TIMES[0];
+  const timeLimit = inRange(route.params?.timeLimit, [DESCRIBE_SECONDS_MIN, DESCRIBE_SECONDS_MAX], DESCRIBE_DEFAULT_SECONDS);
   const showName = route.params?.showName !== false;
 
   // One team is the game without teams: a single turn, no standings
