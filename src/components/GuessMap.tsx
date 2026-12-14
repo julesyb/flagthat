@@ -31,6 +31,8 @@ interface Props {
   onTap?: (point: MapPoint, unitsPerPx: number) => void;
   /** What a screen reader says for the map. */
   label: string;
+  /** The frame's width over its height. A phone's tall page takes a squarer map than the default. */
+  aspect?: number;
 }
 
 /** The map frame's shape on screen. */
@@ -51,10 +53,11 @@ const ids = Object.keys(COUNTRY_SHAPES);
  * to zoom (`useMapView`, as on the Atlas). The drawing is one picture with one
  * touch layer over it.
  */
-export default function GuessMap({ base, borders = true, picked = null, missed, answer = null, pin, target, lineTo, onTap, label }: Props) {
+export default function GuessMap({ base, borders = true, picked = null, missed, answer = null, pin, target, lineTo, onTap, label, aspect = GUESS_MAP_ASPECT }: Props) {
   const { colors, isDark } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const fitted = useMemo(() => fitAspect(base, GUESS_MAP_ASPECT), [base]);
+  const frameStyle = useMemo(() => [styles.frame, { aspectRatio: aspect }], [styles, aspect]);
+  const fitted = useMemo(() => fitAspect(base, aspect), [base, aspect]);
   const { view, unitsPerPx, frameRef, onLayout, panHandlers, canZoomIn, canZoomOut, zoomIn, zoomOut } = useMapView({
     base: fitted,
     interactive: !!onTap,
@@ -71,7 +74,7 @@ export default function GuessMap({ base, borders = true, picked = null, missed, 
   const dotOf = (id: string): MapPoint | null => (COUNTRY_DOTS[id] ? { x: COUNTRY_DOTS[id][0], y: COUNTRY_DOTS[id][1] } : null);
 
   return (
-    <View ref={frameRef} style={styles.frame} onLayout={onLayout} pointerEvents="box-none">
+    <View ref={frameRef} style={frameStyle} onLayout={onLayout} pointerEvents="box-none">
       {/* The touch layer: the map under it is a picture */}
       <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label} {...panHandlers}>
         <Svg width="100%" height="100%" viewBox={viewBoxString(view)} preserveAspectRatio="xMidYMid meet" pointerEvents="none">
