@@ -221,7 +221,9 @@ export default function GameSetupScreen({ route, navigation }: Props) {
     if (setupMode === 'flagpuzzle') {
       setTimeLimit(15);
       setDisplayMode('flag');
-    } else if (setupMode === 'quiz' || setupMode === 'describe') {
+    } else if (setupMode === 'describe') {
+      setTimeLimit(DESCRIBE_TIMES[0]);
+    } else if (setupMode === 'quiz') {
       setTimeLimit(60);
     } else if (setupMode === 'neighbors' || setupMode === 'capitalconnection') {
       setDisplayMode('flag');

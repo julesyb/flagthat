@@ -135,7 +135,7 @@ const SHOTS = {
     // A phone draws the round turned a quarter (native only), so take it wide and turn the picture
     const turn = o.w < 768;
     const p = await open({ ...o, ...(turn && { w: o.h, h: o.w }), seed: 12 });
-    await p.goto(BASE + '/Describe?timeLimit=60&teams=2&rounds=3'); await wait(2000);
+    await p.goto(BASE + '/Describe?timeLimit=120&teams=2&rounds=3'); await wait(2000);
     await p.getByText('Start', { exact: true }).click();
     await p.getByText('Got it', { exact: true }).waitFor({ timeout: 10000 }); await wait(700);
     p.turn = turn;
