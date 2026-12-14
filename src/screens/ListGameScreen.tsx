@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, KeyboardAvoidingView, Keyboard, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import PressableScale from '../components/PressableScale';
@@ -7,6 +7,7 @@ import GameTopBar from '../components/GameTopBar';
 import ScreenContainer from '../components/ScreenContainer';
 import FlagImage from '../components/FlagImage';
 import ElapsedTime from '../components/ElapsedTime';
+import { CrossIcon } from '../components/Icons';
 import { RootStackParamList } from '../types/navigation';
 import { GameConfig, GameResult } from '../types';
 import { countries } from '../data/countries';
@@ -40,8 +41,9 @@ function listFor(config: GameConfig, challengeIds?: string[]): GameList | null {
 /**
  * Name them all: one list, typed from memory. A name counts as soon as it is
  * spelled out (or on Enter, which also forgives a small slip). Give up (after
- * a confirm, so a stray tap doesn't end the round), or name the last one, and
- * Results shows every country on the list.
+ * a confirm, so a stray tap doesn't end the round) shows the ones still
+ * missing on this same screen, then See results. Naming the last one goes
+ * straight to Results, which shows every country on the list.
  */
 export default function ListGameScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
@@ -58,6 +60,8 @@ export default function ListGameScreen({ navigation, route }: Props) {
   // The clock stops on the last name
   const [stoppedAt, setStoppedAt] = useState<number>();
   const finishedRef = useRef(false);
+  // Gave up: the missing countries show here before Results
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
     if (!list || challenge) return;
@@ -114,8 +118,11 @@ export default function ListGameScreen({ navigation, route }: Props) {
       destructive: true,
     });
     confirming.current = false;
-    if (ok) end();
-  }, [end, list]);
+    if (!ok) return;
+    Keyboard.dismiss();
+    setStoppedAt(Date.now());
+    setRevealed(true);
+  }, [list]);
 
   // Typing owns the keys; Esc still leaves through the top bar
   const controls = useGameControls({ canPick: false, canContinue: false, canSwipe: false });
@@ -169,6 +176,7 @@ export default function ListGameScreen({ navigation, route }: Props) {
   const total = list.answers.length;
   const complete = found.length === total;
   const counter = t('list.found', { found: found.length, total });
+  const missing = list.answers.filter((id) => !found.includes(id));
 
   return (
     <SafeAreaView style={styles.container} {...controls}>
@@ -197,15 +205,29 @@ export default function ListGameScreen({ navigation, route }: Props) {
               textContentType="none"
               returnKeyType="done"
               blurOnSubmit={false}
-              editable={!complete}
+              editable={!complete && !revealed}
               accessibilityLabel={t('list.placeholder')}
             />
             <Text style={[styles.note, note === 'notOnList' && styles.noteWrong]} accessibilityLiveRegion="polite">
               {note ? t(`list.${note}`) : ' '}
             </Text>
 
-            {/* Named so far, newest first, then a blank slot for each one left */}
+            {/* Named so far, newest first, then a blank slot for each one left. After giving up the
+                missing ones come first, so they are in view without scrolling */}
             <View style={styles.grid}>
+              {revealed && missing.map((id) => {
+                const flag = byId.get(id)!;
+                return (
+                  <View key={id} style={[styles.slot, styles.slotMissed]} accessibilityLabel={`${flagName(flag)}, ${t('list.missed')}`}>
+                    <FlagImage countryCode={id} size="small" />
+                    <Text style={styles.slotName} numberOfLines={2}>{flagName(flag)}</Text>
+                    <View style={styles.missedRow} importantForAccessibility="no-hide-descendants">
+                      <CrossIcon size={13} color={colors.errorText} />
+                      <Text style={styles.missedText}>{t('list.missed')}</Text>
+                    </View>
+                  </View>
+                );
+              })}
               {[...found].reverse().map((id) => {
                 const flag = byId.get(id)!;
                 return (
@@ -215,22 +237,28 @@ export default function ListGameScreen({ navigation, route }: Props) {
                   </View>
                 );
               })}
-              {Array.from({ length: total - found.length }, (_, i) => (
+              {!revealed && Array.from({ length: total - found.length }, (_, i) => (
                 <View key={`empty-${i}`} style={styles.slot} accessible={false} />
               ))}
             </View>
           </ScrollView>
 
           <View style={styles.bottomBar}>
-            <PressableScale
-              style={styles.secondary}
-              onPress={giveUp}
-              disabled={complete}
-              accessibilityRole="button"
-              accessibilityLabel={t('list.giveUp')}
-            >
-              <Text style={styles.secondaryText}>{t('list.giveUp')}</Text>
-            </PressableScale>
+            {revealed ? (
+              <PressableScale style={styles.primary} onPress={end} accessibilityRole="button" accessibilityLabel={t('common.seeResults')}>
+                <Text style={styles.primaryText}>{t('common.seeResults')}</Text>
+              </PressableScale>
+            ) : (
+              <PressableScale
+                style={styles.secondary}
+                onPress={giveUp}
+                disabled={complete}
+                accessibilityRole="button"
+                accessibilityLabel={t('list.giveUp')}
+              >
+                <Text style={styles.secondaryText}>{t('list.giveUp')}</Text>
+              </PressableScale>
+            )}
           </View>
         </ScreenContainer>
       </KeyboardAvoidingView>
@@ -275,6 +303,9 @@ const createStyles = (colors: ThemeColors) => {
       gap: spacing.xs,
     },
     slotFound: { backgroundColor: colors.surface, borderColor: colors.lineControl },
+    slotMissed: { backgroundColor: colors.errorBg, borderColor: colors.error },
+    missedRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+    missedText: { fontFamily: fontFamily.uiLabel, fontSize: fontSize.xs, color: colors.errorText },
     slotName: { ...typography.caption, color: colors.text, textAlign: 'center' },
     bottomBar: {
       padding: spacing.lg,
@@ -283,6 +314,8 @@ const createStyles = (colors: ThemeColors) => {
       borderTopColor: colors.line,
       backgroundColor: colors.background,
     },
+    primary: { ...btn.primary },
+    primaryText: { ...btn.primaryText },
     secondary: { ...btn.secondary },
     secondaryText: { ...btn.secondaryText },
     empty: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl, gap: spacing.lg },
