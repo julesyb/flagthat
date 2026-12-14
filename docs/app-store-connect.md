@@ -184,11 +184,17 @@ and Apple indexes the name, so repeating them wastes space.
 
 ### Screenshots
 
-Upload from `screenshots/ios/`, eight per size, in file order (Home, a right
-answer, More flags with the US states, a live game, the live lobby, the Atlas,
-GeoFacts, Results). Taken from the web build in December 2026, in dark mode,
-with a seeded atlas and a 12 day streak. The website's App Store badge is
-hidden on the Home shot.
+Upload from `screenshots/ios/`, ten per size (the most App Store Connect takes),
+in file order: Home, Choose your game, a right answer, Where am I?, Name them
+all, Describe it, a live game, More flags with the US states, the Atlas,
+GeoFacts. Taken from the web build in dark mode, with a seeded atlas and a
+12 day streak. The website's App Store badge is hidden on the Home shot.
+Describe it is drawn on its side on a phone, as the app draws it.
+
+To retake them: `npm run build:web`, then `node scripts/store-screenshots.mjs`
+(needs Playwright with Chromium, Pillow and a connection, since the live shot
+opens a real room). Pass folder names, then shot names, to retake only some:
+`node scripts/store-screenshots.mjs iphone,ipad home,games`.
 
 | Display | Folder | Pixels | Required |
 | --- | --- | --- | --- |

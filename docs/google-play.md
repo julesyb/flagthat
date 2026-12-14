@@ -77,7 +77,7 @@ Learn every flag in the world. Play live with friends or take the Daily.
 | --- | --- | --- |
 | App icon | 512 x 512 PNG | `public/icon-512.png` |
 | Feature graphic | 1024 x 500 PNG or JPG | Needed. Ask Claude to make one from the brand |
-| Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | The iPhone 6.9" set in `screenshots/ios/iphone` works (1290 x 2796) |
+| Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | Pick eight from the iPhone 6.9" set in `screenshots/ios/iphone` (1290 x 2796) |
 | Tablet screenshots | Optional | The iPad set in `screenshots/ios/ipad` |
 
 **Category:** Games -> Trivia. **Tags:** Geography, Educational, Trivia.
