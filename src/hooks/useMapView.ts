@@ -14,8 +14,12 @@ interface Options {
   base: Box;
   /** A still picture: no zoom, no drag, no taps (the Home preview). */
   fixed?: boolean;
+  /** Where the map can be moved to, beyond the base view (the whole world, for a map that opens on a region). */
+  bounds?: Box;
   /** Whether touches do anything. */
   interactive?: boolean;
+  /** Keep a finger that came down on the map: a page scrolling behind it can't take over mid-drag. */
+  holdTouch?: boolean;
   /** A tap, as a point on the map, with how many map units one screen pixel covers. */
   onTap?: (point: { x: number; y: number }, unitsPerPx: number) => void;
 }
@@ -29,12 +33,12 @@ interface Options {
  * Spread `panHandlers` on the touch layer, and put `frameRef` and `onLayout`
  * on the frame around it.
  */
-export function useMapView({ base, fixed = false, interactive = true, onTap }: Options) {
+export function useMapView({ base, bounds, fixed = false, interactive = true, holdTouch = false, onTap }: Options) {
   // Zoom (1 = the base view) and the point the view is centred on
   const [zoom, setZoom] = useState(1);
   const [center, setCenter] = useState({ x: base.x + base.w / 2, y: base.y + base.h / 2 });
   useEffect(() => { setZoom(1); setCenter({ x: base.x + base.w / 2, y: base.y + base.h / 2 }); }, [base]);
-  const view = fixed ? base : zoomedView(base, zoom, center.x, center.y);
+  const view = fixed ? base : zoomedView(base, zoom, center.x, center.y, bounds);
 
   // Map units per screen pixel, so outlines stay a crisp hairline at any zoom
   const [frameSize, setFrameSize] = useState({ w: 0, h: 0 });
@@ -43,8 +47,8 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
     : view.w / FALLBACK_WIDTH;
 
   // Latest values for the gesture handlers, which are made once
-  const live = useRef({ zoom, center, base, unitsPerPx, view, frameSize });
-  live.current = { zoom, center, base, unitsPerPx, view, frameSize };
+  const live = useRef({ zoom, center, base, bounds, unitsPerPx, view, frameSize });
+  live.current = { zoom, center, base, bounds, unitsPerPx, view, frameSize };
   // Finger moves come faster than frames: keep the latest and draw once a frame
   const pending = useRef<{ z: number; cx: number; cy: number } | null>(null);
   const frame = useRef<number | null>(null);
@@ -54,7 +58,7 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
     pending.current = null;
     if (!next) return;
     const nz = Math.min(MAX_ZOOM, Math.max(1, next.z));
-    const v = zoomedView(live.current.base, nz, next.cx, next.cy);
+    const v = zoomedView(live.current.base, nz, next.cx, next.cy, live.current.bounds);
     const c = { x: v.x + v.w / 2, y: v.y + v.h / 2 };
     // The handlers read this before the next render lands
     live.current = { ...live.current, zoom: nz, center: c };
@@ -99,8 +103,10 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
         moveTo(live.current.zoom, start.current.center.x - g.dx * upp, start.current.center.y - g.dy * upp);
       }
     },
-    // Hold on to a drag, but let anything else have a touch that hasn't moved
-    onPanResponderTerminationRequest: () => !start.current.moved,
+    // Hold on to a drag, but let anything else have a touch that hasn't moved. A map in a
+    // scrolling page holds every touch: a drag with a little up or down in it
+    // scrolled the page away from under the finger instead of moving the map
+    onPanResponderTerminationRequest: () => !holdTouch && !start.current.moved,
     onPanResponderRelease: () => {
       if (start.current.moved) return;
       const { view: v, frameSize: f, unitsPerPx: upp } = live.current;
@@ -120,8 +126,8 @@ export function useMapView({ base, fixed = false, interactive = true, onTap }: O
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const r = el.getBoundingClientRect();
-      const { zoom: z, center: c, base: b } = live.current;
-      const v = zoomedView(b, z, c.x, c.y);
+      const { zoom: z, center: c, base: b, bounds: bd } = live.current;
+      const v = zoomedView(b, z, c.x, c.y, bd);
       const fx = (e.clientX - r.left) / r.width;
       const fy = (e.clientY - r.top) / r.height;
       const ux = v.x + fx * v.w;

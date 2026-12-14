@@ -1,4 +1,4 @@
-import { countryAt, framePointToMap, boxOf, WORLD_BOX } from '../worldMap';
+import { countryAt, framePointToMap, boxOf, zoomedView, WORLD_BOX } from '../worldMap';
 import { COUNTRY_DOTS } from '../../data/worldShapes';
 
 const centreOf = (id: string) => {
@@ -39,5 +39,28 @@ describe('framePointToMap', () => {
     const p = framePointToMap(0, (300 - 208) / 2, 400, 300, WORLD_BOX);
     expect(p.x).toBeCloseTo(0);
     expect(p.y).toBeCloseTo(0);
+  });
+});
+
+describe('zoomedView', () => {
+  const region = { x: 400, y: 20, w: 180, h: 180 };
+
+  it('keeps a view inside its base when nothing else is given', () => {
+    const v = zoomedView(region, 1, 0, 0);
+    expect(v).toEqual(region);
+  });
+
+  it('lets a region view move on across the world when bounds are given', () => {
+    const v = zoomedView(region, 1, 0, 100, WORLD_BOX);
+    expect(v.x).toBe(0);
+    expect(v.w).toBe(region.w);
+    const far = zoomedView(region, 1, 99999, 100, WORLD_BOX);
+    expect(far.x + far.w).toBe(WORLD_BOX.x + WORLD_BOX.w);
+  });
+
+  it('still reaches the base when it sticks out past the bounds', () => {
+    const tall = { x: 0, y: -50, w: 300, h: 400 };
+    const v = zoomedView(tall, 1, 150, 150, { x: 0, y: 0, w: 300, h: 200 });
+    expect(v).toEqual(tall);
   });
 });
