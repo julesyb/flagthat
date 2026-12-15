@@ -1,7 +1,7 @@
 import { countryNeighbors } from './countryNeighbors';
 
 /*
- * Disputed places. Players come from every background, so Flag That takes no
+ * Disputed places. Players come from every background, so FlagThat takes no
  * side: it follows the UN, and asks no question and shows no fact about a
  * place whose status, capital or borders are in dispute.
  *

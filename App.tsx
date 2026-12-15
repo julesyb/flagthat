@@ -184,7 +184,7 @@ function AppContent() {
 
   useEffect(() => {
     if (Platform.OS === 'web') {
-      document.title = 'Flag That';
+      document.title = 'FlagThat';
       registerServiceWorker();
     }
     // Everything the first screen needs, read together

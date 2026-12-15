@@ -1,6 +1,6 @@
 # Google Play - Step by Step
 
-Flag That on Android: the same app as iOS (package `com.flagsareus.app`),
+FlagThat on Android: the same app as iOS (package `com.flagsareus.app`),
 built by EAS. This sheet goes in order. The slow part is Google's 14-day test,
 so start step 1 well before the app is finished.
 
@@ -29,7 +29,7 @@ Play Console -> **Create app**:
 
 | Field | Value |
 | --- | --- |
-| App name | `Flag That: Flag Quiz` |
+| App name | `FlagThat: Flag Quiz` |
 | Default language | English (United States) |
 | App or game | Game |
 | Free or paid | Free |
@@ -60,7 +60,7 @@ The first upload has to be done by hand in Play Console (step 6).
 
 Play Console -> **Grow users -> Store presence -> Main store listing**.
 
-**App name (30):** `Flag That: Flag Quiz`
+**App name (30):** `FlagThat: Flag Quiz`
 
 **Short description (80):**
 
