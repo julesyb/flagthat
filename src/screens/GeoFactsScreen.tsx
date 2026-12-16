@@ -32,6 +32,7 @@ import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
 import { makeChallengeLink, recordSentChallenge, recordReceivedChallenge, postPlayAndFetchBoard, boardEntries, padToRound } from '../utils/challengeSend';
 import type { ChallengePlay } from '../utils/challengeServer';
+import { trackEvent, scoreBand } from '../utils/analytics';
 import DailyLeaderboard from '../components/DailyLeaderboard';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GeoFacts'>;
@@ -271,6 +272,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     let best = 0;
     answers.reduce((run, a) => { const n = a.correct ? run + 1 : 0; best = Math.max(best, n); return n; }, 0);
     updateStats(right.length, answers.length, best, 'geofacts').catch(() => {});
+    trackEvent({ name: 'Game Finish', props: { game: 'geofacts', questions: questions.length, score: scoreBand(right.length, questions.length), challenge: !!challenge } });
   }, [phase]);
 
   // A friend's play: kept in history (so it can't be played again) and saved
@@ -350,6 +352,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     if (!sent) return;
     sentCodeRef.current = sent.serverCode;
     recordSentChallenge(sent, data).catch(() => {});
+    trackEvent({ name: 'Challenge Send', props: { game: 'geofacts', how } });
     if (how === 'copy') {
       try {
         await Clipboard.setStringAsync(sent.link);

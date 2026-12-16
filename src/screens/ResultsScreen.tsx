@@ -41,6 +41,7 @@ import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
 import * as Clipboard from 'expo-clipboard';
 import { shareMessage } from '../utils/share';
+import { trackEvent, scoreBand } from '../utils/analytics';
 import CountUpText from '../components/CountUpText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
@@ -373,6 +374,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       else if (offlineBefore) await removePendingChallengeUpload(offlineBefore);
     }).catch(() => {});
     setSentOffline(!serverCode);
+    trackEvent({ name: 'Challenge Send', props: { game: config.mode, how } });
     if (how === 'copy') {
       try {
         await Clipboard.setStringAsync(link);
@@ -464,6 +466,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         await snapshotPreGameState(streak);
 
       if (!reviewOnly) {
+        trackEvent({ name: 'Game Finish', props: { game: config.mode, questions: questionTotal, score: scoreBand(correct, questionTotal), challenge: isChallenge } });
         await persistGameData(
           results, config, correct, streak,
           isDaily, isChallenge, challenge, playerName, notReached?.length ?? 0,

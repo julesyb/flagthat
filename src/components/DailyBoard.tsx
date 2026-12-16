@@ -16,6 +16,7 @@ import { getTodayDateString } from '../utils/gameEngine';
 import { isOnline, useOnline } from '../utils/connectivity';
 import { onSynced } from '../utils/offlineSync';
 import { shareMessage } from '../utils/share';
+import { trackEvent } from '../utils/analytics';
 import { APP_URL } from '../utils/config';
 
 interface Props {
@@ -132,6 +133,7 @@ export default function DailyBoard({ day, score, listTitle, refreshKey = 0, onRe
       const id = await getPlayerId();
       await postDailyScore(day, id, name, score.correct, timeMs);
       posted = true;
+      trackEvent({ name: 'Daily Post' });
       if (live.current) setPostedDay(day);
       const b = await fetchDailyBoard(day, id);
       if (live.current) { setBoard(b); setSavedAt(null); }
