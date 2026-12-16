@@ -42,6 +42,7 @@ import { isShortcutsHelpOpen, setShortcutsHelpOpen } from './src/utils/shortcuts
 import { isWebDialogOpen } from './src/utils/webInput';
 import { RootStackParamList } from './src/types/navigation';
 import { linking } from './src/utils/linking';
+import { markResultsRestored } from './src/utils/navState';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
@@ -178,7 +179,8 @@ function AppContent() {
   const [resumeState, setResumeState] = useState<NavigationState | undefined>(undefined);
   useEffect(() => onLocaleChange(() => {
     // Before the first screen is up (startup picking the saved language) there is nothing to keep
-    setResumeState(navigationRef.isReady() ? navigationRef.getRootState() : undefined);
+    // A Results screen drawn again must not save or count its round a second time
+    setResumeState(navigationRef.isReady() ? markResultsRestored(navigationRef.getRootState()) : undefined);
     setLocaleKey((k) => k + 1);
   }), [navigationRef]);
 
