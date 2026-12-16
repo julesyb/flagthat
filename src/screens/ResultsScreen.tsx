@@ -147,7 +147,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
-  const { results, config, questionTotal: roundSize, reviewOnly, restored, challenge, playerName, notReached } = route.params;
+  const { results, config, questionTotal: roundSize, reviewOnly, restored, highlights, challenge, playerName, notReached } = route.params;
   // Drawn again after a language change: the round was saved, posted and counted when it first opened
   const alreadySaved = reviewOnly || restored;
   // Questions left when the lives ran out: shown after the answers, neither right nor wrong
@@ -213,8 +213,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // Review items
   const reviewAnims = useRef(results.map(() => new Animated.Value(0))).current;
   // Progress data
-  const [isNewBestStreak, setIsNewBestStreak] = useState(false);
-  const [newCountriesCount, setNewCountriesCount] = useState(0);
+  // Drawn again after a language change: the notes it earned the first time, worked out before the save
+  const [isNewBestStreak, setIsNewBestStreak] = useState(() => !!(restored && highlights?.newBestStreak));
+  const [newCountriesCount, setNewCountriesCount] = useState(() => (restored ? highlights?.newCountries ?? 0 : 0));
 
   // Daily leaderboard state
   const [leaderboardEntries, setLeaderboardEntries] = useState<DailyLeaderboardEntry[]>([]);
@@ -482,8 +483,14 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
       // ── Update component state ──
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
-      setIsNewBestStreak(wasNewBestStreak && !alreadySaved);
-      setNewCountriesCount(alreadySaved ? 0 : seen - preSeen);
+      // Once saved, the round can't tell these again (it is in the stats now), so a restored
+      // Results keeps what it showed, and the first draw keeps them in its params for that
+      if (!alreadySaved) {
+        const earned = { newBestStreak: wasNewBestStreak, newCountries: seen - preSeen };
+        setIsNewBestStreak(earned.newBestStreak);
+        setNewCountriesCount(earned.newCountries);
+        navigation.setParams({ highlights: earned });
+      }
 
       // Refresh leaderboard after persist so user's own entry appears
       if (isDaily && !reviewOnly) {
