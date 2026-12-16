@@ -81,4 +81,23 @@ describe('saved across launches', () => {
       }
     }
   });
+
+  it('Mixed draws only what it shows, so nothing is skipped unseen', async () => {
+    const storage = await import('../storage');
+    const facts = await import('../../data/facts');
+    const round = facts.generateGeoQuiz(10, undefined, 'mixed', 'history');
+    expect(storage.getAskedSync('geofacts')).toHaveLength(round.length);
+  });
+
+  it("a friend's challenge counts as seen for the next solo round", async () => {
+    const storage = await import('../storage');
+    const facts = await import('../../data/facts');
+    const bank = facts.getGeoQuizBankSize('medium', 'history');
+    const challenge = facts.generateSeededGeoQuiz(10, 12345, 'medium', 'history');
+    facts.markGeoQuizAsked(challenge);
+    expect(storage.getAskedSync('geofacts')).toHaveLength(challenge.length);
+    const ids = new Set(challenge.map((q) => q.id));
+    const solo = facts.generateGeoQuiz(Math.min(10, bank - challenge.length), undefined, 'medium', 'history');
+    for (const q of solo) expect(ids.has(q.id)).toBe(false);
+  });
 });

@@ -417,6 +417,11 @@ export function generateSeededGeoQuiz(count: number, seed: number, difficulty: G
   return withSeed(seed, () => generateGeoQuiz(count, makeDrawers(topic), difficulty, topic));
 }
 
+/** Counts a round dealt elsewhere (a friend's challenge) as asked, so solo rounds don't bring it straight back. */
+export function markGeoQuizAsked(questions: readonly GeoQuizQuestion[]): void {
+  savedHistory.record(questions.map((q) => (q.id.startsWith(TRIVIA_PREFIX) ? q.id.slice(TRIVIA_PREFIX.length) : q.id)));
+}
+
 /** Puts an easy question first, so a round opens gently. */
 function openEasy(questions: GeoQuizQuestion[]): GeoQuizQuestion[] {
   const opener = questions.findIndex((q) => q.level === 'easy');
@@ -480,8 +485,9 @@ export function generateGeoQuiz(count = 10, pools?: Drawers, difficulty: GeoDiff
     typed = drawRound(size, drawers.typed, difficulty);
   } else if (difficulty === 'mixed') {
     typed = drawRound(Math.ceil(size / 2), drawers.typed, difficulty);
+    // Both pools share one history, so the rest never repeats a typed one; draw only what is needed
     const ids = new Set(typed.map((q) => q.id));
-    picked = drawRound(size, drawers.all, difficulty).filter((q) => !ids.has(q.id)).slice(0, size - typed.length);
+    picked = drawRound(size - typed.length, drawers.all, difficulty).filter((q) => !ids.has(q.id));
   } else {
     picked = drawRound(size, drawers.all, difficulty);
   }

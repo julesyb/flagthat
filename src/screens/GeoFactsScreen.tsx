@@ -9,7 +9,7 @@ import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, 
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory, GeoTopic } from '../data/facts';
+import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, markGeoQuizAsked, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory, GeoTopic } from '../data/facts';
 import { RootStackParamList } from '../types/navigation';
 import FlagImage from '../components/FlagImage';
 import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon, CheckIcon, CrossIcon } from '../components/Icons';
@@ -202,6 +202,10 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     return { seed: null, questions: generateGeoQuiz(count, undefined, roundDifficulty, roundTopic) };
   };
   const [round, setRound] = useState(deal);
+  // A challenge round is dealt from its seed: count it as seen all the same
+  useEffect(() => {
+    if (round.seed !== null) markGeoQuizAsked(round.questions);
+  }, [round]);
   const questions = round.questions;
   const [phase, setPhase] = useState<QuizPhase>('playing');
   const [index, setIndex] = useState(0);
