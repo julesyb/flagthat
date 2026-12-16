@@ -24,6 +24,7 @@ import { LinkIcon, PlayIcon, CheckIcon } from '../components/Icons';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { shareMessage } from '../utils/share';
 import { normalisePin } from '../utils/live';
+import { geoPicksFromKeys } from '../data/facts';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'JoinChallenge'>;
 
@@ -173,8 +174,12 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       return;
     }
 
-    // GeoFacts plays its quiz inside its own screen
+    // GeoFacts plays its quiz inside its own screen, once this build has every question it asks
     if (challenge.mode === 'geofacts') {
+      if (challenge.geoKeys && !geoPicksFromKeys(challenge.geoKeys, challenge.geoDifficulty, challenge.geoTyped)) {
+        showError(t('challenge.unsupportedCode'));
+        return;
+      }
       navigation.replace('GeoFacts', { challenge, playerName: name });
       return;
     }

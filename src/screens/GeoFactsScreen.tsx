@@ -9,7 +9,7 @@ import { fontFamily, fontSize, spacing, borderRadius, typography, buildButtons, 
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { hapticTap, hapticCorrect, hapticWrong, playWrongSound } from '../utils/feedback';
-import { getGeoFacts, generateGeoQuiz, generateSeededGeoQuiz, markGeoQuizAsked, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory, GeoTopic } from '../data/facts';
+import { getGeoFacts, dealGeoRound, buildGeoRound, geoKeyOf, geoPicksFromKeys, generateSeededGeoQuiz, markGeoQuizAsked, GeoPick, renderGeoFact, getQuizTakeaway, GeoFact, GeoQuizQuestion, FactCategory, GeoTopic } from '../data/facts';
 import { RootStackParamList } from '../types/navigation';
 import FlagImage from '../components/FlagImage';
 import { FlagIcon, TrophyIcon, CompassIcon, GlobeIcon, CalendarIcon, UsersIcon, CheckIcon, CrossIcon } from '../components/Icons';
@@ -187,25 +187,24 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
   onExit: () => void;
 }) {
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const seeded = !!challenge || !!hostChallenge;
   // A friend's challenge is played at the difficulty it was sent with
   const roundDifficulty: GeoDifficulty = challenge ? challenge.geoDifficulty ?? 'medium' : difficulty;
   const roundTopic: GeoTopic = challenge ? challenge.geoTopic ?? 'all' : topic;
-  const deal = (): { seed: number | null; questions: GeoQuizQuestion[] } => {
+  const deal = (): { seed: number; picks: GeoPick[] | null; questions: GeoQuizQuestion[] } => {
     if (challenge?.seed !== undefined) {
-      return { seed: challenge.seed, questions: generateSeededGeoQuiz(challengeLength(challenge), challenge.seed, roundDifficulty, roundTopic) };
+      // The questions themselves; an older link has only the seed
+      const picks = challenge.geoKeys ? geoPicksFromKeys(challenge.geoKeys, roundDifficulty, challenge.geoTyped) : null;
+      const questions = picks ? buildGeoRound(picks, challenge.seed, roundDifficulty) : null;
+      return { seed: challenge.seed, picks, questions: questions ?? generateSeededGeoQuiz(challengeLength(challenge), challenge.seed, roundDifficulty, roundTopic) };
     }
-    if (seeded) {
-      const seed = Math.floor(Math.random() * 2 ** 31);
-      return { seed, questions: generateSeededGeoQuiz(count, seed, roundDifficulty, roundTopic) };
-    }
-    return { seed: null, questions: generateGeoQuiz(count, undefined, roundDifficulty, roundTopic) };
+    // Drawn from what this phone has asked, so nothing repeats; the picks are what a challenge sends
+    return dealGeoRound(count, roundDifficulty, roundTopic);
   };
   const [round, setRound] = useState(deal);
-  // A challenge round is dealt from its seed: count it as seen all the same
+  // A friend's challenge wasn't drawn here: count it as seen all the same
   useEffect(() => {
-    if (round.seed !== null) markGeoQuizAsked(round.questions);
-  }, [round]);
+    if (challenge) markGeoQuizAsked(round.questions);
+  }, [round, challenge]);
   const questions = round.questions;
   const [phase, setPhase] = useState<QuizPhase>('playing');
   const [index, setIndex] = useState(0);
@@ -340,13 +339,15 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
   }, [copied]);
   const sendChallenge = async (how: 'share' | 'copy') => {
     const host = name.trim();
-    if (!host || round.seed === null || sendingRef.current) return;
+    if (!host || !round.picks || sendingRef.current) return;
     hapticTap();
     // Ended early: the friend still gets the whole round, the rest counted as missed
     const hostResults = padToRound(answers.map((a) => ({ correct: a.correct, timeMs: a.timeMs })), questions.length);
     const data: ChallengeData = {
       hostName: host, mode: 'geofacts', timeLimit: 0, flagIds: [],
       hostResults, seed: round.seed, questionCount: questions.length, geoDifficulty: roundDifficulty, geoTopic: roundTopic,
+      geoKeys: round.picks.map((p) => geoKeyOf(p.id)),
+      ...(roundDifficulty === 'mixed' && { geoTyped: round.picks.map((p) => p.typed) }),
     };
     sendingRef.current = true;
     const sent = await makeChallengeLink(data, sentCodeRef.current);
