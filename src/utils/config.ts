@@ -1,5 +1,5 @@
 // ---- App configuration constants ----
-export const BRAND_NAME = 'Flag That';
+export const BRAND_NAME = 'FlagThat';
 export const APP_DOMAIN = 'flagthat.app';
 export const APP_URL = `https://${APP_DOMAIN}`;
 /** The iOS app's App Store page. No country in the path, so each visitor lands in their own store */

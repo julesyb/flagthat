@@ -1,6 +1,6 @@
 # App Store Connect - Field Sheet
 
-Everything to paste into https://appstoreconnect.apple.com/apps for Flag That 1.0.
+Everything to paste into https://appstoreconnect.apple.com/apps for FlagThat 1.0.
 Fields are in the order App Store Connect shows them. Character counts are
 checked against Apple's limits.
 
@@ -13,7 +13,7 @@ Anything marked **YOU** needs your own info.
 | Field | Value |
 | --- | --- |
 | Platforms | iOS |
-| Name | `Flag That: Flag Quiz` (20/30) |
+| Name | `FlagThat: Flag Quiz` (20/30) |
 | Primary language | English (U.S.) |
 | Bundle ID | `com.flagsareus.app` |
 | SKU | `flagthat-ios-001` (any unique string, never shown to users) |
@@ -128,7 +128,7 @@ Play live with friends: share a PIN and everyone answers the same flags at once.
 ```
 How many flags do you really know?
 
-Flag That is a calm, good-looking flag quiz covering every country in the world. Play a two-minute round, keep a daily streak, or take on your friends live.
+FlagThat is a calm, good-looking flag quiz covering every country in the world. Play a two-minute round, keep a daily streak, or take on your friends live.
 
 Play
 - Quick Play: ten flags from your weakest region, one tap away.
@@ -141,7 +141,7 @@ Play with friends
 - Challenge: play a round, then send the exact same round to a friend to beat.
 
 Learn as you go
-- Miss one and Flag That shows your pick next to the right answer, so the difference sticks.
+- Miss one and FlagThat shows your pick next to the right answer, so the difference sticks.
 - GeoFacts answers come with each country's flag.
 - Your atlas fills in on a world map as you learn each country.
 
@@ -233,7 +233,7 @@ iPhone running the latest iOS, starting at launch. Show:
 ```
 1. Screen recording: attached, recorded on [iPhone model], iOS [version], starting from launch.
 
-2. Purpose and audience: Flag That is a geography quiz game for anyone, from kids to adults, who wants to learn the world's flags, capitals and countries. It turns studying into short rounds and tracks which flags you know, so you can practise the ones you miss. Modes include Classic Quiz, Timed Quiz, Daily Challenge, Flag Puzzle, Flag Impostor, Neighbours, Capitals, Name them all and GeoFacts, plus an atlas to study each country.
+2. Purpose and audience: FlagThat is a geography quiz game for anyone, from kids to adults, who wants to learn the world's flags, capitals and countries. It turns studying into short rounds and tracks which flags you know, so you can practise the ones you miss. Modes include Classic Quiz, Timed Quiz, Daily Challenge, Flag Puzzle, Flag Impostor, Neighbours, Capitals, Name them all and GeoFacts, plus an atlas to study each country.
 
 3. Setup: No account or login. Open the app and tap Quick Play, or Pick a game to choose a mode. Everything works offline except the optional features in item 4.
 

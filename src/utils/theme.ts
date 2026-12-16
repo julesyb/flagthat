@@ -1,5 +1,5 @@
 // =====================
-// DESIGN SYSTEM - Flag That (part of the "That" apps family)
+// DESIGN SYSTEM - FlagThat (part of the "That" apps family)
 //
 // Look: strict. Near-black or near-white ground, three greys for hierarchy,
 // thin borders instead of shadows, one accent (amber), and

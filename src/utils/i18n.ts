@@ -61,7 +61,7 @@ function getDeviceLocale(): LocaleCode {
   let deviceLang = 'en';
 
   try {
-    // The phone's language, or the one picked for Flag That alone in iOS Settings
+    // The phone's language, or the one picked for FlagThat alone in iOS Settings
     deviceLang = getLocales()[0]?.languageTag || 'en';
   } catch {
     deviceLang = 'en';
