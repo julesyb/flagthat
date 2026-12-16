@@ -8,7 +8,7 @@ import { getNeighborPool, MIN_NEIGHBOR_POOL } from './neighborPool';
 import { FakeFlag, generateImpostorFlag, mulberry32 } from './fakeFlags';
 import { countryCapitals } from '../data/countryCapitals';
 import { hasDisputedCapital, isDisputed } from '../data/disputed';
-import { generateSeededGeoQuiz, GeoQuizQuestion } from '../data/facts';
+import { buildGeoQuestion, dealGeoRound, generateSeededGeoQuiz, GeoQuizQuestion } from '../data/facts';
 
 /*
  * Live play: everyone in a room answers the same flags at the same moment.
@@ -91,6 +91,8 @@ export interface LiveQuestion {
   /** Flag Impostor: the three real flags and the seed that makes the fake. */
   realFlags?: string[];
   fakeSeed?: number;
+  /** GeoFacts: the question itself, so every phone asks the same one (older builds sent only the seed). */
+  factId?: string;
   /** GeoFacts: the round's seed, size and this question's place in it. */
   factSeed?: number;
   factCount?: number;
@@ -112,8 +114,15 @@ export interface LiveAnswer {
 
 /** GeoFacts rounds rebuilt from their seed, once per phone. */
 const factRounds = new Map<string, GeoQuizQuestion[]>();
+/** GeoFacts questions built from their id, once per phone. */
+const factBuilt = new Map<string, GeoQuizQuestion | null>();
 export function factQuestion(q: LiveQuestion): GeoQuizQuestion | undefined {
   if (q.factSeed === undefined || q.factCount === undefined || q.factIndex === undefined) return undefined;
+  if (q.factId !== undefined) {
+    const key = `${q.factSeed}:${q.factIndex}:${q.factId}`;
+    if (!factBuilt.has(key)) factBuilt.set(key, buildGeoQuestion({ id: q.factId, typed: false }, q.factSeed, q.factIndex));
+    return factBuilt.get(key) ?? undefined;
+  }
   const key = `${q.factSeed}:${q.factCount}`;
   let round = factRounds.get(key);
   if (!round) { round = generateSeededGeoQuiz(q.factCount, q.factSeed); factRounds.set(key, round); }
@@ -128,9 +137,10 @@ export function dealLiveRound(config: Pick<GameConfig, 'mode' | 'category'>, cou
   if (config.mode === 'neighbors') return dealNeighbors(count, config.category);
   if (config.mode === 'impostor') return dealImpostor(count);
   if (config.mode === 'geofacts') {
-    const seed = Math.floor(Math.random() * 2 ** 31);
-    return generateSeededGeoQuiz(count, seed).map((q, i) => ({
-      kind: 'fact' as const, factSeed: seed, factCount: count, factIndex: i,
+    // Drawn from what the host has asked, so the room doesn't get the same facts again
+    const { seed, picks, questions } = dealGeoRound(count);
+    return questions.map((q, i) => ({
+      kind: 'fact' as const, factId: picks[i].id, factSeed: seed, factCount: count, factIndex: i,
       options: q.options.map((_, j) => String(j)), answer: String(q.answerIndex),
     }));
   }

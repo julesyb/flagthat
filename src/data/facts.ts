@@ -1,4 +1,6 @@
-import { random, withSeed } from '../utils/random';
+import { random, withSeed, freshFirst } from '../utils/random';
+import { getAskedSync, recordAsked } from '../utils/storage';
+import { GEO_KEY_LENGTH } from '../utils/config';
 import { getAllFlags } from './index';
 import { countryNamesByLocale } from './countryNames';
 import { GENERATED_QUESTIONS, type QuestionRecipe } from './generatedQuestions';
@@ -319,56 +321,80 @@ interface Drawable {
   level: FactLevel;
 }
 
+/** What a set of drawers has asked, oldest first, and how to add to it. */
+interface AskHistory {
+  asked(): readonly string[];
+  record(ids: string[]): void;
+}
+
+/** A history that lives only as long as its drawers (challenge rounds and tests start clean). */
+function localHistory(): AskHistory {
+  let list: string[] = [];
+  return {
+    asked: () => list,
+    record: (ids) => { const fresh = new Set(ids); list = [...list.filter((id) => !fresh.has(id)), ...ids]; },
+  };
+}
+
+/** The phone's own history: solo rounds never repeat a question until the rest have come up, across launches. */
+const savedHistory: AskHistory = {
+  asked: () => getAskedSync('geofacts'),
+  record: (ids) => recordAsked('geofacts', ids),
+};
+
 /**
- * Draws up to `count` items by level weight, unseen ones first. `asked`
- * remembers what came up since the app started, so a question only repeats
- * once everything at its level has been asked.
+ * Draws up to `count` items by level weight, never asked first, then the ones
+ * asked longest ago (`freshFirst`), so a question only repeats once
+ * everything else the difficulty can ask has been asked.
  */
-function makeDrawer<T extends Drawable>(items: T[]) {
+function makeDrawer<T extends Drawable>(items: T[], history: AskHistory) {
   const byLevel: Record<FactLevel, T[]> = { easy: [], medium: [], hard: [], expert: [] };
   for (const item of items) byLevel[item.level].push(item);
-  const asked = new Set<string>();
 
-  // `only` draws from one level (an easy opener), from the same unseen queue
+  // `only` draws from one level (an easy opener), from the same queue
   return (count: number, weights: LevelWeights, only?: FactLevel): T[] => {
+    const asked = history.asked();
+    const askedSet = new Set(asked);
     const queues = {} as Record<FactLevel, T[]>;
+    // How many at the front of each queue were never asked
+    const unseen = {} as Record<FactLevel, number>;
     for (const level of FACT_LEVELS) {
-      const pool = byLevel[level];
-      if (pool.length > 0 && pool.every((x) => asked.has(x.id))) pool.forEach((x) => asked.delete(x.id));
-      queues[level] = [
-        ...shuffle(pool.filter((x) => !asked.has(x.id))),
-        ...shuffle(pool.filter((x) => asked.has(x.id))),
-      ];
+      queues[level] = freshFirst(byLevel[level], (x) => x.id, asked, random);
+      unseen[level] = byLevel[level].filter((x) => !askedSet.has(x.id)).length;
     }
     const drawn: T[] = [];
     while (drawn.length < count) {
       const available = (only ? [only] : FACT_LEVELS).filter((l) => queues[l].length > 0);
       if (available.length === 0) break;
-      const item = queues[pickLevel(available, random, weights)].shift();
+      // A level with questions never asked goes first: nothing repeats while another level still has new ones
+      const fresh = available.filter((l) => unseen[l] > 0);
+      const level = pickLevel(fresh.length > 0 ? fresh : available, random, weights);
+      const item = queues[level].shift();
       if (!item) break;
-      asked.add(item.id);
+      if (unseen[level] > 0) unseen[level]--;
       drawn.push(item);
     }
+    history.record(drawn.map((x) => x.id));
     return drawn;
   };
 }
 
-function makePool(facts: Fact[], recipes: QuestionRecipe[]) {
-  const drawFacts = makeDrawer(facts);
+function makePool(facts: Fact[], recipes: QuestionRecipe[], history: AskHistory) {
+  const drawFacts = makeDrawer(facts, history);
   return {
     drawFacts,
     // Used only when a round happens to draw no easy question to open on.
     // Same queue as drawFacts, so it never brings back a fact already asked.
     drawEasyFact: (count: number) => drawFacts(count, QUIZ_WEIGHTS.easy, 'easy'),
-    drawRecipes: makeDrawer(recipes),
+    drawRecipes: makeDrawer(recipes, history),
   };
 }
 type Pool = ReturnType<typeof makePool>;
 
-/** A topic's questions, and the ones that can be typed (Hard and Mixed). */
-function makeDrawers(topic: GeoTopic = 'all') {
+/** A topic's questions, and the ones that can be typed (Hard and Mixed), sharing one history. */
+function makeDrawers(topic: GeoTopic = 'all', history: AskHistory = localHistory()) {
   const b = topicBank(topic);
-  return { all: makePool(b.facts, b.recipes), typed: makePool(b.typedFacts, b.typedRecipes) };
+  return { all: makePool(b.facts, b.recipes, history), typed: makePool(b.typedFacts, b.typedRecipes, history) };
 }
 type Drawers = ReturnType<typeof makeDrawers>;
 
@@ -376,50 +402,75 @@ type Drawers = ReturnType<typeof makeDrawers>;
 export function freshGeoDrawers(topic: GeoTopic = 'all'): Drawers {
   return makeDrawers(topic);
 }
-// Solo rounds share these per topic, so questions don't repeat until a level is used up
+// Solo rounds draw from the phone's saved history, shared by every topic and difficulty
 const soloDrawers = new Map<GeoTopic, Drawers>();
 function soloDrawersFor(topic: GeoTopic): Drawers {
   let d = soloDrawers.get(topic);
-  if (!d) { d = makeDrawers(topic); soloDrawers.set(topic, d); }
+  if (!d) { d = makeDrawers(topic, savedHistory); soloDrawers.set(topic, d); }
   return d;
 }
 
-/**
- * The same round on every phone for a given seed (GeoFacts challenges): fresh
- * draws, every random choice from the seed. Needs the same app version.
- */
-export function generateSeededGeoQuiz(count: number, seed: number, difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all'): GeoQuizQuestion[] {
-  return withSeed(seed, () => generateGeoQuiz(count, makeDrawers(topic), difficulty, topic));
+/** One question of a round: its id, and whether it is typed. Enough to build it again on any phone. */
+export interface GeoPick {
+  id: string;
+  typed: boolean;
+}
+
+/** A dealt round: what it asks, the seed every phone builds it with, and the questions as this phone shows them. */
+export interface GeoRound {
+  picks: GeoPick[];
+  seed: number;
+  questions: GeoQuizQuestion[];
+}
+
+/** Counts a round dealt elsewhere (a friend's challenge) as asked, so solo rounds don't bring it straight back. */
+export function markGeoQuizAsked(questions: readonly GeoQuizQuestion[]): void {
+  savedHistory.record(questions.map((q) => (q.id.startsWith(TRIVIA_PREFIX) ? q.id.slice(TRIVIA_PREFIX.length) : q.id)));
 }
 
 /** Puts an easy question first, so a round opens gently. */
-function openEasy(questions: GeoQuizQuestion[]): GeoQuizQuestion[] {
-  const opener = questions.findIndex((q) => q.level === 'easy');
-  if (opener > 0) [questions[0], questions[opener]] = [questions[opener], questions[0]];
-  return questions;
+function openEasy<T extends { level: FactLevel }>(items: T[]): T[] {
+  const opener = items.findIndex((q) => q.level === 'easy');
+  if (opener > 0) [items[0], items[opener]] = [items[opener], items[0]];
+  return items;
 }
+
+const asDrawn = (f: Fact): Drawable => ({ id: `${TRIVIA_PREFIX}${f.id}`, level: f.level });
 
 /**
  * Draws one round's questions from a pool: about three in five curated facts,
  * the rest data-built (capitals, borders, cities and so on). An Easy round
- * opens on an easy one.
+ * opens on an easy fact, drawn first so nothing drawn goes unshown.
  */
-function drawRound(size: number, pool: Pool, difficulty: GeoDifficulty): GeoQuizQuestion[] {
+function drawRound(size: number, pool: Pool, difficulty: GeoDifficulty): Drawable[] {
   const { drawFacts, drawEasyFact, drawRecipes } = pool;
   const weights = QUIZ_WEIGHTS[difficulty];
-  const facts = drawFacts(Math.round(size * CURATED_RATIO), weights);
-  const recipes = drawRecipes(size - facts.length, weights);
+  const opener = difficulty === 'easy' && size > 0 ? drawEasyFact(1).map(asDrawn) : [];
+  const rest = size - opener.length;
+  const facts = drawFacts(Math.max(0, Math.round(size * CURATED_RATIO) - opener.length), weights);
+  const recipes = drawRecipes(rest - facts.length, weights);
   // Top up with curated facts if the data-built ones run short.
-  const extra = drawFacts(size - facts.length - recipes.length, weights);
+  const extra = drawFacts(rest - facts.length - recipes.length, weights);
 
-  const questions = shuffle([...facts, ...extra].map(factQuestion).concat(recipes.map(recipeQuestion)));
-  if (difficulty !== 'easy') return questions;
-  openEasy(questions);
-  if (questions.length > 0 && questions[0].level !== 'easy') {
-    const easy = drawEasyFact(1)[0];
-    if (easy && !questions.some((q) => q.id === `${TRIVIA_PREFIX}${easy.id}`)) questions[0] = factQuestion(easy);
+  const body = shuffle([...facts, ...extra].map(asDrawn).concat(recipes.map((r) => ({ id: r.id, level: r.level }))));
+  // No easy fact to open on (a topic with none): an easy data-built one, if any
+  if (difficulty === 'easy' && opener.length === 0) openEasy(body);
+  return [...opener, ...body];
+}
+
+/** What a round asks, in order, by Difficulty: Hard all typed, Mixed about half. */
+function pickGeoRound(count: number, drawers: Drawers, difficulty: GeoDifficulty, topic: GeoTopic): GeoPick[] {
+  const size = Math.min(count, getGeoQuizBankSize(difficulty, topic));
+  const as = (typed: boolean) => (d: Drawable): GeoPick => ({ id: d.id, typed });
+  if (difficulty === 'hard') return drawRound(size, drawers.typed, difficulty).map(as(true));
+  if (difficulty === 'mixed') {
+    const typed = drawRound(Math.ceil(size / 2), drawers.typed, difficulty).map(as(true));
+    // Both pools share one history, so the rest never repeats a typed one; draw only what is needed
+    const ids = new Set(typed.map((p) => p.id));
+    const picked = drawRound(size - typed.length, drawers.all, difficulty).filter((d) => !ids.has(d.id)).map(as(false));
+    return shuffle([...typed, ...picked]);
   }
-  return questions;
+  return drawRound(size, drawers.all, difficulty).map(as(false));
 }
 
 /** The right answer and one other, in random order (Easy). */
@@ -437,37 +488,107 @@ function twoOptions(q: GeoQuizQuestion): GeoQuizQuestion {
   };
 }
 
+const recipesById = new Map<string, QuestionRecipe>(GENERATED_QUESTIONS.map((r) => [r.id, r]));
+
+/** Each question's own seed, so it comes out the same on every phone, wherever it sits in the round. */
+function questionSeed(seed: number, index: number): number {
+  return (seed + Math.imul(index + 1, 0x9e3779b1)) >>> 0;
+}
+
 /**
- * A fresh set of quiz questions for one round, drawn by Difficulty
- * (`QUIZ_WEIGHTS`). An Easy round opens on an easy question.
- *
- * Easy cuts every question to two options. Hard draws only questions with one
- * clear answer to type (a country or a capital). Mixed types about half.
+ * One question as every phone shows it, from its id, the round's seed and its
+ * place: option order, flags or names, and two options on Easy. Null when this
+ * build doesn't have the question (sent from another version of the app).
  * Picked questions about countries are randomly split: some show the
  * countries as flags (you must know the fact and the flag), the rest as names.
  */
-export function generateGeoQuiz(count = 10, pools?: Drawers, difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all'): GeoQuizQuestion[] {
-  const drawers = pools ?? soloDrawersFor(topic);
-  const size = Math.min(count, getGeoQuizBankSize(difficulty, topic));
-  let typed: GeoQuizQuestion[] = [];
-  let picked: GeoQuizQuestion[] = [];
-  if (difficulty === 'hard') {
-    typed = drawRound(size, drawers.typed, difficulty);
-  } else if (difficulty === 'mixed') {
-    typed = drawRound(Math.ceil(size / 2), drawers.typed, difficulty);
-    const ids = new Set(typed.map((q) => q.id));
-    picked = drawRound(size, drawers.all, difficulty).filter((q) => !ids.has(q.id)).slice(0, size - typed.length);
-  } else {
-    picked = drawRound(size, drawers.all, difficulty);
-  }
-
-  const asTyped = typed.map((q) => ({ ...q, optionFlags: undefined }));
-  const asPicked = picked.map((q): GeoQuizQuestion => {
+export function buildGeoQuestion(pick: GeoPick, seed: number, index: number, difficulty: GeoDifficulty = 'medium'): GeoQuizQuestion | null {
+  return withSeed(questionSeed(seed, index), () => {
+    let q: GeoQuizQuestion | null = null;
+    if (pick.id.startsWith(TRIVIA_PREFIX)) {
+      const fact = factsById.get(pick.id.slice(TRIVIA_PREFIX.length));
+      if (fact) q = factQuestion(fact);
+    } else {
+      const recipe = recipesById.get(pick.id);
+      if (recipe) q = recipeQuestion(recipe);
+    }
+    if (!q) return null;
+    if (pick.typed && q.typed) return { ...q, optionFlags: undefined };
     const plain = { ...q, typed: undefined };
     // Roll per question: flag-answer (hide any prompt flag) or name-answer.
     const rolled = !plain.optionFlags ? plain
       : random() < FLAG_ANSWER_RATIO ? { ...plain, flagId: undefined } : { ...plain, optionFlags: undefined };
     return difficulty === 'easy' ? twoOptions(rolled) : rolled;
   });
-  return difficulty === 'mixed' ? shuffle([...asTyped, ...asPicked]) : [...asTyped, ...asPicked];
+}
+
+/** A whole round from its picks and seed, or null if this build is missing any of them. */
+export function buildGeoRound(picks: readonly GeoPick[], seed: number, difficulty: GeoDifficulty = 'medium'): GeoQuizQuestion[] | null {
+  const out: GeoQuizQuestion[] = [];
+  for (let i = 0; i < picks.length; i++) {
+    const q = buildGeoQuestion(picks[i], seed, i, difficulty);
+    if (!q) return null;
+    out.push(q);
+  }
+  return out;
+}
+
+/**
+ * A fresh round, drawn by Difficulty (`QUIZ_WEIGHTS`) from the phone's own
+ * history (or `pools`). An Easy round opens on an easy question.
+ *
+ * Easy cuts every question to two options. Hard draws only questions with one
+ * clear answer to type (a country or a capital). Mixed types about half.
+ */
+export function dealGeoRound(count = 10, difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all', pools?: Drawers): GeoRound {
+  const picks = pickGeoRound(count, pools ?? soloDrawersFor(topic), difficulty, topic);
+  const seed = Math.floor(random() * 2 ** 31);
+  return { picks, seed, questions: buildGeoRound(picks, seed, difficulty) ?? [] };
+}
+
+/** A fresh set of quiz questions for one round (see `dealGeoRound`). */
+export function generateGeoQuiz(count = 10, pools?: Drawers, difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all'): GeoQuizQuestion[] {
+  return dealGeoRound(count, difficulty, topic, pools).questions;
+}
+
+/**
+ * The round an older challenge link or live room holds as a seed alone: the
+ * same on every phone only when they run the same build. Newer links carry
+ * the questions themselves (`geoKeyOf`).
+ */
+export function generateSeededGeoQuiz(count: number, seed: number, difficulty: GeoDifficulty = 'medium', topic: GeoTopic = 'all'): GeoQuizQuestion[] {
+  const picks = withSeed(seed, () => pickGeoRound(count, makeDrawers(topic), difficulty, topic));
+  return buildGeoRound(picks, seed, difficulty) ?? [];
+}
+
+/** A short, stable key for a question id, for challenge links (FNV-1a, base 36). */
+export function geoKeyOf(id: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return (h % 36 ** GEO_KEY_LENGTH).toString(36).padStart(GEO_KEY_LENGTH, '0');
+}
+
+/** Every question id this build can ask. */
+export function allGeoQuestionIds(): string[] {
+  return [...FACT_POOL.map((f) => `${TRIVIA_PREFIX}${f.id}`), ...GENERATED_QUESTIONS.map((r) => r.id)];
+}
+
+let idsByKey: Map<string, string> | null = null;
+
+/**
+ * A challenge's questions from their keys: Hard all typed, Mixed as `typed`
+ * says. Null if this build doesn't know one of them (sent from a newer app).
+ */
+export function geoPicksFromKeys(keys: readonly string[], difficulty: GeoDifficulty = 'medium', typed?: readonly boolean[]): GeoPick[] | null {
+  if (!idsByKey) idsByKey = new Map(allGeoQuestionIds().map((id) => [geoKeyOf(id), id]));
+  const picks: GeoPick[] = [];
+  for (let i = 0; i < keys.length; i++) {
+    const id = idsByKey.get(keys[i]);
+    if (!id) return null;
+    picks.push({ id, typed: difficulty === 'hard' || (difficulty === 'mixed' && !!typed?.[i]) });
+  }
+  return picks;
 }

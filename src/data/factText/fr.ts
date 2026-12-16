@@ -87,10 +87,6 @@ export const factTextFr: Record<string, FactText> = {
     q: "Quel drapeau est presque identique à celui de l'Indonésie ?",
     fact: "L'Indonésie et Monaco ont tous deux un drapeau rouge sur blanc. Seules les proportions diffèrent. La Pologne a les deux mêmes couleurs, dans l'autre sens.",
   },
-  denmark_oldest: {
-    q: 'Quel pays a le plus ancien drapeau national encore utilisé ?',
-    fact: 'Le drapeau du Danemark, le Dannebrog, est utilisé depuis au moins le XIVe siècle. Selon la légende, il est tombé du ciel pendant une bataille en 1219.',
-  },
   brazil_motto: {
     q: 'Que signifient les mots inscrits sur le drapeau du Brésil ?',
     a: ['Ordre et progrès', 'Unité et liberté', 'Dieu et patrie', 'Paix et justice'],
@@ -333,11 +329,6 @@ export const factTextFr: Record<string, FactText> = {
     a: ['Le mont Everest', 'Le K2', 'Le Kilimandjaro', 'Le Denali'],
     fact: "Le mont Everest culmine à 8 849 mètres d'altitude, à la frontière du Népal et de la Chine.",
   },
-  longest_river: {
-    q: 'Quel fleuve est généralement considéré comme le plus long du monde ?',
-    a: ['Le Nil', "L'Amazone", 'Le Yangtsé', 'Le Mississippi'],
-    fact: "Le Nil mesure environ 6 650 kilomètres. Certaines mesures placent l'Amazone légèrement devant.",
-  },
   largest_continent: {
     q: 'Quel est le plus grand continent ?',
     a: ['Asie', 'Afrique', 'Amérique du Nord', 'Antarctique'],
@@ -515,10 +506,6 @@ export const factTextFr: Record<string, FactText> = {
     a: ["L'Antarctique", 'Le Sahara', 'Le désert de Gobi', "Le désert d'Arabie"],
     fact: "Un désert se définit par le peu de pluie ou de neige qu'il reçoit, pas par la chaleur. L'Antarctique est le plus grand, devant l'Arctique et le Sahara.",
   },
-  most_islands: {
-    q: "Quel pays compte le plus d'îles ?",
-    fact: "La Suède compte environ 267 000 îles. Moins de 1 000 d'entre elles sont habitées.",
-  },
   france_timezones: {
     q: "Quel pays s'étend sur le plus de fuseaux horaires ?",
     fact: "En comptant ses territoires d'outre-mer, la France s'étend sur 12 fuseaux horaires, un de plus que la Russie.",
@@ -540,10 +527,6 @@ export const factTextFr: Record<string, FactText> = {
   hottest_temperature: {
     q: "La température de l'air la plus chaude jamais mesurée a été enregistrée dans quel pays ?",
     fact: 'La vallée de la Mort, en Californie, a atteint 56,7 degrés Celsius en juillet 1913.',
-  },
-  wettest_place: {
-    q: 'Le village aux plus fortes précipitations moyennes jamais relevées se trouve dans quel pays ?',
-    fact: "Mawsynram, dans le nord-est de l'Inde, reçoit près de 12 mètres de pluie par an, surtout pendant les mois de mousson.",
   },
   most_languages: {
     q: 'Quel pays compte le plus de langues ?',
@@ -754,10 +737,6 @@ export const factTextFr: Record<string, FactText> = {
     q: "Quel pays n'avait aucun moustique jusqu'en 2025 ?",
     fact: "L'Islande n'avait pas de moustiques jusqu'à ce que quelques-uns y soient trouvés en 2025. L'Antarctique est désormais le seul endroit sans moustiques.",
   },
-  carbon_negative: {
-    q: "Quel pays absorbe plus de dioxyde de carbone qu'il n'en rejette ?",
-    fact: "La forêt couvre environ 70 % du Bhoutan. Sa Constitution impose qu'au moins 60 % du pays reste boisé pour toujours.",
-  },
   galapagos_penguin: {
     q: "Quel est le seul manchot qui vit au nord de l'équateur ?",
     a: ['Manchot des Galápagos', 'Manchot empereur', 'Manchot royal', 'Manchot pygmée'],
@@ -790,10 +769,6 @@ export const factTextFr: Record<string, FactText> = {
   kalahari: {
     q: 'La plus grande partie du désert du Kalahari se trouve dans quel pays ?',
     fact: "Le Kalahari couvre environ 70 % du Botswana et s'étend jusqu'en Namibie et en Afrique du Sud.",
-  },
-  oldest_desert: {
-    q: 'Quel pays abrite ce qui serait le plus vieux désert du monde ?',
-    fact: "Le désert du Namib, en Namibie, est sec depuis au moins 55 millions d'années. Ses dunes comptent parmi les plus hautes du monde.",
   },
   amazon_bridges: {
     q: "Combien de ponts franchissent le cours principal de l'Amazone ?",
@@ -1296,10 +1271,6 @@ export const factTextFr: Record<string, FactText> = {
     q: 'Quel pays a été le premier à utiliser le papier-monnaie ?',
     fact: "Le papier-monnaie a été utilisé pour la première fois en Chine il y a plus de 1 000 ans. L'Europe l'a adopté environ 600 ans plus tard.",
   },
-  coffee_origin: {
-    q: 'Le café a été découvert dans quel pays ?',
-    fact: "Le café vient d'Éthiopie. Selon la légende, un chevrier a remarqué que ses chèvres ne dormaient plus après avoir mangé les baies.",
-  },
   costa_rica_no_army: {
     q: 'Quel pays a aboli son armée en 1948 ?',
     fact: "Le Costa Rica n'a plus d'armée depuis 1948. L'argent va aux écoles et à la santé.",
@@ -1328,10 +1299,6 @@ export const factTextFr: Record<string, FactText> = {
   bangladesh_split: {
     q: 'Le Bangladesh est devenu indépendant en 1971. De quel pays faisait-il partie avant ?',
     fact: "Le Bangladesh était le Pakistan oriental jusqu'en 1971. Il était séparé du reste du Pakistan par 1 600 kilomètres de territoire indien.",
-  },
-  never_colonised_africa: {
-    q: "Outre le Liberia, quel pays africain n'a jamais été colonisé par une puissance européenne ?",
-    fact: "L'Éthiopie a repoussé une invasion italienne en 1896 et est restée indépendante, à part cinq ans d'occupation italienne à partir de 1936.",
   },
   zaire: {
     q: "Quel pays s'appelait Zaïre de 1971 à 1997 ?",
@@ -1380,10 +1347,6 @@ export const factTextFr: Record<string, FactText> = {
     a: ['Tenochtitlan', 'Cuzco', 'Chichén Itzá', 'Tikal'],
     fact: "Tenochtitlan se trouvait sur une île au milieu d'un lac. Le lac a été asséché, et Mexico s'enfonce encore lentement dans son sol meuble.",
   },
-  oldest_parliament: {
-    q: 'Quel pays a le plus ancien parlement du monde encore en activité ?',
-    fact: "Le parlement de l'Islande, l'Althing, s'est réuni pour la première fois en 930, sur une plaine à ciel ouvert.",
-  },
   tulips: {
     q: 'Les tulipes sont arrivées aux Pays-Bas depuis quel pays ?',
     fact: "Les tulipes sont arrivées aux Pays-Bas depuis l'Empire ottoman, aujourd'hui la Turquie, au XVIe siècle. En moins d'un siècle, un seul bulbe pouvait coûter autant qu'une maison.",
@@ -1426,10 +1389,6 @@ export const factTextFr: Record<string, FactText> = {
     q: "La guerre la plus courte de l'histoire a duré environ 38 minutes. Quel pays a affronté Zanzibar ?",
     fact: "La guerre entre le Royaume-Uni et Zanzibar a commencé et s'est terminée le matin du 27 août 1896.",
   },
-  oldest_university: {
-    q: 'La plus ancienne université encore en activité a été fondée en 859 dans quel pays ?',
-    fact: "L'université al-Qarawiyyin de Fès, au Maroc, a été fondée en 859 par une femme, Fatima al-Fihri.",
-  },
   named_after_prawns: {
     q: 'Quel pays doit son nom à des crevettes ?',
     fact: "Des marins portugais ont trouvé une rivière pleine de crevettes et l'ont appelée Rio dos Camarões. Ce nom est devenu Cameroun.",
@@ -1457,10 +1416,6 @@ export const factTextFr: Record<string, FactText> = {
   reggae: {
     q: 'Le reggae vient de quel pays ?',
     fact: "Le reggae est né en Jamaïque à la fin des années 1960. Bob Marley l'a fait connaître dans le monde entier.",
-  },
-  tango: {
-    q: 'Le tango vient de quel pays ?',
-    fact: 'Le tango est né dans les années 1880 dans les quartiers portuaires de Buenos Aires, en Argentine, et de Montevideo, en Uruguay.',
   },
   haka: {
     q: 'Le haka est une danse traditionnelle de quel pays ?',
@@ -1534,14 +1489,6 @@ export const factTextFr: Record<string, FactText> = {
     a: ['Buenos Aires', 'Bogota', 'Lima', 'Santiago'],
     fact: "Buenos Aires signifie « bons airs » ou « vents favorables » en espagnol. Des marins l'ont nommée d'après leur sainte patronne.",
   },
-  croissant: {
-    q: "Le croissant s'inspire d'une pâtisserie de quel pays ?",
-    fact: "Le croissant s'inspire du kipferl, une pâtisserie autrichienne en forme de croissant. Il est arrivé à Paris dans les années 1830.",
-  },
-  chess_origin: {
-    q: 'Les échecs ont été inventés dans quel pays ?',
-    fact: "Les échecs sont nés en Inde il y a environ 1 500 ans, sous la forme d'un jeu appelé chaturanga. Ils se sont répandus vers l'ouest par la Perse.",
-  },
   windmills: {
     q: 'Quel pays est célèbre pour ses moulins à vent, ses tulipes et ses sabots ?',
     fact: "Les Pays-Bas ont compté environ 10 000 moulins à vent. Beaucoup servaient à pomper l'eau des terres situées sous le niveau de la mer.",
@@ -1595,10 +1542,6 @@ export const factTextFr: Record<string, FactText> = {
     q: 'Quelle capitale a un nom qui signifie Confluent boueux ?',
     a: ['Kuala Lumpur', 'Jakarta', 'Manille', 'Hanoï'],
     fact: "Kuala Lumpur, la capitale de la Malaisie, est née d'un camp de mineurs d'étain, là où deux rivières boueuses se rejoignent.",
-  },
-  land_of_rabbits: {
-    q: "Le nom de quel pays viendrait d'une expression antique signifiant Pays des lapins ?",
-    fact: "Selon une théorie, des marins phéniciens auraient nommé l'Espagne d'après les nombreux lapins vus sur ses côtes.",
   },
   // ─── second batch ───
 
@@ -1807,11 +1750,6 @@ export const factTextFr: Record<string, FactText> = {
     q: "Quel est le plus long cours d'eau des États-Unis ?",
     a: ['Le Missouri', 'Le Mississippi', 'Le Colorado', "L'Ohio"],
     fact: 'Le Missouri est légèrement plus long que le Mississippi. Il le rejoint juste au nord de Saint-Louis.',
-  },
-  highest_europe: {
-    q: "Quelle montagne est généralement considérée comme la plus haute d'Europe ?",
-    a: ["L'Elbrouz", 'Le mont Blanc', 'Le Cervin', "L'Etna"],
-    fact: "L'Elbrouz, dans le Caucase russe, culmine à 5 642 mètres. Le mont Blanc est le plus haut sommet des Alpes.",
   },
   smallest_asia: {
     q: "Quel est le plus petit pays d'Asie ?",
@@ -2387,5 +2325,519 @@ export const factTextFr: Record<string, FactText> = {
     q: "Combien de langues sont officiellement reconnues par la Constitution de l'Inde ?",
     a: ['22', '2', '10', '40'],
     fact: "La Constitution de l'Inde reconnaît 22 langues. Le gouvernement national utilise l'hindi et l'anglais.",
+  },
+  // ─── fun (third batch) ───
+  nepal_flag_geometry: {
+    q: 'La Constitution de quel pays explique, étape par étape, la géométrie pour tracer son drapeau ?',
+    fact: 'La Constitution du Népal décrit, étape par étape et avec des mesures exactes, comment tracer son drapeau à deux pointes.',
+  },
+  brazil_flag_sky: {
+    q: 'Les étoiles du drapeau brésilien montrent le ciel de quelle ville le jour où le pays est devenu une république ?',
+    a: ['Rio de Janeiro', 'São Paulo', 'Brasília', 'Salvador'],
+    fact: 'Les étoiles du drapeau brésilien montrent le ciel de Rio de Janeiro au matin du 15 novembre 1889, le jour où le Brésil est devenu une république.',
+  },
+  philippines_sun_rays: {
+    q: 'Que représentent les huit rayons du soleil sur le drapeau des Philippines ?',
+    a: ["Huit provinces soulevées contre l'Espagne", 'Huit îles principales', 'Huit chefs fondateurs', 'Huit langues officielles'],
+    fact: 'Chaque rayon du soleil représente une des huit provinces qui se sont soulevées les premières contre la domination espagnole en 1896.',
+  },
+  us_flag_versions: {
+    q: 'Combien de versions officielles le drapeau des États-Unis a-t-il connues ?',
+    a: ['27', '13', '50', '5'],
+    fact: "Le drapeau des États-Unis a connu 27 versions officielles, avec une étoile de plus à chaque nouvel État. Le drapeau à 50 étoiles flotte depuis 1960.",
+  },
+  saudi_half_mast: {
+    q: "Lequel de ces drapeaux n'est jamais mis en berne ?",
+    fact: "Le drapeau de l'Arabie saoudite porte la profession de foi de l'islam, il n'est donc jamais mis en berne, même en signe de deuil.",
+  },
+  union_jack_upside_down: {
+    q: "Lequel de ces drapeaux peut être hissé à l'envers par erreur ?",
+    fact: "Les bandes diagonales rouges de l'Union Jack sont décalées par rapport au centre, il a donc un sens. On le hisse souvent à l'envers sans que personne ne le remarque.",
+  },
+  mauritania_red_stripes: {
+    q: "Quel pays a ajouté en 2017 deux bandes rouges à son drapeau vert avec un croissant et une étoile ?",
+    fact: "En 2017, la Mauritanie a ajouté une bande rouge en haut et en bas de son drapeau, pour le sang de ceux qui ont combattu pour l'indépendance.",
+  },
+  bolivia_wiphala: {
+    q: 'Quel pays a un second drapeau officiel, un damier de carrés en sept couleurs ?',
+    fact: "Depuis 2009, la Constitution de la Bolivie fait de la Wiphala, un damier en sept couleurs venu des Andes, un symbole de l'État à côté de son drapeau rouge, jaune et vert.",
+  },
+  swiss_ships_flag: {
+    q: 'En mer, les navires suisses arborent le drapeau suisse sous quelle forme ?',
+    a: ['Un rectangle', 'Un carré', 'Un triangle', 'Un cercle'],
+    fact: 'Le drapeau suisse est carré sur terre, mais les navires suisses arborent une version rectangulaire, pour être assortie aux autres drapeaux en mer.',
+  },
+  bahrain_points: {
+    q: 'Que représentent les cinq pointes blanches du drapeau de Bahreïn ?',
+    a: ["Les cinq piliers de l'islam", 'Cinq îles', 'Cinq familles régnantes', 'Cinq tribus anciennes'],
+    fact: "Depuis 2002, le drapeau de Bahreïn a cinq pointes blanches le long de son bord rouge, une pour chacun des cinq piliers de l'islam.",
+  },
+  malta_george_cross: {
+    q: 'Quel drapeau montre une médaille donnée à tout un pays pour sa bravoure pendant la Seconde Guerre mondiale ?',
+    fact: "Le roi George VI a décerné la croix de George à toute l'île de Malte en 1942, pour avoir résisté au siège. Elle figure dans le coin du drapeau maltais.",
+  },
+  mongolia_horses: {
+    q: "Lequel de ces pays compte plus de chevaux que d'habitants ?",
+    fact: "La Mongolie compte environ 3,5 millions d'habitants et plus de 4 millions de chevaux. Les enfants apprennent souvent à monter avant de savoir marcher longtemps.",
+  },
+  japan_vending: {
+    q: 'Quel pays compte environ un distributeur automatique pour 30 habitants ?',
+    fact: "Le Japon compte environ 4 millions de distributeurs automatiques, qui vendent de la soupe chaude, des parapluies, des œufs et bien d'autres choses.",
+  },
+  finland_saunas: {
+    q: "Quel pays compte environ 3 millions de saunas, plus d'un pour deux habitants ?",
+    fact: "La Finlande compte environ 3 millions de saunas pour 5,6 millions d'habitants. Il y en a même un dans le bâtiment du Parlement.",
+  },
+  swiss_shelters: {
+    q: 'Quel pays a une place dans un abri antiatomique pour chaque personne qui y vit ?',
+    fact: "Selon la loi, la Suisse garde une place dans un abri antiatomique pour chaque habitant. Beaucoup de maisons en ont un au sous-sol.",
+  },
+  iceland_no_army: {
+    q: "Quel membre de l'OTAN n'a pas d'armée à lui ?",
+    fact: "L'Islande n'a plus d'armée permanente depuis des siècles. Elle a des garde-côtes et une police, et a été membre fondateur de l'OTAN en 1949.",
+  },
+  oldest_company: {
+    q: "La plus ancienne entreprise connue, un constructeur de temples fondé en 578, se trouve dans quel pays ?",
+    fact: 'Kongō Gumi construit des temples bouddhistes au Japon depuis 578. Elle a été dirigée par la même famille pendant plus de 1 400 ans.',
+  },
+  longest_bridge: {
+    q: 'Le plus long pont du monde, environ 164 km, se trouve dans quel pays ?',
+    fact: 'Le grand pont de Danyang-Kunshan, en Chine, porte une ligne à grande vitesse sur environ 164 km, surtout au-dessus de rizières et de lacs.',
+  },
+  deepest_hole: {
+    q: "Le trou le plus profond jamais creusé par l'homme, à plus de 12 km, se trouve dans quel pays ?",
+    fact: 'Le forage superprofond de Kola, en Russie, a atteint 12 262 mètres en 1989. Il ne mesure que 23 cm de large environ.',
+  },
+  longest_place_name_nz: {
+    q: 'Une colline dont le nom compte 85 lettres se trouve dans quel pays ?',
+    fact: "Une colline de Nouvelle-Zélande porte un nom maori de 85 lettres, qui commence par Taumata. Les habitants l'appellent simplement Taumata Hill.",
+  },
+  coldest_capital: {
+    q: 'Quelle est la capitale la plus froide du monde, en moyenne sur une année ?',
+    a: ['Oulan-Bator', 'Moscou', 'Reykjavik', 'Ottawa'],
+    fact: "Oulan-Bator, la capitale de la Mongolie, a une moyenne annuelle sous zéro. Les nuits d'hiver descendent souvent sous moins 30 °C.",
+  },
+  shortest_flight: {
+    q: 'Le plus court vol régulier du monde, environ une minute et demie, se trouve dans quel pays ?',
+    fact: 'Le vol entre les îles écossaises de Westray et Papa Westray dure environ 90 secondes. Le record est de 53 secondes.',
+  },
+  longest_railway: {
+    q: 'La plus longue ligne de chemin de fer du monde relie Moscou à quelle ville ?',
+    a: ['Vladivostok', 'Pékin', 'Saint-Pétersbourg', 'Novossibirsk'],
+    fact: 'Le Transsibérien parcourt environ 9 300 km de Moscou à Vladivostok. Le voyage dure environ une semaine.',
+  },
+  wombat_cubes: {
+    q: 'Quel animal australien fait des crottes en forme de cube ?',
+    a: ['Le wombat', 'Le koala', 'Le kangourou', "L'ornithorynque"],
+    fact: 'Les wombats font des crottes cubiques et les empilent sur les rochers et les troncs pour marquer leur territoire. Les cubes ne roulent pas.',
+  },
+  banana_exports: {
+    q: "Quel pays vend plus de bananes à l'étranger que tous les autres ?",
+    fact: "L'Équateur exporte plus de bananes que tout autre pays. L'Inde en cultive davantage, mais les mange presque toutes sur place.",
+  },
+  pink_dolphins: {
+    q: 'Des dauphins roses vivent dans quel fleuve ?',
+    a: ["L'Amazone", 'Le Nil', 'Le Danube', 'Le Mississippi'],
+    fact: "Les dauphins de l'Amazone deviennent plus roses en vieillissant. Ils peuvent plier le cou pour nager entre les arbres inondés.",
+  },
+  christmas_island_crabs: {
+    q: "Chaque année, des dizaines de millions de crabes rouges marchent vers la mer sur l'île Christmas. À quel pays appartient-elle ?",
+    fact: "L'île Christmas appartient à l'Australie. Pendant la migration des crabes, des routes sont fermées et des ponts sont construits rien que pour eux.",
+  },
+  snow_monkeys: {
+    q: "Des singes qui se baignent dans des sources chaudes en hiver vivent dans quel pays ?",
+    fact: "Les macaques du Japon se réchauffent dans des sources chaudes en montagne. Ils vivent plus au nord que tout autre singe.",
+  },
+  baikal_water: {
+    q: "Quelle part de l'eau douce de surface non gelée du monde se trouve dans le lac Baïkal ?",
+    a: ['Environ un cinquième', 'Environ la moitié', 'Environ un dixième', 'Environ un centième'],
+    fact: "Le lac Baïkal, en Russie, contient environ un cinquième de l'eau douce de surface non gelée du monde, plus que tous les Grands Lacs réunis.",
+  },
+  cano_cristales: {
+    q: 'Caño Cristales, une rivière qui devient rouge, jaune, verte et bleue, se trouve dans quel pays ?',
+    fact: "Caño Cristales, en Colombie, est surnommée la rivière aux cinq couleurs. Une plante sur son lit devient rouge vif quelques mois par an.",
+  },
+  pamukkale: {
+    q: 'Pamukkale, avec ses terrasses blanches de bassins minéraux chauds, se trouve dans quel pays ?',
+    fact: "Pamukkale signifie château de coton en turc. Ses terrasses blanches sont faites de minéraux laissés par l'eau des sources chaudes.",
+  },
+  glowworm_caves: {
+    q: 'Les grottes de Waitomo, éclairées par des milliers de vers luisants, se trouvent dans quel pays ?',
+    fact: "Les grottes de Waitomo, en Nouvelle-Zélande, brillent en bleu grâce à des milliers de petits vers luisants au plafond. Les visiteurs les voient depuis des barques, dans le noir.",
+  },
+  green_sahara: {
+    q: "Il y a environ 6 000 ans, une grande partie du Sahara était quoi ?",
+    a: ['Une prairie avec des lacs', 'Couverte de glace', 'Sous la mer', 'Une épaisse forêt de pins'],
+    fact: "Le Sahara était vert jusqu'à il y a environ 5 000 ans, avec des lacs, des hippopotames et des girafes. Des peintures rupestres les montrent encore.",
+  },
+  sahara_dust: {
+    q: 'La poussière de quel désert aide à nourrir la forêt amazonienne ?',
+    a: ['Le Sahara', 'Le désert de Gobi', "Le désert d'Atacama", 'Le Kalahari'],
+    fact: "Le vent emporte la poussière du Sahara au-dessus de l'Atlantique. Elle dépose des minéraux qui aident les plantes à pousser en Amazonie.",
+  },
+  lake_natron: {
+    q: "Le lac Natron, si salé et si chaud que peu d'animaux peuvent y vivre, se trouve dans quel pays ?",
+    fact: "Le lac Natron, en Tanzanie, peut être rouge et dépasser 40 °C. Peu d'animaux le supportent, mais des millions de flamants roses y nichent.",
+  },
+  longest_cave: {
+    q: 'Le plus long réseau de grottes connu au monde se trouve dans quel pays ?',
+    fact: 'Mammoth Cave, aux États-Unis, compte plus de 680 km de galeries cartographiées. Son Doong, au Viêt Nam, est la plus grande grotte en volume.',
+  },
+  lake_nyos: {
+    q: 'En 1986, un lac de quel pays a soudain libéré un nuage de gaz mortel ?',
+    fact: "Le lac Nyos, au Cameroun, a libéré un énorme nuage de dioxyde de carbone en 1986. Des tuyaux laissent désormais le gaz s'échapper lentement.",
+  },
+  antarctic_ice_depth: {
+    q: "À son point le plus épais, quelle est environ l'épaisseur de la glace en Antarctique ?",
+    a: ['Environ 4,8 km', 'Environ 500 m', 'Environ 50 m', 'Environ 20 km'],
+    fact: "La glace de l'Antarctique atteint près de 4,8 km d'épaisseur par endroits. Si elle fondait entièrement, la mer monterait d'environ 58 mètres.",
+  },
+  snake_island: {
+    q: "L'île aux Serpents, interdite aux visiteurs à cause de ses serpents venimeux, se trouve au large de quel pays ?",
+    fact: "L'île aux Serpents, au Brésil, abrite le fer-de-lance doré, un serpent venimeux qui ne vit nulle part ailleurs. Seuls les scientifiques et la marine peuvent y débarquer.",
+  },
+  coco_de_mer: {
+    q: "La plus grosse graine du monde, le coco de mer, pousse à l'état sauvage dans quel pays ?",
+    fact: "Le cocotier de mer ne pousse à l'état sauvage qu'aux Seychelles. Sa graine peut peser plus de 20 kg.",
+  },
+  russia_pluto: {
+    q: 'Quel pays a une superficie plus grande que la planète naine Pluton ?',
+    fact: "La Russie couvre environ 17,1 millions de kilomètres carrés. Pluton a une surface d'environ 16,7 millions de kilomètres carrés.",
+  },
+  africa_size: {
+    q: "Quel continent est plus grand que la Chine, l'Inde et les États-Unis réunis ?",
+    a: ["L'Afrique", "L'Amérique du Sud", "L'Europe", "L'Antarctique"],
+    fact: "L'Afrique couvre plus de 30 millions de kilomètres carrés. La plupart des cartes du monde la font paraître bien plus petite qu'elle ne l'est.",
+  },
+  rome_north: {
+    q: 'Laquelle de ces villes est plus au nord que New York ?',
+    a: ['Rome', 'Le Caire', 'Mexico', 'Tokyo'],
+    fact: "Rome se trouve un peu plus au nord que New York. Des courants marins chauds rendent une grande partie de l'Europe plus douce que d'autres lieux à la même latitude.",
+  },
+  point_nemo: {
+    q: "Le point Nemo, le lieu de l'océan le plus éloigné de toute terre, se trouve dans quel océan ?",
+    a: ['Le Pacifique', "L'Atlantique", "L'océan Indien", "L'océan Austral"],
+    fact: 'Le point Nemo, dans le Pacifique Sud, est à environ 2 700 km de la terre la plus proche. On y fait couler exprès de vieux engins spatiaux.',
+  },
+  pheasant_island: {
+    q: "L'île des Faisans change de mains tous les six mois entre la France et quel autre pays ?",
+    fact: "L'île des Faisans, sur un fleuve frontalier, appartient à l'Espagne la moitié de l'année et à la France l'autre moitié.",
+  },
+  baarle: {
+    q: 'Dans la ville de Baarle, la frontière traverse des cafés et des maisons. Quels pays la partagent ?',
+    a: ['La Belgique et les Pays-Bas', "La France et l'Espagne", "L'Allemagne et l'Autriche", 'La Suède et la Norvège'],
+    fact: "Baarle est un patchwork de terres belges et néerlandaises. Une maison appartient au pays où se trouve sa porte d'entrée.",
+  },
+  gambia_senegal: {
+    q: 'Quel pays est entouré par le Sénégal de tous côtés, sauf sur sa courte côte ?',
+    fact: "La Gambie suit le fleuve Gambie vers l'intérieur des terres et ne dépasse jamais environ 50 km de large.",
+  },
+  tristan_da_cunha: {
+    q: "Tristan da Cunha, souvent appelée l'île habitée la plus isolée, appartient à quel pays ?",
+    fact: "Tristan da Cunha est une île britannique de l'Atlantique Sud, à environ 2 400 km de la ville la plus proche. Moins de 300 personnes y vivent.",
+  },
+  france_brazil_border: {
+    q: 'La plus longue frontière terrestre de la France est avec quel pays ?',
+    fact: "La Guyane, partie de la France en Amérique du Sud, partage environ 730 km de frontière avec le Brésil. C'est plus que la frontière avec l'Espagne.",
+  },
+  turkey_in_asia: {
+    q: 'Quelle part environ de la Turquie se trouve en Asie ?',
+    a: ['Environ 97 %', 'Environ la moitié', 'Environ 75 %', 'Environ 10 %'],
+    fact: "Environ 97 % de la Turquie se trouve en Asie. Seule la petite partie autour d'Istanbul et d'Edirne est en Europe.",
+  },
+  sri_lanka_capital: {
+    q: 'Colombo est la plus grande ville du Sri Lanka. Quelle ville est sa capitale officielle ?',
+    a: ['Sri Jayawardenepura Kotte', 'Kandy', 'Galle', 'Jaffna'],
+    fact: 'Le Parlement du Sri Lanka siège à Sri Jayawardenepura Kotte, juste à côté de Colombo.',
+  },
+  mexico_city_sinking: {
+    q: "Quelle capitale s'enfonce de jusqu'à 50 cm par an, parce qu'on pompe l'eau sous elle ?",
+    a: ['Mexico', 'Lima', 'Madrid', 'Le Caire'],
+    fact: "Mexico a été bâtie sur le lit d'un ancien lac. À mesure qu'on pompe l'eau du sous-sol, certains quartiers s'enfoncent de jusqu'à 50 cm par an.",
+  },
+  spain_time_zone: {
+    q: "Quel pays règle ses horloges sur l'heure d'Europe centrale alors qu'il se trouve en grande partie à l'ouest de Greenwich ?",
+    fact: "L'Espagne a aligné ses horloges sur celles de l'Allemagne en 1940 et les a gardées ainsi depuis.",
+  },
+  detroit_canada: {
+    q: 'Si on traverse la rivière vers le sud depuis Détroit, dans quel pays arrive-t-on ?',
+    fact: "Windsor, au Canada, se trouve juste au sud de Détroit, de l'autre côté de la rivière Détroit.",
+  },
+  lake_chad_shrinking: {
+    q: 'De combien environ le lac Tchad a-t-il rétréci depuis les années 1960 ?',
+    a: ['Environ 90 %', 'Environ 10 %', 'Environ 25 %', 'Environ la moitié'],
+    fact: "Le lac Tchad a perdu environ 90 % de sa surface depuis les années 1960, à cause de la sécheresse et de l'eau prélevée pour les cultures.",
+  },
+  mongolia_two_neighbours: {
+    q: 'Quel pays a pour seuls voisins la Russie et la Chine ?',
+    fact: "La Mongolie se trouve entre la Russie et la Chine et ne touche aucun autre pays. Le Kazakhstan n'en est qu'à environ 40 km.",
+  },
+  cape_agulhas: {
+    q: "Quelle est la pointe la plus au sud de l'Afrique ?",
+    a: ['Le cap des Aiguilles', 'Le cap de Bonne-Espérance', 'Le cap Horn', 'Le cap Vert'],
+    fact: "La pointe sud de l'Afrique est le cap des Aiguilles, en Afrique du Sud, et non le cap de Bonne-Espérance. L'Atlantique et l'océan Indien s'y rejoignent.",
+  },
+  cleopatra_pyramid: {
+    q: 'Cléopâtre a vécu plus près dans le temps des premiers pas sur la Lune que de la construction de quoi ?',
+    a: ['La grande pyramide de Gizeh', 'Le Parthénon', 'Le Colisée', 'Les premiers Jeux olympiques'],
+    fact: "La grande pyramide a été construite environ 2 500 ans avant la naissance de Cléopâtre. Les premiers pas sur la Lune sont venus environ 2 000 ans après elle.",
+  },
+  oxford_aztecs: {
+    q: "L'enseignement à l'université d'Oxford a commencé avant la fondation de quelle ville ?",
+    a: ['Tenochtitlan', 'Rome', 'Athènes', 'Londres'],
+    fact: "L'enseignement à Oxford avait commencé dès 1096. Les Aztèques ont fondé Tenochtitlan, leur capitale, en 1325.",
+  },
+  mammoths_pyramids: {
+    q: "Des mammouths laineux vivaient encore sur une île arctique pendant la construction des pyramides. Dans quel pays se trouve cette île aujourd'hui ?",
+    fact: "Les mammouths laineux ont survécu sur l'île Wrangel, en Russie, jusqu'à il y a environ 4 000 ans, des siècles après l'achèvement de la grande pyramide.",
+  },
+  emu_war: {
+    q: 'En 1932, les soldats de quel pays ont été envoyés mener la grande guerre des émeus ?',
+    fact: "En 1932, des soldats australiens armés de mitrailleuses ont été envoyés empêcher les émeus de manger les récoltes. Les émeus étaient trop rapides, et les soldats ont abandonné.",
+  },
+  guillotine_1977: {
+    q: "Quel pays utilisait encore la guillotine en 1977, l'année de la sortie de Star Wars ?",
+    fact: "La dernière exécution à la guillotine en France a eu lieu en septembre 1977. La France a aboli la peine de mort en 1981.",
+  },
+  tomato_origin: {
+    q: "La tomate, aujourd'hui au cœur de la cuisine italienne, venait au départ de quelle partie du monde ?",
+    a: ['Les Amériques', "L'Asie", "L'Afrique", "L'Australie"],
+    fact: "La tomate est arrivée des Amériques en Europe au XVIe siècle. Au début, beaucoup d'Européens ne la cultivaient que pour décorer.",
+  },
+  mongol_empire: {
+    q: "Quel empire a régné sur la plus grande étendue de terres d'un seul tenant de l'histoire ?",
+    a: ["L'Empire mongol", "L'Empire romain", "L'Empire britannique", "L'Empire inca"],
+    fact: "À son apogée, l'Empire mongol s'étendait de la Corée à la Hongrie. L'Empire britannique était plus grand, mais dispersé dans le monde entier.",
+  },
+  inca_quipu: {
+    q: 'Les Incas tenaient leurs registres avec quoi ?',
+    a: ['Des cordelettes à nœuds', "Des tablettes d'argile", 'Des rouleaux de papier', 'Des os gravés'],
+    fact: 'Les Incas utilisaient le quipu, des cordelettes avec des nœuds à différents endroits et de différentes couleurs, pour noter des nombres, des impôts et plus encore.',
+  },
+  canberra_design: {
+    q: "Canberra, la capitale de l'Australie, a été conçue par des architectes de quel pays ?",
+    fact: 'Walter Burley Griffin et Marion Mahony Griffin, venus des États-Unis, ont remporté en 1912 un concours mondial pour concevoir Canberra.',
+  },
+  brasilia_year: {
+    q: 'Brasília a été construite à partir de rien en quatre ans environ. En quelle année est-elle devenue la capitale ?',
+    a: ['1960', '1900', '1922', '1985'],
+    fact: "Brasília est devenue la capitale du Brésil en 1960. Vu du ciel, son plan ressemble à un avion ou à un oiseau.",
+  },
+  secret_ballot: {
+    q: "Le vote secret, où chacun vote en privé sur un bulletin imprimé, a d'abord été utilisé dans quel pays ?",
+    fact: "Deux colonies australiennes ont utilisé le vote secret pour la première fois en 1856. Ailleurs, on l'a longtemps appelé le bulletin australien.",
+  },
+  turkey_alphabet: {
+    q: "En 1928, quel pays est passé de l'écriture arabe à l'alphabet latin ?",
+    fact: "La Turquie est passée à un alphabet latin en 1928. En quelques mois, journaux et panneaux ont tous dû l'utiliser.",
+  },
+  swiss_guard: {
+    q: 'Depuis 1506, le pape est protégé par des soldats de quel pays ?',
+    fact: 'Les gardes du pape au Vatican doivent être des hommes suisses et catholiques. Leurs uniformes rayés sont bleus, rouges et jaunes.',
+  },
+  train_early_apology: {
+    q: "Une compagnie ferroviaire de quel pays s'est excusée parce qu'un train était parti 20 secondes en avance ?",
+    fact: "En 2017, une compagnie ferroviaire près de Tokyo s'est excusée pour la gêne causée par un train parti 20 secondes en avance.",
+  },
+  wife_carrying: {
+    q: "Le championnat du monde de porter d'épouse a lieu chaque année dans quel pays ?",
+    fact: "La course a lieu à Sonkajärvi, en Finlande. Le couple gagnant reçoit le poids de la femme en bière.",
+  },
+  la_tomatina: {
+    q: 'La Tomatina, où des milliers de personnes se lancent des tomates, a lieu dans quel pays ?',
+    fact: "La Tomatina a lieu chaque mois d'août à Buñol, près de Valence, en Espagne. Plus de 100 tonnes de tomates y sont lancées en une heure.",
+  },
+  monkey_buffet: {
+    q: 'Quel pays organise chaque année un festin rien que pour les singes ?',
+    fact: "Chaque novembre, Lopburi, en Thaïlande, offre un buffet de fruits et de sucreries à ses milliers de singes, pour les remercier d'attirer les visiteurs.",
+  },
+  gross_national_happiness: {
+    q: 'Quel pays mesure ses progrès avec le bonheur national brut ?',
+    fact: "Le gouvernement du Bhoutan tient compte du bonheur, de la santé et de la nature, pas seulement de l'argent, pour juger comment va le pays.",
+  },
+  icelandic_names: {
+    q: "Dans quel pays la plupart des noms de famille viennent-ils du prénom d'un parent, comme Jónsdóttir ?",
+    fact: "La plupart des Islandais portent le nom d'un parent : le fils de Jón s'appelle Jónsson, sa fille Jónsdóttir. Même l'annuaire classe les gens par prénom.",
+  },
+  trafalgar_tree: {
+    q: 'Depuis 1947, quel pays offre chaque année à Londres le sapin de Noël de Trafalgar Square ?',
+    fact: "Oslo envoie chaque année un sapin à Londres pour remercier les Britanniques de leur aide pendant la Seconde Guerre mondiale.",
+  },
+  ice_hotel: {
+    q: 'Un hôtel de glace et de neige, reconstruit chaque hiver depuis 1989, se trouve dans quel pays ?',
+    fact: "L'Icehotel de Jukkasjärvi, en Suède, est taillé chaque hiver dans la glace de la rivière et y retourne en fondant au printemps.",
+  },
+  saint_nicholas: {
+    q: "Saint Nicolas, qui a inspiré le père Noël, vivait dans quel pays actuel ?",
+    fact: "Saint Nicolas était évêque de Myre, sur la côte sud de l'actuelle Turquie, au IVe siècle. Il était connu pour ses cadeaux secrets.",
+  },
+  badminton_name: {
+    q: 'Le badminton doit son nom à un manoir de quel pays ?',
+    fact: "Le badminton tient son nom de Badminton House, en Angleterre, où le jeu se pratiquait au XIXe siècle.",
+  },
+  vatican_latin_atm: {
+    q: 'Les distributeurs de billets de quel pays proposent des instructions en latin ?',
+    fact: 'Les distributeurs de billets de la Cité du Vatican permettent de choisir le latin, la langue officielle du Saint-Siège.',
+  },
+  santa_postcode: {
+    q: 'Quel pays a donné au père Noël son propre code postal, H0H 0H0 ?',
+    fact: 'Postes Canada a donné au père Noël le code postal H0H 0H0. Des bénévoles répondent aux lettres des enfants, dans de nombreuses langues.',
+  },
+  nintendo_cards: {
+    q: 'Nintendo a été fondée au Japon en 1889 pour fabriquer quoi ?',
+    a: ['Des cartes à jouer', 'Des trains miniatures', 'Des radios', 'Des vélos'],
+    fact: "Nintendo a commencé par fabriquer des hanafuda, des cartes à jouer japonaises ornées de fleurs. Elle en fabrique encore aujourd'hui.",
+  },
+  kit_kat_flavours: {
+    q: 'Quel pays a connu plus de 300 parfums de Kit Kat ?',
+    fact: 'Le Japon a vendu des Kit Kat au thé vert, au saké ou au wasabi. Le nom ressemble à kitto katsu, tu vas sûrement gagner.',
+  },
+  christmas_book_flood: {
+    q: "Dans quel pays la tradition veut-elle qu'on offre des livres la veille de Noël et qu'on passe la nuit à lire ?",
+    fact: "Les Islandais l'appellent Jólabókaflóð, le déluge de livres de Noël. La plupart des nouveaux livres sortent dans les semaines avant Noël.",
+  },
+  south_africa_flag_1994: {
+    q: "En quelle année le drapeau actuel de l'Afrique du Sud a-t-il été hissé pour la première fois, à la fin de l'apartheid ?",
+    a: ['1994', '1961', '1910', '2004'],
+    fact: "Le drapeau de l'Afrique du Sud a été hissé pour la première fois le 27 avril 1994, jour des premières élections ouvertes à toutes les races.",
+  },
+  japan_flag_law: {
+    q: 'En quelle année le Japon a-t-il voté une loi faisant du Hinomaru son drapeau officiel ?',
+    a: ['1999', '1868', '1945', '1964'],
+    fact: "Le disque rouge représentait le Japon depuis des siècles, mais il n'est devenu le drapeau national officiel par la loi qu'en 1999.",
+  },
+  union_flag_1801: {
+    q: "L'Union Jack a pris sa forme actuelle en 1801, quand une croix diagonale rouge a été ajoutée pour quel pays ?",
+    fact: "En 1801, la croix rouge de saint Patrick a été ajoutée pour l'Irlande, ce qui a donné à l'Union Jack le dessin qu'il a encore aujourd'hui.",
+  },
+  canada_flag_1965: {
+    q: "En quelle année le drapeau du Canada à la feuille d'érable a-t-il été hissé pour la première fois ?",
+    a: ['1965', '1867', '1931', '1982'],
+    fact: "Le drapeau du Canada à la feuille d'érable a été hissé pour la première fois le 15 février 1965, date célébrée aujourd'hui comme le Jour du drapeau national du Canada.",
+  },
+  nz_flag_vote: {
+    q: 'Quel pays a organisé un vote en 2016 et choisi de garder son drapeau plutôt que de passer à un nouveau dessin ?',
+    fact: "La Nouvelle-Zélande a organisé deux votes, en 2015 et 2016, sur le changement de son drapeau. Au final, 57 % ont choisi de garder l'ancien.",
+  },
+  nile_longest_africa: {
+    q: "Quel est le plus long fleuve d'Afrique ?",
+    a: ['Le Nil', 'Le Congo', 'Le Niger', 'Le Zambèze'],
+    fact: 'Le Nil coule vers le nord sur environ 6 650 km et se jette dans la Méditerranée en Égypte.',
+  },
+  amazon_longest_south_america: {
+    q: "Quel est le plus long fleuve d'Amérique du Sud ?",
+    a: ["L'Amazone", 'Le Paraná', "L'Orénoque", 'Le Magdalena'],
+    fact: "L'Amazone traverse le continent, des Andes au Pérou jusqu'à l'Atlantique au Brésil.",
+  },
+  largest_hot_desert: {
+    q: 'Quel est le plus grand désert chaud du monde ?',
+    a: ['Le Sahara', "Le désert d'Arabie", 'Le désert de Gobi', 'Le Kalahari'],
+    fact: "Le Sahara couvre environ 9 millions de kilomètres carrés en Afrique du Nord. Seuls les déserts froids de l'Antarctique et de l'Arctique sont plus grands.",
+  },
+  russia_land_share: {
+    q: 'Quelle part environ des terres émergées du monde la Russie couvre-t-elle ?',
+    a: ['Environ un huitième', 'Environ un tiers', 'Environ un vingtième', 'Environ la moitié'],
+    fact: 'La Russie couvre environ 17,1 millions de kilomètres carrés, soit environ un huitième des terres émergées du monde.',
+  },
+  vatican_population: {
+    q: 'Combien de personnes environ vivent dans la Cité du Vatican ?',
+    a: ['Environ 800', 'Environ 8 000', 'Environ 80', 'Environ 80 000'],
+    fact: 'Moins de 1 000 personnes vivent dans la Cité du Vatican, le plus petit pays du monde par sa superficie comme par sa population.',
+  },
+  world_eight_billion: {
+    q: "En quelle année la population mondiale a-t-elle atteint 8 milliards, selon les Nations unies ?",
+    a: ['2022', '2000', '2011', '2030'],
+    fact: "Les Nations unies ont retenu le 15 novembre 2022 comme le jour où le monde a atteint 8 milliards d'habitants. Il avait atteint 7 milliards en 2011.",
+  },
+  pacific_share: {
+    q: "Quelle part environ de la surface de la Terre l'océan Pacifique couvre-t-il ?",
+    a: ['Environ un tiers', 'Environ un dixième', 'Environ la moitié', 'Environ deux tiers'],
+    fact: 'Le Pacifique couvre environ un tiers de la surface de la Terre, plus que toutes les terres émergées réunies.',
+  },
+  everest_height: {
+    q: "Quelle est la hauteur de l'Everest, mesurée ensemble par le Népal et la Chine en 2020 ?",
+    a: ['Environ 8 850 m', 'Environ 6 950 m', 'Environ 9 900 m', 'Environ 7 500 m'],
+    fact: "En 2020, le Népal et la Chine ont annoncé une hauteur commune pour l'Everest de 8 848,86 mètres au-dessus du niveau de la mer.",
+  },
+  amazon_countries: {
+    q: "La forêt amazonienne s'étend sur combien de pays et territoires ?",
+    a: ['9', '3', '5', '12'],
+    fact: "La forêt amazonienne couvre une partie du Brésil, du Pérou, de la Colombie, du Venezuela, de l'Équateur, de la Bolivie, du Guyana, du Suriname et de la Guyane. Environ 60 % se trouve au Brésil.",
+  },
+  galapagos_name: {
+    q: 'Les îles Galápagos doivent leur nom à quels animaux ?',
+    a: ['Les tortues géantes', 'Les volcans', 'Les otaries', 'Les manchots'],
+    fact: "Galápago est un ancien mot espagnol qui désigne la tortue. Les îles abritent des tortues géantes qui peuvent vivre plus de 100 ans.",
+  },
+  great_pyramid_tallest: {
+    q: 'Pendant combien de temps environ la grande pyramide de Gizeh a-t-elle été le plus haut édifice du monde ?',
+    a: ['Environ 3 800 ans', 'Environ 100 ans', 'Environ 500 ans', 'Environ 10 000 ans'],
+    fact: "La grande pyramide a été le plus haut édifice du monde pendant environ 3 800 ans, jusqu'à l'achèvement de la cathédrale de Lincoln, en Angleterre, en 1311.",
+  },
+  magna_carta: {
+    q: "En quelle année la Magna Carta a-t-elle été acceptée par le roi Jean d'Angleterre ?",
+    a: ['1215', '1066', '1492', '1776'],
+    fact: 'La Magna Carta, acceptée en 1215, disait que même le roi devait respecter la loi.',
+  },
+  un_founded: {
+    q: 'En quelle année les Nations unies ont-elles été fondées ?',
+    a: ['1945', '1919', '1955', '1960'],
+    fact: "Les Nations unies ont été fondées en 1945, après la Seconde Guerre mondiale, avec 51 pays membres. Elles en comptent aujourd'hui 193.",
+  },
+  channel_tunnel: {
+    q: "En quelle année le tunnel sous la Manche entre l'Angleterre et la France a-t-il ouvert ?",
+    a: ['1994', '1964', '1984', '2004'],
+    fact: 'Le tunnel sous la Manche a ouvert en 1994. Sa partie sous-marine mesure environ 38 km, le plus long tunnel ferroviaire sous-marin du monde.',
+  },
+  panama_canal_year: {
+    q: 'En quelle année le canal de Panama a-t-il ouvert ?',
+    a: ['1914', '1869', '1945', '1880'],
+    fact: "Le canal de Panama a ouvert en 1914. Les navires n'avaient plus à faire tout le tour de l'Amérique du Sud.",
+  },
+  everest_first_ascent: {
+    q: "En quelle année Edmund Hillary et Tenzing Norgay ont-ils atteint pour la première fois le sommet de l'Everest ?",
+    a: ['1953', '1923', '1969', '1975'],
+    fact: 'Edmund Hillary, venu de Nouvelle-Zélande, et Tenzing Norgay, un Sherpa du Népal, ont atteint le sommet le 29 mai 1953.',
+  },
+  south_pole_first: {
+    q: 'La première expédition à atteindre le pôle Sud, en 1911, était menée par un explorateur de quel pays ?',
+    fact: 'Le Norvégien Roald Amundsen a atteint le pôle Sud le 14 décembre 1911, environ cinq semaines avant le Britannique Robert Falcon Scott.',
+  },
+  treaty_of_rome: {
+    q: "Combien de pays ont signé le traité de Rome en 1957, point de départ de l'actuelle Union européenne ?",
+    a: ['6', '12', '3', '27'],
+    fact: "La Belgique, la France, l'Allemagne de l'Ouest, l'Italie, le Luxembourg et les Pays-Bas ont signé le traité de Rome en 1957.",
+  },
+  olympics_2024: {
+    q: "Quelle ville a accueilli les Jeux olympiques d'été en 2024 ?",
+    a: ['Paris', 'Los Angeles', 'Tokyo', 'Londres'],
+    fact: "Paris a accueilli les Jeux olympiques d'été en 2024, exactement 100 ans après les avoir accueillis pour la dernière fois, en 1924.",
+  },
+  rio_olympics: {
+    q: "Quelle a été la première ville d'Amérique du Sud à accueillir les Jeux olympiques d'été, en 2016 ?",
+    a: ['Rio de Janeiro', 'Buenos Aires', 'São Paulo', 'Santiago'],
+    fact: "Rio de Janeiro a accueilli les Jeux olympiques d'été de 2016, les premiers organisés en Amérique du Sud.",
+  },
+  qatar_world_cup: {
+    q: 'Quel pays a accueilli la Coupe du monde de football masculine 2022, la première au Moyen-Orient ?',
+    fact: "Le Qatar a accueilli la Coupe du monde 2022. C'était la première Coupe du monde masculine jouée en novembre et décembre.",
+  },
+  world_cup_2026_hosts: {
+    q: "Lequel de ces pays n'était pas l'un des trois hôtes de la Coupe du monde masculine 2026 ?",
+    fact: 'Les États-Unis, le Canada et le Mexique ont partagé la Coupe du monde 2026, la première avec 48 équipes.',
+  },
+  first_world_cup: {
+    q: 'Quel pays a accueilli et remporté la première Coupe du monde de football masculine, en 1930 ?',
+    fact: "L'Uruguay a accueilli la première Coupe du monde en 1930 et a battu l'Argentine 4 à 2 en finale à Montevideo.",
+  },
+  mona_lisa: {
+    q: 'La Joconde est exposée dans un musée de quelle ville ?',
+    a: ['Paris', 'Florence', 'Rome', 'Madrid'],
+    fact: "L'artiste italien Léonard de Vinci a peint la Joconde. Elle est exposée au Louvre, à Paris, depuis plus de 200 ans.",
+  },
+  nobel_peace_oslo: {
+    q: 'Le prix Nobel de la paix est remis dans quelle ville, alors que les autres prix Nobel le sont à Stockholm ?',
+    a: ['Oslo', 'Copenhague', 'Helsinki', 'Genève'],
+    fact: 'Alfred Nobel a voulu que le prix de la paix soit décerné par un comité norvégien. Il est remis à Oslo chaque mois de décembre.',
   },
 };

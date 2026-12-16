@@ -28,6 +28,8 @@ export const MAX_CHALLENGE_HISTORY = 10;
 // ---- Challenge constants ----
 // A fast Timed Quiz at the longest time limit stays well under this
 export const MAX_CHALLENGE_FLAGS = 300;
+/** Characters in a GeoFacts question's key in a challenge link: enough that no two questions share one (tested). */
+export const GEO_KEY_LENGTH = 5;
 export const MAX_CHALLENGE_NAME_LENGTH = 15;
 /** The longest name the server keeps (challenge plays, live rooms). Kept in step with the migrations by serverLimits.test.ts */
 export const SERVER_NAME_MAX = 20;

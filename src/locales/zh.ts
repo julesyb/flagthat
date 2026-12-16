@@ -175,6 +175,15 @@ const zh: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    progress: '进步',
+    thisWeek: '本周',
+    weekAccuracy: '{date}：正确率 {pct}%',
+    weekNotPlayed: '{date}：未玩',
+    progressUp: '自 {date} 起，正确率从 {from}% 升至 {to}%',
+    progressDown: '自 {date} 起，正确率从 {from}% 降至 {to}%',
+    progressSteady: '正确率稳定在 {pct}%',
+    knownGain: '已认识的国家：{count} 个，自 {date} 起多了 {gain} 个',
+    knownNow: '已认识的国家：{count} 个',
     seeMap: '\u5728\u5730\u56fe\u4e0a\u67e5\u770b',
     emptyBody: '\u73a9\u4e00\u8f6e\uff0c\u4f60\u7684\u7edf\u8ba1\u5c31\u4f1a\u51fa\u73b0\u5728\u8fd9\u91cc\u3002',
     weakFlags: '\u5f31\u9879\u56fd\u65d7',

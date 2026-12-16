@@ -17,6 +17,11 @@ import {
   getGeoQuizBankSize,
   pickFreshFact,
   getFactCard,
+  dealGeoRound,
+  buildGeoRound,
+  geoKeyOf,
+  geoPicksFromKeys,
+  allGeoQuestionIds,
 } from '../facts';
 import { GENERATED_QUESTIONS } from '../generatedQuestions';
 import { countryCities } from '../countryCities';
@@ -272,5 +277,37 @@ describe('Home fact', () => {
     const card = getFactCard(FACT_POOL[0]);
     expect(card.options).toHaveLength(4);
     expect(card.options[card.answerIndex]).toBe(getFactContent(FACT_POOL[0]).options[0]);
+  });
+});
+
+describe('GeoFacts rounds sent by their questions', () => {
+  it('no two questions share a key', () => {
+    const ids = allGeoQuestionIds();
+    expect(new Set(ids.map(geoKeyOf)).size).toBe(ids.length);
+  });
+
+  it.each(['easy', 'medium', 'hard', 'mixed'] as const)('%s: a friend rebuilds the same round from its keys and seed', (difficulty) => {
+    const round = dealGeoRound(12, difficulty, 'all', freshGeoDrawers());
+    const typed = round.picks.map((p) => p.typed);
+    const picks = geoPicksFromKeys(round.picks.map((p) => geoKeyOf(p.id)), difficulty, typed)!;
+    expect(picks).toEqual(round.picks);
+    const again = buildGeoRound(picks, round.seed, difficulty)!;
+    expect(again.map((q) => [q.id, q.prompt, q.options, q.answerIndex, q.flagId, !!q.typed]))
+      .toEqual(round.questions.map((q) => [q.id, q.prompt, q.options, q.answerIndex, q.flagId, !!q.typed]));
+  });
+
+  it('a question this build lacks (a newer app sent it) makes the round unplayable, not different', () => {
+    const round = dealGeoRound(5, 'medium', 'all', freshGeoDrawers());
+    const keys = round.picks.map((p) => geoKeyOf(p.id));
+    const unknown = ['zzzzz', '00000'].find((k) => !allGeoQuestionIds().some((id) => geoKeyOf(id) === k))!;
+    expect(geoPicksFromKeys([...keys, unknown])).toBeNull();
+  });
+
+  it('an Easy round opens on an easy question and shows every question it drew', () => {
+    for (let i = 0; i < 20; i++) {
+      const round = dealGeoRound(10, 'easy', 'all', freshGeoDrawers());
+      expect(round.questions[0].level).toBe('easy');
+      expect(round.questions).toHaveLength(10);
+    }
   });
 });

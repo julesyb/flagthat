@@ -87,10 +87,6 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'A bandeira de qual país é quase idêntica à da Indonésia?',
     fact: 'Indonésia e Mônaco usam vermelho sobre branco. Só as proporções mudam. A Polônia tem as mesmas duas cores, invertidas.',
   },
-  denmark_oldest: {
-    q: 'Qual país tem a bandeira nacional mais antiga ainda em uso?',
-    fact: 'A bandeira da Dinamarca, o Dannebrog, é usada desde pelo menos o século XIV. Diz a lenda que ela caiu do céu durante uma batalha em 1219.',
-  },
   brazil_motto: {
     q: 'Quais palavras estão escritas na bandeira do Brasil?',
     a: ['Ordem e Progresso', 'União e Liberdade', 'Deus e Pátria', 'Paz e Justiça'],
@@ -333,11 +329,6 @@ export const factTextPtBR: Record<string, FactText> = {
     a: ['Monte Everest', 'K2', 'Kilimanjaro', 'Denali'],
     fact: 'O Monte Everest tem 8.849 metros acima do nível do mar, na fronteira entre o Nepal e a China.',
   },
-  longest_river: {
-    q: 'Qual rio costuma ser apontado como o mais longo do mundo?',
-    a: ['Nilo', 'Amazonas', 'Yangtzé', 'Mississippi'],
-    fact: 'O Nilo tem cerca de 6.650 quilômetros. Algumas medições colocam o Amazonas um pouco à frente.',
-  },
   largest_continent: {
     q: 'Qual é o maior continente?',
     a: ['Ásia', 'África', 'América do Norte', 'Antártida'],
@@ -515,10 +506,6 @@ export const factTextPtBR: Record<string, FactText> = {
     a: ['A Antártida', 'O Saara', 'O Gobi', 'O Deserto da Arábia'],
     fact: 'Um deserto é definido pela pouca chuva ou neve que recebe, não pelo calor. A Antártida é o maior, à frente do Ártico e do Saara.',
   },
-  most_islands: {
-    q: 'Qual país tem mais ilhas?',
-    fact: 'A Suécia tem cerca de 267.000 ilhas. Menos de 1.000 delas são habitadas.',
-  },
   france_timezones: {
     q: 'Qual país abrange mais fusos horários?',
     fact: 'Contando seus territórios ultramarinos, a França abrange 12 fusos horários, um a mais que a Rússia.',
@@ -540,10 +527,6 @@ export const factTextPtBR: Record<string, FactText> = {
   hottest_temperature: {
     q: 'A temperatura do ar mais alta já medida foi registrada em qual país?',
     fact: 'O Vale da Morte, na Califórnia, chegou a 56,7 graus Celsius em julho de 1913.',
-  },
-  wettest_place: {
-    q: 'O vilarejo com a maior média de chuva já registrada fica em qual país?',
-    fact: 'Mawsynram, no nordeste da Índia, recebe quase 12 metros de chuva por ano, a maior parte nos meses de monção.',
   },
   most_languages: {
     q: 'Qual país tem mais idiomas?',
@@ -754,10 +737,6 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'Qual país não tinha nenhum mosquito até 2025?',
     fact: 'A Islândia não tinha mosquitos até que alguns foram encontrados lá em 2025. Agora, a Antártida é o único lugar sem eles.',
   },
-  carbon_negative: {
-    q: 'Qual país absorve mais dióxido de carbono do que emite?',
-    fact: 'As florestas cobrem cerca de 70% do Butão. A Constituição diz que pelo menos 60% do país deve continuar sendo floresta para sempre.',
-  },
   galapagos_penguin: {
     q: 'Qual é o único pinguim que vive ao norte do equador?',
     a: ['Pinguim-de-galápagos', 'Pinguim-imperador', 'Pinguim-rei', 'Pinguim-azul'],
@@ -790,10 +769,6 @@ export const factTextPtBR: Record<string, FactText> = {
   kalahari: {
     q: 'A maior parte do Deserto do Kalahari fica em qual país?',
     fact: 'O Kalahari cobre cerca de 70% de Botsuana e chega à Namíbia e à África do Sul.',
-  },
-  oldest_desert: {
-    q: 'Qual país abriga o que é considerado o deserto mais antigo do mundo?',
-    fact: 'O Deserto do Namibe, na Namíbia, é seco há pelo menos 55 milhões de anos. Suas dunas estão entre as mais altas do mundo.',
   },
   amazon_bridges: {
     q: 'Quantas pontes cruzam o leito principal do Rio Amazonas?',
@@ -1296,10 +1271,6 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'Qual país foi o primeiro a usar papel-moeda?',
     fact: 'O papel-moeda foi usado pela primeira vez na China há mais de 1.000 anos. A Europa o adotou cerca de 600 anos depois.',
   },
-  coffee_origin: {
-    q: 'O café foi descoberto em qual país?',
-    fact: 'O café vem da Etiópia. Diz a lenda que um pastor percebeu que suas cabras não dormiam depois de comer os frutos.',
-  },
   costa_rica_no_army: {
     q: 'Qual país aboliu seu exército em 1948?',
     fact: 'A Costa Rica não tem exército desde 1948. O dinheiro vai para escolas e saúde.',
@@ -1328,10 +1299,6 @@ export const factTextPtBR: Record<string, FactText> = {
   bangladesh_split: {
     q: 'Bangladesh se tornou independente em 1971. De qual país fazia parte antes?',
     fact: 'Bangladesh era o Paquistão Oriental até 1971. Ficava separado do resto do Paquistão por 1.600 quilômetros de território indiano.',
-  },
-  never_colonised_africa: {
-    q: 'Além da Libéria, qual país africano nunca foi colonizado por uma potência europeia?',
-    fact: 'A Etiópia derrotou uma invasão italiana em 1896 e continuou independente, exceto por cinco anos de ocupação italiana a partir de 1936.',
   },
   zaire: {
     q: 'Qual país se chamou Zaire de 1971 a 1997?',
@@ -1380,10 +1347,6 @@ export const factTextPtBR: Record<string, FactText> = {
     a: ['Tenochtitlán', 'Cusco', 'Chichén Itzá', 'Tikal'],
     fact: 'Tenochtitlán ficava numa ilha em um lago. O lago foi drenado, e a Cidade do México ainda afunda aos poucos no seu leito macio.',
   },
-  oldest_parliament: {
-    q: 'Qual país tem o parlamento mais antigo do mundo ainda em funcionamento?',
-    fact: 'O parlamento da Islândia, o Althing, se reuniu pela primeira vez no ano 930, ao ar livre, numa planície.',
-  },
   tulips: {
     q: 'As tulipas chegaram aos Países Baixos vindas de qual país?',
     fact: 'As tulipas chegaram aos Países Baixos no século XVI, vindas do Império Otomano, hoje Turquia. Em menos de um século, um único bulbo podia custar tanto quanto uma casa.',
@@ -1426,10 +1389,6 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'A guerra mais curta da história durou cerca de 38 minutos. Qual país lutou contra Zanzibar?',
     fact: 'A guerra entre o Reino Unido e Zanzibar começou e terminou na manhã de 27 de agosto de 1896.',
   },
-  oldest_university: {
-    q: 'A universidade mais antiga ainda em funcionamento foi fundada em 859 em qual país?',
-    fact: 'A Universidade de al-Qarawiyyin, em Fez, no Marrocos, foi fundada em 859 por uma mulher, Fatima al-Fihri.',
-  },
   named_after_prawns: {
     q: 'Qual país tem o nome inspirado em crustáceos?',
     fact: 'Marinheiros portugueses encontraram um rio cheio de camarões e o chamaram de Rio dos Camarões. Daí veio o nome do país.',
@@ -1457,10 +1416,6 @@ export const factTextPtBR: Record<string, FactText> = {
   reggae: {
     q: 'O reggae vem de qual país?',
     fact: 'O reggae surgiu na Jamaica no fim dos anos 1960. Bob Marley o levou para o mundo todo.',
-  },
-  tango: {
-    q: 'O tango vem de qual país?',
-    fact: 'O tango nasceu na década de 1880 nos bairros portuários de Buenos Aires, na Argentina, e de Montevidéu, no Uruguai.',
   },
   haka: {
     q: 'O haka é uma dança tradicional de qual país?',
@@ -1534,14 +1489,6 @@ export const factTextPtBR: Record<string, FactText> = {
     a: ['Buenos Aires', 'Bogotá', 'Lima', 'Santiago'],
     fact: 'Em espanhol, Buenos Aires quer dizer "bons ares" ou "ventos favoráveis". Os marinheiros deram o nome em homenagem à sua padroeira.',
   },
-  croissant: {
-    q: 'O croissant foi inspirado num doce de qual país?',
-    fact: 'O croissant foi inspirado no kipferl, um pão doce em forma de meia-lua da Áustria. Ele chegou a Paris na década de 1830.',
-  },
-  chess_origin: {
-    q: 'O xadrez foi inventado em qual país?',
-    fact: 'O xadrez surgiu na Índia há cerca de 1.500 anos, como um jogo chamado chaturanga. Ele se espalhou para o oeste pela Pérsia.',
-  },
   windmills: {
     q: 'Qual país é famoso pelos moinhos de vento, tulipas e tamancos de madeira?',
     fact: 'Os Países Baixos já tiveram cerca de 10.000 moinhos de vento. Muitos foram construídos para bombear água de terras abaixo do nível do mar.',
@@ -1595,10 +1542,6 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'O nome de qual capital significa Confluência Lamacenta?',
     a: ['Kuala Lumpur', 'Jacarta', 'Manila', 'Hanói'],
     fact: 'Kuala Lumpur, a capital da Malásia, começou como um acampamento de mineração de estanho onde dois rios lamacentos se encontram.',
-  },
-  land_of_rabbits: {
-    q: 'O nome de qual país pode vir de uma expressão antiga que significa Terra dos Coelhos?',
-    fact: 'Uma teoria diz que marinheiros fenícios deram nome à Espanha por causa dos muitos coelhos que viram no seu litoral.',
   },
 
   // ─── second batch ───
@@ -1808,11 +1751,6 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'Qual é o rio mais longo dos Estados Unidos?',
     a: ['Missouri', 'Mississippi', 'Colorado', 'Ohio'],
     fact: 'O Missouri é um pouco mais longo que o Mississippi. Ele deságua no Mississippi logo ao norte de St. Louis.',
-  },
-  highest_europe: {
-    q: 'Qual montanha costuma ser apontada como a mais alta da Europa?',
-    a: ['Monte Elbrus', 'Mont Blanc', 'Matterhorn', 'Monte Etna'],
-    fact: 'O Monte Elbrus, no Cáucaso russo, tem 5.642 metros de altura. O Mont Blanc é o mais alto dos Alpes.',
   },
   smallest_asia: {
     q: 'Qual é o menor país da Ásia?',
@@ -2388,5 +2326,519 @@ export const factTextPtBR: Record<string, FactText> = {
     q: 'Quantos idiomas estão listados oficialmente na Constituição da Índia?',
     a: ['22', '2', '10', '40'],
     fact: 'A Constituição da Índia lista 22 idiomas. O governo nacional usa o híndi e o inglês.',
+  },
+  // ─── fun (third batch) ───
+  nepal_flag_geometry: {
+    q: 'A Constituição de qual país explica, passo a passo, a geometria para desenhar sua bandeira?',
+    fact: 'A Constituição do Nepal explica, passo a passo e com medidas exatas, como desenhar sua bandeira de duas flâmulas.',
+  },
+  brazil_flag_sky: {
+    q: 'As estrelas da bandeira do Brasil mostram o céu de qual cidade no dia em que o país virou república?',
+    a: ['Rio de Janeiro', 'São Paulo', 'Brasília', 'Salvador'],
+    fact: 'As estrelas da bandeira do Brasil mostram o céu do Rio de Janeiro na manhã de 15 de novembro de 1889, dia em que o Brasil virou república.',
+  },
+  philippines_sun_rays: {
+    q: 'O que representam os oito raios do sol na bandeira das Filipinas?',
+    a: ['Oito províncias que se rebelaram contra a Espanha', 'Oito ilhas principais', 'Oito líderes fundadores', 'Oito idiomas oficiais'],
+    fact: 'Cada raio do sol representa uma das oito províncias que primeiro se rebelaram contra o domínio espanhol, em 1896.',
+  },
+  us_flag_versions: {
+    q: 'Quantas versões oficiais a bandeira dos Estados Unidos já teve?',
+    a: ['27', '13', '50', '5'],
+    fact: 'A bandeira dos Estados Unidos já teve 27 versões oficiais, ganhando estrelas à medida que novos estados entravam. A bandeira de 50 estrelas é usada desde 1960.',
+  },
+  saudi_half_mast: {
+    q: 'Qual destas bandeiras nunca é hasteada a meio mastro?',
+    fact: 'A bandeira da Arábia Saudita traz a declaração de fé islâmica, por isso nunca é baixada a meio mastro, nem em sinal de luto.',
+  },
+  union_jack_upside_down: {
+    q: 'Qual destas bandeiras pode ser hasteada de cabeça para baixo por engano?',
+    fact: 'As listras diagonais vermelhas da Union Jack ficam fora do centro, então ela tem um lado certo para cima. Muitas vezes é hasteada de cabeça para baixo sem ninguém perceber.',
+  },
+  mauritania_red_stripes: {
+    q: 'Qual país acrescentou duas listras vermelhas à sua bandeira verde com crescente e estrela em 2017?',
+    fact: 'Em 2017, a Mauritânia acrescentou uma listra vermelha em cima e outra embaixo na bandeira, pelo sangue dos que lutaram pela independência.',
+  },
+  bolivia_wiphala: {
+    q: 'Qual país tem uma segunda bandeira oficial, um mosaico de quadrados em sete cores?',
+    fact: 'Desde 2009, a Constituição da Bolívia reconhece a Wiphala, um quadriculado de sete cores dos Andes, como símbolo do Estado ao lado da bandeira vermelha, amarela e verde.',
+  },
+  swiss_ships_flag: {
+    q: 'Os navios suíços no mar usam a bandeira da Suíça em qual formato?',
+    a: ['Um retângulo', 'Um quadrado', 'Um triângulo', 'Um círculo'],
+    fact: 'A bandeira da Suíça é quadrada em terra, mas os navios suíços usam uma versão retangular, para combinar com as outras bandeiras no mar.',
+  },
+  bahrain_points: {
+    q: 'O que representam as cinco pontas brancas na bandeira do Bahrein?',
+    a: ['Os cinco pilares do islã', 'Cinco ilhas', 'Cinco famílias governantes', 'Cinco tribos antigas'],
+    fact: 'Desde 2002, a bandeira do Bahrein tem cinco pontas brancas ao longo da borda vermelha, uma para cada um dos cinco pilares do islã.',
+  },
+  malta_george_cross: {
+    q: 'Qual bandeira mostra uma medalha dada ao país inteiro por bravura na Segunda Guerra Mundial?',
+    fact: 'O rei Jorge VI deu a Cruz de Jorge à ilha de Malta inteira em 1942, por resistir a um cerco. Ela fica no canto da bandeira de Malta.',
+  },
+  mongolia_horses: {
+    q: 'Qual destes países tem mais cavalos do que pessoas?',
+    fact: 'A Mongólia tem cerca de 3,5 milhões de habitantes e mais de 4 milhões de cavalos. As crianças muitas vezes aprendem a montar antes de conseguir andar longe.',
+  },
+  japan_vending: {
+    q: 'Qual país tem cerca de uma máquina de venda automática para cada 30 pessoas?',
+    fact: 'O Japão tem cerca de 4 milhões de máquinas de venda automática, que vendem sopa quente, guarda-chuvas, ovos e muito mais.',
+  },
+  finland_saunas: {
+    q: 'Qual país tem cerca de 3 milhões de saunas, mais de uma para cada duas pessoas?',
+    fact: 'A Finlândia tem cerca de 3 milhões de saunas para 5,6 milhões de pessoas. Há até uma dentro do prédio do Parlamento.',
+  },
+  swiss_shelters: {
+    q: 'Qual país tem um lugar em abrigo nuclear para cada pessoa que mora lá?',
+    fact: 'Por lei, a Suíça garante um lugar em abrigo antinuclear para todos no país. Muitas casas têm um no porão.',
+  },
+  iceland_no_army: {
+    q: 'Qual membro da OTAN não tem exército próprio?',
+    fact: 'A Islândia não tem exército permanente há séculos. Tem guarda costeira e polícia, e foi membro fundador da OTAN em 1949.',
+  },
+  oldest_company: {
+    q: 'A empresa mais antiga de que se tem registro, uma construtora de templos fundada no ano 578, fica em qual país?',
+    fact: 'A Kongō Gumi constrói templos budistas no Japão desde 578. Foi comandada pela mesma família por mais de 1.400 anos.',
+  },
+  longest_bridge: {
+    q: 'A ponte mais longa do mundo, com cerca de 164 km, fica em qual país?',
+    fact: 'A Grande Ponte Danyang-Kunshan, na China, leva uma ferrovia de alta velocidade por cerca de 164 km, quase toda sobre arrozais e lagos.',
+  },
+  deepest_hole: {
+    q: 'O buraco mais fundo já cavado pelo ser humano, com mais de 12 km, fica em qual país?',
+    fact: 'O Poço Superprofundo de Kola, na Rússia, chegou a 12.262 metros em 1989. Ele tem só cerca de 23 cm de largura.',
+  },
+  longest_place_name_nz: {
+    q: 'Uma colina com um nome de 85 letras fica em qual país?',
+    fact: 'Uma colina na Nova Zelândia tem um nome maori de 85 letras, que começa com Taumata. Os moradores a chamam simplesmente de Colina Taumata.',
+  },
+  coldest_capital: {
+    q: 'Qual é a capital mais fria do mundo, na média do ano?',
+    a: ['Ulan Bator', 'Moscou', 'Reykjavík', 'Ottawa'],
+    fact: 'Ulan Bator, a capital da Mongólia, tem média anual abaixo de zero. No inverno, as noites muitas vezes ficam abaixo de menos 30 graus Celsius.',
+  },
+  shortest_flight: {
+    q: 'O voo regular mais curto do mundo, com cerca de um minuto e meio, fica em qual país?',
+    fact: 'O voo entre as ilhas escocesas de Westray e Papa Westray leva cerca de 90 segundos. O recorde é de 53 segundos.',
+  },
+  longest_railway: {
+    q: 'A linha ferroviária mais longa do mundo vai de Moscou até qual cidade?',
+    a: ['Vladivostok', 'Pequim', 'São Petersburgo', 'Novosibirsk'],
+    fact: 'A Ferrovia Transiberiana percorre cerca de 9.300 km de Moscou a Vladivostok. A viagem leva cerca de uma semana.',
+  },
+  wombat_cubes: {
+    q: 'Qual animal australiano faz cocô em forma de cubo?',
+    a: ['O vombate', 'O coala', 'O canguru', 'O ornitorrinco'],
+    fact: 'Os vombates fazem cocô em forma de cubo e o empilham em pedras e troncos para marcar território. Os cubos não saem rolando.',
+  },
+  banana_exports: {
+    q: 'Qual país vende mais bananas para o exterior?',
+    fact: 'O Equador exporta mais bananas do que qualquer outro país. A Índia produz mais, mas consome quase tudo internamente.',
+  },
+  pink_dolphins: {
+    q: 'Os botos-cor-de-rosa vivem em qual rio?',
+    a: ['O Amazonas', 'O Nilo', 'O Danúbio', 'O Mississippi'],
+    fact: 'Os botos-cor-de-rosa ficam mais rosados com a idade. Eles conseguem dobrar o pescoço para nadar entre as árvores alagadas.',
+  },
+  christmas_island_crabs: {
+    q: 'Todo ano, dezenas de milhões de caranguejos vermelhos marcham até o mar na Ilha Christmas. A qual país ela pertence?',
+    fact: 'A Ilha Christmas pertence à Austrália. Durante a migração dos caranguejos, estradas são fechadas e pontes são construídas só para eles.',
+  },
+  snow_monkeys: {
+    q: 'Macacos que tomam banho em fontes termais no inverno vivem em qual país?',
+    fact: 'Os macacos-das-neves do Japão se aquecem em fontes termais nas montanhas. Eles vivem mais ao norte do que qualquer outro macaco.',
+  },
+  baikal_water: {
+    q: 'Quanto da água doce de superfície não congelada do mundo está no Lago Baikal?',
+    a: ['Cerca de um quinto', 'Cerca de metade', 'Cerca de um décimo', 'Cerca de um centésimo'],
+    fact: 'O Lago Baikal, na Rússia, guarda cerca de um quinto da água doce de superfície não congelada do mundo, mais do que todos os Grandes Lagos juntos.',
+  },
+  cano_cristales: {
+    q: 'O Caño Cristales, um rio que fica vermelho, amarelo, verde e azul, fica em qual país?',
+    fact: 'O Caño Cristales, na Colômbia, é chamado de rio das cinco cores. Uma planta no seu leito fica vermelho vivo por alguns meses a cada ano.',
+  },
+  pamukkale: {
+    q: 'Pamukkale, com terraços brancos de piscinas minerais mornas, fica em qual país?',
+    fact: 'Pamukkale quer dizer castelo de algodão em turco. Seus terraços brancos são feitos de minerais deixados pela água de fontes termais.',
+  },
+  glowworm_caves: {
+    q: 'As cavernas de Waitomo, iluminadas por milhares de larvas luminosas, ficam em qual país?',
+    fact: 'As cavernas de Waitomo, na Nova Zelândia, brilham em azul por causa de milhares de pequenas larvas luminosas no teto. Os visitantes as veem de barco, no escuro.',
+  },
+  green_sahara: {
+    q: 'Há cerca de 6.000 anos, grande parte do Saara era o quê?',
+    a: ['Campos com lagos', 'Coberta de gelo', 'Fundo do mar', 'Floresta densa de pinheiros'],
+    fact: 'O Saara era verde até cerca de 5.000 anos atrás, com lagos, hipopótamos e girafas. Pinturas nas rochas de lá ainda mostram esses animais.',
+  },
+  sahara_dust: {
+    q: 'A poeira soprada de qual deserto ajuda a alimentar a Floresta Amazônica?',
+    a: ['O Saara', 'O Gobi', 'O Atacama', 'O Kalahari'],
+    fact: 'O vento leva poeira do Saara através do Atlântico. Ela deixa minerais que ajudam as plantas a crescer na Amazônia.',
+  },
+  lake_natron: {
+    q: 'O Lago Natron, tão salgado e quente que poucos animais vivem nele, fica em qual país?',
+    fact: 'O Lago Natron, na Tanzânia, pode ficar vermelho e passar dos 40 graus Celsius. Poucos animais aguentam, mas milhões de flamingos se reproduzem ali.',
+  },
+  longest_cave: {
+    q: 'O sistema de cavernas mais extenso conhecido no mundo fica em qual país?',
+    fact: 'A Mammoth Cave, nos Estados Unidos, tem mais de 680 km de galerias mapeadas. Son Doong, no Vietnã, é a maior caverna em tamanho.',
+  },
+  lake_nyos: {
+    q: 'Em 1986, um lago de qual país liberou de repente uma nuvem de gás mortal?',
+    fact: 'O Lago Nyos, em Camarões, liberou uma enorme nuvem de dióxido de carbono em 1986. Hoje, tubos deixam o gás sair aos poucos.',
+  },
+  antarctic_ice_depth: {
+    q: 'No ponto mais espesso, qual é a espessura aproximada do gelo da Antártida?',
+    a: ['Cerca de 4,8 km', 'Cerca de 500 m', 'Cerca de 50 m', 'Cerca de 20 km'],
+    fact: 'O gelo da Antártida tem quase 4,8 km de espessura em alguns pontos. Se todo ele derretesse, o mar subiria cerca de 58 metros.',
+  },
+  snake_island: {
+    q: 'A Ilha das Cobras, onde visitantes são proibidos por causa das cobras venenosas, fica na costa de qual país?',
+    fact: 'A Ilha da Queimada Grande, no Brasil, é o lar da jararaca-ilhoa, uma cobra venenosa que não existe em nenhum outro lugar. Só cientistas e a Marinha podem desembarcar.',
+  },
+  coco_de_mer: {
+    q: 'A maior semente do mundo, o coco-do-mar, cresce na natureza em qual país?',
+    fact: 'A palmeira coco-do-mar só cresce na natureza nas Seicheles. Sua semente pode pesar mais de 20 kg.',
+  },
+  russia_pluto: {
+    q: 'Qual país tem uma área maior do que a superfície do planeta anão Plutão?',
+    fact: 'A Rússia tem cerca de 17,1 milhões de quilômetros quadrados. Plutão tem cerca de 16,7 milhões de quilômetros quadrados de superfície.',
+  },
+  africa_size: {
+    q: 'Qual continente é maior do que China, Índia e Estados Unidos juntos?',
+    a: ['A África', 'A América do Sul', 'A Europa', 'A Antártida'],
+    fact: 'A África cobre mais de 30 milhões de quilômetros quadrados. A maioria dos mapas-múndi a faz parecer bem menor do que é.',
+  },
+  rome_north: {
+    q: 'Qual destas cidades fica mais ao norte do que Nova York?',
+    a: ['Roma', 'Cairo', 'Cidade do México', 'Tóquio'],
+    fact: 'Roma fica um pouco mais ao norte do que Nova York. Correntes marítimas quentes deixam boa parte da Europa mais amena do que lugares na mesma latitude.',
+  },
+  point_nemo: {
+    q: 'O Ponto Nemo, o lugar do oceano mais distante de qualquer terra, fica em qual oceano?',
+    a: ['O Pacífico', 'O Atlântico', 'O Índico', 'O Oceano Antártico'],
+    fact: 'O Ponto Nemo, no Pacífico Sul, fica a cerca de 2.700 km da terra mais próxima. Naves espaciais velhas são afundadas ali de propósito.',
+  },
+  pheasant_island: {
+    q: 'A Ilha dos Faisões muda de dono a cada seis meses entre a França e qual outro país?',
+    fact: 'A Ilha dos Faisões, num rio na fronteira, pertence à Espanha metade do ano e à França na outra metade.',
+  },
+  baarle: {
+    q: 'Na cidade de Baarle, a fronteira passa por cafés e casas. Quais dois países a dividem?',
+    a: ['Bélgica e Países Baixos', 'França e Espanha', 'Alemanha e Áustria', 'Suécia e Noruega'],
+    fact: 'Baarle é uma colcha de retalhos de terras belgas e holandesas. Uma casa pertence ao país onde fica sua porta da frente.',
+  },
+  gambia_senegal: {
+    q: 'Qual país é cercado pelo Senegal por todos os lados, menos no seu curto litoral?',
+    fact: 'A Gâmbia acompanha o rio Gâmbia terra adentro e nunca tem mais de cerca de 50 km de largura.',
+  },
+  tristan_da_cunha: {
+    q: 'Tristão da Cunha, muitas vezes chamada de ilha habitada mais remota do mundo, pertence a qual país?',
+    fact: 'Tristão da Cunha é uma ilha britânica no Atlântico Sul, a cerca de 2.400 km da cidade mais próxima. Menos de 300 pessoas vivem lá.',
+  },
+  france_brazil_border: {
+    q: 'A fronteira terrestre mais longa da França é com qual país?',
+    fact: 'A Guiana Francesa, parte da França na América do Sul, tem cerca de 730 km de fronteira com o Brasil. É mais longa do que a fronteira com a Espanha.',
+  },
+  turkey_in_asia: {
+    q: 'Mais ou menos quanto da Turquia fica na Ásia?',
+    a: ['Cerca de 97%', 'Cerca de metade', 'Cerca de 75%', 'Cerca de 10%'],
+    fact: 'Cerca de 97% da Turquia fica na Ásia. Só a pequena parte em volta de Istambul e Edirne fica na Europa.',
+  },
+  sri_lanka_capital: {
+    q: 'Colombo é a maior cidade do Sri Lanka. Qual cidade é a capital oficial?',
+    a: ['Sri Jayawardenepura Kotte', 'Kandy', 'Galle', 'Jaffna'],
+    fact: 'O Parlamento do Sri Lanka fica em Sri Jayawardenepura Kotte, colada a Colombo.',
+  },
+  mexico_city_sinking: {
+    q: 'Qual capital está afundando até 50 cm por ano, porque a água é bombeada do subsolo embaixo dela?',
+    a: ['Cidade do México', 'Lima', 'Madri', 'Cairo'],
+    fact: 'A Cidade do México foi construída sobre o leito de um antigo lago. Com a água bombeada do subsolo, partes dela afundam até 50 cm por ano.',
+  },
+  spain_time_zone: {
+    q: 'Qual país usa o horário da Europa Central, embora a maior parte dele fique a oeste de Greenwich?',
+    fact: 'A Espanha ajustou seus relógios ao horário da Alemanha em 1940 e desde então os mantém assim.',
+  },
+  detroit_canada: {
+    q: 'Se você atravessar o rio ao sul de Detroit, em qual país vai estar?',
+    fact: 'Windsor, no Canadá, fica logo ao sul de Detroit, do outro lado do rio Detroit.',
+  },
+  lake_chad_shrinking: {
+    q: 'Mais ou menos quanto o Lago Chade encolheu desde os anos 1960?',
+    a: ['Cerca de 90%', 'Cerca de 10%', 'Cerca de 25%', 'Cerca de metade'],
+    fact: 'O Lago Chade perdeu cerca de 90% da sua área desde os anos 1960, por causa da seca e da água tirada para as lavouras.',
+  },
+  mongolia_two_neighbours: {
+    q: 'Qual país faz fronteira só com a Rússia e a China?',
+    fact: 'A Mongólia fica entre a Rússia e a China e não toca nenhum outro país. O Cazaquistão chega a cerca de 40 km dela.',
+  },
+  cape_agulhas: {
+    q: 'Qual é o ponto mais ao sul da África?',
+    a: ['O Cabo das Agulhas', 'O Cabo da Boa Esperança', 'O Cabo Horn', 'O Cabo Verde'],
+    fact: 'O ponto mais ao sul da África é o Cabo das Agulhas, na África do Sul, e não o Cabo da Boa Esperança. Os oceanos Atlântico e Índico se encontram ali.',
+  },
+  cleopatra_pyramid: {
+    q: 'Cleópatra viveu mais perto, no tempo, da chegada à Lua do que da construção de quê?',
+    a: ['A Grande Pirâmide de Gizé', 'O Partenon', 'O Coliseu', 'Os primeiros Jogos Olímpicos'],
+    fact: 'A Grande Pirâmide foi construída cerca de 2.500 anos antes do nascimento de Cleópatra. A chegada à Lua veio cerca de 2.000 anos depois dela.',
+  },
+  oxford_aztecs: {
+    q: 'As aulas na Universidade de Oxford começaram antes da fundação de qual cidade?',
+    a: ['Tenochtitlán', 'Roma', 'Atenas', 'Londres'],
+    fact: 'Já havia aulas em Oxford em 1096. Os astecas fundaram Tenochtitlán, sua capital, em 1325.',
+  },
+  mammoths_pyramids: {
+    q: 'Mamutes-lanosos ainda viviam numa ilha do Ártico enquanto as pirâmides eram construídas. Em qual país essa ilha fica hoje?',
+    fact: 'Os mamutes-lanosos sobreviveram na Ilha Wrangel, na Rússia, até cerca de 4.000 anos atrás, séculos depois de a Grande Pirâmide ficar pronta.',
+  },
+  emu_war: {
+    q: 'Em 1932, soldados de qual país foram enviados para lutar a Grande Guerra dos Emus?',
+    fact: 'Em 1932, soldados australianos com metralhadoras foram enviados para impedir que emus comessem as plantações. Os emus eram rápidos demais, e os soldados desistiram.',
+  },
+  guillotine_1977: {
+    q: 'Qual país ainda usava a guilhotina em 1977, o ano em que Star Wars foi lançado?',
+    fact: 'A última execução na guilhotina na França aconteceu em setembro de 1977. A França aboliu a pena de morte em 1981.',
+  },
+  tomato_origin: {
+    q: 'O tomate, hoje essencial na comida italiana, veio originalmente de qual parte do mundo?',
+    a: ['As Américas', 'A Ásia', 'A África', 'A Austrália'],
+    fact: 'O tomate chegou à Europa vindo das Américas nos anos 1500. No começo, muitos europeus o plantavam só como enfeite.',
+  },
+  mongol_empire: {
+    q: 'Qual império governou a maior extensão contínua de terra da história?',
+    a: ['O Império Mongol', 'O Império Romano', 'O Império Britânico', 'O Império Inca'],
+    fact: 'No auge, o Império Mongol ia da Coreia à Hungria. O Império Britânico era maior, mas espalhado pelo mundo.',
+  },
+  inca_quipu: {
+    q: 'Os incas faziam registros usando o quê?',
+    a: ['Cordões com nós', 'Tábuas de argila', 'Rolos de papel', 'Ossos entalhados'],
+    fact: 'Os incas usavam o quipu, cordões com nós em posições e cores diferentes, para registrar números, impostos e mais.',
+  },
+  canberra_design: {
+    q: 'Canberra, a capital da Austrália, foi projetada por arquitetos de qual país?',
+    fact: 'Walter Burley Griffin e Marion Mahony Griffin, dos Estados Unidos, venceram um concurso mundial para projetar Canberra em 1912.',
+  },
+  brasilia_year: {
+    q: 'Brasília foi construída do zero em cerca de quatro anos. Em que ano ela virou a capital?',
+    a: ['1960', '1900', '1922', '1985'],
+    fact: 'Brasília se tornou a capital do Brasil em 1960. Vista de cima, sua planta parece um avião ou um pássaro.',
+  },
+  secret_ballot: {
+    q: 'O voto secreto, em que as pessoas votam em particular numa cédula impressa, foi usado pela primeira vez em qual país?',
+    fact: 'Duas colônias australianas usaram o voto secreto pela primeira vez em 1856. Em outros lugares, ele foi conhecido por muito tempo como voto australiano.',
+  },
+  turkey_alphabet: {
+    q: 'Em 1928, qual país trocou a escrita árabe pelo alfabeto latino?',
+    fact: 'A Turquia passou a usar o alfabeto latino em 1928. Em poucos meses, jornais e placas tiveram que adotá-lo.',
+  },
+  swiss_guard: {
+    q: 'Desde 1506, o papa é protegido por soldados de qual país?',
+    fact: 'Os guardas do papa no Vaticano precisam ser homens suíços e católicos. Seus uniformes listrados são azuis, vermelhos e amarelos.',
+  },
+  train_early_apology: {
+    q: 'Uma empresa ferroviária de qual país pediu desculpas porque um trem saiu 20 segundos adiantado?',
+    fact: 'Em 2017, uma empresa de trens perto de Tóquio pediu desculpas pelo transtorno causado quando um trem saiu 20 segundos antes da hora.',
+  },
+  wife_carrying: {
+    q: 'O Campeonato Mundial de Carregar a Esposa acontece todo ano em qual país?',
+    fact: 'A corrida acontece em Sonkajärvi, na Finlândia. O casal vencedor ganha o peso da esposa em cerveja.',
+  },
+  la_tomatina: {
+    q: 'La Tomatina, em que milhares de pessoas jogam tomates umas nas outras, acontece em qual país?',
+    fact: 'La Tomatina acontece em Buñol, perto de Valência, na Espanha, todo mês de agosto. Mais de 100 toneladas de tomates são jogadas em uma hora.',
+  },
+  monkey_buffet: {
+    q: 'Qual país faz todo ano um banquete só para macacos?',
+    fact: 'Lopburi, na Tailândia, monta um bufê de frutas e doces para seus milhares de macacos todo mês de novembro, para agradecer por atraírem visitantes.',
+  },
+  gross_national_happiness: {
+    q: 'Qual país mede seu progresso pela Felicidade Interna Bruta?',
+    fact: 'O governo do Butão leva em conta felicidade, saúde e natureza, não só dinheiro, ao avaliar como o país está indo.',
+  },
+  icelandic_names: {
+    q: 'Em qual país a maioria dos sobrenomes vem do primeiro nome de um dos pais, como Jónsdóttir?',
+    fact: 'A maioria dos islandeses leva o nome de um dos pais: um filho de Jón é Jónsson, uma filha, Jónsdóttir. Até a lista telefônica organiza as pessoas pelo primeiro nome.',
+  },
+  trafalgar_tree: {
+    q: 'Todo ano desde 1947, qual país dá a Londres a árvore de Natal da Trafalgar Square?',
+    fact: 'Oslo manda uma árvore para Londres todo ano para agradecer a ajuda britânica durante a Segunda Guerra Mundial.',
+  },
+  ice_hotel: {
+    q: 'Um hotel feito de gelo e neve, reconstruído todo inverno desde 1989, fica em qual país?',
+    fact: 'O Icehotel, em Jukkasjärvi, na Suécia, é esculpido em gelo do rio a cada inverno e derrete de volta no rio na primavera.',
+  },
+  saint_nicholas: {
+    q: 'São Nicolau, que inspirou o Papai Noel, viveu onde hoje fica qual país?',
+    fact: 'São Nicolau foi bispo de Mira, na costa sul do que hoje é a Turquia, nos anos 300. Ele era conhecido por dar presentes em segredo.',
+  },
+  badminton_name: {
+    q: 'O badminton tem o nome de uma casa de campo em qual país?',
+    fact: 'O badminton leva o nome da Badminton House, na Inglaterra, onde o jogo era praticado nos anos 1800.',
+  },
+  vatican_latin_atm: {
+    q: 'Os caixas eletrônicos de qual país oferecem instruções em latim?',
+    fact: 'Os caixas eletrônicos da Cidade do Vaticano permitem escolher o latim, a língua oficial da Santa Sé.',
+  },
+  santa_postcode: {
+    q: 'Qual país deu ao Papai Noel seu próprio código postal, H0H 0H0?',
+    fact: 'O correio do Canadá deu ao Papai Noel o código postal H0H 0H0. Voluntários respondem às cartas que as crianças mandam, em vários idiomas.',
+  },
+  nintendo_cards: {
+    q: 'A Nintendo foi fundada no Japão em 1889 para fabricar o quê?',
+    a: ['Cartas de baralho', 'Trens de brinquedo', 'Rádios', 'Bicicletas'],
+    fact: 'A Nintendo começou fazendo hanafuda, cartas de baralho japonesas com flores. Ela ainda as fabrica hoje.',
+  },
+  kit_kat_flavours: {
+    q: 'Qual país já teve mais de 300 sabores de Kit Kat?',
+    fact: 'O Japão já vendeu Kit Kat com sabores como chá verde, saquê e wasabi. O nome soa como kitto katsu, você com certeza vai vencer.',
+  },
+  christmas_book_flood: {
+    q: 'Em qual país é tradição dar livros na véspera de Natal e passar a noite lendo?',
+    fact: 'Os islandeses chamam isso de Jólabókaflóð, a enxurrada de livros de Natal. A maioria dos livros novos sai nas semanas antes do Natal.',
+  },
+  south_africa_flag_1994: {
+    q: 'Em que ano a bandeira atual da África do Sul foi hasteada pela primeira vez, com o fim do apartheid?',
+    a: ['1994', '1961', '1910', '2004'],
+    fact: 'A bandeira da África do Sul foi hasteada pela primeira vez em 27 de abril de 1994, dia da primeira eleição do país aberta a pessoas de todas as raças.',
+  },
+  japan_flag_law: {
+    q: 'Em que ano o Japão aprovou uma lei tornando o Hinomaru sua bandeira oficial?',
+    a: ['1999', '1868', '1945', '1964'],
+    fact: 'O disco vermelho representava o Japão havia séculos, mas só virou a bandeira nacional oficial por lei em 1999.',
+  },
+  union_flag_1801: {
+    q: 'A Union Jack ganhou sua forma atual em 1801, quando uma cruz diagonal vermelha foi acrescentada para representar qual país?',
+    fact: 'Em 1801, a cruz vermelha de São Patrício foi acrescentada pela Irlanda, dando à Union Jack o desenho que ela tem até hoje.',
+  },
+  canada_flag_1965: {
+    q: 'Em que ano a bandeira do Canadá com a folha de bordo foi hasteada pela primeira vez?',
+    a: ['1965', '1867', '1931', '1982'],
+    fact: 'A bandeira do Canadá com a folha de bordo foi hasteada pela primeira vez em 15 de fevereiro de 1965, data hoje celebrada como o Dia da Bandeira Nacional do Canadá.',
+  },
+  nz_flag_vote: {
+    q: 'Qual país fez uma votação popular em 2016 e decidiu manter sua bandeira em vez de trocar por um novo desenho?',
+    fact: 'A Nova Zelândia fez duas votações, em 2015 e 2016, sobre mudar a bandeira. No fim, 57% escolheram manter a antiga.',
+  },
+  nile_longest_africa: {
+    q: 'Qual é o rio mais longo da África?',
+    a: ['O Nilo', 'O Congo', 'O Níger', 'O Zambeze'],
+    fact: 'O Nilo corre para o norte por cerca de 6.650 km e chega ao Mediterrâneo no Egito.',
+  },
+  amazon_longest_south_america: {
+    q: 'Qual é o rio mais longo da América do Sul?',
+    a: ['O Amazonas', 'O Paraná', 'O Orinoco', 'O Magdalena'],
+    fact: 'O Amazonas atravessa o continente, dos Andes, no Peru, até o Atlântico, no Brasil.',
+  },
+  largest_hot_desert: {
+    q: 'Qual é o maior deserto quente do mundo?',
+    a: ['O Saara', 'O Deserto da Arábia', 'O Gobi', 'O Kalahari'],
+    fact: 'O Saara cobre cerca de 9 milhões de quilômetros quadrados no norte da África. Só os desertos frios da Antártida e do Ártico são maiores.',
+  },
+  russia_land_share: {
+    q: 'Mais ou menos quanto das terras do mundo a Rússia ocupa?',
+    a: ['Cerca de um oitavo', 'Cerca de um terço', 'Cerca de um vigésimo', 'Cerca de metade'],
+    fact: 'A Rússia tem cerca de 17,1 milhões de quilômetros quadrados, cerca de um oitavo das terras do mundo.',
+  },
+  vatican_population: {
+    q: 'Mais ou menos quantas pessoas vivem na Cidade do Vaticano?',
+    a: ['Cerca de 800', 'Cerca de 8.000', 'Cerca de 80', 'Cerca de 80.000'],
+    fact: 'Menos de 1.000 pessoas vivem na Cidade do Vaticano, o menor país do mundo tanto em área quanto em população.',
+  },
+  world_eight_billion: {
+    q: 'Em que ano a população mundial chegou a 8 bilhões, segundo as Nações Unidas?',
+    a: ['2022', '2000', '2011', '2030'],
+    fact: 'As Nações Unidas marcaram 15 de novembro de 2022 como o dia em que o mundo chegou a 8 bilhões de pessoas. A marca de 7 bilhões tinha sido atingida em 2011.',
+  },
+  pacific_share: {
+    q: 'Mais ou menos quanto da superfície da Terra o Oceano Pacífico cobre?',
+    a: ['Cerca de um terço', 'Cerca de um décimo', 'Cerca de metade', 'Cerca de dois terços'],
+    fact: 'O Pacífico cobre cerca de um terço da superfície da Terra, mais do que todas as terras do planeta juntas.',
+  },
+  everest_height: {
+    q: 'Qual é a altura do Monte Everest, segundo a medição feita em conjunto por Nepal e China em 2020?',
+    a: ['Cerca de 8.850 m', 'Cerca de 6.950 m', 'Cerca de 9.900 m', 'Cerca de 7.500 m'],
+    fact: 'Em 2020, o Nepal e a China anunciaram juntos uma altura de 8.848,86 metros acima do nível do mar para o Everest.',
+  },
+  amazon_countries: {
+    q: 'A Floresta Amazônica se estende por quantos países e territórios?',
+    a: ['9', '3', '5', '12'],
+    fact: 'A Floresta Amazônica cobre partes do Brasil, Peru, Colômbia, Venezuela, Equador, Bolívia, Guiana, Suriname e Guiana Francesa. Cerca de 60% dela fica no Brasil.',
+  },
+  galapagos_name: {
+    q: 'As Ilhas Galápagos têm o nome de quais animais?',
+    a: ['Tartarugas-gigantes', 'Vulcões', 'Leões-marinhos', 'Pinguins'],
+    fact: 'Galápago é uma palavra antiga do espanhol para tartaruga. As ilhas são o lar de tartarugas-gigantes que podem viver mais de 100 anos.',
+  },
+  great_pyramid_tallest: {
+    q: 'Por quanto tempo, mais ou menos, a Grande Pirâmide de Gizé foi a construção mais alta da Terra?',
+    a: ['Cerca de 3.800 anos', 'Cerca de 100 anos', 'Cerca de 500 anos', 'Cerca de 10.000 anos'],
+    fact: 'A Grande Pirâmide foi a construção mais alta da Terra por cerca de 3.800 anos, até a Catedral de Lincoln, na Inglaterra, ficar pronta em 1311.',
+  },
+  magna_carta: {
+    q: 'Em que ano a Magna Carta foi aceita pelo rei João da Inglaterra?',
+    a: ['1215', '1066', '1492', '1776'],
+    fact: 'A Magna Carta, aceita em 1215, dizia que até o rei tinha que obedecer à lei.',
+  },
+  un_founded: {
+    q: 'Em que ano a Organização das Nações Unidas foi fundada?',
+    a: ['1945', '1919', '1955', '1960'],
+    fact: 'A ONU foi fundada em 1945, depois da Segunda Guerra Mundial, com 51 países-membros. Hoje tem 193.',
+  },
+  channel_tunnel: {
+    q: 'Em que ano foi inaugurado o Túnel do Canal da Mancha, entre a Inglaterra e a França?',
+    a: ['1994', '1964', '1984', '2004'],
+    fact: 'O Túnel do Canal da Mancha foi inaugurado em 1994. Seu trecho submarino tem cerca de 38 km, o túnel ferroviário submarino mais longo do mundo.',
+  },
+  panama_canal_year: {
+    q: 'Em que ano o Canal do Panamá foi inaugurado?',
+    a: ['1914', '1869', '1945', '1880'],
+    fact: 'O Canal do Panamá foi inaugurado em 1914. Os navios não precisavam mais dar a volta inteira na América do Sul.',
+  },
+  everest_first_ascent: {
+    q: 'Em que ano Edmund Hillary e Tenzing Norgay chegaram pela primeira vez ao topo do Monte Everest?',
+    a: ['1953', '1923', '1969', '1975'],
+    fact: 'Edmund Hillary, da Nova Zelândia, e Tenzing Norgay, um sherpa do Nepal, chegaram ao cume em 29 de maio de 1953.',
+  },
+  south_pole_first: {
+    q: 'A primeira expedição a chegar ao Polo Sul, em 1911, foi liderada por um explorador de qual país?',
+    fact: 'O norueguês Roald Amundsen chegou ao Polo Sul em 14 de dezembro de 1911, cerca de cinco semanas antes do britânico Robert Falcon Scott.',
+  },
+  treaty_of_rome: {
+    q: 'Quantos países assinaram o Tratado de Roma em 1957, o início do que hoje é a União Europeia?',
+    a: ['6', '12', '3', '27'],
+    fact: 'Bélgica, França, Alemanha Ocidental, Itália, Luxemburgo e Países Baixos assinaram o Tratado de Roma em 1957.',
+  },
+  olympics_2024: {
+    q: 'Qual cidade sediou os Jogos Olímpicos de Verão de 2024?',
+    a: ['Paris', 'Los Angeles', 'Tóquio', 'Londres'],
+    fact: 'Paris sediou os Jogos Olímpicos de Verão de 2024, exatamente 100 anos depois da última vez, em 1924.',
+  },
+  rio_olympics: {
+    q: 'Qual foi a primeira cidade da América do Sul a sediar os Jogos Olímpicos de Verão, em 2016?',
+    a: ['Rio de Janeiro', 'Buenos Aires', 'São Paulo', 'Santiago'],
+    fact: 'O Rio de Janeiro sediou os Jogos Olímpicos de Verão de 2016, os primeiros realizados na América do Sul.',
+  },
+  qatar_world_cup: {
+    q: 'Qual país sediou a Copa do Mundo de futebol masculino de 2022, a primeira no Oriente Médio?',
+    fact: 'O Catar sediou a Copa do Mundo de 2022. Foi a primeira Copa masculina disputada em novembro e dezembro.',
+  },
+  world_cup_2026_hosts: {
+    q: 'Qual destes países não foi um dos três anfitriões da Copa do Mundo masculina de 2026?',
+    fact: 'Estados Unidos, Canadá e México dividiram a Copa do Mundo de 2026, a primeira com 48 seleções.',
+  },
+  first_world_cup: {
+    q: 'Qual país sediou e venceu a primeira Copa do Mundo de futebol masculino, em 1930?',
+    fact: 'O Uruguai sediou a primeira Copa do Mundo em 1930 e venceu a Argentina por 4 a 2 na final, em Montevidéu.',
+  },
+  mona_lisa: {
+    q: 'A Mona Lisa fica exposta em um museu de qual cidade?',
+    a: ['Paris', 'Florença', 'Roma', 'Madri'],
+    fact: 'O artista italiano Leonardo da Vinci pintou a Mona Lisa. Ela está no Louvre, em Paris, há mais de 200 anos.',
+  },
+  nobel_peace_oslo: {
+    q: 'O Prêmio Nobel da Paz é entregue em qual cidade, enquanto os outros Prêmios Nobel são entregues em Estocolmo?',
+    a: ['Oslo', 'Copenhague', 'Helsinque', 'Genebra'],
+    fact: 'Alfred Nobel pediu que o Prêmio da Paz fosse concedido por um comitê norueguês. Ele é entregue em Oslo todo mês de dezembro.',
   },
 };

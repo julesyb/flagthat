@@ -99,6 +99,17 @@ describe('live rounds for other games', () => {
     }
   });
 
+  it('sends each GeoFacts question by id, so phones agree even when their fact lists differ', () => {
+    const qs = dealLiveRound({ mode: 'geofacts', category: 'all' }, 4);
+    for (const q of qs) {
+      expect(q.factId).toBeTruthy();
+      // Another phone: only the id, seed and place matter
+      const other = factQuestion({ ...q, factCount: 999 })!;
+      expect(other.id).toBe(q.factId);
+      expect(String(other.answerIndex)).toBe(q.answer);
+    }
+  });
+
   it('deals GeoFacts rounds as seed and position, rebuilt the same on every phone', () => {
     const qs = dealLiveRound({ mode: 'geofacts', category: 'all' }, 4);
     expect(qs).toHaveLength(4);

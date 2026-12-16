@@ -47,7 +47,7 @@ import { ThemeProvider, useTheme } from './src/contexts/ThemeContext';
 import { useReduceMotion } from './src/hooks/useReduceMotion';
 import { configureNotificationHandler, syncNotificationSchedule } from './src/utils/notifications';
 import { initLocale, onLocaleChange } from './src/utils/i18n';
-import { primeFlagLastShownCache, primeFlagStatsCache, getSettings, getLatestResultsReview } from './src/utils/storage';
+import { primeFlagLastShownCache, primeFlagStatsCache, primeAskedCache, getSettings, getLatestResultsReview } from './src/utils/storage';
 import { setSoundsEnabled, setHapticsEnabled } from './src/utils/feedback';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -193,6 +193,7 @@ function AppContent() {
       initLocale(),
       primeFlagLastShownCache(),
       primeFlagStatsCache(),
+      primeAskedCache(),
     ])
       .then(([settings]) => {
         // Apply saved toggles here so they hold even when a link skips Home

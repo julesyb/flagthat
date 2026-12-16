@@ -175,6 +175,15 @@ const fr: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    progress: 'Progrès',
+    thisWeek: 'Cette semaine',
+    weekAccuracy: '{date} : {pct} % de bonnes réponses',
+    weekNotPlayed: '{date} : pas joué',
+    progressUp: 'Précision passée de {from} % à {to} % depuis le {date}',
+    progressDown: 'Précision passée de {from} % à {to} % depuis le {date}',
+    progressSteady: 'Précision stable à {pct} %',
+    knownGain: 'Pays connus : {count}, {gain} de plus depuis le {date}',
+    knownNow: 'Pays connus : {count}',
     seeMap: 'Voir sur la carte',
     emptyBody: 'Jouez une partie et vos statistiques appara\u00eetront ici.',
     weakFlags: 'Drapeaux difficiles',

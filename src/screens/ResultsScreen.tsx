@@ -10,7 +10,8 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview, addPendingChallengeUpload, removePendingChallengeUpload } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview, addPendingChallengeUpload, removePendingChallengeUpload, recordKnownToday } from '../utils/storage';
+import { computeAtlas } from '../utils/atlas';
 import { RegionId, GameMode, CategoryId, REGION_IDS, isFlagSet } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -83,6 +84,8 @@ async function persistGameData(
   // Where am I? asks where a place is, not what its flag looks like
   if (config.mode !== 'impostor' && config.mode !== 'neighbors' && config.mode !== 'list' && config.mode !== 'whereami') {
     await updateFlagResults(results);
+    // Stats shows how many countries are known over time
+    await recordKnownToday(computeAtlas(await getFlagStats()).mastered);
   }
   // Every flag shown moves to the back of the rotation, so the next rounds
   // bring the ones not seen for longest (Impostor records its own set).
