@@ -1,4 +1,5 @@
-import { random, withSeed } from '../utils/random';
+import { random, withSeed, freshFirst } from '../utils/random';
+import { getAskedSync, recordAsked } from '../utils/storage';
 import { getAllFlags } from './index';
 import { countryNamesByLocale } from './countryNames';
 import { GENERATED_QUESTIONS, type QuestionRecipe } from './generatedQuestions';
@@ -319,56 +320,80 @@ interface Drawable {
   level: FactLevel;
 }
 
+/** What a set of drawers has asked, oldest first, and how to add to it. */
+interface AskHistory {
+  asked(): readonly string[];
+  record(ids: string[]): void;
+}
+
+/** A history that lives only as long as its drawers (challenge rounds and tests start clean). */
+function localHistory(): AskHistory {
+  let list: string[] = [];
+  return {
+    asked: () => list,
+    record: (ids) => { const fresh = new Set(ids); list = [...list.filter((id) => !fresh.has(id)), ...ids]; },
+  };
+}
+
+/** The phone's own history: solo rounds never repeat a question until the rest have come up, across launches. */
+const savedHistory: AskHistory = {
+  asked: () => getAskedSync('geofacts'),
+  record: (ids) => recordAsked('geofacts', ids),
+};
+
 /**
- * Draws up to `count` items by level weight, unseen ones first. `asked`
- * remembers what came up since the app started, so a question only repeats
- * once everything at its level has been asked.
+ * Draws up to `count` items by level weight, never asked first, then the ones
+ * asked longest ago (`freshFirst`), so a question only repeats once
+ * everything else the difficulty can ask has been asked.
  */
-function makeDrawer<T extends Drawable>(items: T[]) {
+function makeDrawer<T extends Drawable>(items: T[], history: AskHistory) {
   const byLevel: Record<FactLevel, T[]> = { easy: [], medium: [], hard: [], expert: [] };
   for (const item of items) byLevel[item.level].push(item);
-  const asked = new Set<string>();
 
-  // `only` draws from one level (an easy opener), from the same unseen queue
+  // `only` draws from one level (an easy opener), from the same queue
   return (count: number, weights: LevelWeights, only?: FactLevel): T[] => {
+    const asked = history.asked();
+    const askedSet = new Set(asked);
     const queues = {} as Record<FactLevel, T[]>;
+    // How many at the front of each queue were never asked
+    const unseen = {} as Record<FactLevel, number>;
     for (const level of FACT_LEVELS) {
-      const pool = byLevel[level];
-      if (pool.length > 0 && pool.every((x) => asked.has(x.id))) pool.forEach((x) => asked.delete(x.id));
-      queues[level] = [
-        ...shuffle(pool.filter((x) => !asked.has(x.id))),
-        ...shuffle(pool.filter((x) => asked.has(x.id))),
-      ];
+      queues[level] = freshFirst(byLevel[level], (x) => x.id, asked, random);
+      unseen[level] = byLevel[level].filter((x) => !askedSet.has(x.id)).length;
     }
     const drawn: T[] = [];
     while (drawn.length < count) {
       const available = (only ? [only] : FACT_LEVELS).filter((l) => queues[l].length > 0);
       if (available.length === 0) break;
-      const item = queues[pickLevel(available, random, weights)].shift();
+      // A level with questions never asked goes first: nothing repeats while another level still has new ones
+      const fresh = available.filter((l) => unseen[l] > 0);
+      const level = pickLevel(fresh.length > 0 ? fresh : available, random, weights);
+      const item = queues[level].shift();
       if (!item) break;
-      asked.add(item.id);
+      if (unseen[level] > 0) unseen[level]--;
       drawn.push(item);
     }
+    history.record(drawn.map((x) => x.id));
     return drawn;
   };
 }
 
-function makePool(facts: Fact[], recipes: QuestionRecipe[]) {
-  const drawFacts = makeDrawer(facts);
+function makePool(facts: Fact[], recipes: QuestionRecipe[], history: AskHistory) {
+  const drawFacts = makeDrawer(facts, history);
   return {
     drawFacts,
     // Used only when a round happens to draw no easy question to open on.
     // Same queue as drawFacts, so it never brings back a fact already asked.
     drawEasyFact: (count: number) => drawFacts(count, QUIZ_WEIGHTS.easy, 'easy'),
-    drawRecipes: makeDrawer(recipes),
+    drawRecipes: makeDrawer(recipes, history),
   };
 }
 type Pool = ReturnType<typeof makePool>;
 
-/** A topic's questions, and the ones that can be typed (Hard and Mixed). */
-function makeDrawers(topic: GeoTopic = 'all') {
+/** A topic's questions, and the ones that can be typed (Hard and Mixed), sharing one history. */
+function makeDrawers(topic: GeoTopic = 'all', history: AskHistory = localHistory()) {
   const b = topicBank(topic);
-  return { all: makePool(b.facts, b.recipes), typed: makePool(b.typedFacts, b.typedRecipes) };
+  return { all: makePool(b.facts, b.recipes, history), typed: makePool(b.typedFacts, b.typedRecipes, history) };
 }
 type Drawers = ReturnType<typeof makeDrawers>;
 
@@ -376,11 +401,11 @@ type Drawers = ReturnType<typeof makeDrawers>;
 export function freshGeoDrawers(topic: GeoTopic = 'all'): Drawers {
   return makeDrawers(topic);
 }
-// Solo rounds share these per topic, so questions don't repeat until a level is used up
+// Solo rounds draw from the phone's saved history, shared by every topic and difficulty
 const soloDrawers = new Map<GeoTopic, Drawers>();
 function soloDrawersFor(topic: GeoTopic): Drawers {
   let d = soloDrawers.get(topic);
-  if (!d) { d = makeDrawers(topic); soloDrawers.set(topic, d); }
+  if (!d) { d = makeDrawers(topic, savedHistory); soloDrawers.set(topic, d); }
   return d;
 }
 

@@ -35,6 +35,7 @@ const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
 const FLAG_CYCLE_START_KEY = '@flagsareus_flag_cycle_start';
 const SEEN_FACTS_KEY = '@flagsareus_seen_facts';
+const ASKED_KEY = '@flagsareus_asked';
 const PLAYER_ID_KEY = '@flagsareus_player_id';
 // No longer kept (the activity grid is gone); Reset data still clears what older builds saved
 const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
@@ -478,6 +479,58 @@ export function startFlagCycle(poolKey: string, at: number): void {
   if (!cachedCycleStarts) cachedCycleStarts = {};
   cachedCycleStarts[poolKey] = at;
   AsyncStorage.setItem(FLAG_CYCLE_START_KEY, JSON.stringify(cachedCycleStarts)).catch(() => {
+    // Silently fail
+  });
+}
+
+// ─── Questions asked lately (games that don't deal flag rounds) ───
+// For each game, the ids of what it has asked, oldest first, so the next round
+// deals what hasn't come up for longest (`freshFirst` in random.ts). Kept on the
+// phone across launches and through Reset data, like the flag rotation.
+
+/** The games that keep their own list: GeoFacts, Name them all, Where am I? (shapes, cities) and Describe it. */
+export type AskedGame = 'geofacts' | 'list' | 'whereShape' | 'whereCity' | 'describe';
+/** Most ids kept per game: more than any game's bank, so a whole pass is remembered. */
+const ASKED_KEEP = 3000;
+
+let cachedAsked: Partial<Record<AskedGame, string[]>> | null = null;
+
+export async function primeAskedCache(): Promise<void> {
+  try {
+    const json = await AsyncStorage.getItem(ASKED_KEY);
+    const data: unknown = json ? JSON.parse(json) : {};
+    const out: Partial<Record<AskedGame, string[]>> = {};
+    if (data && typeof data === 'object') {
+      for (const [game, ids] of Object.entries(data as Record<string, unknown>)) {
+        if (Array.isArray(ids)) out[game as AskedGame] = ids.filter((x): x is string => typeof x === 'string');
+      }
+    }
+    // Anything recorded while this was loading stays, as the newest
+    if (cachedAsked) {
+      for (const [game, ids] of Object.entries(cachedAsked) as [AskedGame, string[]][]) {
+        const keep = new Set(ids);
+        out[game] = [...(out[game] ?? []).filter((id) => !keep.has(id)), ...ids];
+      }
+    }
+    cachedAsked = out;
+  } catch {
+    if (!cachedAsked) cachedAsked = {};
+  }
+}
+
+/** What a game has asked, oldest first. */
+export function getAskedSync(game: AskedGame): readonly string[] {
+  return cachedAsked?.[game] ?? [];
+}
+
+/** Moves ids to the newest end of a game's list (at once in memory, saved in the background). */
+export function recordAsked(game: AskedGame, ids: readonly string[]): void {
+  if (ids.length === 0) return;
+  if (!cachedAsked) cachedAsked = {};
+  const fresh = new Set(ids);
+  const list = [...(cachedAsked[game] ?? []).filter((id) => !fresh.has(id)), ...fresh];
+  cachedAsked[game] = list.slice(-ASKED_KEEP);
+  AsyncStorage.setItem(ASKED_KEY, JSON.stringify(cachedAsked)).catch(() => {
     // Silently fail
   });
 }

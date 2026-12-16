@@ -6,7 +6,7 @@ import { countryCapitals } from '../data/countryCapitals';
 import { countryNeighbors } from '../data/countryNeighbors';
 import { isDisputed, hasDisputedCapital, hasDisputedOutline, mentionsDisputedPlace } from '../data/disputed';
 import { Box, WORLD_BOX, boxAround, kmBetween, latLngToMap, nearestPointOf, mapKm, outlineOf } from './worldMap';
-import { shuffleArray } from './gameEngine';
+import { freshFirst } from './random';
 
 /**
  * Where am I?: find a place on the map.
@@ -82,9 +82,14 @@ export function getWherePool(category: CategoryId, level: WhereLevel): WhereQues
   return flags.filter((f) => hasAskableShape(f.id)).map((country) => ({ country }));
 }
 
-/** A round: `count` questions from the region, in a fresh order. */
-export function dealWhereRound(category: CategoryId, level: WhereLevel, count: number): WhereQuestion[] {
-  return shuffleArray(getWherePool(category, level)).slice(0, Math.max(0, count));
+/** The id a question is remembered by: the country for a shape, the country and city for a city. */
+export function whereId(q: WhereQuestion): string {
+  return q.city ? `${q.country.id}:${q.city.name}` : q.country.id;
+}
+
+/** A round: `count` questions from the region, ones not asked lately first (`asked`, oldest first). */
+export function dealWhereRound(category: CategoryId, level: WhereLevel, count: number, asked: readonly string[] = []): WhereQuestion[] {
+  return freshFirst(getWherePool(category, level), whereId, asked).slice(0, Math.max(0, count));
 }
 
 /** Easy and Medium: points for finding the country on try `tryIndex` (0 is the first), none once the tries are gone. */

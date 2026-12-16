@@ -177,12 +177,18 @@ export function allListSpecs(kinds: readonly ListKind[] = LIST_KINDS): ListSpec[
   });
 }
 
-/** A list to play, of one kind or any, avoiding the codes in `recent` while others remain. */
+/**
+ * A list to play, of one kind or any. `recent` is the codes played before,
+ * oldest first: a list not played yet if there is one, else one from the
+ * older half of those played, so the last lists never come straight back.
+ */
 export function pickList(kind: ListKind | 'all', recent: readonly number[] = [], rand: () => number = Math.random): GameList | null {
   const specs = allListSpecs(kind === 'all' ? LIST_KINDS : [kind]);
   if (specs.length === 0) return null;
-  const fresh = specs.filter((s) => !recent.includes(listCode(s)));
-  const pool = fresh.length > 0 ? fresh : specs;
+  const age = new Map(recent.map((code, i) => [code, i]));
+  const fresh = specs.filter((s) => !age.has(listCode(s)));
+  const byAge = [...specs].sort((a, b) => age.get(listCode(a))! - age.get(listCode(b))!);
+  const pool = fresh.length > 0 ? fresh : byAge.slice(0, Math.ceil(byAge.length / 2));
   // Any kind: pick the kind first, so 84 borders lists don't drown out 5 landlocked ones
   const kinds = [...new Set(pool.map((s) => s.kind))];
   const k = kinds[Math.floor(rand() * kinds.length)];

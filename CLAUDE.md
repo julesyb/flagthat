@@ -94,6 +94,7 @@ Strict and calm: near-black or near-white ground, three greys for hierarchy, thi
 ## Key Files
 - `src/utils/theme.ts` - colors, spacing, typography, font families, `buildButtons()`, `buildNav()`, `layout`
 - `src/utils/storage.ts` - all AsyncStorage persistence
+- No repeats: flag rounds rotate through `selectFlagsForGame` (last shown per flag). Every other game keeps what it asked on the phone with `recordAsked` / `getAskedSync` (GeoFacts questions, Name them all lists, Where am I? shapes and cities, Describe it flags) and deals with `freshFirst` (`src/utils/random.ts`): never asked first, then the older half of what was, so nothing comes back until the rest has had its turn, across launches too. A new game picks its own `AskedGame` key
 - `src/data/factPool/` - curated geography facts in English, one file per category (`extra.ts` holds a second batch). Each has a level (easy, medium, hard, expert), correct option first, countries as codes in `c`
 - `src/data/factText/` - translations of every curated fact, one file per locale. `factText.test.ts` fails if a fact is missing in any language
 - `src/data/facts.ts` - the Home fact card, the Facts list in Browse, and GeoFacts quiz rounds (the GeoFacts screen is only the quiz). Difficulty picks the level of fact (`QUIZ_WEIGHTS`: Easy mostly easy and opens on one, Medium about one easy a round and the rest mostly hard, Hard mostly hard and expert), no repeats until a level is used up
