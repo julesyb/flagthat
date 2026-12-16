@@ -10,7 +10,8 @@ import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
 import { getStreakFromResults, generateDailyShareGrid, generateShareGrid, modeLabelKey } from '../utils/gameEngine';
 import { buildList, specFromCode } from '../utils/listGame';
-import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview, addPendingChallengeUpload, removePendingChallengeUpload } from '../utils/storage';
+import { updateStats, updateFlagResults, saveDailyChallenge, getStats, getFlagStats, getChallengeName, addChallengeToHistory, recordRegionScore, UNLOCK_THRESHOLD, recordFlagsShown, getPlayerId, addPendingChallengePlay, saveLatestResultsReview, addPendingChallengeUpload, removePendingChallengeUpload, recordKnownToday } from '../utils/storage';
+import { computeAtlas } from '../utils/atlas';
 import { RegionId, GameMode, CategoryId, REGION_IDS, isFlagSet } from '../types';
 import { t } from '../utils/i18n';
 import { hapticCorrect, hapticTap, playCelebrationSound } from '../utils/feedback';
@@ -41,6 +42,7 @@ import { getTodayDateString } from '../utils/gameEngine';
 import { NATIVE_DRIVER } from '../utils/motion';
 import * as Clipboard from 'expo-clipboard';
 import { shareMessage } from '../utils/share';
+import { trackEvent, scoreBand } from '../utils/analytics';
 import CountUpText from '../components/CountUpText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Results'>;
@@ -82,6 +84,8 @@ async function persistGameData(
   // Where am I? asks where a place is, not what its flag looks like
   if (config.mode !== 'impostor' && config.mode !== 'neighbors' && config.mode !== 'list' && config.mode !== 'whereami') {
     await updateFlagResults(results);
+    // Stats shows how many countries are known over time
+    await recordKnownToday(computeAtlas(await getFlagStats()).mastered);
   }
   // Every flag shown moves to the back of the rotation, so the next rounds
   // bring the ones not seen for longest (Impostor records its own set).
@@ -373,6 +377,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       else if (offlineBefore) await removePendingChallengeUpload(offlineBefore);
     }).catch(() => {});
     setSentOffline(!serverCode);
+    trackEvent({ name: 'Challenge Send', props: { game: config.mode, how } });
     if (how === 'copy') {
       try {
         await Clipboard.setStringAsync(link);
@@ -464,6 +469,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         await snapshotPreGameState(streak);
 
       if (!reviewOnly) {
+        trackEvent({ name: isChallenge ? 'Challenge Play' : 'Game Finish', props: { game: config.mode, score: scoreBand(correct, questionTotal) } });
         await persistGameData(
           results, config, correct, streak,
           isDaily, isChallenge, challenge, playerName, notReached?.length ?? 0,

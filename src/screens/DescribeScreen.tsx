@@ -20,7 +20,8 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useLayout } from '../utils/useLayout';
 import { t } from '../utils/i18n';
 import { COUNT_IN_SECONDS, DESCRIBE_DEFAULT_SECONDS, DESCRIBE_SECONDS_MIN, DESCRIBE_SECONDS_MAX, DESCRIBE_TEAMS, DESCRIBE_ROUNDS } from '../utils/config';
-import { shuffleArray } from '../utils/gameEngine';
+import { freshFirst } from '../utils/random';
+import { getAskedSync, recordAsked } from '../utils/storage';
 import { confirmAction } from '../utils/confirm';
 import { hapticCorrect, hapticTap, hapticWrong, playCelebrationSound, playCorrectSound, playWrongSound } from '../utils/feedback';
 import { useCountdown } from '../hooks/useCountdown';
@@ -39,20 +40,15 @@ const FLAG_FRAME = 3 / 2;
 const KEEP_AWAKE_TAG = 'describe';
 /** The two keys that answer on the website: 1 got it, 2 pass. */
 const OUTCOME_KEYS: Outcome[] = ['got', 'pass'];
-/** Flags dealt this session, so the next round opens on ones nobody has seen yet. */
-const seenFlags = new Set<string>();
 
 /** A region, theme or set of flags; anything else (a stray URL) plays every country. */
 function countryCategory(id: CategoryId | undefined): CategoryId {
   return CATEGORIES.some((c) => c.id === id) ? id! : 'all';
 }
 
-/** The round's flags: ones not seen this session first, then the rest. */
+/** The game's flags: ones never shown on this phone first, then the ones shown longest ago. */
 function dealDeck(category: CategoryId): FlagItem[] {
-  const pool = getFlagsForCategory(category);
-  const fresh = pool.filter((f) => !seenFlags.has(f.id));
-  if (fresh.length === 0) seenFlags.clear();
-  return [...shuffleArray(fresh), ...shuffleArray(pool.filter((f) => seenFlags.has(f.id)))];
+  return freshFirst(getFlagsForCategory(category), (f) => f.id, getAskedSync('describe'));
 }
 
 /** A whole number from the route, kept inside what the rules offer. */
@@ -138,7 +134,7 @@ export default function DescribeScreen({ navigation, route }: Props) {
   // The holder can't see the screen, so every answer is heard and felt
   const answer = useCallback((outcome: Outcome) => {
     if (!playing || flash || asking || !current) return;
-    seenFlags.add(current.id);
+    recordAsked('describe', [current.id]);
     if (outcome === 'got') { hapticCorrect(); playCorrectSound(); } else { hapticTap(); playWrongSound(); }
     setFlash(outcome);
     const answered = outcomes.length + 1;

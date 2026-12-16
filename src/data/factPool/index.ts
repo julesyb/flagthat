@@ -6,6 +6,7 @@ import { geographyFacts } from './geography';
 import { historyFacts } from './history';
 import { cultureFacts } from './culture';
 import { extraFacts } from './extra';
+import { funFacts } from './fun';
 import { isDisputed, mentionsDisputedPlace } from '../disputed';
 
 // ─── The fact pool ───────────────────────────────────────────
@@ -41,6 +42,7 @@ export const AUTHORED_FACTS: Fact[] = [
   ...tag('history', historyFacts),
   ...tag('culture', cultureFacts),
   ...FACT_CATEGORIES.flatMap((category) => tag(category, extraFacts[category])),
+  ...FACT_CATEGORIES.flatMap((category) => tag(category, funFacts[category])),
 ];
 
 /** Every curated fact the app shows: none about a disputed place (see ../disputed.ts). */

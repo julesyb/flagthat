@@ -6,7 +6,7 @@ import { FACT_CATEGORIES } from '../data/factPool';
 import type { GeoTopic } from '../data/facts';
 import { shuffleArray } from './gameEngine';
 import { twinPairs } from '../data/countryAliases';
-import { APP_DOMAIN, MAX_CHALLENGE_FLAGS, MAX_CHALLENGE_NAME_LENGTH, MAX_HOSTNAME_LENGTH, SHORT_CODE_LENGTH, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUNT, STANDARD_CHOICE_COUNT } from './config';
+import { APP_DOMAIN, GEO_KEY_LENGTH, MAX_CHALLENGE_FLAGS, MAX_CHALLENGE_NAME_LENGTH, MAX_HOSTNAME_LENGTH, SHORT_CODE_LENGTH, SHARE_GRID_ROW_SIZE, EASY_CHOICE_COUNT, STANDARD_CHOICE_COUNT } from './config';
 import { t } from './i18n';
 import { formatTime } from './gameHelpers';
 
@@ -28,6 +28,8 @@ export function flagsPerQuestion(mode: GameMode): number {
 const SEED_ONLY_MODES: GameMode[] = ['geofacts'];
 /** Modes whose link carries a seed. */
 const SEEDED_MODES: GameMode[] = ['impostor', 'list', ...SEED_ONLY_MODES];
+/** A GeoFacts question's key in a link. */
+const GEO_KEY = new RegExp(`^[0-9a-z]{${GEO_KEY_LENGTH}}$`);
 
 /** Questions in a challenge. */
 export function challengeLength(c: Pick<ChallengeData, 'mode' | 'flagIds' | 'questionCount'>): number {
@@ -46,6 +48,10 @@ export interface ChallengeData {
   seed?: number;
   /** GeoFacts: how many questions (its link carries no flags). */
   questionCount?: number;
+  /** GeoFacts: each question's key (`geoKeyOf`), so every phone asks the same ones. Older links have only the seed. */
+  geoKeys?: string[];
+  /** GeoFacts Mixed: which questions are typed. */
+  geoTyped?: boolean[];
   /** GeoFacts: two options, four, typed, or half typed. */
   geoDifficulty?: GeoDifficulty;
   /** GeoFacts: one fact topic, or all (left out). */
@@ -141,13 +147,17 @@ export function encodeChallenge(data: ChallengeData): string | null {
   if (data.flagIds.length % flagsPerQuestion(data.mode) !== 0) return null;
   if (SEEDED_MODES.includes(data.mode) && data.seed === undefined) return null;
   if (data.flagIds.some((id) => id.length !== 2)) return null;
+  if (data.geoKeys && (data.mode !== 'geofacts' || data.geoKeys.length !== challengeLength(data) || data.geoKeys.some((k) => !GEO_KEY.test(k)))) return null;
   const modeIdx = MODE_INDEX.get(data.mode);
   if (modeIdx === undefined) return null;
 
   const name = nameForLink(data.hostName);
-  // GeoFacts has no flags: "q" and the question count stand in their place
-  const flagPart = SEED_ONLY_MODES.includes(data.mode) ? `q${challengeLength(data)}` : data.flagIds.join('');
-  const flags = flagPart + (data.seed !== undefined ? `.${(data.seed >>> 0).toString(36)}` : '');
+  // GeoFacts has no flags: "g" and its questions' keys stand in their place ("q" and a count in older links)
+  const flagPart = data.geoKeys ? `g${data.geoKeys.join('')}`
+    : SEED_ONLY_MODES.includes(data.mode) ? `q${challengeLength(data)}` : data.flagIds.join('');
+  // Then ".seed", and for Mixed which questions are typed
+  const typedPart = data.geoKeys && data.geoDifficulty === 'mixed' && data.geoTyped ? `.${packBits(data.geoTyped)}` : '';
+  const flags = flagPart + (data.seed !== undefined ? `.${(data.seed >>> 0).toString(36)}` : '') + typedPart;
   const correctHex = packBits(data.hostResults.map((r) => r.correct));
   const totalDeci = Math.round(data.hostResults.reduce((s, r) => s + r.timeMs, 0) / 100);
 
@@ -228,12 +238,18 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const modeIdx = parseInt(modeIdxStr, 10);
   const mode = INDEX_MODE.get(modeIdx);
   if (!mode) return null;
-  // Flags, then (Flag Impostor only) ".seed"
-  const [flagsRaw, seedStr] = flagsField.split('.');
+  // Flags, then ".seed", then (GeoFacts Mixed) which questions are typed
+  const [flagsRaw, seedStr, typedStr, ...more] = flagsField.split('.');
+  if (more.length > 0) return null;
   const per = flagsPerQuestion(mode);
   const seedOnly = SEED_ONLY_MODES.includes(mode);
   const countMatch = seedOnly ? /^q(\d{1,3})$/.exec(flagsRaw) : null;
-  const questionCount = countMatch ? parseInt(countMatch[1], 10) : undefined;
+  const keysMatch = seedOnly ? new RegExp(`^g((?:[0-9a-z]{${GEO_KEY_LENGTH}})+)$`).exec(flagsRaw) : null;
+  const geoKeys = keysMatch ? keysMatch[1].match(new RegExp(`.{${GEO_KEY_LENGTH}}`, 'g')) ?? undefined : undefined;
+  const questionCount = countMatch ? parseInt(countMatch[1], 10) : geoKeys?.length;
+  if (typedStr !== undefined && !geoKeys) return null;
+  const geoTyped = geoKeys && typedStr !== undefined ? unpackBits(typedStr, geoKeys.length) : undefined;
+  if (geoTyped === null) return null;
   if (seedOnly && (!questionCount || questionCount > MAX_CHALLENGE_FLAGS)) return null;
   const flags = seedOnly ? '' : flagsRaw;
   if (!hostName || hostName.length > MAX_HOSTNAME_LENGTH || (!seedOnly && (flags.length === 0 || flags.length % (2 * per) !== 0 || flags.length > MAX_CHALLENGE_FLAGS * 2 * per))) return null;
@@ -272,7 +288,7 @@ function decodeV3Raw(raw: string): ChallengeData | null {
   const difficulty = mode === 'geofacts' ? undefined : diffMap[diffIdx];
   const displayMode: DisplayMode | undefined = mode !== 'geofacts' && diffIdxStr?.endsWith('m') ? 'map' : undefined;
 
-  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }), ...(displayMode && { displayMode }), ...(geoDifficulty && { geoDifficulty }), ...(geoTopic && { geoTopic }), ...(seed !== undefined && { seed }), ...(questionCount !== undefined && { questionCount }) };
+  return { hostName, mode, timeLimit, flagIds, hostResults, ...(difficulty && { difficulty }), ...(displayMode && { displayMode }), ...(geoDifficulty && { geoDifficulty }), ...(geoTopic && { geoTopic }), ...(seed !== undefined && { seed }), ...(questionCount !== undefined && { questionCount }), ...(geoKeys && { geoKeys }), ...(geoTyped && { geoTyped }) };
 }
 
 // Transitional: decode FT3- base64 codes from earlier builds

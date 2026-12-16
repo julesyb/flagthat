@@ -10,7 +10,10 @@ import { RootStackParamList } from '../types/navigation';
 import { ThemeColors, spacing, fontFamily, fontSize, borderRadius, typography, buildButtons } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { UserStats, CategoryId, REGION_IDS } from '../types';
-import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId } from '../utils/storage';
+import { getStats, getFlagStats, FlagStats, getDayStreakInfo, DayStreakInfo, getMissedFlagIds, getChallengeHistory, ChallengeHistoryEntry, MASTERED_STREAK, getRegionScoreHistory, RegionScoreHistory, getDailyLeaderboard, DailyLeaderboardEntry, DailyChallengeData, getDailyChallengeData, isDailyCompleteToday, getChallengeName, addDailyLeaderboardEntry, getPlayerId, getProgressLog, recordKnownToday, dateString } from '../utils/storage';
+import { computeAtlas } from '../utils/atlas';
+import { weeklyAccuracy, accuracyTrend, knownGain, WeekAccuracy, AccuracyTrend, KnownGain } from '../utils/progress';
+import ProgressCard from '../components/ProgressCard';
 import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_WEAK_FLAGS_LIMIT, DAILY_QUESTION_COUNT } from '../utils/config';
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
@@ -50,6 +53,7 @@ interface StatsData {
   dailyLeaderboard: Record<string, DailyLeaderboardEntry[]>;
   dailyCompleteToday: boolean;
   dailyChallengeData: DailyChallengeData | null;
+  progress: { weeks: WeekAccuracy[]; trend: AccuracyTrend | null; known: KnownGain | null };
 }
 
 async function loadStatsData(): Promise<StatsData> {
@@ -58,6 +62,17 @@ async function loadStatsData(): Promise<StatsData> {
       getStats(), getFlagStats(), getDayStreakInfo(),
       getMissedFlagIds(), getChallengeHistory(), getRegionScoreHistory(), getDailyLeaderboard(), isDailyCompleteToday(), getDailyChallengeData(), getChallengeName(),
     ]);
+  // Countries known fade with time, so today's count is taken here too, not only after a round
+  const knownNow = computeAtlas(flagStats).mastered;
+  const now = new Date();
+  const log = await getProgressLog();
+  const todayKey = dateString(now);
+  if (log[todayKey]?.k !== knownNow && (Object.keys(log).length > 0 || knownNow > 0)) {
+    log[todayKey] = { ...(log[todayKey] ?? { a: 0, c: 0 }), k: knownNow };
+    recordKnownToday(knownNow).catch(() => {});
+  }
+  const weeks = weeklyAccuracy(log, now);
+  const progress = { weeks, trend: accuracyTrend(weeks), known: knownGain(log, now) };
   // Ensure user's own daily score appears in the leaderboard if they completed today
   const today = getTodayDateString();
   if (dailyCompleteToday && dailyChallengeData && dailyChallengeData.date === today) {
@@ -72,7 +87,7 @@ async function loadStatsData(): Promise<StatsData> {
     }
   }
 
-  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData };
+  return { stats, flagStats, dayStreakInfo, weakFlagCount: missed.length, challengeHistory, regionScoreHistory, dailyLeaderboard, dailyCompleteToday, dailyChallengeData, progress };
 }
 
 export default function StatsScreen() {
@@ -347,6 +362,16 @@ export default function StatsScreen() {
             </View>
           </View>
         </Animated.View>
+
+        {/* Progress: accuracy week by week, and countries known, once anything is answered */}
+        {data.progress.weeks.some((w) => w.pct !== null) && (
+          <Animated.View style={{ opacity: regionFade }}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>{t('stats.progress')}</Text>
+            </View>
+            <ProgressCard weeks={data.progress.weeks} trend={data.progress.trend} known={data.progress.known} />
+          </Animated.View>
+        )}
 
         {/* ══════════════════════════════════════════════════════════
             REGION SCORES: first / best / most recent per region

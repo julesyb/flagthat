@@ -31,6 +31,7 @@ import { flagName } from '../data/countryNames';
 import AnswerMark from '../components/AnswerMark';
 import ProgressSegments from '../components/ProgressSegments';
 import CountIn from '../components/CountIn';
+import { trackEvent } from '../utils/analytics';
 import { CrossIcon, UsersIcon, ChevronDownIcon, CheckIcon } from '../components/Icons';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
@@ -63,6 +64,9 @@ export default function LiveScreen({ navigation, route }: Props) {
   useEffect(() => {
     if (isHost && !routePin) navigation.setParams({ pin });
   }, [isHost, routePin, pin, navigation]);
+  useEffect(() => {
+    trackEvent({ name: 'Live Room', props: { role: isHost ? 'host' : 'guest' } });
+  }, []);
 
   // Who I am in the room: a made-up name (an animal and a number), never typed,
   // so no real names, no classmate's name and nothing rude
@@ -222,6 +226,7 @@ export default function LiveScreen({ navigation, route }: Props) {
 
   const deal = () => {
     hapticTap();
+    trackEvent({ name: 'Live Start', props: { game: config.mode, players: players.length } });
     if (config.raceMs) startRound(dealLiveRound(config, raceDeckSize(config.raceMs)), LIVE_QUESTION_MS, config.raceMs);
     else startRound(dealLiveRound(config, config.questionCount ?? LIVE_ROUND_SIZE), config.questionMs ?? LIVE_QUESTION_MS);
   };

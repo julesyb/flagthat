@@ -181,6 +181,15 @@ const en = {
 
   // ─── Stats Screen ────────────────────────────────────────
   stats: {
+    progress: 'Progress',
+    thisWeek: 'This week',
+    weekAccuracy: '{date}: {pct}% right',
+    weekNotPlayed: '{date}: not played',
+    progressUp: 'Accuracy up from {from}% to {to}% since {date}',
+    progressDown: 'Accuracy down from {from}% to {to}% since {date}',
+    progressSteady: 'Accuracy steady at {pct}%',
+    knownGain: 'Countries known: {count}, up {gain} since {date}',
+    knownNow: 'Countries known: {count}',
     seeMap: 'See on map',
     emptyBody: 'Play a round to see your stats.',
     accuracy: 'Accuracy',

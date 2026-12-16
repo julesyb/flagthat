@@ -3,6 +3,7 @@ import PressableScale from './PressableScale';
 import { spacing } from '../utils/theme';
 import { APP_STORE_URL } from '../utils/config';
 import { t } from '../utils/i18n';
+import { trackEvent } from '../utils/analytics';
 
 /** Apple's artwork is 135 by 40 and must keep that shape; 44 high makes a full-size touch target. */
 const BADGE_HEIGHT = 44;
@@ -20,7 +21,7 @@ export default function AppStoreBadge() {
   return (
     <View style={styles.wrap}>
       <PressableScale
-        onPress={() => { Linking.openURL(APP_STORE_URL).catch(() => {}); }}
+        onPress={() => { trackEvent({ name: 'App Store Click' }); Linking.openURL(APP_STORE_URL).catch(() => {}); }}
         accessibilityRole="link"
         accessibilityLabel={t('home.appStore')}
       >

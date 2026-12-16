@@ -20,22 +20,20 @@ import { useGameControls } from '../hooks/useGameControls';
 import { useGameExit, useAdvanceTimer } from '../hooks/useGameExit';
 import { confirmAction } from '../utils/confirm';
 import { buildList, guessList, listGaps, pickList, specFromCode, GameList } from '../utils/listGame';
+import { getAskedSync, recordAsked } from '../utils/storage';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ListGame'>;
 
 const byId = new Map(countries.map((c) => [c.id, c]));
 /** A short pause on the full list before Results. */
 const FULL_LIST_MS = 900;
-/** Lists played this session, so the next one is a different list. */
-const recentLists: number[] = [];
-const RECENT_KEEP = 20;
 
 function listFor(config: GameConfig, challengeIds?: string[]): GameList | null {
   if (config.seed !== undefined) {
     const spec = specFromCode(config.seed);
     return spec ? buildList(spec, challengeIds) : null;
   }
-  return pickList(config.listKind ?? 'all', recentLists);
+  return pickList(config.listKind ?? 'all', getAskedSync('list').map(Number));
 }
 
 /**
@@ -63,11 +61,10 @@ export default function ListGameScreen({ navigation, route }: Props) {
   // Gave up: the missing countries show here before Results
   const [revealed, setRevealed] = useState(false);
 
+  // Saved on the phone, so the next rounds bring lists not played for longest
   useEffect(() => {
-    if (!list || challenge) return;
-    recentLists.push(list.code);
-    if (recentLists.length > RECENT_KEEP) recentLists.shift();
-  }, [list, challenge]);
+    if (list) recordAsked('list', [String(list.code)]);
+  }, [list]);
 
   // Every country on the list, in the list's order: named or missed
   const buildResults = useCallback((): GameResult[] => {
