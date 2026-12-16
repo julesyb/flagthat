@@ -86,8 +86,8 @@ export const linking = {
       // A round's results can't live in a URL: a refreshed Results page goes Home
       Results: {
         path: 'Results',
-        parse: { results: () => undefined, config: () => undefined, challenge: () => undefined },
-        stringify: { results: () => '', config: () => '', challenge: () => '' },
+        parse: { results: () => undefined, config: () => undefined, challenge: () => undefined, restored: dropParam },
+        stringify: { results: () => '', config: () => '', challenge: () => '', restored: omitParam },
       },
     },
   },

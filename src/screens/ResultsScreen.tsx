@@ -147,7 +147,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const onNavigate = useNavTabs();
-  const { results, config, questionTotal: roundSize, reviewOnly, challenge, playerName, notReached } = route.params;
+  const { results, config, questionTotal: roundSize, reviewOnly, restored, challenge, playerName, notReached } = route.params;
+  // Drawn again after a language change: the round was saved, posted and counted when it first opened
+  const alreadySaved = reviewOnly || restored;
   // Questions left when the lives ran out: shown after the answers, neither right nor wrong
   // (Flag Impostor sends three real flags per round; one row per round shows the first)
   const unreachedIds = config.mode === 'impostor' ? (notReached ?? []).filter((_, i) => i % 3 === 0) : (notReached ?? []);
@@ -245,7 +247,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
     let live = true;
     (async () => {
       const playerId = await getPlayerId();
-      if (!reviewOnly) {
+      if (!alreadySaved) {
         // Questions never reached count as missed, so the play is out of the whole round
         const played = results.map((r) => ({ correct: r.correct, timeMs: r.timeTaken }));
         const missing = Math.max(0, challengeLength(challenge) - played.length);
@@ -458,7 +460,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   useEffect(() => {
     // ── Data processing ──
     async function processResults() {
-      if (!reviewOnly) {
+      if (!alreadySaved) {
         await saveLatestResultsReview({
           results, config, ...(roundSize !== undefined && { questionTotal: roundSize }),
           ...(challenge && { challenge, ...(playerName && { playerName }) }),
@@ -468,7 +470,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       const { preSeen, wasNewBestStreak } =
         await snapshotPreGameState(streak);
 
-      if (!reviewOnly) {
+      if (!alreadySaved) {
         trackEvent({ name: isChallenge ? 'Challenge Play' : 'Game Finish', props: { game: config.mode, score: scoreBand(correct, questionTotal) } });
         await persistGameData(
           results, config, correct, streak,
@@ -480,8 +482,8 @@ export default function ResultsScreen({ route, navigation }: Props) {
 
       // ── Update component state ──
       const seen = Object.values(postFlagStats).filter((fs) => fs.right >= UNLOCK_THRESHOLD).length;
-      setIsNewBestStreak(wasNewBestStreak && !reviewOnly);
-      setNewCountriesCount(reviewOnly ? 0 : seen - preSeen);
+      setIsNewBestStreak(wasNewBestStreak && !alreadySaved);
+      setNewCountriesCount(alreadySaved ? 0 : seen - preSeen);
 
       // Refresh leaderboard after persist so user's own entry appears
       if (isDaily && !reviewOnly) {
