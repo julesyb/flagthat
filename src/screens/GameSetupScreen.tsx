@@ -248,7 +248,7 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   const startGame = () => {
     const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : (setupMode as GameMode);
     const game: AnalyticsGame = isLive ? liveMode : isFacts ? 'geofacts' : isDescribe ? 'describe' : isList ? 'list' : resolvedMode;
-    trackEvent({ name: 'Game Start', props: { game, play: isLive ? 'live' : 'solo', from: 'games' } });
+    trackEvent({ name: 'Game Start', props: { game, from: isLive ? 'live' : 'games' } });
     if (isLive) {
       // Live rounds use the region (where the game has one) and a short question count
       const category = isImpostor || isFacts ? 'all' : selectedCategory;

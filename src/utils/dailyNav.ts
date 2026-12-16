@@ -7,7 +7,7 @@ import { trackEvent } from './analytics';
 export function startDaily(navigation: Pick<NativeStackNavigationProp<RootStackParamList>, 'navigate'>, date: string): void {
   const config = getDailyConfig(date);
   const variant = getDailyVariant(date);
-  trackEvent({ name: 'Game Start', props: { game: 'daily', play: 'solo', from: 'daily' } });
+  trackEvent({ name: 'Game Start', props: { game: 'daily', from: 'daily' } });
   if (variant.gameType === 'flagpuzzle') navigation.navigate('FlagPuzzle', { config });
   else if (variant.gameType === 'capitalconnection') navigation.navigate('CapitalConnection', { config });
   else navigation.navigate('Game', { config });

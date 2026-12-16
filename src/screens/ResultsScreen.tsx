@@ -466,7 +466,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
         await snapshotPreGameState(streak);
 
       if (!reviewOnly) {
-        trackEvent({ name: 'Game Finish', props: { game: config.mode, questions: questionTotal, score: scoreBand(correct, questionTotal), challenge: isChallenge } });
+        trackEvent({ name: isChallenge ? 'Challenge Play' : 'Game Finish', props: { game: config.mode, score: scoreBand(correct, questionTotal) } });
         await persistGameData(
           results, config, correct, streak,
           isDaily, isChallenge, challenge, playerName, notReached?.length ?? 0,

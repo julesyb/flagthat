@@ -6,12 +6,14 @@ export type AnalyticsGame = GameMode | 'describe';
 /**
  * What players do, counted on the website only (Vercel Web Analytics custom
  * events, sent by analytics.web.ts; the apps send nothing). Events carry the
- * game and how it went, never a name, id, code or PIN. Kept apart from
+ * game and how it went, never a name, id, code or PIN, and at most two
+ * properties each (the fewest any plan with custom events allows). Kept apart from
  * analytics.ts because on web './analytics' resolves to the web twin itself.
  */
 export type AnalyticsEvent =
-  | { name: 'Game Start'; props: { game: AnalyticsGame; play: 'solo' | 'live'; from: 'games' | 'quick-play' | 'daily' } }
-  | { name: 'Game Finish'; props: { game: GameMode; questions: number; score: number; challenge: boolean } }
+  | { name: 'Game Start'; props: { game: AnalyticsGame; from: 'games' | 'live' | 'quick-play' | 'daily' } }
+  // A friend's challenge finishes as Challenge Play, every other round as Game Finish
+  | { name: 'Game Finish' | 'Challenge Play'; props: { game: GameMode; score: number } }
   | { name: 'Challenge Send'; props: { game: GameMode; how: 'share' | 'copy' } }
   | { name: 'Live Room'; props: { role: 'host' | 'guest' } }
   | { name: 'Live Start'; props: { game: GameMode; players: number } }

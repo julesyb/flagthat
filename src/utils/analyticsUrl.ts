@@ -11,6 +11,7 @@ export function analyticsUrl(href: string): string {
   try { url = new URL(href); } catch { return href; }
   const parts = url.pathname.split('/');
   // ['', 'c', 'ABCDEF']: a code or PIN right after its letter
-  if (parts.length > 2 && PLACEHOLDERS[parts[1]] && parts[2]) parts[2] = PLACEHOLDERS[parts[1]];
+  const placeholder = parts.length > 2 && parts[2] ? PLACEHOLDERS[parts[1].toLowerCase()] : undefined;
+  if (placeholder) parts[2] = placeholder;
   return `${url.origin}${parts.join('/')}`;
 }

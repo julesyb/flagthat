@@ -117,7 +117,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   const play = () => {
     hapticTap();
-    trackEvent({ name: 'Game Start', props: { game: roundConfig.mode, play: 'solo', from: 'quick-play' } });
+    trackEvent({ name: 'Game Start', props: { game: roundConfig.mode, from: 'quick-play' } });
     navigation.navigate('Game', { config: roundConfig });
   };
 

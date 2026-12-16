@@ -272,7 +272,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     let best = 0;
     answers.reduce((run, a) => { const n = a.correct ? run + 1 : 0; best = Math.max(best, n); return n; }, 0);
     updateStats(right.length, answers.length, best, 'geofacts').catch(() => {});
-    trackEvent({ name: 'Game Finish', props: { game: 'geofacts', questions: questions.length, score: scoreBand(right.length, questions.length), challenge: !!challenge } });
+    trackEvent({ name: challenge ? 'Challenge Play' : 'Game Finish', props: { game: 'geofacts', score: scoreBand(right.length, questions.length) } });
   }, [phase]);
 
   // A friend's play: kept in history (so it can't be played again) and saved

@@ -7,6 +7,7 @@ describe('analyticsUrl', () => {
     expect(analyticsUrl('https://flagthat.app/r/xyz123')).toBe('https://flagthat.app/r/[code]');
     expect(analyticsUrl('https://flagthat.app/d/abc')).toBe('https://flagthat.app/d/[code]');
     expect(analyticsUrl('https://flagthat.app/l/K7Q2M')).toBe('https://flagthat.app/l/[pin]');
+    expect(analyticsUrl('https://flagthat.app/L/k7q2m')).toBe('https://flagthat.app/L/[pin]');
   });
 
   it('leaves a host room with no PIN yet as it is', () => {
