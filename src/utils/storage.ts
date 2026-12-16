@@ -35,6 +35,8 @@ const PERFECT_STREAK_KEY = '@flagsareus_perfect_streak';
 const FLAG_LAST_SHOWN_KEY = '@flagsareus_flag_last_shown';
 const FLAG_CYCLE_START_KEY = '@flagsareus_flag_cycle_start';
 const SEEN_FACTS_KEY = '@flagsareus_seen_facts';
+const ASKED_KEY = '@flagsareus_asked';
+const PROGRESS_KEY = '@flagsareus_progress';
 const PLAYER_ID_KEY = '@flagsareus_player_id';
 // No longer kept (the activity grid is gone); Reset data still clears what older builds saved
 const DAY_GAME_COUNTS_KEY = '@flagsareus_day_game_counts';
@@ -197,6 +199,7 @@ export async function updateStats(
     }
 
     await AsyncStorage.setItem(STATS_KEY, JSON.stringify(stats));
+    await recordProgressAnswers(correct, total);
     await recordDayPlayed();
   } catch {
     // Silently fail on storage errors
@@ -226,6 +229,7 @@ export async function resetStats(): Promise<void> {
     await AsyncStorage.removeItem(PENDING_DAILY_POST_KEY);
     await AsyncStorage.removeItem(LATEST_RESULTS_REVIEW_KEY);
     await AsyncStorage.removeItem(LEGACY_PLAYED_LIVE_KEY);
+    await AsyncStorage.removeItem(PROGRESS_KEY);
     // Kept: which flags were shown lately and today's answered fact, so a fresh
     // start carries on with new flags instead of the same opening questions
     cachedFlagStats = {};
@@ -480,6 +484,106 @@ export function startFlagCycle(poolKey: string, at: number): void {
   AsyncStorage.setItem(FLAG_CYCLE_START_KEY, JSON.stringify(cachedCycleStarts)).catch(() => {
     // Silently fail
   });
+}
+
+// ─── Questions asked lately (games that don't deal flag rounds) ───
+// For each game, the ids of what it has asked, oldest first, so the next round
+// deals what hasn't come up for longest (`freshFirst` in random.ts). Kept on the
+// phone across launches and through Reset data, like the flag rotation.
+
+/** The games that keep their own list: GeoFacts, Name them all, Where am I? (shapes, cities) and Describe it. */
+export type AskedGame = 'geofacts' | 'list' | 'whereShape' | 'whereCity' | 'describe';
+/** Most ids kept per game: more than any game's bank, so a whole pass is remembered. */
+const ASKED_KEEP = 3000;
+
+let cachedAsked: Partial<Record<AskedGame, string[]>> | null = null;
+
+export async function primeAskedCache(): Promise<void> {
+  try {
+    const json = await AsyncStorage.getItem(ASKED_KEY);
+    const data: unknown = json ? JSON.parse(json) : {};
+    const out: Partial<Record<AskedGame, string[]>> = {};
+    if (data && typeof data === 'object') {
+      for (const [game, ids] of Object.entries(data as Record<string, unknown>)) {
+        if (Array.isArray(ids)) out[game as AskedGame] = ids.filter((x): x is string => typeof x === 'string');
+      }
+    }
+    // Anything recorded while this was loading stays, as the newest
+    if (cachedAsked) {
+      for (const [game, ids] of Object.entries(cachedAsked) as [AskedGame, string[]][]) {
+        const keep = new Set(ids);
+        out[game] = [...(out[game] ?? []).filter((id) => !keep.has(id)), ...ids];
+      }
+    }
+    cachedAsked = out;
+  } catch {
+    if (!cachedAsked) cachedAsked = {};
+  }
+}
+
+/** What a game has asked, oldest first. */
+export function getAskedSync(game: AskedGame): readonly string[] {
+  return cachedAsked?.[game] ?? [];
+}
+
+/** Moves ids to the newest end of a game's list (at once in memory, saved in the background). */
+export function recordAsked(game: AskedGame, ids: readonly string[]): void {
+  if (ids.length === 0) return;
+  if (!cachedAsked) cachedAsked = {};
+  const fresh = new Set(ids);
+  const list = [...(cachedAsked[game] ?? []).filter((id) => !fresh.has(id)), ...fresh];
+  cachedAsked[game] = list.slice(-ASKED_KEEP);
+  AsyncStorage.setItem(ASKED_KEY, JSON.stringify(cachedAsked)).catch(() => {
+    // Silently fail
+  });
+}
+
+// ─── Progress: answers and countries known, day by day ───
+// Stats draws how the player is getting on from this (`src/utils/progress.ts`).
+// On the phone only, cleared by Reset data.
+
+/** One day: answers (`a`), right ones (`c`), and countries known at the day's last count (`k`). */
+export interface ProgressDay {
+  a: number;
+  c: number;
+  k?: number;
+}
+export type ProgressLog = Record<string, ProgressDay>;
+/** Days kept: over a year, more than Stats ever looks back. */
+const PROGRESS_KEEP_DAYS = 400;
+
+export async function getProgressLog(): Promise<ProgressLog> {
+  try {
+    const json = await AsyncStorage.getItem(PROGRESS_KEY);
+    const data: unknown = json ? JSON.parse(json) : {};
+    return data && typeof data === 'object' ? (data as ProgressLog) : {};
+  } catch {
+    return {};
+  }
+}
+
+async function updateProgressToday(change: (day: ProgressDay) => void): Promise<void> {
+  try {
+    const log = await getProgressLog();
+    const today = getTodayDate();
+    const day = log[today] ?? { a: 0, c: 0 };
+    change(day);
+    log[today] = day;
+    const days = Object.keys(log).sort();
+    for (const old of days.slice(0, Math.max(0, days.length - PROGRESS_KEEP_DAYS))) delete log[old];
+    await AsyncStorage.setItem(PROGRESS_KEY, JSON.stringify(log));
+  } catch {
+    // Silently fail
+  }
+}
+
+function recordProgressAnswers(correct: number, total: number): Promise<void> {
+  return updateProgressToday((day) => { day.a += total; day.c += correct; });
+}
+
+/** Today's count of countries known (it fades as well as grows, so the day's last count stands). */
+export function recordKnownToday(known: number): Promise<void> {
+  return updateProgressToday((day) => { day.k = known; });
 }
 
 export async function getMissedFlagIds(): Promise<string[]> {

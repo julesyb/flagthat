@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getAskedSync, recordAsked } from '../utils/storage';
 import { View, Text, StyleSheet, ScrollView, Animated, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -26,7 +27,7 @@ import { useReduceMotion } from '../hooks/useReduceMotion';
 import { NATIVE_DRIVER } from '../utils/motion';
 import { Box, WORLD_BOX, boxOf, boxAround, countryAt, mapKm } from '../utils/worldMap';
 import {
-  WhereLevel, WhereQuestion, WHERE_TRIES, WHERE_RIGHT_KM, dealWhereRound, tryPoints, cityPoints, missOf, landsOn, factsOf, regionOf, regionBox, roundKm,
+  WhereLevel, WhereQuestion, WHERE_TRIES, WHERE_RIGHT_KM, dealWhereRound, whereId, tryPoints, cityPoints, missOf, landsOn, factsOf, regionOf, regionBox, roundKm,
 } from '../utils/whereAmI';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WhereAmI'>;
@@ -90,9 +91,19 @@ export default function WhereAmIScreen({ navigation, route }: Props) {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { config } = route.params;
   const level: WhereLevel = config.difficulty ?? 'medium';
-  const round = useMemo(() => dealWhereRound(config.category, level, config.questionCount), [config.category, level, config.questionCount]);
+  // Shapes (Easy and Medium) and cities (Hard) each keep their own list of what was asked
+  const asked = level === 'hard' ? 'whereCity' : 'whereShape';
+  const round = useMemo(
+    () => dealWhereRound(config.category, level, config.questionCount, getAskedSync(asked)),
+    [config.category, level, config.questionCount, asked],
+  );
 
   const [index, setIndex] = useState(0);
+  // Each place goes to the back of the list once it is shown
+  useEffect(() => {
+    const q = round[index];
+    if (q) recordAsked(asked, [whereId(q)]);
+  }, [round, index, asked]);
   const [results, setResults] = useState<GameResult[]>([]);
   const [misses, setMisses] = useState<Miss[]>([]);
   const [pick, setPick] = useState<Pick | null>(null);

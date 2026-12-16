@@ -400,6 +400,35 @@ describe('GeoFacts challenges', () => {
     expect(back.data.hostResults.map((r) => r.correct)).toEqual([true, true, false]);
   });
 
+  it('carries each question by key, and for Mixed which are typed', () => {
+    const geoKeys = ['ab123', '00zzz', 'k9k9k'];
+    const back = decodeChallenge(encodeChallenge({ ...data, geoKeys, geoDifficulty: 'mixed', geoTyped: [true, false, true] })!);
+    if (back.status !== 'ok') throw new Error('did not decode');
+    expect(back.data.geoKeys).toEqual(geoKeys);
+    expect(back.data.geoTyped).toEqual([true, false, true]);
+    expect(back.data.seed).toBe(987654);
+    expect(challengeLength(back.data)).toBe(3);
+  });
+
+  it('a link of keys fits the server for the longest round', () => {
+    const n = 300;
+    const long: ChallengeData = {
+      ...data, questionCount: n, geoKeys: Array.from({ length: n }, (_, i) => i.toString(36).padStart(5, 'a')),
+      geoDifficulty: 'mixed', geoTyped: Array.from({ length: n }, (_, i) => i % 2 === 0),
+      hostResults: Array.from({ length: n }, () => ({ correct: true, timeMs: 5000 })),
+    };
+    const code = encodeChallenge(long)!;
+    expect(code.length).toBeLessThanOrEqual(2400);
+    expect(decodeChallenge(code).status).toBe('ok');
+  });
+
+  it('refuses keys that are the wrong length or count', () => {
+    expect(encodeChallenge({ ...data, geoKeys: ['ab12', 'abcde', 'abcde'] })).toBeNull();
+    expect(encodeChallenge({ ...data, geoKeys: ['abcde'] })).toBeNull();
+    const code = encodeChallenge({ ...data, geoKeys: ['ab123', '00zzz', 'k9k9k'] })!;
+    expect(decodeChallenge(code.replace('k9k9k', 'k9k9')).status).toBe('invalid');
+  });
+
   it('carries the difficulty, Mixed included', () => {
     for (const geoDifficulty of ['easy', 'medium', 'hard', 'mixed'] as const) {
       const back = decodeChallenge(encodeChallenge({ ...data, geoDifficulty })!);

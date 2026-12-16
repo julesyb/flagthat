@@ -6,7 +6,7 @@ import { countryCapitals } from '../../data/countryCapitals';
 import { countryLargestCities } from '../../data/countryLargestCities';
 import { getAllFlags } from '../../data';
 import {
-  cityPoints, tryPoints, getWherePool, dealWhereRound, citiesOf, missOf, landsOn, factsOf, roundKm, regionBox,
+  cityPoints, tryPoints, getWherePool, dealWhereRound, whereId, citiesOf, missOf, landsOn, factsOf, roundKm, regionBox,
   WHERE_MAX_POINTS, WHERE_FULL_KM, WHERE_ZERO_KM,
 } from '../whereAmI';
 
@@ -111,6 +111,31 @@ describe('the questions', () => {
     expect(new Set(round.map((q) => q.country.id)).size).toBe(5);
     for (const q of round) expect(q.country.tags).toContain('africa');
     expect(dealWhereRound('oceania', 'easy', 500).length).toBe(getWherePool('oceania', 'easy').length);
+  });
+
+  it('asks every place in the region before one comes back', () => {
+    const pool = getWherePool('oceania', 'medium');
+    let asked: string[] = [];
+    const seen = new Set<string>();
+    for (let i = 0; i < Math.floor(pool.length / 3); i++) {
+      const round = dealWhereRound('oceania', 'medium', 3, asked);
+      for (const q of round) {
+        expect(seen.has(whereId(q))).toBe(false);
+        seen.add(whereId(q));
+      }
+      asked = [...asked, ...round.map(whereId)];
+    }
+    // The next round never brings back the round just played
+    const last = new Set(asked.slice(-3));
+    asked = pool.map(whereId).filter((id) => !last.has(id)).concat([...last]);
+    for (let i = 0; i < 20; i++) {
+      for (const q of dealWhereRound('oceania', 'medium', 3, asked)) expect(last.has(whereId(q))).toBe(false);
+    }
+  });
+
+  it('remembers a city by its country and name', () => {
+    const round = dealWhereRound('europe', 'hard', 3);
+    for (const q of round) expect(whereId(q)).toBe(`${q.country.id}:${q.city!.name}`);
   });
 
   it('tells Easy the continent, the capital and the neighbours', () => {

@@ -59,6 +59,15 @@ describe('Name them all lists', () => {
     expect(next.code).not.toBe(first.code);
   });
 
+  it('once every list is played, deals one of the older half', () => {
+    const codes = allListSpecs(['landlocked']).map(listCode);
+    // Oldest first: the newest half never comes straight back
+    const newer = new Set(codes.slice(Math.ceil(codes.length / 2)));
+    for (const r of [0, 0.3, 0.6, 0.99]) {
+      expect(newer.has(pickList('landlocked', codes, () => r)!.code)).toBe(false);
+    }
+  });
+
   it('travels in a challenge link with the host order', () => {
     const list = pickList('borders', [], () => 0.5)!;
     const code = encodeChallenge({

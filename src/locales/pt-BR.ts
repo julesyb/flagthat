@@ -175,6 +175,15 @@ const ptBR: DeepPartial<TranslationStrings> = {
   },
 
   stats: {
+    progress: 'Progresso',
+    thisWeek: 'Esta semana',
+    weekAccuracy: '{date}: {pct}% de acertos',
+    weekNotPlayed: '{date}: não jogou',
+    progressUp: 'Acertos subiram de {from}% para {to}% desde {date}',
+    progressDown: 'Acertos caíram de {from}% para {to}% desde {date}',
+    progressSteady: 'Acertos estáveis em {pct}%',
+    knownGain: 'Países que você conhece: {count}, {gain} a mais desde {date}',
+    knownNow: 'Países que você conhece: {count}',
     seeMap: 'Ver no mapa',
     emptyBody: 'Jogue uma rodada para ver suas estatísticas.',
     weakFlags: 'Bandeiras dif\u00edceis',
