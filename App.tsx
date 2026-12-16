@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import { Analytics } from '@vercel/analytics/react';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 // Import single weights so only the three font files we use are bundled
@@ -33,6 +32,7 @@ import LiveScreen from './src/screens/LiveScreen';
 import ChallengeResponseScreen from './src/screens/ChallengeResponseScreen';
 import DailyShareReceiveScreen from './src/screens/DailyShareReceiveScreen';
 import ErrorBoundary from './src/components/ErrorBoundary';
+import WebAnalytics from './src/components/WebAnalytics';
 import ShortcutsHelp from './src/components/ShortcutsHelp';
 import WebConfirmDialog from './src/components/WebConfirmDialog';
 import { useKeyShortcuts } from './src/hooks/useKeyShortcuts';
@@ -348,7 +348,7 @@ export default function App() {
       <ThemeProvider>
         <ErrorBoundary>
           <AppContent />
-          {Platform.OS === 'web' && <Analytics />}
+          <WebAnalytics />
         </ErrorBoundary>
       </ThemeProvider>
     </SafeAreaProvider>

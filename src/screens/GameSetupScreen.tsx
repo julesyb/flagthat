@@ -56,6 +56,7 @@ import {
 import { LIVE_ROUND_SIZE, LIVE_SECONDS_MIN, LIVE_SECONDS_MAX, LIVE_QUESTION_MS, parseLiveSeconds, parseWholeNumber } from '../utils/live';
 import NumberBox from '../components/NumberBox';
 import { getWherePool, WHERE_DEFAULT_QUESTIONS } from '../utils/whereAmI';
+import { trackEvent, AnalyticsGame } from '../utils/analytics';
 import { LIST_KINDS, LIST_MAX, ListKind, allListSpecs, lettersAvailable } from '../utils/listGame';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'GameSetup'>;
@@ -245,8 +246,10 @@ export default function GameSetupScreen({ route, navigation }: Props) {
   };
 
   const startGame = () => {
+    const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : (setupMode as GameMode);
+    const game: AnalyticsGame = isLive ? liveMode : isFacts ? 'geofacts' : isDescribe ? 'describe' : isList ? 'list' : resolvedMode;
+    trackEvent({ name: 'Game Start', props: { game, from: isLive ? 'live' : 'games' } });
     if (isLive) {
-      const liveMode: GameMode = setupMode === 'facts' ? 'geofacts' : setupMode === 'quiz' ? difficulty : (setupMode as GameMode);
       // Live rounds use the region (where the game has one) and a short question count
       const category = isImpostor || isFacts ? 'all' : selectedCategory;
       if (isRace) {

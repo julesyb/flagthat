@@ -28,6 +28,7 @@ import { useNavTabs, useTabGestures } from '../hooks/useNavTabs';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
 import { t } from '../utils/i18n';
 import { ROUND_QUESTION_COUNT } from '../utils/config';
+import { trackEvent } from '../utils/analytics';
 
 /** Quick Play is always a Medium round: difficulty is picked per game in Games */
 const QUICK_PLAY_MODE: GameMode = 'medium';
@@ -116,6 +117,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   const play = () => {
     hapticTap();
+    trackEvent({ name: 'Game Start', props: { game: roundConfig.mode, from: 'quick-play' } });
     navigation.navigate('Game', { config: roundConfig });
   };
 
