@@ -2,6 +2,9 @@ import { GameConfig, GameResult, GameMode, GeoDifficulty } from './index';
 import { ChallengeData } from '../utils/challengeCode';
 import type { GeoTopic } from '../data/facts';
 
+/** A new best streak and the countries newly known, worked out once when a round is saved. */
+export interface ResultsHighlights { newBestStreak: boolean; newCountries: number }
+
 export type RootStackParamList = {
   Home: undefined;
   GameSetup: { initialMode?: GameMode; initialDifficulty?: 'easy' | 'medium' | 'hard'; withFriends?: boolean } | undefined;
@@ -24,7 +27,8 @@ export type RootStackParamList = {
   GeoFacts: { challenge?: ChallengeData; playerName?: string; hostChallenge?: boolean; difficulty?: GeoDifficulty; questionCount?: number; topic?: GeoTopic } | undefined;
   /** questionTotal: how many questions the round really had (a small region can't fill the count asked for). */
   /** notReached: flag ids of the questions left when the lives ran out, shown on Results without counting as wrong */
-  Results: { results: GameResult[]; config: GameConfig; questionTotal?: number; reviewOnly?: boolean; restored?: boolean; challenge?: ChallengeData; playerName?: string; notReached?: string[] };
+  /** highlights: the notes the round earned when Results first opened, kept for drawing it again after a language change */
+  Results: { results: GameResult[]; config: GameConfig; questionTotal?: number; reviewOnly?: boolean; restored?: boolean; highlights?: ResultsHighlights; challenge?: ChallengeData; playerName?: string; notReached?: string[] };
   /** The Daily leaderboard: today's board and yesterday's. */
   Leaderboard: undefined;
   Stats: { highlightChallenge?: string } | undefined;
