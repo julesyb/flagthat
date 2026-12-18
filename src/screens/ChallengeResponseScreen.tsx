@@ -47,7 +47,10 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
     }
 
     const { recipientName, shortCode, recipientScore, totalFlags, resultDetails } = decoded.data;
+    // Left the screen (or opened another link) before it was found: say nothing
+    let live = true;
     updateSentChallengeWithOpponent(shortCode, recipientName, recipientScore, resultDetails).then((found) => {
+      if (!live) return;
       if (found) {
         hapticCorrect();
         setResult({ status: 'success', name: recipientName, score: recipientScore, total: totalFlags, shortCode });
@@ -56,8 +59,9 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
         setResult({ status: 'not_found', name: recipientName, score: recipientScore, total: totalFlags });
       }
     }).catch(() => {
-      setResult({ status: 'not_found', name: recipientName, score: recipientScore, total: totalFlags });
+      if (live) setResult({ status: 'not_found', name: recipientName, score: recipientScore, total: totalFlags });
     });
+    return () => { live = false; };
   }, [responseCode]);
 
   return (
@@ -117,6 +121,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
                 style={styles.secondaryButton}
                 onPress={() => navigation.navigate('Home', undefined, { pop: true })}
                 accessibilityRole="button"
+                accessibilityLabel={t('common.home')}
               >
                 <Text style={styles.secondaryButtonText}>{t('common.home')}</Text>
               </PressableScale>
@@ -134,6 +139,7 @@ export default function ChallengeResponseScreen({ route, navigation }: Props) {
                 style={styles.secondaryButton}
                 onPress={() => navigation.navigate('Home', undefined, { pop: true })}
                 accessibilityRole="button"
+                accessibilityLabel={t('common.home')}
               >
                 <Text style={styles.secondaryButtonText}>{t('common.home')}</Text>
               </PressableScale>
