@@ -45,17 +45,20 @@ export function isPlayerSecret(value: string | null | undefined): value is strin
 let cached: string | null = null;
 let pending: Promise<string> | null = null;
 
-/** This phone's secret, made and saved on first ask. */
+/**
+ * This phone's secret, made and saved on first ask. The server ties it to the
+ * player id the first time it sees it, so a secret is only ever used once it
+ * is safely saved: a failed read or write throws (the call fails like a lost
+ * connection and is tried again later) rather than replace the saved one.
+ */
 export function getPlayerSecret(): Promise<string> {
   if (cached) return Promise.resolve(cached);
   if (!pending) {
     pending = (async () => {
-      try {
-        const saved = await AsyncStorage.getItem(SECRET_KEY);
-        if (isPlayerSecret(saved)) { cached = saved; return saved; }
-      } catch { /* make a fresh one */ }
+      const saved = await AsyncStorage.getItem(SECRET_KEY);
+      if (isPlayerSecret(saved)) { cached = saved; return saved; }
       const fresh = makePlayerSecret();
-      try { await AsyncStorage.setItem(SECRET_KEY, fresh); } catch { /* kept for this session */ }
+      await AsyncStorage.setItem(SECRET_KEY, fresh);
       cached = fresh;
       return fresh;
     })().finally(() => { pending = null; });

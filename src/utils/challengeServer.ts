@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { callServer } from './server';
 import { SERVER_NAME_MAX } from './config';
+import { isBoardName, seededBoardName } from './boardNames';
 import { packBits, unpackBits } from './challengeCode';
 import { saveChallengeBoards } from './boardCache';
 
@@ -53,7 +54,8 @@ export async function clearUsedChallengeServer(): Promise<void> {
 
 function playArgs(play: PlaySummary) {
   return {
-    p_name: play.name.slice(0, SERVER_NAME_MAX) || 'Player',
+    // The server takes made-up names only: anything else (empty, or typed in an older build) becomes one
+    p_name: isBoardName(play.name) ? play.name.slice(0, SERVER_NAME_MAX) : seededBoardName(play.name),
     p_correct: play.results.filter((r) => r.correct).length,
     p_total: play.results.length,
     p_time_ms: Math.max(0, Math.round(play.results.reduce((s, r) => s + r.timeMs, 0))),

@@ -91,14 +91,21 @@ export function getChallengeName(): Promise<string> {
 // ─── Player id (live play) ─────────────────────────────────
 /** A random id for this install, so a live room can tell players apart. Not tied to any person. */
 export async function getPlayerId(): Promise<string> {
+  let saved: string | null;
   try {
-    const val = await AsyncStorage.getItem(PLAYER_ID_KEY);
-    if (val) return val;
-  } catch { /* fall through */ }
-  const id = `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    saved = await AsyncStorage.getItem(PLAYER_ID_KEY);
+  } catch {
+    // Couldn't read it: an id for this session only, never saved over the real one
+    return sessionPlayerId ??= newPlayerId();
+  }
+  if (saved) return saved;
+  const id = newPlayerId();
   try { await AsyncStorage.setItem(PLAYER_ID_KEY, id); } catch { /* ignore */ }
   return id;
 }
+
+let sessionPlayerId: string | undefined;
+const newPlayerId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 
 // ─── App Settings ──────────────────────────────────────────
 export type ThemeMode = 'light' | 'dark' | 'system';

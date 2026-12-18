@@ -1,4 +1,5 @@
 import { isOnline } from './connectivity';
+import { ServerRefusal } from './server';
 import {
   getPlayerId, getPendingChallengePlays, removePendingChallengePlay, getPendingChallengeUploads, removePendingChallengeUpload,
   isSentOffline, upgradeSentChallenge, getPendingDailyPost, clearPendingDailyPost,
@@ -49,7 +50,10 @@ async function run(): Promise<boolean> {
       await postChallengePlay(p.code, playerId, p.play);
       await removePendingChallengePlay(p.code);
       sent = true;
-    } catch { /* still can't reach it: next time */ }
+    } catch (e) {
+      // Refused for good: drop it. Anything else (no connection, a busy server): next time
+      if (e instanceof ServerRefusal) await removePendingChallengePlay(p.code);
+    }
   }
 
   for (const u of await getPendingChallengeUploads()) {
@@ -65,7 +69,9 @@ async function run(): Promise<boolean> {
       upgraded[u.shortCode] = serverCode;
       await removePendingChallengeUpload(u.shortCode);
       sent = true;
-    } catch { /* next time */ }
+    } catch (e) {
+      if (e instanceof ServerRefusal) await removePendingChallengeUpload(u.shortCode);
+    }
   }
 
   const daily = await getPendingDailyPost();
@@ -77,7 +83,9 @@ async function run(): Promise<boolean> {
         await postDailyScore(daily.day, playerId, daily.name, daily.correct, daily.timeMs);
         await clearPendingDailyPost();
         sent = true;
-      } catch { /* next time */ }
+      } catch (e) {
+        if (e instanceof ServerRefusal) await clearPendingDailyPost();
+      }
     }
   }
 
