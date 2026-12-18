@@ -548,10 +548,11 @@ export default function ResultsScreen({ route, navigation }: Props) {
       ),
     ).start();
 
-    // Celebration intensity scaling (no flashing banner)
+    // Celebration intensity scaling (no flashing banner). Cleared on leaving, so it never sounds on the next screen
+    let cheer: ReturnType<typeof setTimeout> | undefined;
     if (isPerfect) {
       // Perfect: sound + haptic + score card pop
-      setTimeout(() => {
+      cheer = setTimeout(() => {
         hapticCorrect();
         playCelebrationSound();
       }, revealDelay);
@@ -563,7 +564,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
       }
     } else if (accuracy >= 90) {
       // Great score: haptic + small score card pop
-      setTimeout(() => {
+      cheer = setTimeout(() => {
         hapticCorrect();
       }, revealDelay);
       if (!prefersReducedMotion()) {
@@ -574,8 +575,9 @@ export default function ResultsScreen({ route, navigation }: Props) {
       }
     } else if (accuracy >= 80) {
       // Good score: light haptic
-      setTimeout(() => hapticTap(), revealDelay);
+      cheer = setTimeout(() => hapticTap(), revealDelay);
     }
+    return () => clearTimeout(cheer);
   }, []);
 
   const modeLabel = t(modeLabelKey(config.mode));
@@ -751,7 +753,6 @@ export default function ResultsScreen({ route, navigation }: Props) {
           </Animated.View>
         )}
 
-        {/* ── SEND RESULTS BACK (for received challenges — shown first) ── */}
         {/* ── SEND RESULTS BACK (for received challenges — shown first) ── */}
         {isChallenge && challenge && playerName && !reviewOnly && (
           <Animated.View style={{ opacity: scoreFade }}>

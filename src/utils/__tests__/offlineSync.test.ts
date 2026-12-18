@@ -10,7 +10,7 @@ jest.mock('../supabase', () => ({ supabase: () => ({ rpc }) }));
 jest.mock('../i18n', () => ({ t: (k: string) => k, getLocale: () => 'en' }));
 
 import { setOnline, isOnline, onOnlineChange } from '../connectivity';
-import { callServer } from '../server';
+import { callServer, isLastingRefusal, ServerRefusal } from '../server';
 import { syncPending, onSynced, upgradedCodeFor } from '../offlineSync';
 import {
   addChallengeToHistory, getChallengeHistory, addPendingChallengePlay, getPendingChallengePlays,
@@ -51,6 +51,17 @@ describe('connectivity', () => {
     expect(isOnline()).toBe(false);
   });
 
+  it('tells a lasting refusal from a lost connection or a busy server', async () => {
+    expect(isLastingRefusal({ code: 'P0001', message: 'no such challenge' })).toBe(true);
+    expect(isLastingRefusal({ code: 'P0001', message: 'bad player' })).toBe(true);
+    expect(isLastingRefusal({ code: '23514', message: 'check' })).toBe(true);
+    expect(isLastingRefusal({ code: 'P0001', message: 'too many challenges today' })).toBe(false);
+    expect(isLastingRefusal({ code: '', message: 'FetchError: Network request failed' })).toBe(false);
+    expect(isLastingRefusal({ code: 'PGRST301', message: 'down' })).toBe(false);
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'bad total' } });
+    await expect(callServer('flagthat_challenge_get', { p_code: 'ABCDEF' })).rejects.toBeInstanceOf(ServerRefusal);
+  });
+
   it('makes server calls fail at once while offline, without calling out', async () => {
     setOnline(false);
     await expect(callServer('flagthat_challenge_get', { p_code: 'ABCDEF' })).rejects.toThrow('offline');
@@ -78,6 +89,28 @@ describe('syncPending', () => {
     off();
     expect((await getPendingChallengePlays()).map((p) => p.code)).toEqual(['GHJKLM']);
     expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops a play the server refuses for good, and keeps one it may take later', async () => {
+    await addPendingChallengePlay({ code: 'ABCDEF', play, queuedAt: Date.now() });
+    await addPendingChallengePlay({ code: 'GHJKLM', play, queuedAt: Date.now() });
+    rpc.mockImplementation(async (_fn: string, args: { p_code: string }) => ({
+      data: null,
+      error: args.p_code === 'ABCDEF' ? { code: 'P0001', message: 'no such challenge' } : { code: '', message: 'FetchError: offline' },
+    }));
+    expect(await syncPending()).toBe(false);
+    expect((await getPendingChallengePlays()).map((p) => p.code)).toEqual(['GHJKLM']);
+  });
+
+  it('sends a made-up name, never a typed or empty one', async () => {
+    await addPendingChallengePlay({ code: 'ABCDEF', play, queuedAt: Date.now() });
+    await addPendingChallengePlay({ code: 'GHJKLM', play: { ...play, name: 'otter-42' }, queuedAt: Date.now() });
+    rpc.mockResolvedValue({ data: null, error: null });
+    await syncPending();
+    const names = rpc.mock.calls.map(([, args]) => (args as { p_name: string }).p_name);
+    expect(names[0]).toMatch(/^[a-z]+-[0-9]+$/);
+    expect(names[0]).not.toBe('Ana');
+    expect(names[1]).toBe('otter-42');
   });
 
   it('saves a challenge sent offline on the server and gives its entry the new code', async () => {

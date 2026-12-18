@@ -33,3 +33,30 @@ describe('player secret', () => {
     expect(await getPlayerSecret()).toBe(first);
   });
 });
+
+describe('player secret when storage fails', () => {
+  it('never replaces a saved secret after a failed read', async () => {
+    jest.resetModules();
+    const saved = makePlayerSecret();
+    const setItem = jest.fn(async () => {});
+    jest.doMock('@react-native-async-storage/async-storage', () => ({
+      getItem: jest.fn().mockRejectedValueOnce(new Error('busy')).mockResolvedValue(saved),
+      setItem,
+    }));
+    const { getPlayerSecret: get } = await import('../playerSecret');
+    await expect(get()).rejects.toThrow('busy');
+    expect(setItem).not.toHaveBeenCalled();
+    expect(await get()).toBe(saved);
+  });
+
+  it('does not use a secret it could not save', async () => {
+    jest.resetModules();
+    jest.doMock('@react-native-async-storage/async-storage', () => ({
+      getItem: jest.fn(async () => null),
+      setItem: jest.fn().mockRejectedValueOnce(new Error('full')).mockResolvedValue(undefined),
+    }));
+    const { getPlayerSecret: get } = await import('../playerSecret');
+    await expect(get()).rejects.toThrow('full');
+    expect(isPlayerSecret(await get())).toBe(true);
+  });
+});

@@ -491,7 +491,7 @@ export function generateShareGrid(results: GameResult[], modeLabel: string): str
   }
   const gridStr = rows.join('\n');
   const perfectLine = accuracy === 100 ? `\n${t('results.perfectShareNote')}` : '';
-  return `Flag That - ${modeLabel}\n${correct}/${results.length} (${accuracy}%)${perfectLine}\n\n${gridStr}\n\n${APP_DOMAIN}`;
+  return `flagthat - ${modeLabel}\n${correct}/${results.length} (${accuracy}%)${perfectLine}\n\n${gridStr}\n\n${APP_DOMAIN}`;
 }
 
 /**

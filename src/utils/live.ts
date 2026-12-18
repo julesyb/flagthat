@@ -250,6 +250,29 @@ export function racePhaseAt(now: number, startedAt: number, raceMs: number): Liv
   return { kind: 'done' };
 }
 
+/** Where a round is now (null with no round): a race runs one clock, every other round one per flag. */
+export function livePhaseOf(
+  round: { startedAt: number; questions: unknown[]; questionMs: number; raceMs?: number } | null | undefined,
+  now: number,
+): LivePhase | null {
+  if (!round) return null;
+  return round.raceMs
+    ? racePhaseAt(now, round.startedAt, round.raceMs)
+    : phaseAt(now, round.startedAt, round.questions.length, round.questionMs);
+}
+
+/**
+ * What the screen shows of a phase: its kind, its flag and the whole seconds
+ * left. The live screen redraws only when this changes (about once a second),
+ * not on every tick of the clock.
+ */
+export function phaseKey(phase: LivePhase | null): string {
+  if (!phase) return 'none';
+  if (phase.kind === 'done') return 'done';
+  const index = 'index' in phase ? phase.index : '';
+  return `${phase.kind}:${index}:${Math.ceil(phase.msLeft / 1000)}`;
+}
+
 /** Flags dealt for a race: more than anyone gets through, two a second, within what a broadcast carries. */
 export const LIVE_RACE_DECK_MIN = 30;
 export const LIVE_RACE_DECK_MAX = 150;
@@ -356,10 +379,9 @@ export function standings(
 
 /**
  * A round or an early end counts only from the room's host, as presence shows it.
- * Older builds send no `from`; their messages are taken as they always were.
+ * A message with no `from` counts for nothing.
  */
 export function isHostSender(from: unknown, players: LivePlayer[]): boolean {
-  if (from === undefined) return true;
   return typeof from === 'string' && players.some((p) => p.id === from && p.host);
 }
 
@@ -370,8 +392,7 @@ export function acceptAnswer(
   answers: LiveAnswer[],
   questionCount: number,
 ): a is LiveAnswer {
-  // (older builds send no `from`)
-  if (typeof a.playerId !== 'string' || (from !== undefined && a.playerId !== from)) return false;
+  if (typeof a.playerId !== 'string' || a.playerId !== from) return false;
   if (typeof a.index !== 'number' || !Number.isInteger(a.index) || a.index < 0 || a.index >= questionCount) return false;
   if (typeof a.choice !== 'string' || typeof a.ms !== 'number' || !Number.isFinite(a.ms) || a.ms < 0) return false;
   return !answers.some((x) => x.playerId === a.playerId && x.index === a.index);

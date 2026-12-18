@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Flag That",
+    "name": "flagthat",
     "slug": "flagsareus",
     "scheme": "flagthat",
     "version": "1.0.1",
@@ -139,8 +139,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Flag That",
-      "shortName": "Flag That",
+      "name": "flagthat",
+      "shortName": "flagthat",
       "description": "Test your knowledge of 195 country flags",
       "bundler": "metro",
       "output": "single"

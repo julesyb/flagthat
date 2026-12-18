@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Support - Flag That</title>
+  <title>Support - flagthat</title>
   <link rel="icon" href="/mark.png" />
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    /* Inter is served from this site, so opening these pages calls on no one else */
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/inter-400.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('/fonts/inter-600.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/inter-700.woff2') format('woff2'); }
 
     /* Same tokens as the app (src/utils/theme.ts). Text pairs meet WCAG AA. */
     :root {
@@ -51,7 +54,7 @@
       text-decoration: none;
     }
     .wordmark img { width: 24px; height: 24px; border-radius: 5px; }
-    .wordmark span { color: var(--text3); }
+    .wordmark .that { color: var(--text3); }
 
     h1 {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -136,8 +139,8 @@
 </head>
 <body>
   <div class="container">
-    <a class="wordmark" href="/" aria-label="Flag That">
-      <img src="/mark.png" alt="" />flag<span>that</span>
+    <a class="wordmark" href="/" aria-label="flagthat">
+      <img src="/mark.png" alt="" /><span class="name">flag<span class="that">that</span></span>
     </a>
 
     <h1>Support</h1>
@@ -160,7 +163,7 @@
     <h2>Common questions</h2>
 
     <p><strong>Do I need an account?</strong><br />
-      No. Flag That has no sign-up. Your progress is saved on your device. Challenges and Daily Challenge scores you post are kept on our server so friends can play the same round and see the results. Live games are not saved.</p>
+      No. flagthat has no sign-up. Your progress is saved on your device. Challenges and Daily Challenge scores you post are kept on our server so friends can play the same round and see the results. Live games are not saved.</p>
 
     <p><strong>I got a new phone. Where did my progress go?</strong><br />
       Progress lives on the device it was made on and does not sync. A new device starts fresh.</p>
@@ -185,7 +188,7 @@
     </p>
 
     <div class="footer">
-      Flag That - Test your knowledge of 195 country flags
+      flagthat - Test your knowledge of 195 country flags
     </div>
   </div>
 </body>

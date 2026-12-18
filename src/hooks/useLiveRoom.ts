@@ -212,8 +212,16 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
       setAnswers((cur) => {
         // A new round clears old answers; a resync merges what was missed
         const base = roundRef.current && roundRef.current.id === msg.id ? cur : [];
-        const keys = new Set(base.map((a) => `${a.playerId}:${a.index}`));
-        return [...base, ...msg.answers.filter((a) => !keys.has(`${a.playerId}:${a.index}`))];
+        // Relayed by the host, so each answer is checked as if its player sent it
+        const sent: Partial<LiveAnswer>[] = Array.isArray(msg.answers) ? msg.answers : [];
+        return sent.reduce<LiveAnswer[]>((acc, a) => (
+          typeof a.playerId === 'string'
+          && !isRemoved(a.playerId, removedRef.current)
+          && !isLockedOut(a.playerId, lockedRef.current)
+          && acceptAnswer(a, a.playerId, acc, msg.questions.length)
+            ? [...acc, { playerId: a.playerId, index: a.index, choice: a.choice, ms: a.ms }]
+            : acc
+        ), base);
       });
     };
 
