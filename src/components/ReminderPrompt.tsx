@@ -36,9 +36,12 @@ export default function ReminderPrompt({ eligible }: Props) {
   const answer = async (enable: boolean) => {
     hapticTap();
     setVisible(false);
-    const s = await getSettings();
-    const enabled = enable ? await toggleDailyReminder(true, s.reminderHour, s.reminderMinute) : false;
-    await saveSettings({ ...s, reminderAsked: true, dailyReminderEnabled: enabled });
+    try {
+      const s = await getSettings();
+      // A reminder that can't be scheduled is off, but the question still counts as asked
+      const enabled = enable ? await toggleDailyReminder(true, s.reminderHour, s.reminderMinute).catch(() => false) : false;
+      await saveSettings({ ...s, reminderAsked: true, dailyReminderEnabled: enabled });
+    } catch { /* storage unavailable: it may ask once more another day */ }
   };
 
   return (

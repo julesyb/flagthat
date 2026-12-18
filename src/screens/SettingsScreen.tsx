@@ -53,15 +53,23 @@ export default function SettingsScreen() {
   /**
    * Save only what changed, on top of what is stored now: the screen's copy can be
    * stale (the theme is saved by ThemeContext), and writing it back would undo that.
+   * Shown at once; if it can't be saved, the screen goes back to what is stored,
+   * so it never shows a setting that isn't kept. Resolves whether it was saved.
    */
-  const saveChanges = async (changes: Partial<AppSettings>) => {
+  const saveChanges = async (changes: Partial<AppSettings>): Promise<boolean> => {
     setSettings((prev) => ({ ...prev, ...changes }));
-    const stored = await getSettings();
-    await saveSettings({ ...stored, ...changes });
+    try {
+      const stored = await getSettings();
+      await saveSettings({ ...stored, ...changes });
+      return true;
+    } catch {
+      getSettings().then(setSettings).catch(() => {});
+      return false;
+    }
   };
 
   const updateSetting = async <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
-    await saveChanges({ [key]: value } as Partial<AppSettings>);
+    if (!(await saveChanges({ [key]: value } as Partial<AppSettings>))) return;
 
     if (key === 'soundEnabled') setSoundsEnabled(value as boolean);
     if (key === 'hapticsEnabled') setHapticsEnabled(value as boolean);
@@ -70,11 +78,12 @@ export default function SettingsScreen() {
   };
 
   const handleToggleReminder = async (enabled: boolean) => {
+    // A reminder that can't be scheduled is a reminder that is off
     const result = await toggleDailyReminder(
       enabled,
       settings.reminderHour,
       settings.reminderMinute,
-    );
+    ).catch(() => false);
     await saveChanges({ dailyReminderEnabled: result });
 
     if (enabled && !result && Platform.OS !== 'web') {
@@ -104,10 +113,10 @@ export default function SettingsScreen() {
       (ti) => ti.h === settings.reminderHour && ti.m === settings.reminderMinute,
     );
     const next = times[(currentIdx + 1) % times.length];
-    await saveChanges({ reminderHour: next.h, reminderMinute: next.m });
+    if (!(await saveChanges({ reminderHour: next.h, reminderMinute: next.m }))) return;
 
     if (settings.dailyReminderEnabled) {
-      await toggleDailyReminder(true, next.h, next.m);
+      await toggleDailyReminder(true, next.h, next.m).catch(() => {});
     }
   };
 
@@ -128,7 +137,7 @@ export default function SettingsScreen() {
     await saveChanges({ locale: code });
     setLangOpen(false);
     if (settings.dailyReminderEnabled) {
-      syncNotificationSchedule();
+      syncNotificationSchedule().catch(() => {});
     }
   };
 
@@ -139,8 +148,13 @@ export default function SettingsScreen() {
   const resetEverything = async () => {
     let serverDone = true;
     try { await forgetServerData(await getPlayerId()); } catch { serverDone = false; }
-    await resetStats();
-    await clearBoardCache();
+    try {
+      await resetStats();
+      await clearBoardCache();
+    } catch {
+      showNotice(t('error.title'), t('settings.resetFailedMsg'));
+      return;
+    }
     if (!serverDone) showNotice(t('settings.resetOfflineTitle'), t('settings.resetOfflineMsg'));
   };
 

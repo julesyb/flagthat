@@ -233,6 +233,7 @@ const es: DeepPartial<TranslationStrings> = {
     resetConfirmMsg: 'Se borrará todo tu progreso, en este dispositivo y en línea. No se puede deshacer.',
     resetOfflineTitle: 'Puntuaciones en línea sin borrar',
     resetOfflineMsg: 'Este dispositivo está borrado. Vuelve a restablecer con conexión para borrar tus partidas en vivo, desafíos y puntuaciones publicadas.',
+    resetFailedMsg: 'Tus datos no se han restablecido. Inténtalo de nuevo.',
     reset: 'Restablecer',
     termsOfService: 'Términos de servicio',
     am: 'AM',

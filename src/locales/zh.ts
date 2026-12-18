@@ -233,6 +233,7 @@ const zh: DeepPartial<TranslationStrings> = {
     resetConfirmMsg: '这会清除本设备和线上的所有进度，无法撤销。',
     resetOfflineTitle: '在线成绩未删除',
     resetOfflineMsg: '本设备已清除。联网后再次重置，即可删除你的实时对战、挑战和已发布的成绩。',
+    resetFailedMsg: '数据未能重置。请再试一次。',
     reset: '重置',
     termsOfService: '服务条款',
     am: '上午',

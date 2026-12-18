@@ -602,14 +602,16 @@ export default function ResultsScreen({ route, navigation }: Props) {
     const gridText = generateDailyShareGrid(results);
     const message = `${gridText}\n\n${t('daily.shareInvite', { name: playerLabel(name) })}\n${link}`;
 
-    // Save own entry to leaderboard
-    const updated = await addDailyLeaderboardEntry(dateStr, {
-      name,
-      score: correct,
-      totalTimeMs,
-      isMe: true,
-    });
-    setLeaderboardEntries(updated);
+    // Save own entry to leaderboard. The share goes out even if it can't be saved
+    try {
+      const updated = await addDailyLeaderboardEntry(dateStr, {
+        name,
+        score: correct,
+        totalTimeMs,
+        isMe: true,
+      });
+      setLeaderboardEntries(updated);
+    } catch { /* kept off the local board; the share still goes */ }
 
     await shareMessage(message);
   };
