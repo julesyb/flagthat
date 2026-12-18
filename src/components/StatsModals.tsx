@@ -91,8 +91,8 @@ export function ChallengeDetailModal({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <View style={[styles.modalCard, { maxHeight: '80%' }]} onStartShouldSetResponder={() => true}>
+      <Pressable style={styles.modalOverlay} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.closeDialog')}>
+        <View style={[styles.modalCard, { maxHeight: '80%' }]} onStartShouldSetResponder={() => true} accessibilityViewIsModal>
           <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
           {challenge && detail && (() => {
             const ch = challenge;

@@ -354,6 +354,8 @@ export default function StatsScreen() {
                   <Text style={[styles.heroStatValue, { color: colors.textTertiary }]}>-</Text>
                   <PressableScale
                     onPress={() => navigation.navigate('Game', { config: TIME_ATTACK_CONFIG })}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('stats.tryNow')}
                   >
                     <Text style={[styles.heroStatLabel, { color: colors.accent, textDecorationLine: 'underline' }]}>{t('stats.tryNow')}</Text>
                   </PressableScale>
@@ -454,6 +456,8 @@ export default function StatsScreen() {
                     key={`${ch.shortCode}-${ch.direction}-${ch.displayOpponentName ?? 'awaiting'}-${i}`}
                     style={styles.challengeRow}
                     onPress={() => setSelectedChallenge(ch)}
+                    accessibilityRole="button"
+                    accessibilityLabel={[t(modeLabelKey(ch.mode)), dateStr, against, `${t('challenge.you')} ${ch.myScore}/${ch.totalFlags}`].join(', ')}
                   >
                     <IconTile size="sm" muted={!won}>{(c, sz) => <UsersIcon size={sz} color={c} />}</IconTile>
                     <View style={styles.challengeContent}>

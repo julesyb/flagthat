@@ -43,13 +43,17 @@ export default function CountryScreen({ navigation, route }: Props) {
   const [standingText, setStandingText] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => {
+    // Moving on to another country before this one's standing is read: drop it
+    let live = true;
     getFlagStats().then((fs) => {
+      if (!live) return;
       const s = getStandings(fs)[id];
       if (!s || s.standing === 'new') setStandingText(t('atlas.notYet'));
       else if (s.standing === 'known') setStandingText(t('atlas.known'));
       else if (s.standing === 'fading') setStandingText(t('atlas.fading'));
       else setStandingText(t('atlas.learningLevel', { level: s.level, total: MASTERED_STREAK }));
     }).catch(() => {});
+    return () => { live = false; };
   }, [id]));
 
   // A disputed place shows its flag and map only; a disputed capital or border isn't stated (see disputed.ts)

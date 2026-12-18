@@ -45,10 +45,13 @@ export default function AtlasScreen({ navigation, route }: Props) {
   const [listed, setListed] = useState<CountryStanding | null>(null);
 
   useFocusEffect(useCallback(() => {
+    let live = true;
     getFlagStats().then((fs) => {
+      if (!live) return;
       setStandings(getStandings(fs));
       setOverall(computeAtlas(fs).overall);
     }).catch(() => {});
+    return () => { live = false; };
   }, []));
 
   const standingText = (id: string) => {

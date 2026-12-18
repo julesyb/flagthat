@@ -233,6 +233,7 @@ const fr: DeepPartial<TranslationStrings> = {
     resetConfirmMsg: "Toute votre progression sera effacée, sur cet appareil et en ligne. C'est définitif.",
     resetOfflineTitle: 'Scores en ligne non supprimés',
     resetOfflineMsg: 'Cet appareil est effacé. Réinitialisez à nouveau une fois en ligne pour supprimer vos parties en direct, défis et scores publiés.',
+    resetFailedMsg: 'Vos données n’ont pas été réinitialisées. Réessayez.',
     reset: 'Réinitialiser',
     termsOfService: 'Conditions d\'utilisation',
     am: 'AM',

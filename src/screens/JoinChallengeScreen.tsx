@@ -97,7 +97,10 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       return;
     }
     const shortCode = preview.serverCode ?? generateShortCode(preview);
+    // A newer preview (or leaving) makes this answer stale
+    let live = true;
     getChallengeHistory().then((history) => {
+      if (!live) return;
       const existing = history.find(
         (h) => h.shortCode === shortCode && h.direction === 'received',
       );
@@ -105,6 +108,7 @@ export default function JoinChallengeScreen({ route, navigation }: Props) {
       // Your own challenge: you can't play against yourself
       setOwnChallenge(history.some((h) => (h.shortCode === shortCode || h.localCode === shortCode) && h.direction === 'sent'));
     }).catch(() => {});
+    return () => { live = false; };
   }, [preview]);
 
   // Played already, or your own: everyone who has played it so far
