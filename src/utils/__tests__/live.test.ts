@@ -5,7 +5,7 @@ import {
   generatePin, normalisePin, livePinFrom, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
   LiveQuestion, LivePlayer, correctName, racePhaseAt, livePhaseOf, phaseKey, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
-  isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
+  isHostSender, acceptAnswer, clampAnswerMs, LIVE_ANSWER_SLACK_MS, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
 } from '../live';
 import { BOARD_ANIMALS, boardAnimal, isBoardName } from '../boardNames';
 
@@ -418,5 +418,30 @@ describe('livePinFrom', () => {
   });
   it('upper-cases one that is not a PIN too, so it finds no game rather than another room', () => {
     expect(livePinFrom('abc')).toBe('ABC');
+  });
+});
+
+describe('answer times', () => {
+  const round = { startedAt: 0, questionMs: 15_000 };
+  const slot = LIVE_COUNTDOWN_MS + 15_000 + LIVE_REVEAL_MS;
+
+  it('keeps an honest time, so every phone agrees', () => {
+    // Answered 4 s into the first flag, arrived half a second later
+    expect(clampAnswerMs(4_000, round, 0, LIVE_COUNTDOWN_MS + 4_500)).toBe(4_000);
+  });
+
+  it('raises a time far under when the answer arrived', () => {
+    // Claims 0 ms but arrived 6 s into the flag
+    expect(clampAnswerMs(0, round, 0, LIVE_COUNTDOWN_MS + 6_000)).toBe(6_000 - LIVE_ANSWER_SLACK_MS);
+  });
+
+  it('counts from the flag the answer is for', () => {
+    expect(clampAnswerMs(0, round, 2, 2 * slot + LIVE_COUNTDOWN_MS + 5_000)).toBe(5_000 - LIVE_ANSWER_SLACK_MS);
+  });
+
+  it('counts a race from its one start', () => {
+    const race = { startedAt: 0, questionMs: 15_000, raceMs: 60_000 };
+    expect(clampAnswerMs(100, race, 7, LIVE_COUNTDOWN_MS + 20_000)).toBe(20_000 - LIVE_ANSWER_SLACK_MS);
+    expect(clampAnswerMs(19_000, race, 7, LIVE_COUNTDOWN_MS + 20_000)).toBe(19_000);
   });
 });

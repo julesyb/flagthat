@@ -398,6 +398,26 @@ export function acceptAnswer(
   return !answers.some((x) => x.playerId === a.playerId && x.index === a.index);
 }
 
+/** How far an answer's own time may sit under what this phone saw, for the network between phones. */
+export const LIVE_ANSWER_SLACK_MS = 2_000;
+
+/**
+ * An answer's time as this phone counts it: the time the player's phone sent,
+ * but never more than LIVE_ANSWER_SLACK_MS under when it arrived here, so a
+ * doctored phone can't claim an instant answer. An honest answer keeps its own
+ * time, so every phone still agrees on the standings.
+ */
+export function clampAnswerMs(
+  ms: number,
+  round: { startedAt: number; questionMs: number; raceMs?: number },
+  index: number,
+  now: number,
+): number {
+  const slot = LIVE_COUNTDOWN_MS + round.questionMs + LIVE_REVEAL_MS;
+  const start = round.startedAt + LIVE_COUNTDOWN_MS + (round.raceMs ? 0 : index * slot);
+  return Math.round(Math.max(ms, now - start - LIVE_ANSWER_SLACK_MS));
+}
+
 /** How many players in the room now have answered this flag (answers from players who left don't count). */
 export function answeredByPresent(answers: LiveAnswer[], index: number, players: LivePlayer[]): number {
   const present = new Set(players.map((p) => p.id));

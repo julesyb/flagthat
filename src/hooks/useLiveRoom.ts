@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, acceptRemovals, deviceOf, isRemoved, roomNameKey, acceptLock, isLockedOut } from '../utils/live';
+import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, clampAnswerMs, acceptRemovals, deviceOf, isRemoved, roomNameKey, acceptLock, isLockedOut } from '../utils/live';
 
 /** Seconds a guest waits for a host before the PIN is called out as empty. */
 const HOST_WAIT_MS = 6000;
@@ -264,7 +264,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         const r = roundRef.current;
         if (!r || a.roundId !== r.id || (typeof a.playerId === 'string' && (isRemoved(a.playerId, removedRef.current) || isLockedOut(a.playerId, lockedRef.current)))) return;
         setAnswers((cur) => (acceptAnswer(a, a.from, cur, r.questions.length)
-          ? [...cur, { playerId: a.playerId, index: a.index, choice: a.choice, ms: a.ms }]
+          ? [...cur, { playerId: a.playerId, index: a.index, choice: a.choice, ms: clampAnswerMs(a.ms, r, a.index, Date.now()) }]
           : cur));
       })
       .subscribe(async (s) => {
