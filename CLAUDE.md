@@ -1,4 +1,4 @@
-# Flag That - Development Guidelines
+# flagthat - Development Guidelines
 
 ## Design System
 

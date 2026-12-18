@@ -1,4 +1,4 @@
-# Flag That
+# flagthat
 
 A calm flag quiz covering all 195 countries, for iPhone, iPad and the web (flagthat.app).
 
