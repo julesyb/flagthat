@@ -35,6 +35,8 @@ export const MAX_CHALLENGE_NAME_LENGTH = 15;
 export const SERVER_NAME_MAX = 20;
 /** Give up on a server call after this long (challenges fall back to the long link) */
 export const SERVER_TIMEOUT_MS = 6000;
+/** A Daily score or challenge play faster than this per right answer is kept but shown only to its player. Kept in step with the migrations by serverLimits.test.ts */
+export const MIN_MS_PER_RIGHT = 400;
 /** How often the Leaderboard screen asks for the board again while it is in front. */
 export const LEADERBOARD_REFRESH_MS = 60000;
 export const MAX_HOSTNAME_LENGTH = 50;
