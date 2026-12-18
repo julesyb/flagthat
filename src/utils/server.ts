@@ -32,7 +32,7 @@ export type ServerFunction = (typeof SERVER_FUNCTIONS)[number];
 export class ServerRefusal extends Error {}
 
 /** Refusals that pass later ("too many challenges today", "no free code") are left out on purpose. */
-const LASTING_REFUSALS = new Set(['bad day', 'bad player', 'bad players', 'bad total', 'no such challenge', 'not a player']);
+const LASTING_REFUSALS = new Set(['bad day', 'bad player', 'bad players', 'bad results', 'bad total', 'no such challenge', 'not a player']);
 
 /** Whether a server error is a lasting refusal: one raised by our functions, or a value Postgres itself refuses (class 22 or 23). */
 export function isLastingRefusal(error: { code?: string; message?: string }): boolean {

@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { SERVER_FUNCTIONS } from '../server';
 import { CODE_CHARS } from '../challengeCode';
-import { MAX_CHALLENGE_FLAGS, SERVER_NAME_MAX, SHORT_CODE_LENGTH } from '../config';
+import { MAX_CHALLENGE_FLAGS, MIN_MS_PER_RIGHT, SERVER_NAME_MAX, SHORT_CODE_LENGTH } from '../config';
 
 // Every migration in order, as one text: the server as it stands
 const dir = path.join(__dirname, '..', '..', '..', 'supabase', 'migrations');
@@ -22,6 +22,10 @@ describe('the app and the server agree', () => {
 
   it('on the most answers in a challenge', () => {
     expect(sql).toContain(`check (total between 1 and ${MAX_CHALLENGE_FLAGS} and correct <= total)`);
+  });
+
+  it('on the fastest believable play', () => {
+    expect(sql).toContain(`coalesce(p_time_ms, 0) < ${MIN_MS_PER_RIGHT} * p_correct`);
   });
 
   it('on the letters and length of a code', () => {
