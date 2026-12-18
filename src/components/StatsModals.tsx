@@ -5,7 +5,7 @@ import PressableScale from './PressableScale';
 import { ThemeColors, spacing, borderRadius, typography, buildButtons } from '../utils/theme';
 import { APP_URL } from '../utils/config';
 import { useTheme } from '../contexts/ThemeContext';
-import { t } from '../utils/i18n';
+import { t, getLocale } from '../utils/i18n';
 import { ChallengeHistoryEntry } from '../utils/storage';
 import { ChallengePlay, placesOf } from '../utils/challengeServer';
 import { CheckIcon, CrossIcon, TrophyIcon } from './Icons';
@@ -96,7 +96,7 @@ export function ChallengeDetailModal({
           <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
           {challenge && detail && (() => {
             const ch = challenge;
-            const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            const dateStr = new Date(ch.date).toLocaleDateString(getLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
             return (
               <>
                 <Text style={styles.modalTitle} accessibilityRole="header">{t(modeLabelKey(ch.mode))}</Text>

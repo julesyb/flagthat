@@ -18,7 +18,7 @@ import { GOOD_ACCURACY_PCT, UNLIMITED_QUESTIONS, TIMEATTACK_DEFAULT_TIME, STATS_
 import { getAllFlags, getCategoryCount } from '../data';
 import { modeLabelKey } from '../utils/gameEngine';
 
-import { t } from '../utils/i18n';
+import { t, getLocale } from '../utils/i18n';
 import { FlagImageSmall } from '../components/FlagImage';
 import BottomNav from '../components/BottomNav';
 import ScreenContainer from '../components/ScreenContainer';
@@ -448,7 +448,7 @@ export default function StatsScreen() {
                 const against = !hasOpponent ? t('challenge.waitingFriend')
                   : playerCount > 2 ? t('challenge.playedCount', { count: playerCount })
                   : `${t('common.vs')} ${playerLabel(ch.displayOpponentName)}`;
-                const dateStr = new Date(ch.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                const dateStr = new Date(ch.date).toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
                 return (
                   <PressableScale
                     key={`${ch.shortCode}-${ch.direction}-${ch.displayOpponentName ?? 'awaiting'}-${i}`}
@@ -540,7 +540,7 @@ export default function StatsScreen() {
             {dailyLeaderboardDates.map((date) => {
               const entries = data.dailyLeaderboard[date];
               const isToday = date === today;
-              const label = isToday ? t('stats.dailyToday') : new Date(date + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+              const label = isToday ? t('stats.dailyToday') : new Date(date + 'T00:00:00').toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' });
               const mine = entries.find((e) => e.isMe);
               const withFriends = entries.some((e) => !e.isMe);
               const canReview = isToday && data.dailyCompleteToday && !!data.dailyChallengeData && data.dailyChallengeData.results.length > 0;
