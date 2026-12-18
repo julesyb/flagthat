@@ -227,8 +227,8 @@ describe('who the room listens to', () => {
     expect(isHostSender('h.1', room)).toBe(true);
     expect(isHostSender('g.1', room)).toBe(false);
     expect(isHostSender('x.1', room)).toBe(false);
-    // Older builds send no sender: taken as before
-    expect(isHostSender(undefined, room)).toBe(true);
+    // No sender: counts for nothing
+    expect(isHostSender(undefined, room)).toBe(false);
     expect(isHostSender(null, room)).toBe(false);
   });
 
@@ -236,7 +236,7 @@ describe('who the room listens to', () => {
     const a = { playerId: 'g.1', index: 2, choice: 'France', ms: 1200 };
     expect(acceptAnswer(a, 'g.1', [], 10)).toBe(true);
     expect(acceptAnswer(a, 'h.1', [], 10)).toBe(false);
-    expect(acceptAnswer(a, undefined, [], 10)).toBe(true);
+    expect(acceptAnswer(a, undefined, [], 10)).toBe(false);
     expect(acceptAnswer(a, 'g.1', [{ ...a, choice: 'Chad' }], 10)).toBe(false);
     expect(acceptAnswer({ ...a, index: 10 }, 'g.1', [], 10)).toBe(false);
     expect(acceptAnswer({ ...a, index: -1 }, 'g.1', [], 10)).toBe(false);
