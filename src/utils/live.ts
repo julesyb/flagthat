@@ -250,6 +250,29 @@ export function racePhaseAt(now: number, startedAt: number, raceMs: number): Liv
   return { kind: 'done' };
 }
 
+/** Where a round is now (null with no round): a race runs one clock, every other round one per flag. */
+export function livePhaseOf(
+  round: { startedAt: number; questions: unknown[]; questionMs: number; raceMs?: number } | null | undefined,
+  now: number,
+): LivePhase | null {
+  if (!round) return null;
+  return round.raceMs
+    ? racePhaseAt(now, round.startedAt, round.raceMs)
+    : phaseAt(now, round.startedAt, round.questions.length, round.questionMs);
+}
+
+/**
+ * What the screen shows of a phase: its kind, its flag and the whole seconds
+ * left. The live screen redraws only when this changes (about once a second),
+ * not on every tick of the clock.
+ */
+export function phaseKey(phase: LivePhase | null): string {
+  if (!phase) return 'none';
+  if (phase.kind === 'done') return 'done';
+  const index = 'index' in phase ? phase.index : '';
+  return `${phase.kind}:${index}:${Math.ceil(phase.msLeft / 1000)}`;
+}
+
 /** Flags dealt for a race: more than anyone gets through, two a second, within what a broadcast carries. */
 export const LIVE_RACE_DECK_MIN = 30;
 export const LIVE_RACE_DECK_MAX = 150;

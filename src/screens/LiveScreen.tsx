@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -16,9 +16,9 @@ import { hapticCorrect, hapticWrong, hapticTap } from '../utils/feedback';
 import { translateName } from '../data/countryNames';
 import { placeName } from '../data/placeNames';
 import {
-  generatePin, livePinFrom, dealLiveRound, phaseAt, racePhaseAt, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
+  generatePin, livePinFrom, dealLiveRound, livePhaseOf, phaseKey, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
   answeredByPresent, roundRoster, uniqueRoomName,
-  LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
+  LivePhase, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
@@ -40,6 +40,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
 const EARLY_END_MIN_MS = 600;
 /** Flag width in a Flag Impostor tile; the fake is drawn at the same size. */
 const IMPOSTOR_FLAG_W = 136;
+/** How often the clock is read; the screen redraws only when what it shows changes. */
 const TICK_MS = 100;
 /** Standings rows shown mid-round. */
 const REVEAL_ROWS = 5;
@@ -97,19 +98,12 @@ export default function LiveScreen({ navigation, route }: Props) {
   // The host starts once everyone is in and there is someone to play
   const canStart = players.length >= LIVE_MIN_PLAYERS && joining === 0;
 
-  // One clock for the round, ticking only while a round runs
-  const [now, setNow] = useState(Date.now());
-  const running = !!round;
-  useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setNow(Date.now()), TICK_MS);
-    return () => clearInterval(id);
-  }, [running]);
+  // One clock for the round. It is read every tick, but the screen redraws
+  // only when what it shows changes (the phase, the flag, the whole seconds);
+  // the timer bar keeps its own tick. Timings use phaseNow(), read at the moment.
+  const { phase, phaseNow } = useLiveClock(round);
   // A race (Timed Quiz with friends) runs one clock for the whole deck
   const isRace = !!round?.raceMs;
-  const phase = round
-    ? round.raceMs ? racePhaseAt(now, round.startedAt, round.raceMs) : phaseAt(now, round.startedAt, round.questions.length, round.questionMs)
-    : null;
   // Everyone seen in this round, so a player who leaves at the last reveal still has their place
   const seenRef = useRef<{ roundId: string | null; players: Map<string, LivePlayer> }>({ roundId: null, players: new Map() });
   const roundId = round?.id ?? null;
@@ -146,7 +140,8 @@ export default function LiveScreen({ navigation, route }: Props) {
   const shownIndex = phase?.kind === 'race' ? raceShown ?? answeredMine : phase && 'index' in phase ? phase.index : -1;
   const canAnswer = phase?.kind === 'question' || (phase?.kind === 'race' && raceShown === null);
   const answerNow = (index: number, choice: string) => {
-    if (phase && (phase.kind === 'question' || phase.kind === 'race') && canAnswer) pick(index, choice, phase.msIn);
+    const at = phaseNow();
+    if (at && (at.kind === 'question' || at.kind === 'race') && canAnswer) pick(index, choice, at.msIn);
   };
 
 
@@ -161,12 +156,14 @@ export default function LiveScreen({ navigation, route }: Props) {
   useEffect(() => {
     if (!isHost || !phase || phase.kind !== 'question' || players.length === 0) return;
     if (answeredNow < players.length || settled.current === phase.index) return;
-    const cut = phase.msLeft - LIVE_SETTLE_MS;
+    const at = phaseNow();
+    if (!at || at.kind !== 'question' || at.index !== phase.index) return;
+    const cut = at.msLeft - LIVE_SETTLE_MS;
     if (cut < EARLY_END_MIN_MS) return;
     settled.current = phase.index;
     const index = phase.index;
     settleTimer.current = setTimeout(() => endQuestionEarly(index, cut), LIVE_SETTLE_MS);
-  }, [isHost, phase, players.length, answeredNow, endQuestionEarly]);
+  }, [isHost, phase, phaseNow, players.length, answeredNow, endQuestionEarly]);
 
   // The right/wrong haptic fires once, when the answer is shown
   const revealed = useRef(-1);
@@ -347,7 +344,6 @@ export default function LiveScreen({ navigation, route }: Props) {
   const mine = picks[index];
   const done = round.questions.map((qq, i) => (i < index || (i === index && showAnswer)) && picks[i] !== undefined && isCorrect(qq, picks[i]));
   const answeredCount = answeredByPresent(answers, index, players);
-  const pct = phase.kind === 'question' ? phase.msLeft / round.questionMs : phase.kind === 'race' && round.raceMs ? phase.msLeft / round.raceMs : 0;
   const secondsLeft = phase.kind === 'question' || phase.kind === 'race' ? Math.ceil(phase.msLeft / 1000) : 0;
   const myRight = round.questions.filter((qq, i) => picks[i] !== undefined && isCorrect(qq, picks[i])).length;
   const checkIn = !isRace && showAnswer && ((index + 1) % STANDINGS_EVERY === 0 || index === round.questions.length - 1);
@@ -371,7 +367,7 @@ export default function LiveScreen({ navigation, route }: Props) {
         {isRace
           ? <Text style={styles.raceCount}>{t('game.correctCount', { count: myRight })}</Text>
           : <ProgressSegments flush total={round.questions.length} current={index} answered={done.slice(0, showAnswer ? index + 1 : index)} />}
-        <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>
+        <TimerBar phaseNow={phaseNow} questionMs={round.questionMs} raceMs={round.raceMs} styles={styles} />
         {isRace ? (
           <Text style={styles.timerText}>{t('game.timeLeft', { seconds: secondsLeft })}</Text>
         ) : !showAnswer && (
@@ -573,6 +569,53 @@ function StandingsList({ rows, meId, styles, onRemove, canRemove }: {
     </View>
   );
 }
+
+/**
+ * The round's clock. The phase it returns changes only when what the screen
+ * shows of it does (`phaseKey`), so a 100ms tick costs a redraw about once a
+ * second. `phaseNow` reads the clock at the moment, for answer times and the
+ * host's early end.
+ */
+function useLiveClock(round: Parameters<typeof livePhaseOf>[0]) {
+  const roundRef = useRef(round);
+  roundRef.current = round;
+  const phaseNow = useCallback(() => livePhaseOf(roundRef.current, Date.now()), []);
+  const [shown, setShown] = useState(() => ({ round, phase: phaseNow() }));
+  useEffect(() => {
+    let key = '';
+    const update = () => {
+      const p = phaseNow();
+      const k = phaseKey(p);
+      if (k !== key) { key = k; setShown({ round: roundRef.current, phase: p }); }
+    };
+    update();
+    if (!round) return;
+    const id = setInterval(update, TICK_MS);
+    return () => clearInterval(id);
+  }, [round, phaseNow]);
+  // A new round (or a clock moved by an early end) shows its phase in the same frame
+  const phase: LivePhase | null = shown.round === round ? shown.phase : phaseNow();
+  return { phase, phaseNow };
+}
+
+/** The bar that runs down: the one part that moves every tick, so it alone redraws. */
+const TimerBar = memo(function TimerBar({ phaseNow, questionMs, raceMs, styles }: {
+  phaseNow: () => LivePhase | null; questionMs: number; raceMs?: number; styles: ReturnType<typeof createStyles>;
+}) {
+  const share = useCallback(() => {
+    const p = phaseNow();
+    if (p?.kind === 'question') return p.msLeft / questionMs;
+    if (p?.kind === 'race' && raceMs) return p.msLeft / raceMs;
+    return 0;
+  }, [phaseNow, questionMs, raceMs]);
+  const [pct, setPct] = useState(share);
+  useEffect(() => {
+    setPct(share());
+    const id = setInterval(() => setPct(share()), TICK_MS);
+    return () => clearInterval(id);
+  }, [share]);
+  return <View style={styles.timer}><View style={[styles.timerFill, { width: `${pct * 100}%` }]} /></View>;
+});
 
 const createStyles = (colors: ThemeColors) => {
   const btn = buildButtons(colors);

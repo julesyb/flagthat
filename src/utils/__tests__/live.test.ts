@@ -4,7 +4,7 @@ import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, livePinFrom, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName, racePhaseAt, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
+  LiveQuestion, LivePlayer, correctName, racePhaseAt, livePhaseOf, phaseKey, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
   isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
 } from '../live';
 import { BOARD_ANIMALS, boardAnimal, isBoardName } from '../boardNames';
@@ -30,6 +30,42 @@ describe('points', () => {
     expect(pointsFor(true, LIVE_QUESTION_MS)).toBe(LIVE_MAX_POINTS / 2);
     expect(pointsFor(true, 2000)).toBeGreaterThan(pointsFor(true, 6000));
     expect(pointsFor(false, 0)).toBe(0);
+  });
+});
+
+describe('the live clock', () => {
+  const round = { startedAt: 0, questions: [{}, {}, {}], questionMs: 15000 };
+
+  it('reads a round or a race the way phaseAt and racePhaseAt do', () => {
+    expect(livePhaseOf(null, 5000)).toBeNull();
+    expect(livePhaseOf(round, 5000)).toEqual(phaseAt(5000, 0, 3, 15000));
+    expect(livePhaseOf({ ...round, raceMs: 60000 }, 5000)).toEqual(racePhaseAt(5000, 0, 60000));
+  });
+
+  it('changes what the screen shows about once a second, not every tick', () => {
+    const keys = new Set<string>();
+    let changes = 0;
+    let last = '';
+    // A whole three-flag round read every 100ms
+    const slot = LIVE_COUNTDOWN_MS + round.questionMs + LIVE_REVEAL_MS;
+    for (let now = 0; now <= slot * 3 + 1000; now += 100) {
+      const k = phaseKey(livePhaseOf(round, now));
+      keys.add(k);
+      if (k !== last) { changes++; last = k; }
+    }
+    const ticks = (slot * 3 + 1000) / 100;
+    expect(changes).toBeLessThan(ticks / 8);
+    expect(changes).toBeGreaterThanOrEqual(Math.floor((slot * 3) / 1000));
+    expect(keys.has('done')).toBe(true);
+  });
+
+  it('tells phases, flags and seconds apart', () => {
+    expect(phaseKey(null)).toBe('none');
+    expect(phaseKey({ kind: 'done' })).toBe('done');
+    expect(phaseKey({ kind: 'question', index: 1, msLeft: 4001, msIn: 0 })).toBe('question:1:5');
+    expect(phaseKey({ kind: 'question', index: 1, msLeft: 4000, msIn: 0 })).toBe('question:1:4');
+    expect(phaseKey({ kind: 'reveal', index: 1, msLeft: 4000 })).not.toBe(phaseKey({ kind: 'question', index: 1, msLeft: 4000, msIn: 0 }));
+    expect(phaseKey({ kind: 'race', msLeft: 2500, msIn: 0 })).toBe('race::3');
   });
 });
 
