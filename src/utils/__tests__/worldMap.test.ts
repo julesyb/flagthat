@@ -1,4 +1,4 @@
-import { countryAt, framePointToMap, boxOf, zoomedView, WORLD_BOX } from '../worldMap';
+import { countryAt, framePointToMap, boxOf, latLngToMap, zoomedView, WORLD_BOX } from '../worldMap';
 import { COUNTRY_DOTS } from '../../data/worldShapes';
 
 const centreOf = (id: string) => {
@@ -13,6 +13,16 @@ describe('countryAt', () => {
       const c = centreOf(id);
       expect(countryAt(c.x, c.y)).toBe(id);
     }
+  });
+
+  it('has Crimea in Ukraine, as the UN does', () => {
+    // Simferopol, Dzhankoi and Kerch's side of the peninsula; Krasnodar stays Russian
+    for (const [lat, lng] of [[44.95, 34.1], [45.7, 34.4], [45.25, 35.8]]) {
+      const p = latLngToMap(lat, lng);
+      expect(countryAt(p.x, p.y)).toBe('ua');
+    }
+    const krasnodar = latLngToMap(45.04, 38.98);
+    expect(countryAt(krasnodar.x, krasnodar.y)).toBe('ru');
   });
 
   it('gives null for the open sea', () => {
