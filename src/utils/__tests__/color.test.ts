@@ -53,8 +53,8 @@ describe('derived theme stays accessible', () => {
       textSecondary: [c.textSecondary, ['background', 'surface', 'surfaceSecondary', 'accentSoft']], // accentSoft: picked option cards
       textTertiary: [c.textTertiary, ['background', 'surface']], // never on surfaceSecondary
       accentText: [c.accentText, ['background', 'surface', 'surfaceSecondary', 'warningBg']],
-      successText: [c.successText, ['background', 'surface', 'successBg']],
-      errorText: [c.errorText, ['background', 'surface', 'errorBg']],
+      successText: [c.successText, ['background', 'surface', 'successBg', 'surfaceSecondary']],
+      errorText: [c.errorText, ['background', 'surface', 'errorBg', 'surfaceSecondary']],
       onButton: [c.onButton, ['button']],
       onAccentSoft: [c.onAccentSoft, ['accentSoft']],
       accentInk: [c.accentInk, ['accentBlock']],

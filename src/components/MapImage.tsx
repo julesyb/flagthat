@@ -34,6 +34,12 @@ const NEAR = 160;
 /** A country this narrow on screen gets a ring so it can be found. */
 const RING_BELOW = 0.04;
 
+/** Room around a group of highlights, and how far it sits left of centre (a share of the frame) so the zoom buttons don't cover it. */
+const GROUP_MARGIN = 1.35;
+const GROUP_SHIFT = 0.07;
+/** Highlights are tinted, with their edge in full colour, so the map stays calm. */
+const HIGHLIGHT_OPACITY = 0.45;
+
 const ids = Object.keys(COUNTRY_SHAPES);
 
 /**
@@ -68,7 +74,7 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
   // Start with the country taking about a third of the frame, or the whole group with a margin
   const startSpan = useMemo(() => {
     if (!box) return MAX_SPAN;
-    const fit = Math.max(box.w, box.h * aspect) * (colorOf.size ? 1.25 : 3.5);
+    const fit = Math.max(box.w, box.h * aspect) * (colorOf.size ? GROUP_MARGIN : 3.5);
     return Math.min(MAX_SPAN, Math.max(fit, 40));
   }, [box, aspect, colorOf]);
   const [span, setSpan] = useState(startSpan);
@@ -87,15 +93,12 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
     );
   }
 
-  const view = viewAround(box.x + box.w / 2, box.y + box.h / 2, span, aspect);
+  const view = viewAround(box.x + box.w / 2 + (colorOf.size ? span * GROUP_SHIFT : 0), box.y + box.h / 2, span, aspect);
   // Outlines stay hairline-thin at every zoom
   const stroke = span / 700;
   const needsRing = Math.max(own.w, own.h) / span < RING_BELOW;
-  const fillOf = (c: string) => {
-    if (c === id) return colors.accentBlock;
-    const h = colorOf.get(c);
-    return h && (!focusId || focusId.toLowerCase() === c) ? h : land;
-  };
+  const highlightOf = (c: string) => (c !== id && (!focusId || focusId.toLowerCase() === c) ? colorOf.get(c) : undefined);
+  const edge = isDark ? colors.surface : colors.line;
   // Tiny highlighted countries get a ring in their colour so they can be found
   const tinyHighlights = [...colorOf.entries()].filter(([c]) => {
     const b = boxOf(c);
@@ -112,15 +115,19 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
     <View style={[styles.frame, frameSize, style]}>
       <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
         <Svg width="100%" height="100%" viewBox={viewBoxString(view)} preserveAspectRatio="xMidYMid slice">
-          {ids.map((c) => (
-            <Path
-              key={c}
-              d={COUNTRY_SHAPES[c]}
-              fill={fillOf(c)}
-              stroke={c === id ? colors.accentMark : isDark ? colors.surface : colors.line}
-              strokeWidth={stroke}
-            />
-          ))}
+          {ids.map((c) => {
+            const highlight = highlightOf(c);
+            return (
+              <Path
+                key={c}
+                d={COUNTRY_SHAPES[c]}
+                fill={c === id ? colors.accentBlock : highlight ?? land}
+                fillOpacity={highlight ? HIGHLIGHT_OPACITY : 1}
+                stroke={c === id ? colors.accentMark : highlight ?? edge}
+                strokeWidth={highlight ? stroke * 2 : stroke}
+              />
+            );
+          })}
           {dot ? (
             <Circle cx={dot[0]} cy={dot[1]} r={span / 120} fill={colors.accentBlock} />
           ) : null}

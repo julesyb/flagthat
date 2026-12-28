@@ -17,7 +17,7 @@ import { countCorrect, countWrong } from '../utils/gameHelpers';
 import { countryNeighbors } from '../data/countryNeighbors';
 import { getNeighborPool } from '../utils/neighborPool';
 import FlagImage from '../components/FlagImage';
-import { AlertIcon, CheckIcon, CrossIcon } from '../components/Icons';
+import { CheckIcon, CrossIcon } from '../components/Icons';
 import { useGameControls } from '../hooks/useGameControls';
 import { useGameExit } from '../hooks/useGameExit';
 import GameTopBar from '../components/GameTopBar';
@@ -178,6 +178,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
   const handleSubmit = () => {
     if (selected.size === 0 || submitted) return;
     setSubmitted(true);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
 
     const allCorrect =
       selected.size === neighborSet.size &&
@@ -245,6 +246,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
 
       <ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Animated.View style={{ opacity: fadeAnim }}>
+          {!submitted ? (<>
           <Text style={styles.prompt}>{t('neighbors.selectAll')}</Text>
 
           <View style={styles.flagCenter}>
@@ -259,113 +261,75 @@ export default function NeighborsScreen({ navigation, route }: Props) {
           <View style={styles.optionsGrid}>
             {round.options.map((flag) => {
               const isSelected = selected.has(flag.id);
-              const isNeighbor = neighborSet.has(flag.id);
-              const showCorrect = submitted && isNeighbor;
-              const showWrong = submitted && isSelected && !isNeighbor;
-              const showMissed = submitted && isNeighbor && !isSelected;
 
               return (
                 <PressableScale
                   key={flag.id}
-                  style={[
-                    styles.optionCard,
-                    isSelected && !submitted && styles.optionSelected,
-                    showCorrect && isSelected && styles.optionCorrect,
-                    showCorrect && !isSelected && styles.optionMissed,
-                    showWrong && styles.optionWrong,
-                  ]}
+                  style={[styles.optionCard, isSelected && styles.optionSelected]}
                   onPress={() => toggleSelect(flag.id)}
-                  disabled={submitted}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    submitted
-                      ? showCorrect && isSelected
-                        ? `${flagName(flag)}, ${t('neighbors.a11yCorrect')}`
-                        : showMissed
-                        ? `${flagName(flag)}, ${t('neighbors.a11yMissed')}`
-                        : showWrong
-                        ? `${flagName(flag)}, ${t('neighbors.a11yNotNeighbor')}`
-                        : flagName(flag)
-                      : `${flagName(flag)}${isSelected ? `, ${t('neighbors.a11ySelected')}` : ''}`
-                  }
-                  accessibilityState={{ selected: isSelected, disabled: submitted }}
+                  accessibilityLabel={`${flagName(flag)}${isSelected ? `, ${t('neighbors.a11ySelected')}` : ''}`}
+                  accessibilityState={{ selected: isSelected }}
                 >
                   <FlagImage countryCode={flag.id} size="small" />
-                  {submitted && showCorrect && isSelected && (
-                    <View style={[styles.resultBadgeCircle, styles.resultBadgeCorrect]}>
-                      <CheckIcon size={12} color={colors.accentInk} />
-                    </View>
-                  )}
-                  {submitted && showMissed && (
-                    <View style={[styles.resultBadgeCircle, styles.resultBadgeMissed]}>
-                      <AlertIcon size={12} color={colors.accentInk} />
-                    </View>
-                  )}
-                  {submitted && showWrong && (
-                    <View style={[styles.resultBadgeCircle, styles.resultBadgeWrong]}>
-                      <CrossIcon size={12} color={colors.accentInk} />
-                    </View>
-                  )}
-                  {!submitted && isSelected && (
+                  {isSelected && (
                     <View style={styles.checkBadge}>
                       <CheckIcon size={12} color={colors.onButton} />
                     </View>
                   )}
                   <Text
-                    style={[
-                      styles.optionName,
-                      isSelected && !submitted && styles.optionNameSelected,
-                      submitted && showCorrect && isSelected && styles.optionNameCorrect,
-                      submitted && showMissed && styles.optionNameMissed,
-                      submitted && showWrong && styles.optionNameWrong,
-                    ]}
+                    style={[styles.optionName, isSelected && styles.optionNameSelected]}
                     numberOfLines={3}
                     adjustsFontSizeToFit
                     minimumFontScale={0.8}
                   >
                     {flagName(flag)}
                   </Text>
-                  {submitted && showMissed && (
-                    <Text style={styles.missedLabel}>{t('neighbors.missed')}</Text>
-                  )}
-                  {submitted && showWrong && (
-                    <Text style={styles.wrongLabel}>{t('neighbors.notANeighbor')}</Text>
-                  )}
                 </PressableScale>
               );
             })}
           </View>
-
-          {submitted && (
-            <View
-              style={styles.mapSection}
-              // Bring the answer into view; the marked picks are just above
-              onLayout={(e) => scrollRef.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y), animated: !reduceMotion })}
-            >
-              <Text style={styles.mapLabel}>
-                {round.allNeighborIds.length === 1 ? t('neighbors.neighborCount', { name: flagName(round.country), count: round.allNeighborIds.length }) : t('neighbors.neighborCountPlural', { name: flagName(round.country), count: round.allNeighborIds.length })}
-              </Text>
+          </>) : (
+            // The answer takes the question's place: the map, then one list of every neighbour and every wrong pick
+            <View style={styles.answer}>
+              <View style={styles.answerHead}>
+                <View style={styles.rowFlag}><FlagImage countryCode={round.country.id} size="small" fill hideLabel transition={0} /></View>
+                <Text style={styles.answerTitle}>
+                  {t(round.allNeighborIds.length === 1 ? 'neighbors.neighborCount' : 'neighbors.neighborCountPlural', { name: flagName(round.country), count: round.allNeighborIds.length })}
+                </Text>
+              </View>
               <MapImage countryCode={round.country.id} size="hero" highlights={highlights} focusId={focusId} />
-              <View style={styles.neighborList}>
-                {highlights.map(({ id, color }) => {
+              <View style={styles.list}>
+                {highlights.map(({ id, color }, i) => {
                   const f = flagById.get(id);
                   if (!f) return null;
+                  // Countries with many neighbours leave some out of the options: those carry no mark
+                  const mark = !neighborSet.has(id) ? undefined : selected.has(id) ? 'correct' : 'missed';
                   const on = focusId === id;
                   return (
                     <PressableScale
                       key={id}
-                      style={[styles.neighborChip, on && { borderColor: color }]}
+                      style={[styles.row, i > 0 && styles.rowLine, on && styles.rowOn]}
                       onPress={() => setFocusId(on ? null : id)}
                       accessibilityRole="button"
-                      accessibilityLabel={flagName(f)}
+                      accessibilityLabel={mark ? `${flagName(f)}, ${t(mark === 'correct' ? 'neighbors.a11yCorrect' : 'neighbors.a11yMissed')}` : flagName(f)}
                       accessibilityState={{ selected: on }}
                     >
                       <View style={[styles.swatch, { backgroundColor: color }]} />
-                      <FlagImage countryCode={f.id} size="small" />
-                      <Text style={styles.neighborChipText}>{flagName(f)}</Text>
+                      <View style={styles.rowFlag}><FlagImage countryCode={id} size="small" fill hideLabel transition={0} /></View>
+                      <Text style={styles.rowName}>{flagName(f)}</Text>
+                      {mark && <RowMark ok={mark === 'correct'} label={t(mark === 'correct' ? 'results.correct' : 'neighbors.missed')} styles={styles} />}
                     </PressableScale>
                   );
                 })}
+                {round.options.filter((f) => selected.has(f.id) && !neighborSet.has(f.id)).map((f) => (
+                  <View key={f.id} style={[styles.row, styles.rowLine]} accessible accessibilityLabel={`${flagName(f)}, ${t('neighbors.a11yNotNeighbor')}`}>
+                    <View style={styles.swatch} />
+                    <View style={styles.rowFlag}><FlagImage countryCode={f.id} size="small" fill hideLabel transition={0} /></View>
+                    <Text style={styles.rowName}>{flagName(f)}</Text>
+                    <RowMark ok={false} label={t('neighbors.notANeighbor')} styles={styles} />
+                  </View>
+                ))}
               </View>
             </View>
           )}
@@ -395,6 +359,17 @@ export default function NeighborsScreen({ navigation, route }: Props) {
   );
 }
 
+/** How a country in the answer went: a check or a cross, and the word. */
+function RowMark({ ok, label, styles }: { ok: boolean; label: string; styles: ReturnType<typeof createStyles> }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.mark}>
+      {ok ? <CheckIcon size={14} color={colors.successText} /> : <CrossIcon size={14} color={colors.errorText} />}
+      <Text style={[styles.markText, ok ? styles.markOk : styles.markWrong]}>{label}</Text>
+    </View>
+  );
+}
+
 const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors); return StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   centerInfo: { alignItems: 'center' },
@@ -416,28 +391,7 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
   },
   optionSelected: { ...btn.choiceOn },
   optionNameSelected: { color: colors.onAccentSoft },
-  optionCorrect: { borderColor: colors.success, backgroundColor: colors.successBg },
-  optionWrong: { borderColor: colors.error, backgroundColor: colors.errorBg },
-  optionMissed: { borderColor: colors.warning, backgroundColor: colors.warningBg },
   optionName: { ...typography.microMedium, color: colors.textSecondary, textAlign: 'center' },
-  optionNameCorrect: { color: colors.successText, fontFamily: fontFamily.bodyBold },
-  optionNameMissed: { color: colors.warning, fontFamily: fontFamily.bodyBold },
-  optionNameWrong: { color: colors.errorText },
-  missedLabel: { ...typography.eyebrow, color: colors.warning },
-  wrongLabel: { ...typography.eyebrow, color: colors.errorText },
-  resultBadgeCircle: {
-    position: 'absolute',
-    top: spacing.xs,
-    right: spacing.xs,
-    width: 20,
-    height: 20,
-    borderRadius: borderRadius.full,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  resultBadgeCorrect: { backgroundColor: colors.success },
-  resultBadgeMissed: { backgroundColor: colors.accentBlock },
-  resultBadgeWrong: { backgroundColor: colors.error },
   checkBadge: {
     position: 'absolute',
     top: spacing.xs,
@@ -449,22 +403,20 @@ const createStyles = (colors: ThemeColors) => { const btn = buildButtons(colors)
     justifyContent: 'center',
     alignItems: 'center',
   },
-  mapSection: { marginTop: spacing.xl, alignItems: 'center' },
-  mapLabel: { ...typography.captionBold, color: colors.textSecondary, marginBottom: spacing.md },
-  neighborList: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.md, justifyContent: 'center' },
-  neighborChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.lineControl,
-    borderRadius: borderRadius.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    gap: spacing.xs,
-  },
-  neighborChipText: { ...typography.microMedium, color: colors.text },
-  swatch: { width: spacing.sm + spacing.xs, height: spacing.sm + spacing.xs, borderRadius: borderRadius.sm },
+  answer: { gap: spacing.md },
+  answerHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  answerTitle: { ...typography.heading, color: colors.text, flexShrink: 1 },
+  list: { ...btn.card, padding: 0, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: layout.touchTarget, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  rowLine: { borderTopWidth: 1, borderTopColor: colors.line },
+  rowOn: { backgroundColor: colors.surfaceSecondary },
+  rowFlag: { width: spacing.xxl, height: spacing.xl },
+  rowName: { ...typography.bodyBold, color: colors.text, flex: 1 },
+  swatch: { width: spacing.sm + spacing.xs, height: spacing.sm + spacing.xs, borderRadius: borderRadius.full },
+  mark: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  markText: { ...typography.captionBold },
+  markOk: { color: colors.successText },
+  markWrong: { color: colors.errorText },
   bottomBar: {
     position: 'absolute',
     bottom: 0, left: 0, right: 0,
