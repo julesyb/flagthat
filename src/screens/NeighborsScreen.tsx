@@ -298,7 +298,7 @@ export default function NeighborsScreen({ navigation, route }: Props) {
                   {t(round.allNeighborIds.length === 1 ? 'neighbors.neighborCount' : 'neighbors.neighborCountPlural', { name: flagName(round.country), count: round.allNeighborIds.length })}
                 </Text>
               </View>
-              <MapImage countryCode={round.country.id} size="hero" highlights={highlights} focusId={focusId} />
+              <MapImage countryCode={round.country.id} size="hero" highlights={highlights} focusId={focusId} countryLabel={flagName(round.country)} />
               <View style={styles.list}>
                 {highlights.map(({ id, color }, i) => {
                   const f = flagById.get(id);
