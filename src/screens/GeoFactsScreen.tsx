@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput, Keyboard, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, StatusBar, FlatList, ScrollView, TextInput, Keyboard, KeyboardAvoidingView } from 'react-native';
 import PressableScale from '../components/PressableScale';
 import Dropdown from '../components/Dropdown';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -495,7 +495,7 @@ function QuizView({ colors, challenge, playerName, hostChallenge, difficulty, co
     const laterFlag = q.laterFlagId && q.laterFlagId !== q.flagId && !q.optionCountries?.includes(q.laterFlagId)
       ? q.laterFlagId : undefined;
     return (
-      <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.kbArea} behavior="padding">
       <ScrollView contentContainerStyle={styles.quizContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {/* The country's flag where the question has one; otherwise the question sits in the brackets */}
         {!flagGrid && q.flagId && (

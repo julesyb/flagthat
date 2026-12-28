@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Redraws every icon from brand.json: app icon, in-app mark, splash image,
-// favicon, the website mark and the Android adaptive icon layers.
+// favicon, the website mark, the Android adaptive icon layers and the reminder icon.
 // Run after changing the brand colour:  npm run brand
 //
 // The icon is "the Hand": three waving flags held like a hand of cards,
@@ -116,3 +116,5 @@ function luminanceToAlpha(pngBuffer) {
   return PNG.sync.write(img);
 }
 write('android-icon-monochrome.png', luminanceToAlpha(render(svg({ background: '#000000', body: hand({ tile: '#000000', ink: '#FFFFFF', pattern: '#000000', scale: 0.62 }) }), 1024)));
+// Android's status bar icon for the daily reminder: Android keeps only the shape, so it is white on nothing
+write('notification-icon.png', luminanceToAlpha(render(svg({ background: '#000000', body: hand({ tile: '#000000', ink: '#FFFFFF', pattern: '#000000' }) }), 96)));

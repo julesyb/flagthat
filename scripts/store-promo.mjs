@@ -1,6 +1,7 @@
-// Promotional App Store screenshots: node scripts/store-promo.mjs [folder,...] [shot,...]
-// Each plain capture in screenshots/ios (see store-screenshots.mjs) goes in a device frame
-// under one short line, on the app's own ground. Written to screenshots/ios-promo.
+// Promotional App Store and Google Play screenshots: node scripts/store-promo.mjs [folder,...] [shot,...]
+// Each plain capture in screenshots/ios and screenshots/android (see store-screenshots.mjs) goes
+// in a device frame under one short line, on the app's own ground. Written to screenshots/ios-promo
+// and screenshots/android-promo.
 // Needs Playwright with Chromium. The lines are in LINES below.
 import { createRequire } from 'module';
 import fs from 'fs';
@@ -9,8 +10,7 @@ import { fileURLToPath } from 'url';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const IN = path.join(ROOT, 'screenshots', 'ios');
-const OUT = path.join(ROOT, 'screenshots', 'ios-promo');
+const SHOTS = path.join(ROOT, 'screenshots');
 
 // Shot: the line above it. A second array entry is drawn in the accent colour.
 const LINES = {
@@ -35,6 +35,8 @@ const SIZES = {
   'iphone-duo-outer': [466, 678, 3, false],
   'iphone-duo-inner': [669, 951, 3, true],
   ipad: [1024, 1366, 2, true],
+  'android-phone': [432, 768, 2.5, false],
+  'android-tablet': [810, 1440, 2, true],
 };
 
 // The app's dark palette (src/utils/theme.ts) and its one accent (brand.json)
@@ -78,15 +80,21 @@ const picked = process.argv[3]?.split(',');
 const browser = await chromium.launch();
 for (const [dir, [w, h, dpr, tablet]] of Object.entries(SIZES)) {
   if (folders && !folders.includes(dir)) continue;
-  fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+  const [store, folder] = dir.startsWith('android-') ? ['android', dir.slice('android-'.length)] : ['ios', dir];
+  const from = path.join(SHOTS, store, folder);
+  const to = path.join(SHOTS, `${store}-promo`, folder);
+  fs.mkdirSync(to, { recursive: true });
   const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
   const page = await context.newPage();
   for (const [name, line] of Object.entries(LINES)) {
     if (picked && !picked.some((s) => name.includes(s))) continue;
-    const image = fs.readFileSync(path.join(IN, dir, `${name}.png`)).toString('base64');
+    const capture = path.join(from, `${name}.png`);
+    // Google Play takes eight, so its sets leave some out
+    if (store === 'android' && !fs.existsSync(capture)) continue;
+    const image = fs.readFileSync(capture).toString('base64');
     await page.setContent(pageHtml(w, h, tablet, line, image));
     await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
-    const file = path.join(OUT, dir, `${name}.png`);
+    const file = path.join(to, `${name}.png`);
     await page.screenshot({ path: file });
     console.log('ok', path.relative(ROOT, file));
   }

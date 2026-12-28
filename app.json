@@ -134,7 +134,11 @@
       },
       "permissions": [],
       "blockedPermissions": [
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
@@ -149,6 +153,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "sounds": []
         }
       ],
@@ -158,6 +163,7 @@
           "target": "16.4"
         }
       ],
+      "./plugins/withAndroidPortrait",
       "expo-asset",
       [
         "expo-audio",

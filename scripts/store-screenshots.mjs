@@ -1,4 +1,4 @@
-// App Store screenshots, taken from the web build: node scripts/store-screenshots.mjs [folder,...] [shot,...]
+// App Store and Google Play screenshots, taken from the web build: node scripts/store-screenshots.mjs [folder,...] [shot,...]
 // Run `npm run build:web` first. Needs Playwright with Chromium, python3 with Pillow, and a
 // connection (the live game shot opens a real room with three guests).
 // Dark mode, a seeded atlas and a 12 day streak; the website's App Store badge is hidden on Home.
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
-const OUT = path.join(ROOT, 'screenshots', 'ios');
+const OUT = path.join(ROOT, 'screenshots');
 const PORT = 4174;
 const BASE = `http://localhost:${PORT}`;
 // Folder: width, height and scale of the screen
@@ -24,7 +24,12 @@ const SIZES = {
   'iphone-duo-outer': [466, 678, 3],
   'iphone-duo-inner': [669, 951, 3],
   ipad: [1024, 1366, 2],
+  // Google Play likes 9:16: 1080 x 1920, and 1620 x 2880 for both tablet slots
+  'android-phone': [432, 768, 2.5],
+  'android-tablet': [810, 1440, 2],
 };
+// Google Play takes eight at most, so these two stay out of its sets
+const NOT_ON_PLAY = ['02_games', '10_geofacts'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.ttf': 'font/ttf', '.css': 'text/css', '.ico': 'image/x-icon' };
 /** The web build, with every unknown path answered by the app (as vercel.json does). */
@@ -186,10 +191,13 @@ const picked = process.argv[3]?.split(',');
 let failed = 0;
 for (const [dir, [w, h, dpr]] of Object.entries(SIZES)) {
   if (folders && !folders.includes(dir)) continue;
-  fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+  const play = dir.startsWith('android-');
+  const out = play ? path.join(OUT, 'android', dir.slice('android-'.length)) : path.join(OUT, 'ios', dir);
+  fs.mkdirSync(out, { recursive: true });
   for (const [name, take] of Object.entries(SHOTS)) {
     if (picked && !picked.some((s) => name.includes(s))) continue;
-    const file = path.join(OUT, dir, `${name}.png`);
+    if (play && NOT_ON_PLAY.includes(name)) continue;
+    const file = path.join(out, `${name}.png`);
     let done = false;
     for (let attempt = 1; attempt <= 3 && !done; attempt++) {
       try {
