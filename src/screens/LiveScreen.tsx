@@ -19,7 +19,7 @@ import { placeName } from '../data/placeNames';
 import {
   generatePin, livePinFrom, dealLiveRound, livePhaseOf, phaseKey, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
   answeredByPresent, roundRoster, uniqueRoomName,
-  liveCards, LiveCard, LivePhase, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
+  liveCards, isHalfway, averageMs, LiveCard, LivePhase, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
@@ -46,8 +46,8 @@ const SCORE_FLAG_W = spacing.xxl;
 const SCORE_FLAG_H = SCORE_FLAG_W * 2 / 3;
 /** How often the clock is read; the screen redraws only when what it shows changes. */
 const TICK_MS = 100;
-/** Standings rows shown between flags. */
-const BETWEEN_ROWS = 5;
+/** Standings rows shown halfway through. */
+const HALFWAY_ROWS = 5;
 /** In a race, right or wrong shows this long before the next flag. */
 const RACE_FEEDBACK_MS = 600;
 
@@ -320,9 +320,9 @@ export default function LiveScreen({ navigation, route }: Props) {
     );
   }
 
-  // ── 3, 2, 1, with the standings so far once a flag has been played ──
+  // ── 3, 2, 1, with the standings so far halfway through the round ──
   if (phase.kind === 'countdown') {
-    const soFar = !isRace && phase.index > 0 ? standings(players, answers, round.questions, phase.index, round.questionMs) : null;
+    const soFar = !isRace && isHalfway(phase.index, round.questions.length) ? standings(players, answers, round.questions, phase.index, round.questionMs) : null;
     return (
       <Shell styles={styles} onLeave={leave} me={myLabel} centered>
         {/* Which flag is coming, then 3, 2, 1 */}
@@ -457,7 +457,7 @@ export default function LiveScreen({ navigation, route }: Props) {
 
 /** The top rows, plus mine under them when I'm further down. */
 function topWithMe(rows: ReturnType<typeof standings>, meId: string | null): ReturnType<typeof standings> {
-  const top = rows.slice(0, BETWEEN_ROWS);
+  const top = rows.slice(0, HALFWAY_ROWS);
   const mine = rows.find((r) => r.player.id === meId);
   return mine && !top.includes(mine) ? [...top, mine] : top;
 }
@@ -564,6 +564,15 @@ function ScoreRow({ question: q, card, showPoints, styles }: {
   );
 }
 
+/** How many a player got right and how fast they answer: "7 correct · 2.1s avg". */
+function standingMeta(r: ReturnType<typeof standings>[number]): string {
+  const avg = averageMs(r);
+  return [
+    t('game.correctCount', { count: r.right }),
+    ...(avg === null ? [] : [t('challenge.shareCardAvg', { time: (avg / 1000).toFixed(1) })]),
+  ].join(' · ');
+}
+
 function StandingsList({ rows, meId, styles, onRemove, canRemove }: {
   rows: ReturnType<typeof standings>; meId: string | null; styles: ReturnType<typeof createStyles>;
   /** Host only: a remove control on each other player's row. */
@@ -575,7 +584,10 @@ function StandingsList({ rows, meId, styles, onRemove, canRemove }: {
       {rows.map((r) => (
         <View key={r.player.id} style={[styles.standRow, r.player.id === meId && styles.standRowMe]}>
           <Text style={styles.standRank}>{r.rank}</Text>
-          <Text style={styles.standName} numberOfLines={1}>{boardNameLabel(r.player.name)}</Text>
+          <View style={styles.standWho}>
+            <Text style={styles.standName} numberOfLines={1}>{boardNameLabel(r.player.name)}</Text>
+            <Text style={styles.standMeta}>{standingMeta(r)}</Text>
+          </View>
           {r.player.id === meId && <Text style={styles.youTag}>{t('live.you')}</Text>}
           <Text style={styles.standPoints}>{r.points}</Text>
           {onRemove && canRemove?.(r.player) && (
@@ -712,7 +724,7 @@ const createStyles = (colors: ThemeColors) => {
     standings: { gap: spacing.xs },
     standRow: {
       flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-      paddingHorizontal: spacing.md, minHeight: layout.touchTarget,
+      paddingHorizontal: spacing.md, paddingVertical: spacing.sm, minHeight: layout.touchTarget,
       backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line, borderRadius: borderRadius.md,
     },
     standRowMe: { ...btn.cardOn },
@@ -729,7 +741,9 @@ const createStyles = (colors: ThemeColors) => {
     scoreName: { ...typography.bodyBold, color: colors.text },
     scoreMine: { ...typography.caption, color: colors.errorText },
     standRank: { ...typography.bodyBold, color: colors.textSecondary, width: spacing.lg, fontVariant: ['tabular-nums'] },
-    standName: { ...typography.bodyBold, color: colors.text, flex: 1 },
+    standWho: { flex: 1 },
+    standName: { ...typography.bodyBold, color: colors.text },
+    standMeta: { ...typography.caption, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
     standPoints: { fontFamily: fontFamily.uiLabel, fontSize: fontSize.body, color: colors.text, fontVariant: ['tabular-nums'] },
   });
 };

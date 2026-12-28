@@ -4,7 +4,7 @@ import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, livePinFrom, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
   LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_PACE, LIVE_PACE_OLD, paceFor, readPace, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName, racePhaseAt, livePhaseOf, liveCards, phaseKey, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
+  LiveQuestion, LivePlayer, correctName, racePhaseAt, livePhaseOf, liveCards, isHalfway, averageMs, phaseKey, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
   isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
 } from '../live';
 import { BOARD_ANIMALS, boardAnimal, isBoardName } from '../boardNames';
@@ -247,6 +247,24 @@ describe('time per question', () => {
     expect(phaseAt(start + LIVE_COUNTDOWN_MS + q + 10, start, 2, q)).toMatchObject({ kind: 'reveal', index: 0 });
     expect(roundLengthMs(2, q)).toBe(LIVE_COUNTDOWN_MS + 2 * (q + LIVE_PACE.revealMs) + LIVE_PACE.nextMs);
     expect(pointsFor(true, q, q)).toBe(LIVE_MAX_POINTS / 2);
+  });
+});
+
+describe('averageMs', () => {
+  it('covers every answer given, right or wrong', () => {
+    expect(averageMs({ right: 2, answered: 3, avgRightMs: 1000, avgWrongMs: 4000 })).toBe(2000);
+    expect(averageMs({ right: 0, answered: 1, avgRightMs: null, avgWrongMs: 500 })).toBe(500);
+    expect(averageMs({ right: 0, answered: 0, avgRightMs: null, avgWrongMs: null })).toBeNull();
+  });
+});
+
+describe('isHalfway', () => {
+  const shownBefore = (count: number) => Array.from({ length: count }, (_, i) => i).filter((i) => isHalfway(i, count));
+  it('comes once, after half the flags', () => {
+    expect(shownBefore(10)).toEqual([5]);
+    expect(shownBefore(5)).toEqual([3]);
+    expect(shownBefore(2)).toEqual([1]);
+    expect(shownBefore(1)).toEqual([]);
   });
 });
 
