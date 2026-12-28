@@ -9,6 +9,7 @@ import { t } from '../utils/i18n';
 import { APP_URL } from '../utils/config';
 import { getPlayerId } from '../utils/storage';
 import { getBoardName, boardNameLabel, makeBoardName } from '../utils/dailyBoard';
+import { formatTime } from '../utils/gameHelpers';
 import { shareMessage } from '../utils/share';
 import * as Clipboard from 'expo-clipboard';
 import { confirmAction } from '../utils/confirm';
@@ -18,7 +19,7 @@ import { placeName } from '../data/placeNames';
 import {
   generatePin, livePinFrom, dealLiveRound, livePhaseOf, phaseKey, raceDeckSize, raceStandings, standings, isCorrect, correctName, pointsFor, factQuestion, impostorLayout,
   answeredByPresent, roundRoster, uniqueRoomName,
-  LivePhase, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
+  liveCards, LiveCard, LivePhase, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_ROUND_SIZE, LIVE_MIN_PLAYERS, LIVE_SETTLE_MS,
 } from '../utils/live';
 import { useLiveRoom } from '../hooks/useLiveRoom';
 import { useKeyShortcuts } from '../hooks/useKeyShortcuts';
@@ -40,12 +41,13 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Live'>;
 const EARLY_END_MIN_MS = 600;
 /** Flag width in a Flag Impostor tile; the fake is drawn at the same size. */
 const IMPOSTOR_FLAG_W = 136;
+/** Flags on the scorecard. */
+const SCORE_FLAG_W = spacing.xxl;
+const SCORE_FLAG_H = SCORE_FLAG_W * 2 / 3;
 /** How often the clock is read; the screen redraws only when what it shows changes. */
 const TICK_MS = 100;
-/** Standings rows shown mid-round. */
-const REVEAL_ROWS = 5;
-/** Standings show after every this many flags (and at the end), not after each one. */
-const STANDINGS_EVERY = 5;
+/** Standings rows shown between flags. */
+const BETWEEN_ROWS = 5;
 /** In a race, right or wrong shows this long before the next flag. */
 const RACE_FEEDBACK_MS = 600;
 
@@ -259,6 +261,8 @@ export default function LiveScreen({ navigation, route }: Props) {
   // ── Lobby: before the first round, or after one ends ──
   if (!round || !phase || phase.kind === 'done') {
     const final = round ? finalRows(round) : null;
+    // A race scores only the flags reached
+    const played = round ? (round.raceMs ? round.questions.slice(0, answeredMine) : round.questions) : [];
     const hostFooter = isHost ? (
       <View style={styles.actions}>
         {!canStart && <Text style={styles.note}>{t('live.waitingPlayers')}</Text>}
@@ -288,8 +292,7 @@ export default function LiveScreen({ navigation, route }: Props) {
           <>
             <Text style={styles.title}>{t('live.standings')}</Text>
             <StandingsList rows={final} meId={playerId} styles={styles} onRemove={isHost ? askRemove : undefined} canRemove={canRemove} />
-            {/* A race scores only the flags reached */}
-            {round && <Scorecard questions={round.raceMs ? round.questions.slice(0, answeredMine) : round.questions} picks={picks} styles={styles} />}
+            {round && <Scorecard questions={played} cards={liveCards(playerId, picks, answers, played, round.questionMs, isRace)} showPoints={!isRace} styles={styles} />}
           </>
         ) : (
           <View style={styles.pinBlock}>
@@ -317,12 +320,14 @@ export default function LiveScreen({ navigation, route }: Props) {
     );
   }
 
-  // ── 3, 2, 1 ──
+  // ── 3, 2, 1, with the standings so far once a flag has been played ──
   if (phase.kind === 'countdown') {
+    const soFar = !isRace && phase.index > 0 ? standings(players, answers, round.questions, phase.index, round.questionMs) : null;
     return (
       <Shell styles={styles} onLeave={leave} me={myLabel} centered>
         {/* Which flag is coming, then 3, 2, 1 */}
         <CountIn seconds={Math.ceil(phase.msLeft / 1000)} note={isRace ? undefined : t('geofacts.questionOf', { current: phase.index + 1, total: round.questions.length })} />
+        {soFar && <StandingsList rows={topWithMe(soFar, playerId)} meId={playerId} styles={styles} />}
       </Shell>
     );
   }
@@ -336,7 +341,7 @@ export default function LiveScreen({ navigation, route }: Props) {
     );
   }
 
-  // ── A flag, then its answer and the standings ──
+  // ── A flag, then its answer ──
   const index = shownIndex;
   const q = round.questions[index];
   const answerName = correctName(q);
@@ -346,8 +351,6 @@ export default function LiveScreen({ navigation, route }: Props) {
   const answeredCount = answeredByPresent(answers, index, players);
   const secondsLeft = phase.kind === 'question' || phase.kind === 'race' ? Math.ceil(phase.msLeft / 1000) : 0;
   const myRight = round.questions.filter((qq, i) => picks[i] !== undefined && isCorrect(qq, picks[i])).length;
-  const checkIn = !isRace && showAnswer && ((index + 1) % STANDINGS_EVERY === 0 || index === round.questions.length - 1);
-  const rows = checkIn ? standings(players, answers, round.questions, index + 1, round.questionMs) : [];
   // What this question looks like on this phone: GeoFacts are rebuilt here, in this phone's language
   const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
   const impostor = q.kind === 'impostor' && q.fakeSeed !== undefined ? impostorLayout(q.fakeSeed) : undefined;
@@ -439,12 +442,9 @@ export default function LiveScreen({ navigation, route }: Props) {
       )}
 
       {isRace ? null : showAnswer ? (
-        <>
-          {mine !== undefined && isCorrect(q, mine) && (
-            <Text style={styles.gain}>+{pointsFor(true, answers.find((a) => a.playerId === playerId && a.index === index)?.ms ?? round.questionMs, round.questionMs)}</Text>
-          )}
-          {checkIn && <StandingsList rows={topWithMe(rows, playerId)} meId={playerId} styles={styles} />}
-        </>
+        mine !== undefined && isCorrect(q, mine) && (
+          <Text style={styles.gain}>+{pointsFor(true, answers.find((a) => a.playerId === playerId && a.index === index)?.ms ?? round.questionMs, round.questionMs)}</Text>
+        )
       ) : (
         <View style={styles.waitBlock}>
           {mine !== undefined && <Text style={styles.waitTitle} accessibilityLiveRegion="polite">{t('live.youAnswered')}</Text>}
@@ -457,7 +457,7 @@ export default function LiveScreen({ navigation, route }: Props) {
 
 /** The top rows, plus mine under them when I'm further down. */
 function topWithMe(rows: ReturnType<typeof standings>, meId: string | null): ReturnType<typeof standings> {
-  const top = rows.slice(0, REVEAL_ROWS);
+  const top = rows.slice(0, BETWEEN_ROWS);
   const mine = rows.find((r) => r.player.id === meId);
   return mine && !top.includes(mine) ? [...top, mine] : top;
 }
@@ -488,21 +488,17 @@ function Shell({ children, styles, onLeave, centered, footer, me }: {
   );
 }
 
-/** How you did: the share you got right, and each question when opened. */
-function Scorecard({ questions, picks, styles }: {
-  questions: LiveQuestion[]; picks: Record<number, string>; styles: ReturnType<typeof createStyles>;
+/** How you did: the share you got right, then every question: the answer, your time, your points and what you said. */
+function Scorecard({ questions, cards, showPoints, styles }: {
+  questions: LiveQuestion[]; cards: LiveCard[];
+  /** Off in a race, where every right answer counts the same */
+  showPoints: boolean;
+  styles: ReturnType<typeof createStyles>;
 }) {
   const { colors } = useTheme();
-  const [open, setOpen] = useState(false);
-  const right = questions.filter((q, i) => picks[i] !== undefined && isCorrect(q, picks[i])).length;
+  const [open, setOpen] = useState(true);
+  const right = cards.filter((c) => c.right).length;
   const pct = questions.length ? Math.round((right / questions.length) * 100) : 0;
-  // The words for an option on this phone: GeoFacts rebuilt in its language, capitals and countries translated
-  const label = (q: LiveQuestion, opt: string | undefined) => {
-    if (opt === undefined) return '';
-    const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
-    if (fact) return fact.options[Number(opt)] ?? '';
-    return q.kind === 'capital' ? placeName(opt) : translateName(opt);
-  };
   return (
     <View style={styles.scoreCard}>
       <PressableScale
@@ -518,29 +514,52 @@ function Scorecard({ questions, picks, styles }: {
         </View>
         <View style={open ? styles.chevronUp : undefined}><ChevronDownIcon size={20} color={colors.textSecondary} /></View>
       </PressableScale>
-      {open && questions.map((q, i) => {
-        const mine = picks[i];
-        const ok = mine !== undefined && isCorrect(q, mine);
-        const impostor = q.kind === 'impostor';
-        const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
-        const flagId = impostor ? undefined : fact ? fact.flagId : q.flagId;
-        const name = impostor ? t('impostor.spotImpostor') : label(q, correctName(q));
-        return (
-          <View key={i} style={styles.scoreRow}>
-            <Text style={[styles.scoreIndex, ok ? styles.scoreOk : styles.scoreMiss]}>{i + 1}</Text>
-            {flagId ? <View style={styles.scoreFlag}><FlagImage countryCode={flagId} size="small" fill hideLabel transition={0} /></View> : null}
-            <View style={styles.scoreText}>
-              <Text style={styles.scoreName} numberOfLines={2}>{name}</Text>
-              {!ok && (
-                <Text style={styles.scoreMine} numberOfLines={2}>
-                  {mine === undefined ? t('live.noAnswer') : impostor ? null : t('results.youSaid', { answer: label(q, mine) })}
-                </Text>
-              )}
-            </View>
-            {ok ? <CheckIcon size={16} color={colors.successText} /> : <CrossIcon size={16} color={colors.errorText} />}
-          </View>
-        );
-      })}
+      {open && questions.map((q, i) => (
+        <ScoreRow key={i} question={q} card={cards[i]} showPoints={showPoints} styles={styles} />
+      ))}
+    </View>
+  );
+}
+
+/** One question on the scorecard. */
+function ScoreRow({ question: q, card, showPoints, styles }: {
+  question: LiveQuestion; card: LiveCard; showPoints: boolean; styles: ReturnType<typeof createStyles>;
+}) {
+  const { colors } = useTheme();
+  const fact = q.kind === 'fact' ? factQuestion(q) : undefined;
+  const impostor = q.kind === 'impostor' && q.fakeSeed !== undefined ? impostorLayout(q.fakeSeed) : undefined;
+  const flagId = impostor ? undefined : fact ? fact.flagId : q.flagId;
+  // The words for an option on this phone: GeoFacts rebuilt in its language, capitals and countries translated
+  const label = (opt: string | undefined): string => {
+    if (opt === undefined) return '';
+    if (fact) return fact.options[Number(opt)] ?? '';
+    if (impostor) {
+      const n = Number(opt);
+      if (n === impostor.fakeIndex) return t('impostor.fakeFlag');
+      const real = getFlagById(q.realFlags?.[n < impostor.fakeIndex ? n : n - 1] ?? '');
+      return real ? flagName(real) : '';
+    }
+    return q.kind === 'capital' ? placeName(opt) : translateName(opt);
+  };
+  // The question itself, where the answer alone doesn't say what was asked
+  const asked = fact ? fact.prompt : q.kind === 'neighbor' && q.flagId ? t('live.whichBorders', { country: flagName(getFlagById(q.flagId)!) }) : undefined;
+  const timing = [card.ms ? formatTime(card.ms) : null, card.fastest ? t('results.fastest') : null].filter(Boolean).join(' · ');
+  return (
+    <View style={styles.scoreRow}>
+      {impostor ? <FakeFlagSvg flag={impostor.fake} width={SCORE_FLAG_W} height={SCORE_FLAG_H} edgeColor={colors.flagEdge} />
+        : flagId ? <View style={styles.scoreFlag}><FlagImage countryCode={flagId} size="small" fill hideLabel transition={0} /></View> : null}
+      <View style={styles.scoreText}>
+        {asked ? <Text style={styles.scoreMeta}>{asked}</Text> : null}
+        <Text style={styles.scoreName}>{label(correctName(q))}</Text>
+        {!card.right && (
+          <Text style={styles.scoreMine}>{card.choice === undefined ? t('live.noAnswer') : t('results.youSaid', { answer: label(card.choice) })}</Text>
+        )}
+        {timing ? <Text style={styles.scoreMeta}>{timing}</Text> : null}
+      </View>
+      {showPoints && card.right && <Text style={styles.scorePoints}>+{card.points}</Text>}
+      <View accessible accessibilityLabel={t(card.right ? 'common.correct' : 'common.wrong')}>
+        {card.right ? <CheckIcon size={16} color={colors.successText} /> : <CrossIcon size={16} color={colors.errorText} />}
+      </View>
     </View>
   );
 }
@@ -703,10 +722,9 @@ const createStyles = (colors: ThemeColors) => {
     scoreHeadText: { flex: 1, gap: spacing.xxs, alignItems: 'flex-start' },
     scorePct: { ...typography.heading, color: colors.text },
     scoreRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.line },
-    scoreIndex: { ...typography.captionBold, width: spacing.lg, textAlign: 'center' },
-    scoreOk: { color: colors.successText },
-    scoreMiss: { color: colors.errorText },
-    scoreFlag: { width: spacing.xxl, height: spacing.xxl * 2 / 3 },
+    scoreFlag: { width: SCORE_FLAG_W, height: SCORE_FLAG_H },
+    scoreMeta: { ...typography.caption, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
+    scorePoints: { ...typography.captionBold, color: colors.text, fontVariant: ['tabular-nums'] },
     scoreText: { flex: 1 },
     scoreName: { ...typography.bodyBold, color: colors.text },
     scoreMine: { ...typography.caption, color: colors.errorText },
