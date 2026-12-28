@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ActivityIndicator, useWindowDimensions, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TextInput, Animated, Keyboard, ActivityIndicator, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
 import AnswerSuggestions from '../components/AnswerSuggestions';
 import { useKeyboardVisible } from '../hooks/useKeyboardVisible';
 import PressableScale from '../components/PressableScale';
@@ -339,7 +339,7 @@ export default function FlagPuzzleScreen({ route, navigation }: Props) {
         }
       />
 
-      <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.kbArea} behavior="padding">
       <Animated.View
         style={[
           styles.questionContainer,

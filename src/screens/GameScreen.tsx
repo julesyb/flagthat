@@ -403,7 +403,7 @@ export default function GameScreen({ route, navigation }: Props) {
         }
       />
 
-      <KeyboardAvoidingView style={styles.kbArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.kbArea} behavior="padding">
       <Animated.View
         nativeID={QUESTION_ID}
         style={[

@@ -10,6 +10,7 @@
     "build:web": "npx expo export --platform web && node scripts/build-pwa.mjs",
     "test": "jest",
     "build:ios": "EAS_BUILD_NO_EXPO_GO_WARNING=true npx eas-cli build -p ios --profile production",
+    "build:android": "npx eas-cli build -p android --profile production",
     "brand": "node scripts/generate-brand-assets.js",
     "map": "node scripts/build-world-map.mjs"
   },

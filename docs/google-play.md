@@ -43,7 +43,8 @@ On your Mac, in `~/flagthat`:
 
 ```
 git pull
-npx eas-cli build -p android --profile production
+npm install
+npm run build:android
 ```
 
 - First time only, EAS asks to make an Android keystore: say **yes** and let EAS keep it.
@@ -76,9 +77,14 @@ Learn every flag in the world. Play live with friends or take the Daily.
 | Asset | Size | Where from |
 | --- | --- | --- |
 | App icon | 512 x 512 PNG | `public/icon-512.png` |
-| Feature graphic | 1024 x 500 PNG or JPG | Needed. Ask Claude to make one from the brand |
-| Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | Pick eight from the iPhone 6.9" set in `screenshots/ios/iphone` (1290 x 2796) |
-| Tablet screenshots | Optional | The iPad set in `screenshots/ios/ipad` |
+| Feature graphic | 1024 x 500 PNG or JPG | `screenshots/android/feature-graphic.png` |
+| Phone screenshots | 2 to 8, 9:16, at least 1080 px on the short side | All eight in `screenshots/android-promo/phone` (framed, with a line) or `screenshots/android/phone` (plain) |
+| 7" and 10" tablet screenshots | Optional, 2 to 8 each | All eight in `screenshots/android-promo/tablet` or `screenshots/android/tablet`, the same set in both slots |
+
+Upload one kind or the other, not both. To rebuild them: `npm run build:web`, then
+`node scripts/store-screenshots.mjs android-phone,android-tablet`,
+`node scripts/store-promo.mjs android-phone,android-tablet` and
+`node scripts/store-feature.mjs`.
 
 **Category:** Games -> Trivia. **Tags:** Geography, Educational, Trivia.
 
@@ -106,6 +112,8 @@ adds a review of every SDK and a teacher-approved style checklist. The app is
 fine for children, so younger groups can be added later. Starting at 13 keeps
 the first review simple.
 
+If it asks whether the store listing could appeal to children by accident: **No**.
+
 ### Content rating (IARC questionnaire)
 Category: **Game -> Trivia, quiz or word game**. Then answer **No** to everything:
 violence, fear, sexuality, gambling, language, controlled substances, crude humour.
@@ -124,20 +132,28 @@ This must match `public/privacy.html` and the iOS label.
 - Users can ask for their data to be deleted: **Yes**, in the app (Settings -> Reset all data).
 - Account creation: **No accounts**.
 
-Declare exactly these two types:
+Declare exactly these three types:
 
 | Type | Collected | Shared | Optional | Processed only in memory | Purpose |
 | --- | --- | --- | --- | --- | --- |
 | Personal info -> **Name** | Yes | No | Yes | No | App functionality |
 | App activity -> **Other actions** | Yes | No | Yes | No | App functionality |
+| Device or other IDs -> **Device or other IDs** | Yes | No | Yes | No | App functionality |
 
 Why: the name is the made-up board name sent with live games, challenges and
 posted Daily scores. "Other actions" is the answers, scores and times sent with
-them. Both are optional, since solo play never touches a server. Nothing is
-linked to an identity, and the app has no ads or analytics SDK.
+them. "Device or other IDs" is the random player id made on the phone and sent
+with the same things: it isn't linked to a person, but Google counts any id for one
+install (it names the Firebase installation ID as an example). All three are
+optional: Settings turns off posting Daily scores, and other solo play never
+touches a server. The app has no ads or analytics SDK.
+
+### Advertising ID
+No, the app doesn't use an advertising ID.
 
 ### Government apps, financial features, health, news
-No to each.
+No to each. If Play asks about health or physical activity permissions, something
+is wrong with the build: `app.json` blocks the one the sensor library asks for.
 
 ---
 
@@ -146,11 +162,16 @@ No to each.
 1. Play Console -> **Test and release -> Testing -> Closed testing -> Create track**
    (or use the default "Alpha").
 2. **Testers**: make an email list with your 12+ testers' Google emails.
-3. **Create release** -> upload the `.aab` from step 3 -> release name `1.0.0` -> notes:
+3. **Create release** -> upload the `.aab` from step 3 -> release name `1.0.1` -> notes:
    `First test build.` -> Save -> Review -> **Start rollout**.
 4. Copy the **opt-in link** from the Testers tab and send it to every tester.
    Each one taps it, presses "Become a tester", then installs from the Play Store.
-5. Keep at least 12 of them opted in for **14 days**. They don't have to play every
+5. Before sending it out, check these on a real phone, since they can't be seen on the web:
+   - Classic Quiz on Hard, Flag Puzzle and Name them all: the keyboard doesn't cover the box or the buttons.
+   - The app stays upright when the phone is turned, and Describe it counts a tip down and a tip up.
+   - The daily reminder arrives with the flags icon, not a grey square.
+   - The system back button asks before it ends a round.
+6. Keep at least 12 of them opted in for **14 days**. They don't have to play every
    day, but they must not leave the test. Ask them to open it a few times and
    send you anything odd.
 
@@ -217,7 +238,7 @@ Once one build has gone up by hand, EAS can send the next ones:
 3. Then for each update:
 
    ```
-   npx eas-cli build -p android --profile production
+   npm run build:android
    npx eas-cli submit -p android --latest
    ```
 
