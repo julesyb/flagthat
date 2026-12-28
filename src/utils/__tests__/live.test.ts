@@ -3,8 +3,8 @@ import { countryCapitals } from '../../data/countryCapitals';
 import { getFlagByName, getFlagById } from '../../data';
 import {
   generatePin, normalisePin, livePinFrom, PIN_LENGTH, pointsFor, phaseAt, standings, dealLiveRound,
-  LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_REVEAL_MS, LIVE_MAX_POINTS, roundLengthMs,
-  LiveQuestion, LivePlayer, correctName, racePhaseAt, livePhaseOf, phaseKey, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
+  LIVE_COUNTDOWN_MS, LIVE_QUESTION_MS, LIVE_PACE, LIVE_PACE_OLD, paceFor, readPace, LIVE_MAX_POINTS, roundLengthMs,
+  LiveQuestion, LivePlayer, correctName, racePhaseAt, livePhaseOf, liveCards, phaseKey, raceDeckSize, raceStandings, LIVE_RACE_DECK_MIN, LIVE_RACE_DECK_MAX, factQuestion, impostorLayout, parseLiveSeconds, parseWholeNumber,
   isHostSender, acceptAnswer, answeredByPresent, roundRoster, LiveAnswer, roomNameKey, uniqueRoomName, deviceOf, isRemoved, acceptRemovals, acceptLock, isLockedOut,
 } from '../live';
 import { BOARD_ANIMALS, boardAnimal, isBoardName } from '../boardNames';
@@ -47,15 +47,15 @@ describe('the live clock', () => {
     let changes = 0;
     let last = '';
     // A whole three-flag round read every 100ms
-    const slot = LIVE_COUNTDOWN_MS + round.questionMs + LIVE_REVEAL_MS;
-    for (let now = 0; now <= slot * 3 + 1000; now += 100) {
+    const length = roundLengthMs(3, round.questionMs);
+    for (let now = 0; now <= length + 1000; now += 100) {
       const k = phaseKey(livePhaseOf(round, now));
       keys.add(k);
       if (k !== last) { changes++; last = k; }
     }
-    const ticks = (slot * 3 + 1000) / 100;
+    const ticks = (length + 1000) / 100;
     expect(changes).toBeLessThan(ticks / 8);
-    expect(changes).toBeGreaterThanOrEqual(Math.floor((slot * 3) / 1000));
+    expect(changes).toBeGreaterThanOrEqual(Math.floor(length / 1000));
     expect(keys.has('done')).toBe(true);
   });
 
@@ -77,12 +77,40 @@ describe('phaseAt', () => {
     expect(q0).toMatchObject({ kind: 'question', index: 0 });
     const r0 = phaseAt(start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + 10, start, 2);
     expect(r0).toMatchObject({ kind: 'reveal', index: 0 });
-    // 3, 2, 1 again before the next flag
-    const c1 = phaseAt(start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + LIVE_REVEAL_MS + 10, start, 2);
-    expect(c1).toMatchObject({ kind: 'countdown', index: 1 });
-    const q1 = phaseAt(start + 2 * LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + LIVE_REVEAL_MS + 10, start, 2);
-    expect(q1).toMatchObject({ kind: 'question', index: 1 });
-    expect(phaseAt(start + roundLengthMs(2) + 1, start, 2).kind).toBe('done');
+    // A shorter count-in before the next flag
+    const answered = start + LIVE_COUNTDOWN_MS + LIVE_QUESTION_MS + LIVE_PACE.revealMs;
+    expect(phaseAt(answered, start, 2)).toEqual({ kind: 'countdown', index: 1, msLeft: LIVE_PACE.nextMs });
+    expect(phaseAt(answered + LIVE_PACE.nextMs, start, 2)).toMatchObject({ kind: 'question', index: 1, msIn: 0 });
+    // The last answer goes straight to the final standings
+    expect(phaseAt(start + roundLengthMs(2) - 1, start, 2)).toMatchObject({ kind: 'reveal', index: 1 });
+    expect(phaseAt(start + roundLengthMs(2), start, 2).kind).toBe('done');
+  });
+
+  it('keeps the timing older builds use when the round is on the old pace', () => {
+    // What older builds run: 3, 2, 1, the question, then 4 seconds of answer, for every flag
+    const slot = 3000 + LIVE_QUESTION_MS + 4000;
+    const at = (t: number) => phaseAt(start + t, start, 3, LIVE_QUESTION_MS, LIVE_PACE_OLD);
+    for (const i of [0, 1, 2]) {
+      expect(at(i * slot)).toEqual({ kind: 'countdown', index: i, msLeft: 3000 });
+      expect(at(i * slot + 3000)).toMatchObject({ kind: 'question', index: i, msIn: 0 });
+      expect(at(i * slot + 3000 + LIVE_QUESTION_MS)).toEqual({ kind: 'reveal', index: i, msLeft: 4000 });
+    }
+    expect(at(3 * slot).kind).toBe('done');
+    expect(roundLengthMs(3, LIVE_QUESTION_MS, LIVE_PACE_OLD)).toBe(3 * slot);
+  });
+});
+
+describe('the pace of a round', () => {
+  const player = (id: string, paced?: boolean): LivePlayer => ({ id, name: id, host: false, paced });
+  it('is quick only when every phone can follow it', () => {
+    expect(paceFor([player('a', true), player('b', true)])).toEqual(LIVE_PACE);
+    expect(paceFor([player('a', true), player('b')])).toEqual(LIVE_PACE_OLD);
+  });
+  it('is the old one when the host sends none, or one that makes no sense', () => {
+    expect(readPace({ revealMs: 1000, nextMs: 500 })).toEqual({ revealMs: 1000, nextMs: 500 });
+    expect(readPace(undefined)).toEqual(LIVE_PACE_OLD);
+    expect(readPace({ revealMs: 1000 })).toEqual(LIVE_PACE_OLD);
+    expect(readPace({ revealMs: -1, nextMs: NaN })).toEqual(LIVE_PACE_OLD);
   });
 });
 
@@ -217,8 +245,33 @@ describe('time per question', () => {
     const q = 30_000;
     expect(phaseAt(start + LIVE_COUNTDOWN_MS + 20_000, start, 2, q)).toMatchObject({ kind: 'question', index: 0 });
     expect(phaseAt(start + LIVE_COUNTDOWN_MS + q + 10, start, 2, q)).toMatchObject({ kind: 'reveal', index: 0 });
-    expect(roundLengthMs(2, q)).toBe(2 * (LIVE_COUNTDOWN_MS + q + LIVE_REVEAL_MS));
+    expect(roundLengthMs(2, q)).toBe(LIVE_COUNTDOWN_MS + 2 * (q + LIVE_PACE.revealMs) + LIVE_PACE.nextMs);
     expect(pointsFor(true, q, q)).toBe(LIVE_MAX_POINTS / 2);
+  });
+});
+
+describe('liveCards', () => {
+  const qs: LiveQuestion[] = ['France', 'Japan', 'Brazil'].map((n) => ({ flagId: getFlagByName(n)!.id, options: [n, 'Peru'] }));
+  it('says how each flag went, with points and who was quicker', () => {
+    const cards = liveCards('a', { 0: 'France', 1: 'Peru' }, [
+      { playerId: 'a', index: 0, choice: 'France', ms: 1000 }, { playerId: 'b', index: 0, choice: 'France', ms: 2000 },
+      { playerId: 'a', index: 1, choice: 'Peru', ms: 500 }, { playerId: 'b', index: 1, choice: 'Japan', ms: 900 },
+    ], qs, 10_000);
+    expect(cards[0]).toEqual({ choice: 'France', right: true, points: pointsFor(true, 1000, 10_000), ms: 1000, fastest: true });
+    expect(cards[1]).toMatchObject({ choice: 'Peru', right: false, points: 0, ms: 500, fastest: false });
+    expect(cards[2]).toMatchObject({ choice: undefined, right: false, points: 0, ms: undefined, fastest: false });
+  });
+  it('is never the fastest with nobody else right', () => {
+    const cards = liveCards('a', { 0: 'France' }, [{ playerId: 'a', index: 0, choice: 'France', ms: 1000 }, { playerId: 'b', index: 0, choice: 'Peru', ms: 1500 }], qs, 10_000);
+    expect(cards[0].fastest).toBe(false);
+  });
+  it('times a race answer from the one before it', () => {
+    const cards = liveCards('a', { 0: 'France', 1: 'Japan' }, [
+      { playerId: 'a', index: 0, choice: 'France', ms: 3000 }, { playerId: 'a', index: 1, choice: 'Japan', ms: 4000 },
+      { playerId: 'b', index: 0, choice: 'Peru', ms: 500 }, { playerId: 'b', index: 1, choice: 'Japan', ms: 2500 },
+    ], qs, 10_000, true);
+    expect(cards.map((c) => c.ms)).toEqual([3000, 1000, undefined]);
+    expect(cards[1].fastest).toBe(true);
   });
 });
 

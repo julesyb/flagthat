@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../utils/supabase';
-import { LiveAnswer, LivePlayer, LiveQuestion, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, acceptRemovals, deviceOf, isRemoved, roomNameKey, acceptLock, isLockedOut } from '../utils/live';
+import { LiveAnswer, LivePlayer, LiveQuestion, LivePace, paceFor, readPace, LIVE_QUESTION_MS, LIVE_COUNTDOWN_MS, roundLengthMs, isHostSender, acceptAnswer, acceptRemovals, deviceOf, isRemoved, roomNameKey, acceptLock, isLockedOut } from '../utils/live';
 
 /** Seconds a guest waits for a host before the PIN is called out as empty. */
 const HOST_WAIT_MS = 6000;
@@ -13,6 +13,8 @@ interface RoundState {
   questionMs: number;
   /** A timed race: one clock for the whole deck, each player at their own speed. */
   raceMs?: number;
+  /** The gap between flags, the same on every phone. */
+  pace: LivePace;
   /** When the round started, on this phone's clock (moved back when a question ends early). */
   startedAt: number;
   /** Questions already ended early, so a repeated message moves the clock once. */
@@ -36,6 +38,8 @@ interface RoundMessage {
   /** Missing from older hosts: they used the default. */
   questionMs?: number;
   raceMs?: number;
+  /** Missing from older hosts: they use the old gap. */
+  pace?: LivePace;
   /** How long ago the round started, so late joiners land on the same flag. */
   elapsedMs: number;
   answers: LiveAnswer[];
@@ -101,13 +105,13 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
 
   // The name can arrive after joining: someone still typing it shows as joining
   const selfRef = useRef<LivePlayer | null>(null);
-  selfRef.current = meId ? { id: meId, name: meName ?? '', host: !!meHost } : null;
+  selfRef.current = meId ? { id: meId, name: meName ?? '', host: !!meHost, paced: true } : null;
   const subscribed = useRef(false);
 
   useEffect(() => {
     if (!meId) return;
     if (removedFromPins.has(pin)) { setStatus('removed'); return; }
-    const self: LivePlayer = { id: meId, name: selfRef.current?.name ?? '', host: !!meHost };
+    const self: LivePlayer = { id: meId, name: selfRef.current?.name ?? '', host: !!meHost, paced: true };
     const channel = supabase().channel(`flagthat-live-${pin}`, {
       config: { broadcast: { self: true }, presence: { key: meId } },
     });
@@ -119,7 +123,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         .map((metas) => metas[0])
         .filter((p): p is LivePlayer & { presence_ref: string } => !!p && typeof p.id === 'string')
         // Made-up names only: a typed name from an older build shows as a made-up one
-        .map(({ id, name, host }) => ({ id, name: roomNameKey(name, id), host }));
+        .map(({ id, name, host, paced }) => ({ id, name: roomNameKey(name, id), host, paced: paced === true }));
       playersRef.current = list;
       setPlayers(list);
       if (list.some((p) => p.host)) setNoHost(false);
@@ -207,7 +211,7 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
     };
 
     const applyRound = (msg: RoundMessage) => {
-      const next: RoundState = { id: msg.id, questions: msg.questions, questionMs: msg.questionMs ?? LIVE_QUESTION_MS, ...(msg.raceMs && { raceMs: msg.raceMs }), startedAt: Date.now() - msg.elapsedMs, cut: [] };
+      const next: RoundState = { id: msg.id, questions: msg.questions, questionMs: msg.questionMs ?? LIVE_QUESTION_MS, ...(msg.raceMs && { raceMs: msg.raceMs }), pace: readPace(msg.pace), startedAt: Date.now() - msg.elapsedMs, cut: [] };
       setRound((cur) => (cur && cur.id === msg.id ? cur : next));
       setAnswers((cur) => {
         // A new round clears old answers; a resync merges what was missed
@@ -239,12 +243,12 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
         }
         // The host brings anyone who joins mid-round up to date
         const r = roundRef.current;
-        const length = r?.raceMs ? LIVE_COUNTDOWN_MS + r.raceMs : r ? roundLengthMs(r.questions.length, r.questionMs) : 0;
+        const length = r?.raceMs ? LIVE_COUNTDOWN_MS + r.raceMs : r ? roundLengthMs(r.questions.length, r.questionMs, r.pace) : 0;
         if (self.host && r && Date.now() - r.startedAt < length) {
           channel.send({
             type: 'broadcast',
             event: 'round',
-            payload: { from: self.id, id: r.id, questions: r.questions, questionMs: r.questionMs, ...(r.raceMs && { raceMs: r.raceMs }), elapsedMs: Date.now() - r.startedAt, answers: answersRef.current } satisfies RoundMessage,
+            payload: { from: self.id, id: r.id, questions: r.questions, questionMs: r.questionMs, ...(r.raceMs && { raceMs: r.raceMs }), pace: r.pace, elapsedMs: Date.now() - r.startedAt, answers: answersRef.current } satisfies RoundMessage,
           });
         }
       })
@@ -298,18 +302,19 @@ export function useLiveRoom(pin: string, me: LivePlayer | null) {
   useEffect(() => {
     const channel = channelRef.current;
     if (!channel || !subscribed.current || !meId) return;
-    channel.track({ id: meId, name: meName ?? '', host: !!meHost }).catch(() => {});
+    channel.track({ id: meId, name: meName ?? '', host: !!meHost, paced: true }).catch(() => {});
   }, [meId, meName, meHost]);
 
   /** Host: deal a round to everyone in the room. */
   const startRound = useCallback((questions: LiveQuestion[], questionMs: number = LIVE_QUESTION_MS, raceMs?: number) => {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const pace = paceFor(playersRef.current);
     setAnswers([]);
-    setRound({ id, questions, questionMs, ...(raceMs && { raceMs }), startedAt: Date.now(), cut: [] });
+    setRound({ id, questions, questionMs, ...(raceMs && { raceMs }), pace, startedAt: Date.now(), cut: [] });
     channelRef.current?.send({
       type: 'broadcast',
       event: 'round',
-      payload: { from: meId, id, questions, questionMs, ...(raceMs && { raceMs }), elapsedMs: 0, answers: [] } satisfies RoundMessage,
+      payload: { from: meId, id, questions, questionMs, ...(raceMs && { raceMs }), pace, elapsedMs: 0, answers: [] } satisfies RoundMessage,
     });
   }, [meId]);
 

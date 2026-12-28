@@ -38,10 +38,31 @@ export function parseLiveSeconds(input: string): number | null {
 }
 /** Once everyone has answered, the picks stay on screen this long before the answer shows. */
 export const LIVE_SETTLE_MS = 1_500;
-/** Time the answer and standings show before the next flag. */
-export const LIVE_REVEAL_MS = 4_000;
-/** 3, 2, 1 before every flag. */
+/** 3, 2, 1 before the first flag. */
 export const LIVE_COUNTDOWN_MS = COUNT_IN_SECONDS * 1000;
+/** The gap between one flag and the next. */
+export interface LivePace {
+  /** How long the answer shows. */
+  revealMs: number;
+  /** The count-in to the next flag, with the standings. */
+  nextMs: number;
+}
+export const LIVE_PACE: LivePace = { revealMs: 2_000, nextMs: 2_000 };
+/** The gap in builds that don't send one: a room with one of them in it keeps to this. */
+export const LIVE_PACE_OLD: LivePace = { revealMs: 4_000, nextMs: LIVE_COUNTDOWN_MS };
+/** No gap is longer than this. */
+const LIVE_PACE_MAX_MS = 30_000;
+
+/** The host's pace for a round: the quick one only if every phone in the room can follow it. */
+export function paceFor(players: LivePlayer[]): LivePace {
+  return players.every((p) => p.paced) ? LIVE_PACE : LIVE_PACE_OLD;
+}
+
+/** The pace sent with a round; missing (an older host) or not usable means the old one. */
+export function readPace(sent: Partial<LivePace> | undefined): LivePace {
+  const ok = (ms: unknown): ms is number => typeof ms === 'number' && ms >= 0 && ms <= LIVE_PACE_MAX_MS;
+  return sent && ok(sent.revealMs) && ok(sent.nextMs) ? { revealMs: sent.revealMs, nextMs: sent.nextMs } : LIVE_PACE_OLD;
+}
 /** Flags in a live round. */
 export const LIVE_ROUND_SIZE = 10;
 /** A live round needs someone to play against. */
@@ -103,6 +124,8 @@ export interface LivePlayer {
   id: string;
   name: string;
   host: boolean;
+  /** This player's build follows the pace sent with a round (older ones only know the old gap). */
+  paced?: boolean;
 }
 
 export interface LiveAnswer {
@@ -225,17 +248,19 @@ export type LivePhase =
   | { kind: 'done' };
 
 /** Where a round is, given when it started on this phone. */
-export function phaseAt(now: number, startedAt: number, count: number, questionMs: number = LIVE_QUESTION_MS): LivePhase {
+export function phaseAt(now: number, startedAt: number, count: number, questionMs: number = LIVE_QUESTION_MS, pace: LivePace = LIVE_PACE): LivePhase {
   const t = Math.max(0, now - startedAt);
-  // Each flag: 3, 2, 1, the question, then its answer and the standings
-  const slot = LIVE_COUNTDOWN_MS + questionMs + LIVE_REVEAL_MS;
-  const index = Math.floor(t / slot);
-  if (index >= count) return { kind: 'done' };
-  const inSlot = t - index * slot;
-  if (inSlot < LIVE_COUNTDOWN_MS) return { kind: 'countdown', index, msLeft: LIVE_COUNTDOWN_MS - inSlot };
-  const inQuestion = inSlot - LIVE_COUNTDOWN_MS;
+  if (t < LIVE_COUNTDOWN_MS) return { kind: 'countdown', index: 0, msLeft: LIVE_COUNTDOWN_MS - t };
+  // Each flag: the question, its answer, then the count-in to the next one
+  const sinceFirst = t - LIVE_COUNTDOWN_MS;
+  const slot = questionMs + pace.revealMs + pace.nextMs;
+  const index = Math.floor(sinceFirst / slot);
+  const inQuestion = sinceFirst - index * slot;
+  if (index >= count || (index === count - 1 && inQuestion >= questionMs + pace.revealMs)) return { kind: 'done' };
   if (inQuestion < questionMs) return { kind: 'question', index, msLeft: questionMs - inQuestion, msIn: inQuestion };
-  return { kind: 'reveal', index, msLeft: slot - inSlot };
+  const inReveal = inQuestion - questionMs;
+  if (inReveal < pace.revealMs) return { kind: 'reveal', index, msLeft: pace.revealMs - inReveal };
+  return { kind: 'countdown', index: index + 1, msLeft: slot - inQuestion };
 }
 
 /**
@@ -252,13 +277,13 @@ export function racePhaseAt(now: number, startedAt: number, raceMs: number): Liv
 
 /** Where a round is now (null with no round): a race runs one clock, every other round one per flag. */
 export function livePhaseOf(
-  round: { startedAt: number; questions: unknown[]; questionMs: number; raceMs?: number } | null | undefined,
+  round: { startedAt: number; questions: unknown[]; questionMs: number; raceMs?: number; pace?: LivePace } | null | undefined,
   now: number,
 ): LivePhase | null {
   if (!round) return null;
   return round.raceMs
     ? racePhaseAt(now, round.startedAt, round.raceMs)
-    : phaseAt(now, round.startedAt, round.questions.length, round.questionMs);
+    : phaseAt(now, round.startedAt, round.questions.length, round.questionMs, round.pace);
 }
 
 /**
@@ -317,8 +342,8 @@ export function raceStandings(players: LivePlayer[], answers: LiveAnswer[], ques
 }
 
 /** Milliseconds from the start of the round to the end of the last reveal. */
-export function roundLengthMs(count: number, questionMs: number = LIVE_QUESTION_MS): number {
-  return count * (LIVE_COUNTDOWN_MS + questionMs + LIVE_REVEAL_MS);
+export function roundLengthMs(count: number, questionMs: number = LIVE_QUESTION_MS, pace: LivePace = LIVE_PACE): number {
+  return LIVE_COUNTDOWN_MS + count * (questionMs + pace.revealMs) + Math.max(0, count - 1) * pace.nextMs;
 }
 
 export interface Standing {
@@ -369,6 +394,50 @@ export function standings(
   // Equal points share a place
   list.forEach((r, i) => { r.rank = i > 0 && list[i - 1].points === r.points ? list[i - 1].rank : i + 1; });
   return list;
+}
+
+/** How one player did on one flag. */
+export interface LiveCard {
+  choice?: string;
+  right: boolean;
+  points: number;
+  /** Time this answer took; undefined with no answer. */
+  ms?: number;
+  /** Right before anyone else who was right (never when nobody else was). */
+  fastest: boolean;
+}
+
+/**
+ * A player's round, flag by flag. In a race an answer's ms is from the start
+ * of the race, so its time is the gap since that player's previous one.
+ */
+export function liveCards(
+  playerId: string | null, picks: Record<number, string>, answers: LiveAnswer[], questions: LiveQuestion[], questionMs: number, race = false,
+): LiveCard[] {
+  const at = new Map<string, LiveAnswer>();
+  for (const a of answers) {
+    const key = `${a.playerId}:${a.index}`;
+    if (!at.has(key)) at.set(key, a);
+  }
+  const took = (a: LiveAnswer) => (race ? Math.max(0, a.ms - (at.get(`${a.playerId}:${a.index - 1}`)?.ms ?? 0)) : a.ms);
+  const bestOther = new Map<number, number>();
+  for (const a of at.values()) {
+    const q = questions[a.index];
+    if (a.playerId === playerId || !q || !isCorrect(q, a.choice)) continue;
+    bestOther.set(a.index, Math.min(bestOther.get(a.index) ?? Infinity, took(a)));
+  }
+  return questions.map((q, i) => {
+    const choice = picks[i];
+    const right = choice !== undefined && isCorrect(q, choice);
+    const mine = at.get(`${playerId}:${i}`);
+    const ms = choice !== undefined && mine ? took(mine) : undefined;
+    const other = bestOther.get(i);
+    return {
+      choice, right, ms,
+      points: race ? Number(right) : pointsFor(right, ms ?? questionMs, questionMs),
+      fastest: right && ms !== undefined && other !== undefined && ms < other,
+    };
+  });
 }
 
 /*
