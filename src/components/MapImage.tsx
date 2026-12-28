@@ -2,11 +2,11 @@ import { useState, useMemo, useEffect } from 'react';
 import { StyleSheet, View, Text, StyleProp, ViewStyle } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
 import ZoomControls from './ZoomControls';
-import { fontSize, borderRadius, spacing, typography, ThemeColors } from '../utils/theme';
+import { fontSize, borderRadius, spacing, fontFamily, ThemeColors } from '../utils/theme';
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { COUNTRY_SHAPES, COUNTRY_DOTS, WORLD_VIEWBOX } from '../data/worldShapes';
-import { boxOf, outlineOf, viewAround, viewBoxString } from '../utils/worldMap';
+import { type Box, boxOf, countryAt, outlineOf, viewAround, viewBoxString } from '../utils/worldMap';
 
 interface MapImageProps {
   countryCode: string;
@@ -47,11 +47,37 @@ const GROUP_SHIFT = 0.07;
 /** Highlights are tinted, with their edge in full colour, so the map stays calm. */
 const HIGHLIGHT_OPACITY = 0.45;
 
-/** The named country's outline, in hairlines, and how much of the country its name may cover. */
-const OUTLINE_WEIGHT = 4;
-const LABEL_FIT = 1.05;
-/** The tip under a name that sits above its country, pointing at it. */
-const TIP = spacing.sm;
+/** The named country's outline, in hairlines. */
+const OUTLINE_WEIGHT = 2.5;
+/** The thin line from a name down to its country, when the country is too small to hold it. */
+const LEADER = spacing.sm;
+const LABEL_LINE = 16;
+/** Rough width of one letter of the name, to tell whether it fits: Chinese characters are full width. */
+const letterWidth = (ch: string) => (ch.charCodeAt(0) > 0x2e80 ? fontSize.xs : fontSize.xs * 0.6);
+const textWidth = (text: string) => [...text].reduce((sum, ch) => sum + letterWidth(ch), 0);
+
+/** The name on one line, then split at the space nearest its middle. */
+function labelLines(name: string): string[][] {
+  const spaces = [...name].flatMap((ch, i) => (ch === ' ' ? [i] : []));
+  if (!spaces.length) return [[name]];
+  const mid = spaces.reduce((a, b) => (Math.abs(b - name.length / 2) < Math.abs(a - name.length / 2) ? b : a));
+  return [[name], [name.slice(0, mid), name.slice(mid + 1)]];
+}
+
+/** The spot nearest the country's middle where text of this size (map units) lies wholly on its land. */
+function roomFor(id: string, box: Box, w: number, h: number): { x: number; y: number } | null {
+  if (w > box.w || h > box.h) return null;
+  const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  const steps = Array.from({ length: 17 }, (_, i) => (i - 8) / 20);
+  const spots = steps.flatMap((i) => steps.map((j) => ({ x: cx + i * box.w, y: cy + j * box.h })))
+    .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+  const across = [-0.5, -0.375, -0.25, -0.125, 0, 0.125, 0.25, 0.375, 0.5];
+  return spots.find((s) => [-0.5, 0, 0.5].every((v) => across.every((u) => countryAt(s.x + u * w, s.y + v * h) === id))) ?? null;
+}
+
+/** Whether the country's own land lies under the middle of its top edge. */
+const landBelow = (id: string, box: Box) =>
+  [0.1, 0.2, 0.3, 0.4, 0.5].some((v) => countryAt(box.x + box.w / 2, box.y + v * box.h) === id);
 
 const ids = Object.keys(COUNTRY_SHAPES);
 
@@ -96,8 +122,17 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
     return Math.min(MAX_SPAN, Math.max(fit, 40));
   }, [box, aspect, colorOf]);
   const [span, setSpan] = useState(startSpan);
-  const [labelSize, setLabelSize] = useState<{ w: number; h: number } | null>(null);
-  const [frame, setFrame] = useState<{ w: number; h: number } | null>(null);
+  const [frameWidth, setFrameWidth] = useState(0);
+  // The name goes on the country itself where there is land enough for it
+  const onLand = useMemo(() => {
+    if (!countryLabel || !own || !frameWidth) return null;
+    const unit = span / frameWidth;
+    for (const lines of labelLines(countryLabel)) {
+      const spot = roomFor(id, own, Math.max(...lines.map(textWidth)) * unit, lines.length * LABEL_LINE * unit);
+      if (spot) return { ...spot, lines };
+    }
+    return null;
+  }, [countryLabel, own, frameWidth, span, id]);
   useEffect(() => { setSpan(startSpan); }, [startSpan]);
 
   const label = accessibilityLabel ?? t('a11y.mapImage');
@@ -126,18 +161,23 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
   });
   const dot = COUNTRY_DOTS[id];
 
-  // The name sits on the country where it fits, or just above it, pointing down, where it would hide it
-  const labelAt = () => {
-    if (!labelSize || !frame) return null;
-    const scale = frame.w / view.w;
-    const cx = (own.x + own.w / 2 - view.x) * scale;
-    const cy = (own.y + own.h / 2 - view.y) * scale;
-    const fits = labelSize.w < own.w * scale * LABEL_FIT && labelSize.h < own.h * scale * LABEL_FIT;
-    const y = fits ? cy - labelSize.h / 2 : cy - Math.max((own.h * scale) / 2, needsRing || dot ? frame.w / 25 : 0) - labelSize.h - TIP / 2;
-    const inside = (v: number, max: number) => Math.min(Math.max(v, spacing.xs), Math.max(spacing.xs, max - spacing.xs));
-    return { left: inside(cx - labelSize.w / 2, frame.w - labelSize.w), top: inside(y, frame.h - labelSize.h), tip: !fits };
+  // Too small for its name: just above it, joined by a thin line
+  const labelLayout = () => {
+    if (!countryLabel || !frameWidth) return null;
+    const scale = frameWidth / view.w;
+    const lines = onLand?.lines ?? [countryLabel];
+    const width = Math.max(...lines.map(textWidth)) + spacing.lg;
+    const height = lines.length * LABEL_LINE;
+    const x = ((onLand?.x ?? own.x + own.w / 2) - view.x) * scale;
+    const ring = needsRing || dot ? span / 25 : 0;
+    const top = onLand
+      ? (onLand.y - view.y) * scale - height / 2
+      : (own.y + own.h / 2 - Math.max(own.h / 2, ring) - view.y) * scale - LEADER - height;
+    return { text: lines.join('\n'), box: { left: x - width / 2, top, width } };
   };
-  const labelPlace = labelAt();
+  const nameTag = labelLayout();
+  // Land in two parts (Malaysia) has sea under the middle of its name: no line then
+  const leads = !!nameTag && !onLand && (!!dot || needsRing || landBelow(id, own));
 
   const canZoomIn = span > MIN_SPAN;
   const canZoomOut = span < MAX_SPAN;
@@ -147,7 +187,7 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
   return (
     <View
       style={[styles.frame, frameSize, style]}
-      onLayout={countryLabel ? (e) => setFrame({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height }) : undefined}
+      onLayout={countryLabel ? (e) => setFrameWidth(e.nativeEvent.layout.width) : undefined}
     >
       <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
         <Svg width="100%" height="100%" viewBox={viewBoxString(view)} preserveAspectRatio="xMidYMid slice">
@@ -190,14 +230,10 @@ export default function MapImage({ countryCode, size = 'hero', style, accessibil
         </Svg>
       </View>
 
-      {countryLabel ? (
-        <View
-          style={[styles.label, labelPlace ? { left: labelPlace.left, top: labelPlace.top } : styles.labelUnplaced]}
-          onLayout={(e) => setLabelSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-          pointerEvents="none"
-        >
-          {labelPlace?.tip ? <View style={styles.labelTip} /> : null}
-          <Text style={styles.labelText} numberOfLines={1}>{countryLabel}</Text>
+      {nameTag ? (
+        <View style={[styles.label, nameTag.box]} pointerEvents="none">
+          <Text style={[styles.labelText, onLand && styles.labelOnLand]}>{nameTag.text}</Text>
+          {leads ? <View style={styles.leader} /> : null}
         </View>
       ) : null}
 
@@ -217,16 +253,10 @@ const createStyles = (colors: ThemeColors) => {
       borderColor: colors.line,
       borderRadius: borderRadius.md,
     },
-    label: {
-      position: 'absolute',
-      backgroundColor: colors.text,
-      borderRadius: borderRadius.sm,
-      paddingHorizontal: spacing.sm,
-      paddingVertical: spacing.xs / 2,
-    },
-    labelUnplaced: { left: 0, top: 0, opacity: 0 },
-    labelTip: { position: 'absolute', bottom: -TIP / 2, alignSelf: 'center', width: TIP, height: TIP, backgroundColor: colors.text, transform: [{ rotate: '45deg' }] },
-    labelText: { ...typography.captionBold, color: colors.background },
+    label: { position: 'absolute', alignItems: 'center' },
+    labelText: { fontFamily: fontFamily.uiLabel, fontSize: fontSize.xs, lineHeight: LABEL_LINE, color: colors.text, textAlign: 'center' },
+    labelOnLand: { color: colors.accentInk },
+    leader: { width: 1, height: LEADER, backgroundColor: colors.text },
     fallback: {
       justifyContent: 'center',
       alignItems: 'center',
