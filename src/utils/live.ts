@@ -44,7 +44,7 @@ export const LIVE_COUNTDOWN_MS = COUNT_IN_SECONDS * 1000;
 export interface LivePace {
   /** How long the answer shows. */
   revealMs: number;
-  /** The count-in to the next flag, with the standings. */
+  /** The count-in to the next flag. */
   nextMs: number;
 }
 export const LIVE_PACE: LivePace = { revealMs: 2_000, nextMs: 2_000 };
@@ -339,6 +339,17 @@ export function raceStandings(players: LivePlayer[], answers: LiveAnswer[], ques
     r.rank = p && p.right === r.right && p.lastRightMs === r.lastRightMs ? p.rank : i + 1;
   });
   return list.map(({ lastRightMs: _lastRightMs, ...r }) => r);
+}
+
+/** A player's average time over every answer they gave, right or wrong; null with none. */
+export function averageMs(s: Pick<Standing, 'right' | 'answered' | 'avgRightMs' | 'avgWrongMs'>): number | null {
+  if (s.answered === 0) return null;
+  return ((s.avgRightMs ?? 0) * s.right + (s.avgWrongMs ?? 0) * (s.answered - s.right)) / s.answered;
+}
+
+/** Whether the flag coming up (from 0) opens the second half: the one time standings show mid-round. */
+export function isHalfway(index: number, count: number): boolean {
+  return index > 0 && index === Math.ceil(count / 2);
 }
 
 /** Milliseconds from the start of the round to the end of the last reveal. */
