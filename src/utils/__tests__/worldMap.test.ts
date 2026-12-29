@@ -1,10 +1,23 @@
-import { countryAt, framePointToMap, boxOf, latLngToMap, zoomedView, WORLD_BOX } from '../worldMap';
+import { countryAt, isOnLand, framePointToMap, boxOf, latLngToMap, zoomedView, WORLD_BOX } from '../worldMap';
 import { COUNTRY_DOTS } from '../../data/worldShapes';
 
 const centreOf = (id: string) => {
   const b = boxOf(id)!;
   return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
 };
+
+describe('isOnLand', () => {
+  it('agrees with countryAt, except where simplified borders overlap and both countries hold the point', () => {
+    for (const id of ['fr', 'br', 'tg', 'za', 'ls', 'my']) {
+      const b = boxOf(id)!;
+      for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) {
+        const x = b.x + (b.w * i) / 10, y = b.y + (b.h * j) / 10;
+        if (countryAt(x, y) === id) expect(isOnLand(id, x, y)).toBe(true);
+        if (countryAt(x, y) === null) expect(isOnLand(id, x, y)).toBe(false);
+      }
+    }
+  });
+});
 
 describe('countryAt', () => {
   it('finds a country from a point inside it', () => {

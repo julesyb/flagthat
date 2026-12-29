@@ -6,7 +6,7 @@ import { fontSize, borderRadius, spacing, fontFamily, ThemeColors } from '../uti
 import { useTheme } from '../contexts/ThemeContext';
 import { t } from '../utils/i18n';
 import { COUNTRY_SHAPES, COUNTRY_DOTS, WORLD_VIEWBOX } from '../data/worldShapes';
-import { type Box, boxOf, countryAt, outlineOf, viewAround, viewBoxString } from '../utils/worldMap';
+import { type Box, boxOf, isOnLand, outlineOf, viewAround, viewBoxString } from '../utils/worldMap';
 
 interface MapImageProps {
   countryCode: string;
@@ -72,12 +72,12 @@ function roomFor(id: string, box: Box, w: number, h: number): { x: number; y: nu
   const spots = steps.flatMap((i) => steps.map((j) => ({ x: cx + i * box.w, y: cy + j * box.h })))
     .sort((a, b) => Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
   const across = [-0.5, -0.375, -0.25, -0.125, 0, 0.125, 0.25, 0.375, 0.5];
-  return spots.find((s) => [-0.5, 0, 0.5].every((v) => across.every((u) => countryAt(s.x + u * w, s.y + v * h) === id))) ?? null;
+  return spots.find((s) => [-0.5, 0, 0.5].every((v) => across.every((u) => isOnLand(id, s.x + u * w, s.y + v * h)))) ?? null;
 }
 
 /** Whether the country's own land lies under the middle of its top edge. */
 const landBelow = (id: string, box: Box) =>
-  [0.1, 0.2, 0.3, 0.4, 0.5].some((v) => countryAt(box.x + box.w / 2, box.y + v * box.h) === id);
+  [0.1, 0.2, 0.3, 0.4, 0.5].some((v) => isOnLand(id, box.x + box.w / 2, box.y + v * box.h));
 
 const ids = Object.keys(COUNTRY_SHAPES);
 
