@@ -4,13 +4,33 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
-import { feature } from 'topojson-client';
+import { feature, mergeArcs } from 'topojson-client';
 
 const require = createRequire(import.meta.url);
 const countries = require('i18n-iso-countries');
 // Coarse outlines for big countries, the detailed map only for small ones
 const world = require('world-atlas/countries-50m.json');
 const coarse = require('world-atlas/countries-110m.json');
+
+/**
+ * Natural Earth draws Crimea as part of Russia. The app follows the UN (General
+ * Assembly resolution 68/262), so its piece moves to Ukraine and joins it.
+ */
+function crimeaToUkraine(topology) {
+  const shapes = topology.objects.countries.geometries;
+  const russia = shapes.find((g) => g.id === '643');
+  const ukraine = shapes.find((g) => g.id === '804');
+  const isCrimea = (arcs) => feature(topology, { type: 'Polygon', arcs }).geometry.coordinates[0]
+    .every(([lng, lat]) => lng > 32 && lng < 37 && lat > 44 && lat < 46.5);
+  const crimea = russia.arcs.filter(isCrimea);
+  if (crimea.length !== 1) throw new Error(`Expected one Crimea in the map data, found ${crimea.length}`);
+  russia.arcs = russia.arcs.filter((p) => !crimea.includes(p));
+  const joined = mergeArcs(topology, [ukraine, { type: 'MultiPolygon', arcs: crimea }]);
+  ukraine.type = joined.type;
+  ukraine.arcs = joined.arcs;
+}
+crimeaToUkraine(world);
+crimeaToUkraine(coarse);
 
 const W = 1000, H = 520;
 // The app's country ids, straight from the data file
