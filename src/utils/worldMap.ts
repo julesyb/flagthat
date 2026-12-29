@@ -166,15 +166,19 @@ function inside(id: string, x: number, y: number): boolean {
   return hit;
 }
 
+/** Whether a point is on this one country's land. Far cheaper than `countryAt` when the country is known. */
+export function isOnLand(id: string, x: number, y: number): boolean {
+  const b = boxOf(id);
+  return !!b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h && inside(id, x, y);
+}
+
 /**
  * The country at a point on the map, or null for the sea. Countries too small
  * to draw are dots, picked when the point is within `dotReach` map units.
  */
 export function countryAt(x: number, y: number, dotReach = 0): string | null {
   for (const id of Object.keys(COUNTRY_SHAPES)) {
-    const b = boxOf(id);
-    if (!b || x < b.x || x > b.x + b.w || y < b.y || y > b.y + b.h) continue;
-    if (inside(id, x, y)) return id;
+    if (isOnLand(id, x, y)) return id;
   }
   let best: string | null = null;
   let bestDist = dotReach;
