@@ -162,7 +162,7 @@ is wrong with the build: `app.json` blocks the one the sensor library asks for.
 1. Play Console -> **Test and release -> Testing -> Closed testing -> Create track**
    (or use the default "Alpha").
 2. **Testers**: make an email list with your 12+ testers' Google emails.
-3. **Create release** -> upload the `.aab` from step 3 -> release name `1.0.1` -> notes:
+3. **Create release** -> upload the `.aab` from step 3 -> release name `1.0.2` -> notes:
    `First test build.` -> Save -> Review -> **Start rollout**.
 4. Copy the **opt-in link** from the Testers tab and send it to every tester.
    Each one taps it, presses "Become a tester", then installs from the Play Store.
