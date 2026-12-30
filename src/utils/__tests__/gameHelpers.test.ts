@@ -1,7 +1,8 @@
 /**
  * Tests for gameHelpers utility functions.
  */
-import { countCorrect, countWrong, calculateProgress, formatClock } from '../gameHelpers';
+import { asksCapital, capitalAnswer, countCorrect, countWrong, calculateProgress, formatClock } from '../gameHelpers';
+import { getFlagById } from '../../data';
 import { GameResult } from '../../types';
 
 function makeResult(correct: boolean): GameResult {
@@ -15,6 +16,26 @@ function makeResult(correct: boolean): GameResult {
     timeTaken: 2000,
   };
 }
+
+describe('capital questions in the review', () => {
+  const flag = (id: string) => getFlagById(id)!;
+
+  it('knows a capital question from its options', () => {
+    expect(asksCapital({ flag: flag('dm'), options: ['Roseau', 'Malé'] })).toBe(true);
+    expect(asksCapital({ flag: flag('ni'), options: ['Chinandega', 'Managua', 'León', 'Masaya'] })).toBe(true);
+  });
+
+  it('leaves flag questions alone, even where country and capital share a name', () => {
+    expect(asksCapital({ flag: flag('dm'), options: ['Dominica', 'Grenada'] })).toBe(false);
+    expect(asksCapital({ flag: flag('sg'), options: ['Singapore', 'Monaco', 'Luxembourg', 'Djibouti'] })).toBe(false);
+    expect(asksCapital({ flag: flag('dm'), options: [] })).toBe(false); // typed
+  });
+
+  it('names the capital, once where it is also the country', () => {
+    expect(capitalAnswer(flag('dm'))).toBe('Roseau, Dominica');
+    expect(capitalAnswer(flag('sg'))).toBe('Singapore');
+  });
+});
 
 describe('countCorrect', () => {
   it('returns 0 for empty array', () => {

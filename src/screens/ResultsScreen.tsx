@@ -23,7 +23,7 @@ import ScreenContainer from '../components/ScreenContainer';
 import ReminderPrompt from '../components/ReminderPrompt';
 import { useNavTabs } from '../hooks/useNavTabs';
 import { UNLIMITED_QUESTIONS, MAX_CHALLENGE_FLAGS, GOOD_ACCURACY_PCT, DAILY_QUESTION_COUNT } from '../utils/config';
-import { countCorrect } from '../utils/gameHelpers';
+import { asksCapital, capitalAnswer, countCorrect } from '../utils/gameHelpers';
 import { RootStackParamList } from '../types/navigation';
 import { getCategoryCount, getFlagByName, getFlagById } from '../data';
 import { flagName, translateName } from '../data/countryNames';
@@ -154,6 +154,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
   // (Flag Impostor sends three real flags per round; one row per round shows the first)
   const unreachedIds = config.mode === 'impostor' ? (notReached ?? []).filter((_, i) => i % 3 === 0) : (notReached ?? []);
   const unreached = unreachedIds.map((id) => getFlagById(id)).filter((f): f is NonNullable<typeof f> => !!f);
+  const capitalRound = results.some((r) => asksCapital(r.question));
   const isChallenge = !!challenge;
   // A challenge link holds at most MAX_CHALLENGE_FLAGS flags, and only countries
   // (a set beyond them, territories or US states, isn't in older builds)
@@ -969,6 +970,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
           const itemTime = Math.round(result.timeTaken / 100) / 10;
           const isFastest = fastestCorrect && result.correct && result.timeTaken === fastestCorrect.time;
           const opponentResult = challenge?.hostResults[index];
+          const capital = asksCapital(result.question);
           return (
             <Animated.View
               key={index}
@@ -995,11 +997,12 @@ export default function ResultsScreen({ route, navigation }: Props) {
                 <FlagImageSmall countryCode={result.question.flag.id} />
               )}
               <View style={styles.reviewContent}>
-                <Text style={styles.reviewName}>{result.question.fake ? t('impostor.fakeFlag') : result.place ? `${placeName(result.place)}, ${flagName(result.question.flag)}` : flagName(result.question.flag)}</Text>
+                <Text style={styles.reviewName}>{result.question.fake ? t('impostor.fakeFlag') : result.place ? `${placeName(result.place)}, ${flagName(result.question.flag)}` : capital ? capitalAnswer(result.question.flag) : flagName(result.question.flag)}</Text>
                 {/* Where am I? on Hard: how far the pin landed */}
                 {result.km !== undefined && <Text style={styles.reviewAnswer}>{t('whereami.kmAway', { km: result.km })}</Text>}
                 {!result.correct && result.userAnswer !== 'SKIPPED' && result.userAnswer !== '' && (() => {
-                  const wrongFlag = getFlagByName(result.userAnswer);
+                  // A capital can share its country's name (Monaco): the pick was the city, so no flag
+                  const wrongFlag = capital ? undefined : getFlagByName(result.userAnswer);
                   return (
                     <View style={styles.reviewAnswerRow}>
                       {wrongFlag && (
@@ -1010,7 +1013,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
                           accessibilityLabel={t('common.flagOf', { country: flagName(wrongFlag) })}
                         />
                       )}
-                      <Text style={styles.reviewAnswer}>{t('results.youSaid', { answer: translateName(result.userAnswer) })}</Text>
+                      <Text style={styles.reviewAnswer}>{t('results.youSaid', { answer: capital ? placeName(result.userAnswer) : translateName(result.userAnswer) })}</Text>
                     </View>
                   );
                 })()}
@@ -1045,7 +1048,7 @@ export default function ResultsScreen({ route, navigation }: Props) {
             <Text style={[styles.reviewIndex, styles.reviewIndexUnreached]}>{results.length + i + 1}</Text>
             <FlagImageSmall countryCode={flag.id} />
             <View style={styles.reviewContent}>
-              <Text style={styles.reviewName}>{flagName(flag)}</Text>
+              <Text style={styles.reviewName}>{capitalRound ? capitalAnswer(flag) : flagName(flag)}</Text>
               <Text style={styles.reviewUnreached}>{t('results.notReached')}</Text>
             </View>
             <View style={styles.reviewRight}>
