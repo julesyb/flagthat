@@ -1,5 +1,26 @@
-import { GameResult } from '../types';
+import { FlagItem, GameQuestion, GameResult } from '../types';
+import { getFlagByName } from '../data';
+import { countryCapitals } from '../data/countryCapitals';
+import { flagName } from '../data/countryNames';
+import { placeName } from '../data/placeNames';
 import { t } from './i18n';
+
+/**
+ * Whether a question asked for the country's capital. Read from its options, so
+ * it holds for a Daily (whose mode is just daily) and for rounds already saved:
+ * the capital is among them, and unlike a flag question's they aren't all countries.
+ */
+export function asksCapital({ flag, options }: GameQuestion): boolean {
+  const capital = countryCapitals[flag.id];
+  return !!capital && options.includes(capital) && options.some((o) => !getFlagByName(o));
+}
+
+/** A capital question's answer: "Roseau, Dominica", or just "Singapore" where the two share a name. */
+export function capitalAnswer(flag: FlagItem): string {
+  const country = flagName(flag);
+  const capital = placeName(countryCapitals[flag.id] ?? '');
+  return !capital || capital === country ? country : `${capital}, ${country}`;
+}
 
 /** Count correct answers in a results array. */
 export function countCorrect(results: GameResult[]): number {

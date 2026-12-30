@@ -16,7 +16,7 @@ import { modeLabelKey } from '../utils/gameEngine';
 import { getFlagById } from '../data';
 import { flagName } from '../data/countryNames';
 import { shareMessage } from '../utils/share';
-import { formatTime } from '../utils/gameHelpers';
+import { capitalAnswer, formatTime } from '../utils/gameHelpers';
 
 /** One player on a challenge's board: from the server, or pieced together from an old link. */
 export interface ChallengePlayer {
@@ -143,7 +143,7 @@ export function ChallengeDetailModal({
                             {flag && id ? (
                               <>
                                 <FlagImageSmall countryCode={id} />
-                                <Text style={styles.qName} numberOfLines={1}>{flagName(flag)}</Text>
+                                <Text style={styles.qName} numberOfLines={2}>{detail.round?.mode === 'capitalconnection' ? capitalAnswer(flag) : flagName(flag)}</Text>
                               </>
                             ) : (
                               <Text style={styles.qName}>{t('challenge.questionN', { n: qi + 1 })}</Text>
